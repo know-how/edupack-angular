@@ -1,0 +1,45 @@
+import {NavItem} from "../../../core/layout/sidenav/nav-item/nav-item";
+
+export const recruitmentMenu: NavItem[] = [
+  {
+    navCap: 'Home',
+  },
+  {
+    displayName: 'Dashboard',
+    iconName: 'ti-home',
+    route: '/human-resource/recruitment',
+  },
+  {
+    displayName: 'Applicants',
+    iconName: 'ti-home',
+    route: '',
+    children: [
+      {
+        displayName:"All applicant",
+        route:"/human-resource/recruitment/all-applicant",
+      },
+      {
+        displayName:"Approved Applicant",
+        route:"/human-resource/recruitment/approved-applicant",
+      },
+    ]
+  },
+  {
+    navCap: 'Settings',
+  },
+  {
+    displayName: 'Approval Stages',
+    iconName: 'ti-crown',
+    route: '/human-resource/recruitment/approval-stage-management',
+  },
+  {
+    displayName: 'Job Categories',
+    iconName: 'ti-layout-tab-v',
+    route: '/human-resource/recruitment/department-management',
+  },
+  {
+    displayName: 'Selection Scheme',
+    iconName: 'ti-layout-sidebar-right',
+    route: '/human-resource/recruitment/sub-department-management',
+  }
+  ]

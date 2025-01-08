@@ -1,0 +1,7 @@
+<mat-form-field appearance="outline" class="w-100" color="primary">
+  <mat-label>Select {{ selectLabel }}</mat-label>
+  <input matInput placeholder="Search {{selectLabel}}" (input)="filterData()" [(ngModel)]="dataSearchTerm"/>
+  <mat-select [formControl]="formControl" (selectionChange)="onSelectionChange($event)">
+    <mat-option *ngFor="let item of filteredData" [value]="item['id']" >{{ item[dataDisplay] }}</mat-option>
+  </mat-select>
+</mat-form-field>

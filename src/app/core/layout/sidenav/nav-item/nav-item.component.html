@@ -1,0 +1,41 @@
+<div mat-subheader *ngIf="item.navCap" class="nav-caption">
+  {{ item.navCap }}
+</div>
+<ng-container *ngIf="!item.navCap">
+  <a
+    mat-list-item
+    (click)="onItemSelected(item)"
+    [ngClass]="{
+      'mat-toolbar mat-primary activeMenu': item.route
+        ? router.isActive(item.route, true)
+        : false,
+      'menu-level-2': depth === 1
+    }"
+    class="mat-mdc-list-item mdc-list-item menu-list-item mat-mdc-list-item-interactive mdc-list-item--with-leading-icon mat-mdc-list-item-single-line mdc-list-item--with-one-line"
+    *ngIf="!item.children || item.children.length === 0 "
+  >
+    <mat-icon>
+      <i class="{{item.iconName}}"></i>
+    </mat-icon>
+    <span class="hide-menu">{{ item.displayName }}</span>
+
+  </a>
+  <mat-list-item  *ngIf="item.children && item.children.length > 0" class="menu-list-item mat-mdc-list-item mdc-list-item menu-list-item mat-mdc-list-item-interactive mdc-list-item--with-leading-icon mat-mdc-list-item-single-line mdc-list-item--with-one-line expanded" >
+    <mat-icon>
+      <i class="{{item.iconName}}"></i>
+    </mat-icon>
+    <span class="hide-menu">{{ item.displayName }}</span>
+
+    <mat-nav-list  class="nested-menu" >
+      <app-nav-item
+        *ngFor="let child of item.children"
+        [item]="child"
+        [depth]="depth + 1"
+      ></app-nav-item>
+    </mat-nav-list>
+
+    <mat-icon>
+      <i class="ti-angle-down"></i>
+    </mat-icon>
+  </mat-list-item>
+</ng-container>

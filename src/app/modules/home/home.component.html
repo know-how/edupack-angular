@@ -1,0 +1,70 @@
+<mat-sidenav-container
+  class="mainWrapper blue_theme  light-theme"
+  autosize
+  autoFocus
+  dir="ltr"
+>
+  <mat-sidenav-content class="contentWrapper">
+    <app-navbar
+      [showToggle]="!isOver"
+      (toggleCollapsed)="toggleCollapsed()"
+      (toggleMobileNav)="sidenav.toggle()"
+    ></app-navbar>
+
+    <main class="pageWrapper">
+      <app-breadcrumb [name]="'Home'"></app-breadcrumb>
+     <div class="invoice-tab-main">
+       <div class="row">
+         <div class="bg-light-primary rounded p-y-30 p-x-24 m-b-30 overflow-hidden col-sm-12">
+           <h4 class="page-title m-0 f-s-20 f-w-600 m-b-16"> Administration </h4><hr>
+         </div>
+         <ng-container *ngFor="let item of modules">
+         <div class="col-sm-6 col-lg-3" *ngIf="item.category === 'Administration'">
+           <app-card-list [routerLink]="item.route" [module]="item"></app-card-list>
+         </div>
+         </ng-container>
+       </div>
+       <div class="row">
+         <div class="bg-light-primary rounded p-y-30 p-x-24 m-b-30 overflow-hidden col-sm-12">
+           <h4 class="page-title m-0 f-s-20 f-w-600 m-b-16"> Academics </h4><hr>
+         </div>
+         <ng-container *ngFor="let item of modules">
+         <div class="col-sm-6 col-lg-3" *ngIf="item.category === 'Academics'">
+           <app-card-list [routerLink]="item.route" [module]="item"></app-card-list>
+         </div>
+         </ng-container>
+       </div>
+       <div class="row">
+         <div class="bg-light-primary rounded p-y-30 p-x-24 m-b-30 overflow-hidden col-sm-12">
+           <h4 class="page-title m-0 f-s-20 f-w-600 m-b-16"> Finance </h4><hr>
+         </div>
+         <ng-container *ngFor="let item of modules">
+         <div class="col-sm-6 col-lg-3" *ngIf="item.category === 'Finance'">
+           <app-card-list [routerLink]="item.route" *ngIf="item.category === 'Finance'" [module]="item"></app-card-list>
+         </div>
+         </ng-container>
+       </div>
+       <div class="row">
+         <div class="bg-light-primary rounded p-y-30 p-x-24 m-b-30 overflow-hidden col-sm-12">
+           <h4 class="page-title m-0 f-s-20 f-w-600 m-b-16"> Logistics Management </h4><hr>
+         </div>
+         <ng-container *ngFor="let item of modules">
+         <div class="col-sm-6 col-lg-3" *ngIf="item.category === 'Logistics'">
+           <app-card-list [routerLink]="item.route"  [module]="item"></app-card-list>
+         </div>
+         </ng-container>
+       </div>
+       <div class="row">
+         <div class="bg-light-primary rounded p-y-30 p-x-24 m-b-30 overflow-hidden col-sm-12">
+           <h4 class="page-title m-0 f-s-20 f-w-600 m-b-16"> System Settings </h4><hr>
+         </div>
+         <ng-container *ngFor="let item of modules">
+         <div class="col-sm-6 col-lg-3"  *ngIf="item.category === 'SystemSettings'">
+           <app-card-list [routerLink]="item.route"  [module]="item"></app-card-list>
+         </div>
+         </ng-container>
+       </div>
+     </div>
+    </main>
+  </mat-sidenav-content>
+</mat-sidenav-container>

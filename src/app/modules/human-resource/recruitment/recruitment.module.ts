@@ -1,0 +1,50 @@
+import {NgModule} from "@angular/core";
+import {RecruitmentRoutes} from "./recruitment.routes";
+import {NAV_ITEMS} from "../../../core/layout/sidenav/nav-items.token";
+import {recruitmentMenu} from "./recruitment.menu";
+import {BreadcrumbComponent} from "../../../core/layout/breadcrumb/breadcrumb.component";
+import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
+import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatInput} from "@angular/material/input";
+import {NgForOf, NgIf} from "@angular/common";
+import {SearchableTableComponent} from "../../../shared/components/searchable-table/searchable-table.component";
+import {ReactiveFormsModule} from "@angular/forms";
+import {MatOption, MatSelect} from "@angular/material/select";
+import {
+  FiltableSelectInputComponent
+} from "../../../shared/components/filtable-select-input/filtable-select-input.component";
+import {ApprovalStageComponent} from "./approval-stage/approval-stage.component";
+import {JobCategoryComponent} from "./job-category/job-category.component";
+import {SelectSchemeComponent} from "./select-scheme/select-scheme.component";
+
+@NgModule({
+  declarations: [
+      ApprovalStageComponent,
+      JobCategoryComponent,
+      SelectSchemeComponent
+  ],
+  imports: [
+    RecruitmentRoutes,
+    BreadcrumbComponent,
+    MatCard,
+    MatCardContent,
+    MatCardFooter,
+    MatCardHeader,
+    MatCardTitle,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    NgIf,
+    SearchableTableComponent,
+    ReactiveFormsModule,
+    MatSelect,
+    MatOption,
+    NgForOf,
+    FiltableSelectInputComponent
+  ],
+  providers: [
+    { provide: NAV_ITEMS, useValue: recruitmentMenu }
+  ]
+})
+export class RecruitmentModule {
+}

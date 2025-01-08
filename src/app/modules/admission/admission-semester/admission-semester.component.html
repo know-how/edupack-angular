@@ -1,0 +1,26 @@
+<form [formGroup]="newSemester" (ngSubmit)="createSemester()">
+  <input type="text" id="name" formControlName="name" placeholder="Name">
+  <div *ngIf="newSemester.get('name')?.hasError('required') && newSemester.get('name')?.touched">Name is required</div>
+
+  <input type="text" id="description" formControlName="description" placeholder="description">
+  <div *ngIf="newSemester.get('description')?.hasError('required') && newSemester.get('description')?.touched">description is required</div>
+
+  <button type="submit" [disabled]="!newSemester.valid">Submit Data</button>
+</form>
+
+<table>
+  <thead>
+  <tr>
+    <th>Semester</th>
+    <th>Description</th>
+    <th>Action</th>
+  </tr>
+  </thead>
+  <tbody>
+    <tr *ngFor="let semester of semesters">
+      <td>Test</td>
+      <td>Description</td>
+      <td>Description</td>
+    </tr>
+  </tbody>
+</table>

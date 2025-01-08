@@ -1,0 +1,97 @@
+<div class="container">
+  <div class="col-lg-12">
+    <mat-card class="mat-mdc-card mdc-card cardWithShadow">
+      <mat-card-content class="mat-mdc-card-content p-24">
+        <div class="row justify-content-between">
+          <div class="col-lg-4">
+            <mat-form-field appearance="outline" class="w-100" color="primary">
+              <input
+                type="text"
+                matInput placeholder="Username"
+                [(ngModel)]="searchTerm"
+                (input)="filterData()"
+              />
+            </mat-form-field>
+          </div>
+          <div class="col-lg-4 d-flex align-items-center justify-content-end">
+            <button *ngIf="createButton" mat-flat-button="" color="primary"
+                    mat-ripple-loader-uninitialized=""
+                    mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                    class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base"
+                    (click)="onOpenCreateModal()">
+              <span class="mdc-button__label"><i class="{{createButton.icon}}"></i> {{createButton.label}} </span>
+            </button>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+    <mat-card class="mat-mdc-card mdc-card cardWithShadow">
+      <mat-card-content class="mat-mdc-card-content p-24">
+        <div class="row justify-content-end mb-16">
+          <div class="col-lg-4  d-flex align-items-center justify-content-end gap-8">
+            <button mat-flat-button color="accent"  class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-accent mat-mdc-button-base download-button" (click)="downloadCsv()">
+              <span class="mdc-button__label"> <i class="ti-download"></i> Download CSV</span>
+            </button>
+<!--            <button mat-flat-button color="warn"  class="mdc-button mdc-button&#45;&#45;unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base download-button" (click)="downloadPdf()">-->
+<!--              <span class="mdc-button__label"> <i class="ti-download"></i> Download PDF</span>-->
+<!--            </button>-->
+          </div>
+        </div>
+        <div class="table-responsive m-t-16">
+          <table mat-table [dataSource]="filteredData" class="styled-table">
+            <!-- Column Definitions -->
+            <ng-container *ngFor="let header of columnHeaders" [matColumnDef]="header.header">
+              <th mat-header-cell *matHeaderCellDef>
+                {{ header.header.toUpperCase() }}
+              </th>
+              <td mat-cell *matCellDef="let element">
+                <ng-container *ngIf="header.value === 'description'">
+                  <p class="table-description-text">{{ getNestedValue(element, header.value) }}</p>
+                </ng-container>
+                <ng-container *ngIf="header.value === 'active'">
+                      <span [ngClass]="'rounded f-w-600 p-6 p-y-4 f-s-12 ng-star-inserted' +element[header.value] ? 'bg-light-accent text-accent' : 'bg-light-error text-error '">
+                        {{ element[header.value] ? 'Active' : 'Inactive' }}
+                       </span>
+                </ng-container>
+                <ng-container
+                  *ngIf="header.value !== 'active' && header.value !== 'description'">
+                  {{ getNestedValue(element, header.value) }}
+                </ng-container>
+              </td>
+            </ng-container>
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>ACTIONS</th>
+              <td mat-cell *matCellDef="let element">
+                <div class="d-flex flex-sm-row flex-column align-items-center justify-content-center gap-8">
+                  <button mat-stroked-button
+                          class="mdc-button mdc-button--outlined mat-mdc-outlined-button mat-accent mat-mdc-button-base"
+                          *ngFor="let action of actions" (click)="performAction(action, element)"
+                          color="{{action.color}}">
+                    <ng-container *ngIf="action.label === 'Active'">
+                      <i class="{{element.active ? 'ti-close':'ti-check-box'}}"></i>
+                      {{ element.active ? 'De-activate' : 'Activate' }}
+                    </ng-container>
+                    <ng-container *ngIf="action.label !== 'Active'">
+                      <i class="{{action.icon}}"></i> {{ action.label }}
+                    </ng-container>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+            <!-- Header and Row Definitions -->
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <tr *matNoDataRow>
+              <td class="mat-cell" [attr.colspan]="columnHeaders.length + 1">No data matching the filter.</td>
+            </tr>
+          </table>
+          <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]"
+                         showFirstLastButtons
+                         aria-label="Select page of users"
+          ></mat-paginator>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+</div>

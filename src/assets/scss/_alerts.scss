@@ -1,0 +1,57 @@
+@mixin alert-variant($background, $border, $color) {
+  background-color: $background;
+  border-color: $border;
+  color: $color;
+
+  hr {
+    border-top-color: darken($border, 10%);
+  }
+
+  .alert-link {
+    color: darken($color, 10%);
+  }
+}
+
+.alert {
+  position: relative;
+  padding: 1rem 1rem;
+  margin-bottom: 1rem;
+  border: 1px solid transparent;
+  border-radius: 0.25rem;
+
+  .alert-link {
+    font-weight: 700;
+  }
+}
+
+.alert-danger {
+  @include alert-variant(#f8d7da, #f5c6cb, #721c24); // Bootstrap danger
+}
+
+.alert-warning {
+  @include alert-variant(#fff3cd, #ffeeba, #856404); // Bootstrap warning
+}
+
+.alert-success {
+  @include alert-variant(#d4edda, #c3e6cb, #155724); // Bootstrap success
+}
+
+// Example usage with Angular Material (if needed)
+
+.mat-card.alert-danger,
+.mat-card.alert-warning,
+.mat-card.alert-success {
+  @extend .alert;
+  padding: 16px;
+}
+
+.snackbar-container.alert-danger,
+.snackbar-container.alert-warning,
+.snackbar-container.alert-success {
+  @extend .alert;
+  padding: 16px;
+  margin: 0;
+  border: none;
+  border-radius: 4px;
+  box-shadow: 0px 3px 5px -1px rgba(0,0,0,0.2), 0px 6px 10px 0px rgba(0,0,0,0.14), 0px 1px 18px 0px rgba(0,0,0,0.12);
+}
