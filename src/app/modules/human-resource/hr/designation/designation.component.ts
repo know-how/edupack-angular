@@ -5,10 +5,10 @@ import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
 import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
-import {map, takeUntil} from "rxjs";
+import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {DepartmentInterface, GradeInterface} from "../interfaces";
+import {GradeInterface} from "../interfaces";
 import {GradeService} from "../../services/grade/grade.service";
 import {
   ConfirmationDialogComponent
@@ -28,7 +28,6 @@ export class DesignationComponent implements OnInit{
   modalOpen: boolean = false;
   tableData: TableDataItemInterface[] = [];
   grades: GradeInterface[] = [];
-  fieldName: string ='subDepartment'
   modalMode: 'create' | 'edit' = 'create';
   selectedOptionId: number | null = null;
 
@@ -64,13 +63,14 @@ export class DesignationComponent implements OnInit{
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add Designation",
     icon: "ti-plus",
+    modalId:"CREATEDESIGNATION",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   designationForm!: FormGroup;
   constructor(

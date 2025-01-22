@@ -1,10 +1,403 @@
-import { Component } from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
+import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
+import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TranslateService} from "@ngx-translate/core";
+import {ToastrService} from "ngx-toastr";
+import {MatDialog} from "@angular/material/dialog";
+import {map} from "rxjs";
+import {HttpErrorResponse} from "@angular/common/http";
+import {
+  ConfirmationDialogComponent
+} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+import {RecruitmentApprovalStageService} from "../../services/recruitment-approval/recruitment-approval-stage.service";
+import {EmployeeService} from "../../services/employee/employee.service";
+import {RecruitmentApplicantApprover} from "../interfaces/recruitment-applicant-approver";
 
 @Component({
   selector: 'app-approval-stage',
   templateUrl: './approval-stage.component.html',
   styleUrl: './approval-stage.component.scss'
 })
-export class ApprovalStageComponent {
+export class ApprovalStageComponent implements OnInit{
+
+  private readonly recruitmentApprovalStageService = inject(RecruitmentApprovalStageService);
+  private readonly employeeService = inject(EmployeeService);
+  private readonly formBuilder = inject(FormBuilder);
+  tableData: TableDataItemInterface[] = [];
+  employeeList: TableDataItemInterface[] = [];
+  selecteApprovers: RecruitmentApplicantApprover[] =[];
+  stageApprovers: TableDataItemInterface[] =[];
+  modalMode: 'create' | 'edit' = 'create';
+  modalOpen: boolean = false;
+  appoverModalOpen: boolean = false;
+  priorityModal: boolean = false;
+  stageId!: number;
+
+  displayedColumns: string[] = ['approver','action'];
+
+  approvalForm!: FormGroup;
+  approversForm!: FormGroup;
+
+  tableColumnHeaders: TableColumnHeader[] = [
+    { header: 'Name', value: 'name' },
+    { header: 'Priority', value: 'priority' },
+    { header: 'Status', value: 'active' }
+  ];
+
+  tableActions: TableActionInterface[] = [
+    {
+      label: "Edit",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.openModal(data);
+      },
+    },
+    {
+      label: "Add Approvers",
+      icon: "ti-id-badge",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.openApproversModal(data);
+      },
+    },
+    {
+      label: "Active",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.deactivateRecruitmentApprovalStage(data['id'], data['active']);
+      },
+    },
+    {
+      label: "Delete",
+      icon: "ti-trash",
+      color: "warn",
+      function: (data: TableDataItemInterface) => {
+        this.openDeleteConfirmationDialog(data['id'], data['category']);
+      },
+    },
+  ];
+  createButton: CreateButtonInterface[] = [
+    {
+      label: "Change Priorities",
+      icon: "ti-list",
+      modalId: "ADDPRIORITY",
+      function: () => {
+        this.openPriorityModal();
+      }
+    },
+    {
+      label: "Add Job Category",
+      icon: "ti-plus",
+      modalId: "CREATEAPPROVALSTAGE",
+      function: () => {
+        this.openModal();
+      }
+    }
+  ];
+
+
+  constructor(
+    private translateService: TranslateService,
+    private toastr: ToastrService,
+    private dialog: MatDialog
+  ) {
+    this.approvalForm = this.formBuilder.group({
+      name: ['', [Validators.required/*, Validators.email*/]]
+    });
+
+    this.approversForm = this.formBuilder.group({
+      approvers: ['', [Validators.required/*, Validators.email*/]]
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadData();
+    this.loadEmployeeData();
+  }
+
+  loadData() {
+    this.recruitmentApprovalStageService.loadAllRecruitmentApprovalStages()
+      .pipe(
+        map((approvalStages) => {
+          if(approvalStages) {
+            return approvalStages.map((approvalStage) => ({
+              id: approvalStage.id,
+              name: approvalStage.name,
+              priority: approvalStage.priority,
+              active: approvalStage.active,
+              approvers: approvalStage.approvers
+            }));
+          } else {
+            return [];
+          }
+        })
+      )
+      .subscribe((data) => {
+        this.tableData = data;
+      });
+  }
+
+  loadEmployeeData() {
+    this.employeeService.loadAllEmployees()
+      .pipe(
+        map((employees) => {
+          if(employees) {
+            return employees.map((employee) => ({
+              id: employee.id,
+              name: employee.firstname + ' '+ employee.lastname,
+            }));
+          } else {
+            return [];
+          }
+        })
+      )
+      .subscribe((data) => {
+        this.employeeList = data;
+      });
+  }
+
+  createRecruitmentApprovalStage(){
+    if (!this.approvalForm.valid) {
+      this.toastr.error(this.translateService.instant("Failed to validate form data"));
+      return;
+    }
+    this.recruitmentApprovalStageService.createRecruitmentApprovalStage(this.approvalForm.value)
+      .subscribe({
+        next: (jobCategory) => {
+          if(jobCategory) {
+            this.toastr.success(this.translateService.instant("Recruitment approval stage successfully created"), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+          }
+          this.loadData();
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage = this.translateService.instant(error.message);
+          if(error.error && error.error.message) {
+            errorMessage +=  `. ${error.error.message}`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+  }
+
+  addApprovers(){
+    if (!this.approversForm.valid) {
+      this.toastr.error(this.translateService.instant("Please Select an approver"));
+      return;
+    }
+    Object.values(this.approversForm.value).forEach((approver: any) => {
+      if (approver && Array.isArray(approver)) {
+        approver.forEach((singleApprover: any) => {
+          this.selecteApprovers.push({
+            approver : singleApprover,
+            stage : this.stageId
+          });
+        })
+      }else if(approver){
+        this.selecteApprovers.push({
+          approver : approver,
+          stage : this.stageId
+        });
+      }
+    });
+    this.recruitmentApprovalStageService.addStageApprovers(this.selecteApprovers)
+      .subscribe({
+        next: (jobCategory) => {
+          if(jobCategory) {
+            this.toastr.success(this.translateService.instant("Approvers successfully added to stage"), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+          }
+          this.loadData();
+          this.loadData();
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage = this.translateService.instant(error.message);
+          if(error.error && error.error.message) {
+            errorMessage +=  `. ${error.error.message}`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+  }
+
+  removeApprover(approver:any){
+    this.recruitmentApprovalStageService.removeStageApprover({approver : approver.approver.id, stageId: this.stageId})
+      .subscribe({
+        next: (jobCategory) => {
+          if(jobCategory) {
+            this.toastr.success(this.translateService.instant("Recruitment approver successfully removed"), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+          }
+          this.loadData();
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage = this.translateService.instant(error.message);
+          if(error.error && error.error.message) {
+            errorMessage +=  `. ${error.error.message}`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+  }
+
+  updateJobCategory(){
+    if (!this.approvalForm.valid) {
+      this.toastr.error(this.translateService.instant("Invalid form data"));
+      return;
+    }
+    this.recruitmentApprovalStageService.createRecruitmentApprovalStage(this.approvalForm.value)
+      .subscribe({
+        next: (approvalStage) => {
+          if(approvalStage) {
+            this.toastr.success(this.translateService.instant("Successfully updated recruitment approval stage"), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+          }
+          this.loadData();
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage = this.translateService.instant("Failed to update recruitment approval stage.");
+          if(error.error && error.error.message) {
+            errorMessage +=  `. ${error.error.message}`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+  }
+
+  openDeleteConfirmationDialog(id: number, title: string): void {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        title: this.translateService.instant("Are you sure?"),
+        message: this.translateService.instant(`Delete ${title}`),
+        confirmButtonText: this.translateService.instant("Delete"),
+        cancelButtonText: this.translateService.instant("Cancel")
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if(result) {
+        this.deleteRecruitmentApprovalStage(id);
+      }
+    })
+  }
+
+  deleteRecruitmentApprovalStage(id: number) {
+    this.recruitmentApprovalStageService.deleteRecruitmentApprovalStage(id)
+      .subscribe((value) => {
+        if (value) {
+          this.toastr.success(this.translateService.instant("Recruitment approval stage successfully deleted"), undefined, {
+            progressBar: true,
+            positionClass: 'toast-top-right',
+          });
+          this.loadData();
+        }
+      });
+  }
+
+  deactivateRecruitmentApprovalStage(id: number, status: boolean) {
+    this.recruitmentApprovalStageService.deactivateRecruitmentApprovalStage(id,status)
+      .subscribe({
+        next: (approvalStage) => {
+          if(approvalStage){
+            this.toastr.success(this.translateService.instant("Recruiement approval stage successfully " + (approvalStage.active ? "activated": "deactivated")), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+            this.loadData();
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
+          if(error.error && error.error.message) {
+            errorMessage = `Error deactivating approval stage: ${error.error.message}`;
+          } else {
+            errorMessage = `Error deactivating approval stage`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+
+  }
+
+  openModal(data?: TableDataItemInterface) {
+    this.modalOpen = true;
+    this.approvalForm.reset();
+
+    if(data) {
+      this.modalMode = 'edit';
+      this.approvalForm.patchValue(data);
+    } else {
+      this.modalMode = 'create';
+    }
+  }
+
+  openApproversModal(data?: TableDataItemInterface) {
+    // this.approversForm.reset();
+    // this.loadEmployeeData();
+    this.appoverModalOpen = true;
+    if (data) {
+      this.stageApprovers = data["approvers"]
+      this.stageId = data["id"];
+    }else {
+      this.toastr.error(this.translateService.instant("Failed to load stage")), undefined,{
+        progressBar: true,
+        positionClass: 'toast-bottom-right'
+      }
+    }
+  }
+
+  openPriorityModal(data?: TableDataItemInterface) {
+    this.priorityModal = true;
+    console.log(data)
+    // this.approvalForm.reset();
+    //
+    // if(data) {
+    //   this.modalMode = 'edit';
+    //   this.approvalForm.patchValue(data);
+    // } else {
+    //   this.modalMode = 'create';
+    // }
+  }
+
+  handleOpenModal(modalId: string){
+    if(modalId === "CREATEAPPROVALSTAGE"){
+      this.openModal()
+    } else if (modalId === "ADDPRIORITY") {
+      this.openPriorityModal();
+    }
+  }
+
+  closeModal(){
+    this.modalOpen = false;
+    this.priorityModal = false;
+    this.appoverModalOpen = false;
+  }
 
 }

@@ -40,9 +40,9 @@ export class SearchableTableComponent  implements OnInit, OnChanges  {
   @Input() columnHeaders: TableColumnHeader[] = [];
   @Input() data: TableDataItemInterface[] = [];
   @Input() actions: TableActionInterface[] = [];
-  @Input() createButton?: CreateButtonInterface;
+  @Input() createButton?: CreateButtonInterface[] = [];
 
-  @Output() openCreateModal = new EventEmitter<void>();
+  @Output() openCreateModal = new EventEmitter<string>();
 
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
@@ -77,8 +77,8 @@ export class SearchableTableComponent  implements OnInit, OnChanges  {
   performAction(action: TableActionInterface, data: TableDataItemInterface) {
     action.function(data);
   }
-  onOpenCreateModal() {
-    this.openCreateModal.emit();
+  onOpenCreateModal(modalId: string) {
+    this.openCreateModal.emit(modalId);
   }
 
   getNestedValue(obj: any, path: string): any {

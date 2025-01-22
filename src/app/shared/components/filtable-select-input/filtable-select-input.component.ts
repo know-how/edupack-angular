@@ -34,19 +34,17 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnCha
   @Input() data: TableDataItemInterface[] = [];
   @Input() dataDisplay: string ='';
   @Input() selectLabel: string ='';
+  @Input() multiple: boolean = false; // Default to single select
 
   @Input() set value(val: any){
     this._value = val;
-    this.writeValue(val)
+    this.writeValue(val);
   }
   _value: any;
 
-  @Input()
-  fieldName!: string;
-
   filteredData: TableDataItemInterface[] = [];
   dataSearchTerm: string ='';
-
+  selectedValues: any[] = [];
 
   onChange: any = (_: any) => {};
   onTouched: any = () => {};
@@ -60,13 +58,37 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnCha
         item[this.dataDisplay].toLowerCase().includes(this.dataSearchTerm.toLowerCase())
       );
     }
+    if(this.multiple){
+      this.retainSelectedValues();
+    }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if(changes['data']){
-      this.filteredData = [...this.data]
+      this.filteredData = [...this.data];
+      if (this.multiple) {
+        this.retainSelectedValues();
+      }
+    }
+    if(changes['multiple']){
+      this.selectedValues = [];
+      this.writeValue(null);
     }
   }
+
+  private retainSelectedValues() {
+    if (this.selectedValues && this.selectedValues.length > 0) {
+      this.filteredData.forEach(item => {
+        if(this.selectedValues.includes(item['id'])){
+          item['selected'] = true;
+        } else {
+          item['selected'] = false;
+        }
+      })
+      this.formControl.setValue(this.selectedValues); // Set the formcontrol to trigger change detection
+    }
+  }
+
 
   ngOnInit() {
     if (this._value){
@@ -75,7 +97,11 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnCha
   }
 
   writeValue(value: any): void {
-    this.formControl.setValue(value);
+    this.selectedValues = value ? (Array.isArray(value) ? value : [value]) : [];
+    this.formControl.setValue(this.selectedValues);
+    if(this.multiple) {
+      this.retainSelectedValues();
+    }
   }
 
   registerOnChange(fn: any): void {
@@ -94,7 +120,12 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnCha
     }
 
   }
+
   onSelectionChange(event: MatSelectChange) {
-    this.onChange(event.value);
+    this.selectedValues = event.value || [];
+    this.onChange(this.selectedValues);
+    if (this.multiple) {
+      this.retainSelectedValues();
+    }
   }
 }

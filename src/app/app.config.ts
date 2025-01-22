@@ -10,8 +10,8 @@ import {provideAnimations} from "@angular/platform-browser/animations";
 import {provideToastr} from "ngx-toastr";
 import {Observable} from "rxjs";
 import {AuthService} from "./core/auth/auth.service";
-import {MaterialModule} from "./material.module";
 import {csrfInterceptor} from "./core/auth/interceptors/csrf.interceptor";
+import {provideNativeDateAdapter} from "@angular/material/core";
 // import {APP_INITIALIZER_PROVIDER} from "./services/app-initializer.factory";
 
 export const appConfig: ApplicationConfig = {
@@ -45,6 +45,7 @@ export const appConfig: ApplicationConfig = {
         },
       })
     ]),
+    provideNativeDateAdapter()
     // APP_INITIALIZER_PROVIDER
     // MaterialModule
   ]

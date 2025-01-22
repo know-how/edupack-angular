@@ -1,5 +1,5 @@
 import {inject, Injectable, signal, WritableSignal} from '@angular/core';
-import {HttpClient, HttpErrorResponse, HttpHeaders} from "@angular/common/http";
+import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {DesignationInterface} from "../../hr/interfaces";
 import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
@@ -29,7 +29,6 @@ export class DesignationService {
         })
       );
   }
-
 
   loadAllDesignations(): Observable<DesignationInterface[] | null> {
     return this.http.get<DesignationInterface[]>(`${environment.apiUrl}/v1/hr/all-designation`)

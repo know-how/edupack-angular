@@ -51,13 +51,14 @@ export class EmployeeDatabaseComponent {
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add Employee",
     icon: "ti-plus",
+    modalId:"CREATEEMPLOYEE",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   constructor(
     private translateService: TranslateService,

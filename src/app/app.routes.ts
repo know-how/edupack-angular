@@ -5,6 +5,8 @@ import {authRedirectResolver} from "./core/auth/auth-redirect.resolver";
 import {HomeComponent} from "./modules/home/home.component";
 import {AuthRedirectPlaceholderComponent} from "./core/auth/auth-redirect-placeholder.component";
 import {navItemsResolver} from "./core/layout/sidenav/nav-item/nav-items.resolver";
+import {JobApplicationComponent} from "./core/homefiles/job-application/job-application.component";
+import {JobListComponent} from "./core/homefiles/job-list/job-list.component";
 
 export const routes: Routes = [
   {path: '',
@@ -30,8 +32,12 @@ export const routes: Routes = [
     component : FullComponent,
     children:[
       {
-        path: 'admission',
+        path: 'admissions',
         loadChildren:() => import('./modules/admission/admission.module').then(m => m.AdmissionModule)
+      },
+      {
+        path: 'curriculum',
+        loadChildren:() => import('./modules/curriculum/curriculum.module').then(m => m.CurriculumModule)
       },
       {
         path: 'system-settings',
@@ -46,6 +52,16 @@ export const routes: Routes = [
   {
     path: 'login',
     loadComponent: () => import('./core/auth/login/pages/login.page').then(mod => mod.LoginPage),
+    canActivate: [accountGuard]
+  },
+  {
+    path: 'job-application',
+    component: JobApplicationComponent,
+    canActivate: [accountGuard]
+  },
+  {
+    path: 'job-list',
+    component: JobListComponent,
     canActivate: [accountGuard]
   },
   {

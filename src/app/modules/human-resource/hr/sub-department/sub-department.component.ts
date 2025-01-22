@@ -65,13 +65,14 @@ export class SubDepartmentComponent implements OnInit{
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add SubDepartment",
     icon: "ti-plus",
+    modalId: "CREATESUBDEPARMRNT",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   subDepartmentForm!: FormGroup;
   constructor(
@@ -121,7 +122,9 @@ export class SubDepartmentComponent implements OnInit{
       .pipe(
         map((departments) => {
           if(departments) {
-            return departments.map((department) => ({
+            return departments
+              .filter(department => department.active)
+              .map((department) => ({
               id: department.id,
               code: department.code,
               name: department.name,

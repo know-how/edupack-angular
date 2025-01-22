@@ -29,7 +29,6 @@ export class SectionComponent implements OnInit{
   modalOpen: boolean = false;
   tableData: TableDataItemInterface[] = [];
   subDepartments: SubDepartmentInterface[] = [];
-  fieldName: string ='subDepartment'
   modalMode: 'create' | 'edit' = 'create';
   selectedSectionId: number | null = null;
 
@@ -65,13 +64,14 @@ export class SectionComponent implements OnInit{
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add Section",
     icon: "ti-plus",
+    modalId: "CREATESECTION",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   sectionForm!: FormGroup;
   constructor(

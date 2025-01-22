@@ -52,13 +52,14 @@ export class GroupManagementComponent implements OnInit{
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add Group",
     icon: "ti-plus",
+    modalId: "CREATEGROUP",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   constructor(
     private groupService: GroupService,

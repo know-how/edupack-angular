@@ -1,5 +1,5 @@
 import {inject, Injectable, signal, WritableSignal} from '@angular/core';
-import {HttpClient, HttpErrorResponse, HttpHeaders} from "@angular/common/http";
+import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {Router} from "@angular/router";
 import {EmployeeInterface} from "../../hr/interfaces";
 import {Observable, of, tap, throwError} from "rxjs";
@@ -23,12 +23,7 @@ export class EmployeeService {
   }
 
   createEmployee(employee:{}): Observable<EmployeeInterface | HttpErrorResponse> {
-    const token = localStorage.getItem('token');
-
-    const headers = new HttpHeaders({
-      'Authorization': `Bearer ${token}`
-    });
-    return this.http.post<EmployeeInterface>(`${environment.apiUrl}/v1/hr/employee/employee/create`, employee, { headers })
+    return this.http.post<EmployeeInterface>(`${environment.apiUrl}/v1/hr/employee/employee/create`, employee)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error creating group', error);
@@ -37,12 +32,10 @@ export class EmployeeService {
       );
   }
 
-
   loadAllEmployees(): Observable<EmployeeInterface[] | null> {
-    return this.http.get<EmployeeInterface[]>(`${environment.apiUrl}/v1/hr/employee/all-employees`)
+    return this.http.get<EmployeeInterface[]>(`${environment.apiUrl}/v1/hr/get-all-employees`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
-          console.error('Error fetching all groups', error);
           this._employees.set(null);
           return of(null);
         }),

@@ -13,14 +13,17 @@
               />
             </mat-form-field>
           </div>
-          <div class="col-lg-4 d-flex align-items-center justify-content-end">
-            <button *ngIf="createButton" mat-flat-button="" color="primary"
-                    mat-ripple-loader-uninitialized=""
-                    mat-ripple-loader-class-name="mat-mdc-button-ripple"
-                    class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base"
-                    (click)="onOpenCreateModal()">
-              <span class="mdc-button__label"><i class="{{createButton.icon}}"></i> {{createButton.label}} </span>
-            </button>
+          <div class="col-lg-6 d-flex align-items-center justify-content-end">
+            <ng-container *ngFor="let button of createButton">
+              <button *ngIf="createButton" mat-flat-button="" color="primary"
+                      mat-ripple-loader-uninitialized=""
+                      mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                      class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base createButton"
+                      (click)="onOpenCreateModal(button.modalId)"
+              >
+                <span class="mdc-button__label"><i class="{{button.icon}}"></i> {{button.label}} </span>
+              </button>
+            </ng-container>
           </div>
         </div>
       </mat-card-content>
@@ -30,11 +33,17 @@
         <div class="row justify-content-end mb-16">
           <div class="col-lg-4  d-flex align-items-center justify-content-end gap-8">
             <button mat-flat-button color="accent"  class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-accent mat-mdc-button-base download-button" (click)="downloadCsv()">
+              <span class="mdc-button__label"> <i class="ti-layers"></i> Copy</span>
+            </button>
+            <button mat-flat-button color="accent"  class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-accent mat-mdc-button-base download-button" (click)="downloadCsv()">
               <span class="mdc-button__label"> <i class="ti-download"></i> Download CSV</span>
             </button>
 <!--            <button mat-flat-button color="warn"  class="mdc-button mdc-button&#45;&#45;unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base download-button" (click)="downloadPdf()">-->
 <!--              <span class="mdc-button__label"> <i class="ti-download"></i> Download PDF</span>-->
 <!--            </button>-->
+            <button mat-flat-button color="accent"  class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-accent mat-mdc-button-base download-button" (click)="downloadCsv()">
+              <span class="mdc-button__label"> <i class="ti-printer"></i> Print</span>
+            </button>
           </div>
         </div>
         <div class="table-responsive m-t-16">

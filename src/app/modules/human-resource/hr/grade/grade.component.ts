@@ -57,13 +57,14 @@ export class GradeComponent implements OnInit{
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add Grade",
     icon: "ti-plus",
+    modalId:"CREATEGRADE",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   gradeForm!: FormGroup;
   constructor(
@@ -78,7 +79,6 @@ export class GradeComponent implements OnInit{
 
   ngOnInit(): void {
     this.loadData();
-
   }
 
   loadData() {

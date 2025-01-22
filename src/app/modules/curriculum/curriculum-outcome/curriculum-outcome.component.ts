@@ -1,0 +1,280 @@
+import {Component, DestroyRef, inject, OnInit} from '@angular/core';
+import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
+import {TableActionInterface, TableDataItemInterface} from "../../../shared";
+import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TranslateService} from "@ngx-translate/core";
+import {ToastrService} from "ngx-toastr";
+import {MatDialog} from "@angular/material/dialog";
+import {map} from "rxjs";
+import {HttpErrorResponse} from "@angular/common/http";
+import {
+  ConfirmationDialogComponent
+} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+import {GradeInterface} from "../../human-resource/hr/interfaces";
+import {CurriculumCategoryInterface, CurriculumGradingCriteriaInterface} from "../interfaces";
+import {CategoryService} from "../services/curriculum-category/category.service";
+import {GradingCriteriaService} from "../services/curriculum-grading-criteria/grading-criteria.service";
+
+@Component({
+  selector: 'app-curriculum-outcome',
+  templateUrl: './curriculum-outcome.component.html',
+  styleUrl: './curriculum-outcome.component.scss'
+})
+export class CurriculumOutcomeComponent implements OnInit{
+  private readonly outcomeService = inject(OutcomeService);
+  private readonly categoryService = inject(CategoryService);
+  private readonly gradingCriteriaService = inject(GradingCriteriaService);
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  modalOpen: boolean = false;
+  tableData: TableDataItemInterface[] = [];
+  categories: CurriculumCategoryInterface[] = [];
+  gradingCriterias: CurriculumGradingCriteriaInterface[] = [];
+  modalMode: 'create' | 'edit' = 'create';
+  selectedOptionId: number | null = null;
+
+  tableColumnHeaders: TableColumnHeader[] = [
+    { header: 'Title', value: 'title' },
+    { header: 'Level', value: 'level' },
+    { header: 'Assessment Method', value: 'assessmentMethod' },
+    { header: 'Category', value: 'category.category' },
+    { header: 'Grading Criteria', value: 'category.gradingCriterias' },
+    { header: 'Description', value: 'description' },
+    { header: 'Status', value: 'active' },
+  ];
+
+  tableActions: TableActionInterface[] = [
+    {
+      label: "Edit",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.openModal(data);
+      },
+    },
+    {
+      label: "Active",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.deactivateOutcome(data['id'], data['active']);
+      },
+    },
+    {
+      label: "Delete",
+      icon: "ti-trash",
+      color: "warn",
+      function: (data: TableDataItemInterface) => {
+        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+      },
+    },
+  ];
+
+  createButton: CreateButtonInterface[] = [{
+    label: "Add Outcome",
+    icon: "ti-plus",
+    modalId:"CREATECATEGORY",
+    function: () => {
+      this.openModal();
+    }
+  }];
+
+  outcomeForm!: FormGroup;
+  constructor(
+    private translateService: TranslateService,
+    private toastr: ToastrService,
+    private dialog: MatDialog
+  ) {
+    this.outcomeForm = this.formBuilder.group({
+      title: ['', [Validators.required]],
+      level: ['', [Validators.required]],
+      category: ['', [Validators.required]],
+      gradingCriteria: ['', [Validators.required]],
+      assessmentMethod: ['', [Validators.required]],
+      description: ['', [Validators.required]]
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadData();
+    this.loadCategories();
+    this.loadGradingCriterias();
+  }
+
+  loadData() {
+    this.outcomeService.loadAllOutcomes()
+      .pipe(
+        map((outcomes) => {
+          if(outcomes) {
+            return outcomes.map((outcome) => ({
+              id: outcome.id,
+              title: outcome.title,
+              level: outcome.level,
+              description: outcome.description,
+              assessmentMethod: outcome.assessmentMethod,
+              category: outcome.category,
+              active: outcome.active
+            }));
+          } else {
+            return [];
+          }
+        })
+      )
+      .subscribe((data) => {
+        this.tableData = data;
+      });
+  }
+
+  loadCategories() {
+    this.categoryService.loadAllCategories()
+      .pipe(
+        map((categories) => {
+          if(categories) {
+            return categories
+              .filter((category) => category.active)
+              .map((category) => ({
+              id: category.id,
+              category: category.category,
+              description: category.description,
+              active: category.active
+            }));
+          } else {
+            return [];
+          }
+        })
+      )
+      .subscribe((data) => {
+        this.categories = data;
+      });
+  }
+
+  loadGradingCriterias() {
+    this.gradingCriteriaService.loadAllGradingCriteria()
+      .pipe(
+        map((gradingCriterias) => {
+          if(gradingCriterias) {
+            return gradingCriterias
+              .filter((gradingCriteria) => gradingCriteria.active)
+              .map((gradingCriteria) => ({
+              id: gradingCriteria.id,
+              title: gradingCriteria.title,
+              description: gradingCriteria.description,
+              weight: gradingCriteria.weight,
+              rubics: gradingCriteria.rubics,
+              active: gradingCriteria.active
+            }));
+          } else {
+            return [];
+          }
+        })
+      )
+      .subscribe((data) => {
+        this.gradingCriterias = data;
+      });
+  }
+
+  createOutcome(){
+    if (!this.outcomeForm.valid) {
+      this.toastr.error(this.translateService.instant("Failed to validate curriculum outcome data"));
+      return;
+    }
+    this.outcomeService.createOutcome(this.outcomeForm.value)
+      .subscribe({
+        next: (outcome) => {
+          if(outcome) {
+            this.toastr.success(this.translateService.instant("Outcome successfully created"), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+          }
+          this.loadData();
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage = this.translateService.instant(error.message);
+          if(error.error && error.error.message) {
+            errorMessage +=  `. ${error.error.message}`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+  }
+
+  openDeleteConfirmationDialog(id: number, title: string): void {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        title: this.translateService.instant("Are you sure?"),
+        message: this.translateService.instant(`Delete ${title}`),
+        confirmButtonText: this.translateService.instant("Delete"),
+        cancelButtonText: this.translateService.instant("Cancel")
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if(result) {
+        this.deleteOutcome(id);
+      }
+    })
+  }
+
+  deleteOutcome(id: number) {
+    this.outcomeService.deleteOutcome(id)
+      .subscribe((value) => {
+        if (value) {
+          this.toastr.success(this.translateService.instant("Outcome successfully deleted"), undefined,{
+            progressBar: true,
+            positionClass: 'toast-top-right',
+          });
+        }
+        this.loadData();
+      });
+  }
+
+  deactivateOutcome(id: number, status: boolean) {
+    this.outcomeService.deactivateOutcome(id,status)
+      .subscribe({
+        next: (outcome) => {
+          if(outcome){
+            this.toastr.success(this.translateService.instant("Outcome successfully activated " + (outcome.active ? "activated": "deactivated")), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+            this.loadData();
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage =  this.translateService.instant("outcome.updateFailed");
+          if(error.error && error.error.message) {
+            errorMessage = `Error deactivating outcome: ${error.error.message}`;
+          } else {
+            errorMessage = `Error deactivating outcome`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+
+  }
+
+  openModal(data?: TableDataItemInterface) {
+    this.modalOpen = true;
+    this.outcomeForm.reset();
+
+    if(data) {
+      this.modalMode = 'edit';
+      this.outcomeForm.patchValue(data);
+    } else {
+      this.modalMode = 'create';
+    }
+  }
+
+  closeModal(){
+    this.modalOpen = false;
+  }
+}

@@ -58,13 +58,14 @@ export class DepartmentComponent implements OnInit{
       },
     },
   ];
-  createButton: CreateButtonInterface = {
+  createButton: CreateButtonInterface[] = [{
     label: "Add Department",
     icon: "ti-plus",
+    modalId:"CREATEDEPARTMENT",
     function: () => {
       this.openModal();
     }
-  };
+  }];
 
   constructor(
     private translateService: TranslateService,
@@ -80,7 +81,6 @@ export class DepartmentComponent implements OnInit{
 
   ngOnInit(): void {
     this.loadData();
-
   }
 
   loadData() {
