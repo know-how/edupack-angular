@@ -4,7 +4,6 @@ import {
   AbstractControl,
   FormBuilder,
   FormGroup,
-  ReactiveFormsModule,
   ValidationErrors,
   Validators
 } from "@angular/forms";
@@ -25,6 +24,7 @@ import {JobCategoryInterface} from "../interfaces";
 import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
 import {DesignationService} from "../../services/designation/designation.service";
 import {JobCategoryService} from "../../services/job-category/job-category.service";
+import {Router} from "@angular/router";
 
 @Component({
   selector: 'app-job-vacant',
@@ -38,6 +38,8 @@ export class JobVacantComponent implements OnInit{
   private readonly designationService = inject(DesignationService);
   private readonly formBuilder = inject(FormBuilder);
   private readonly subDepartmentService = inject(SubDepartmentService);
+  private readonly router = inject(Router); // Inject Router
+
   tableData: TableDataItemInterface[] = [];
   designations: DesignationInterface[] = [];
   categories: JobCategoryInterface[] = [];
@@ -48,9 +50,11 @@ export class JobVacantComponent implements OnInit{
   jobVacantForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
-    { header: 'Category', value: 'category' },
-    { header: 'Designation', value: 'title' },
-    { header: 'Sub Department', value: 'name' },
+    { header: 'Category', value: 'category.category' },
+    { header: 'Designation', value: 'designation.title' },
+    { header: 'Sub Department', value: 'subDepartment.name' },
+    { header: 'Opening Date', value: 'openingDate' },
+    { header: 'Closing Date', value: 'closedDate' },
     { header: 'Status', value: 'active' }
   ];
 
@@ -61,6 +65,14 @@ export class JobVacantComponent implements OnInit{
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
+      },
+    },
+    {
+      label: "Applicants",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.navigateToDetails(data);
       },
     },
     {
@@ -123,9 +135,10 @@ export class JobVacantComponent implements OnInit{
               category: jobVacant.category,
               subDepartment: jobVacant.subDepartment,
               openingDate: jobVacant.openingDate,
-              closedDate: jobVacant.closedDate,
+              closingDate: jobVacant.closingDate,
               description: jobVacant.description,
               active: jobVacant.active,
+              applicants: jobVacant.applicants
             }));
           } else {
             return [];
@@ -221,10 +234,10 @@ export class JobVacantComponent implements OnInit{
               positionClass: 'toast-top-right',
             });
           }
+          this.closeModal()
           this.loadData();
         },
         error: (error: HttpErrorResponse) => {
-          console.error("API error", error);
           let errorMessage = this.translateService.instant(error.message);
           if(error.error && error.error.message) {
             errorMessage +=  `. ${error.error.message}`;
@@ -283,7 +296,6 @@ export class JobVacantComponent implements OnInit{
       }
     })
   }
-
 
   deleteJobVacant(id: number) {
     this.jobVacantService.deleteJobVacant(id)
@@ -374,4 +386,8 @@ export class JobVacantComponent implements OnInit{
     today.setHours(0,0,0,0);
     return date >= today;
   };
+
+  navigateToDetails(applicants: TableDataItemInterface) {
+    this.router.navigate(['/human-resource/recruitment/job-vacant-applicants-management', { data: JSON.stringify(applicants) }]); // Pass data as a route parameter
+  }
 }

@@ -23,8 +23,6 @@ export class DepartmentService {
   }
 
   createDepartment(department:{}): Observable<DepartmentInterface | HttpErrorResponse> {
-    const token = localStorage.getItem('token');
-
     return this.http.post<DepartmentInterface>(`${environment.apiUrl}/v1/hr/create-department`, department)
       .pipe(
         catchError((error: HttpErrorResponse) => {

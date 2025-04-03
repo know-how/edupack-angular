@@ -24,7 +24,7 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
       }),
       catchError((error: HttpErrorResponse) => {
         console.error('Error refreshing token', error);
-        router.navigate(['/auth/login']);
+        router.navigate(['/login']);
         return throwError(()=>error);
       })
     )

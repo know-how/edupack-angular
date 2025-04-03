@@ -1,0 +1,238 @@
+mat-card-header {
+  position: relative; /* Required for positioning the pseudo-element */
+  padding-bottom: 10px; /* Optional: Add some padding below the header */
+  margin-bottom: 10px;
+
+  &::after {
+    content: ''; /* Required for pseudo-elements */
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    height: 1px;
+    background-color: #ccc; /* Adjust color as needed */
+  }
+}
+
+mat-card {
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1); /* Adjust values as needed */
+  transition: box-shadow 0.3s ease; /* Optional: Add a smooth transition */
+
+  &:hover {
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2); /* Optional: Darker shadow on hover */
+  }
+}
+.applicant-biography {
+  /* General card styling (adjust as needed) */
+
+  .applicant-image-container {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 20px; /* Space below the image */
+  }
+
+  .image-wrapper {
+    width: 120px;
+    height: 120px;
+    border: 4px double #ccc; /* First border */
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative; /* Needed for double border effect */
+
+    &::before {
+      content: '';
+      position: absolute;
+      top: 4px;
+      left: 4px;
+      right: 4px;
+      bottom: 4px;
+      border: 2px solid white; /* Second border */
+      border-radius: 50%;
+      pointer-events: none; /* Prevents the border from interfering with clicks */
+    }
+  }
+
+  .applicant-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* Cover the container, cropping if necessary */
+  }
+
+  .default-icon {
+    font-size: 64px; /* Adjust icon size */
+    color: #777;
+  }
+
+  .applicant-info {
+    margin-bottom: 20px;
+
+    p {
+      margin-bottom: 5px;
+      font-size: 14px;
+
+      strong {
+        font-weight: 500;
+        margin-right: 5px;
+      }
+    }
+
+    mat-icon {
+      margin-right: 5px; /* Space between icon and text */
+      vertical-align: middle; /* Align the icon vertically */
+    }
+
+    .info-card {
+      top: 23px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Add a subtle shadow */
+      margin-bottom: 5px; /* Spacing between the cards */
+      padding: 10px; /* Add some padding inside each card */
+    }
+  }
+
+  .applicant-ratings {
+    h4 {
+      font-size: 16px;
+      margin-bottom: 10px;
+      font-weight: 500;
+    }
+
+    mat-list {
+      padding: 0;
+
+      mat-list-item {
+        height: auto;
+        padding: 8px 0;
+        font-size: 14px;
+      }
+    }
+  }
+
+  .gold-star {
+    color: gold; /* Sets the star color to gold */
+  }
+}
+
+.education-card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Add a subtle shadow */
+  border-radius: 8px;
+  margin-bottom: 10px; /* Add space below the card */
+
+  mat-card-header {
+    background-color: #f5f5f5; /* Light background color for header */
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+  }
+
+  mat-card-content {
+    padding: 16px;
+
+    mat-list {
+      padding: 0;
+
+      mat-list-item {
+        height: auto; /* Allow dynamic height */
+        padding: 12px 16px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center; /* Vertically align icon and text */
+
+        &:last-child {
+          border-bottom: none; /* Remove border on the last item */
+        }
+
+        .mat-list-item-content {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        mat-icon[matListItemIcon] {
+          margin-right: 16px;
+          color: #777; /* Adjust icon color */
+        }
+
+        div[matListItemTitle] {
+          font-weight: 500;
+          font-size: 15px;
+          color: #333; /* Adjust text color */
+        }
+
+        div[matListItemLine] {
+          font-size: 13px;
+          color: #555; /* Adjust text color */
+        }
+      }
+    }
+  }
+}
+
+.skill-card {
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Subtle shadow */
+  border-radius: 8px;
+  margin-bottom: 10px; /* Spacing below the card */
+
+  mat-card-header {
+    background-color: #f5f5f5; /* Light background color for header */
+    padding: 16px;
+    border-bottom: 1px solid #eee;
+  }
+
+  mat-card-content {
+    padding: 16px;
+
+    mat-list {
+      padding: 0;
+
+      mat-list-item {
+        height: auto; /* Allow dynamic height */
+        padding: 12px 16px;
+        border-bottom: 1px solid #eee;
+        display: flex;
+        align-items: center; /* Vertically align icon and text */
+
+        &:last-child {
+          border-bottom: none; /* Remove border on the last item */
+        }
+
+        .mat-list-item-content {
+          display: flex;
+          flex-direction: column;
+          align-items: flex-start;
+        }
+
+        mat-icon[matListItemIcon] {
+          margin-right: 16px;
+          color: #777; /* Adjust icon color */
+        }
+
+        div[matListItemTitle] {
+          font-weight: 500;
+          font-size: 15px;
+          color: #333; /* Adjust text color */
+        }
+
+        div[matListItemLine] {
+          font-size: 13px;
+          color: #555; /* Adjust text color */
+        }
+      }
+    }
+  }
+}
+
+.info-card {
+  top: 23px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); /* Add a subtle shadow */
+  margin-bottom: 5px; /* Spacing between the cards */
+  padding: 10px; /* Add some padding inside each card */
+}
+
+.button-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px; /* Add gaps between buttons */
+}

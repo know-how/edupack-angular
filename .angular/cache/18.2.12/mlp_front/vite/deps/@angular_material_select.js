@@ -9,8 +9,9 @@ import {
   MatSelectModule,
   MatSelectTrigger,
   matSelectAnimations
-} from "./chunk-JXLQJKQK.js";
-import "./chunk-3SM3GCR6.js";
+} from "./chunk-2R6UWESC.js";
+import "./chunk-OCSL7EV2.js";
+import "./chunk-Z7VIIFLZ.js";
 import {
   MatError,
   MatFormField,
@@ -19,8 +20,8 @@ import {
   MatPrefix,
   MatSuffix
 } from "./chunk-PMT2BK7I.js";
+import "./chunk-BK7I6WWO.js";
 import "./chunk-2KNZ6QPA.js";
-import "./chunk-Z7VIIFLZ.js";
 import "./chunk-B6UJ6P7P.js";
 import "./chunk-MJFZ6W4N.js";
 import {
@@ -32,8 +33,8 @@ import "./chunk-LC7A4V5C.js";
 import "./chunk-P4R36IZ4.js";
 import "./chunk-5D3WSOWF.js";
 import "./chunk-SMGPAF3V.js";
-import "./chunk-LBBSG2YE.js";
 import "./chunk-WSXI74FV.js";
+import "./chunk-LBBSG2YE.js";
 import "./chunk-NGNUV6BG.js";
 export {
   MAT_SELECT_CONFIG,

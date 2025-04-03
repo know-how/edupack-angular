@@ -1,32 +1,18 @@
-<mat-toolbar class="topbar">
+<mat-toolbar class="topbar" >
   <!-- Mobile Menu -->
-  <button mat-icon-button (click)="toggleMobileNav.emit()" *ngIf="!showToggle">
-      jkhjk
+  <button mat-icon-button (click)="toggleMobileNav.emit()" *ngIf="showToggle">
+    <mat-icon>
+      <i class="ti-menu"></i>
+    </mat-icon>
   </button>
   <!-- --------------------------------------------------------------- -->
 
-  <!-- --------------------------------------------------------------- -->
-  <!-- Notification Dropdown -->
-  <!-- --------------------------------------------------------------- -->
-
-  <button mat-icon-button aria-label="Notifications">
-      <img ngSrc="" alt="Logo">Logo
-  </button>
 
   <span class="flex-1-auto"></span>
 
   <!-- --------------------------------------------------------------- -->
   <!-- profile Dropdown -->
   <!-- --------------------------------------------------------------- -->
-  <a
-    mat-flat-button
-    color="primary"
-    href="https://adminmart.com/product/modernize-angular-admin-dashboard/"
-    target="_blank"
-    class="d-flex justify-content-center"
-  >
-    Download Free
-  </a>
   <button
     mat-icon-button
     [matMenuTriggerFor]="profilemenu"
@@ -57,13 +43,15 @@
     </button>
 
     <div class="p-x-12 m-t-12">
-      <a
-        [routerLink]="['/authentication/login']"
+      <button
+        (click)="logout()"
         mat-stroked-button
         color="primary"
         class="w-100"
-      >Logout</a
       >
+        <mat-icon><i class="ti-layout-sidebar-right"></i> </mat-icon>
+        Logout
+      </button>
     </div>
   </mat-menu>
 </mat-toolbar>

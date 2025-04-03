@@ -23,7 +23,7 @@ export class JobVacantService {
 
   createJobVacant(jobVacant:{}): Observable<JobVacantInterface | HttpErrorResponse> {
 
-    return this.http.post<JobVacantInterface>(`${environment.apiUrl}/v1/hr/create-job-vacant`, jobVacant)
+    return this.http.post<JobVacantInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-job-vacant`, jobVacant)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error creating job vacant', error);
@@ -33,7 +33,7 @@ export class JobVacantService {
   }
 
   loadAllJobVacancies(): Observable<JobVacantInterface[] | null> {
-    return this.http.get<JobVacantInterface[]>(`${environment.apiUrl}/v1/hr/all-job-vacancies`)
+    return this.http.get<JobVacantInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/all-job-vacancies`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error fetching all job vacancies', error);
@@ -41,13 +41,14 @@ export class JobVacantService {
           return of(null);
         }),
         tap((data) => {
+          console.log(data)
           this._jobVacancies.set(data);
         })
       );
   }
 
   deactivateJobVacant(id: number, status: boolean): Observable<JobVacantInterface | null> {
-    return this.http.get<JobVacantInterface>(`${environment.apiUrl}/v1/hr/activate-job-vacant/${id}/${status}`)
+    return this.http.get<JobVacantInterface>(`${environment.apiUrl}/v1/hr/recruitment/activate-job-vacant/${id}/${status}`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error deactivating job vacant with id', id, error);
@@ -63,7 +64,7 @@ export class JobVacantService {
   }
 
   deleteJobVacant(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/soft-delete-job-vacant/${id}`)
+    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/recruitment/soft-delete-job-vacant/${id}`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           return of(false);

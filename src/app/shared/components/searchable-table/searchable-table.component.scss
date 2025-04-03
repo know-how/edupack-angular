@@ -6,8 +6,72 @@
 .download-button {
   padding-left: 16px !important;
   padding-right: 16px !important;
+  //margin: 2px;
 }
 
 .createButton{
   margin: 2px;
+}
+
+.styled-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 16px;
+  font-size: 0.9em;
+  font-family: sans-serif;
+  min-width: 400px;
+  box-shadow: 0 0 20px rgba(0, 0, 0, 0.15);
+
+  th,
+  td {
+    padding: 12px 15px;
+  }
+
+  th {
+    background-color: rgba(68, 183, 247, 0.37);
+    color: #ffffff;
+    text-align: left;
+    font-weight: bold;
+  }
+
+  tr {
+    border-bottom: 1px solid #dddddd;
+
+    &:nth-of-type(even) {
+      background-color: #f3f3f3;
+    }
+
+    &:last-of-type {
+      border-bottom: 2px solid rgba(129, 0, 152, 0.8);
+    }
+  }
+
+  td {
+    max-width: 200px;
+    /* Set a maximum width for table cells */
+    white-space: nowrap;
+    /* Prevent text from wrapping */
+    overflow: hidden;
+    /* Hide any text that overflows */
+    text-overflow: ellipsis;
+    /* Add an ellipsis (...) to the end of the hidden text */
+  }
+
+  /* Style the Actions column */
+  .mat-column-actions {
+    width: 300px; /* Set a wider width for actions */
+  }
+}
+
+.button-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px; /* Add gaps between buttons */
+}
+
+.button-container2 {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px; /* Add gaps between buttons */
 }

@@ -1,6 +1,6 @@
 import {BaseInterface} from "../../../shared";
 import {SubDepartmentInterface} from "../../human-resource/hr/interfaces";
-import {StudyMode} from "../../Enums";
+import {StudyMode} from "../../../shared/enums/Enums";
 import {CurriculumOutcomeInterface} from "./curriculum-outcome-interface";
 
 export interface CurriculumProgramInterface extends BaseInterface{

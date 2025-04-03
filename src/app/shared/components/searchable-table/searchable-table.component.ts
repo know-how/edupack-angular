@@ -74,6 +74,7 @@ export class SearchableTableComponent  implements OnInit, OnChanges  {
       return Object.values(item).some(value => String(value).toLowerCase().includes(term))
     });
   }
+
   performAction(action: TableActionInterface, data: TableDataItemInterface) {
     action.function(data);
   }

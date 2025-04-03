@@ -6,7 +6,7 @@ import {BreadcrumbComponent} from "../../../core/layout/breadcrumb/breadcrumb.co
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
-import {NgForOf, NgIf} from "@angular/common";
+import {DatePipe, NgClass, NgForOf, NgIf} from "@angular/common";
 import {SearchableTableComponent} from "../../../shared/components/searchable-table/searchable-table.component";
 import {ReactiveFormsModule} from "@angular/forms";
 import {MatOption, MatSelect} from "@angular/material/select";
@@ -26,55 +26,74 @@ import {
   MatRow, MatRowDef,
   MatTable
 } from "@angular/material/table";
-import {MatButton} from "@angular/material/button";
+import {MatButton, MatIconButton} from "@angular/material/button";
 import {JobVacantComponent} from "./job-vacant/job-vacant.component";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerModule} from "@angular/material/datepicker";
 import {MatNativeDateModule} from "@angular/material/core";
+import {AllApplicantsComponent} from "./all-applicants/all-applicants.component";
+import {MatCheckbox} from "@angular/material/checkbox";
+import {MatIcon} from "@angular/material/icon";
+import {ApplicantDetailsComponent} from "./applicant-details/applicant-details.component";
+import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
+import {MatList, MatListItem, MatListItemLine} from "@angular/material/list";
 
 @NgModule({
   declarations: [
       ApprovalStageComponent,
       JobCategoryComponent,
       SelectSchemeComponent,
-      JobVacantComponent
+      JobVacantComponent,
+    AllApplicantsComponent,
+    ApplicantDetailsComponent
   ],
-  imports: [
-    RecruitmentRoutes,
-    BreadcrumbComponent,
-    MatCard,
-    MatCardContent,
-    MatCardFooter,
-    MatCardHeader,
-    MatCardTitle,
-    MatFormField,
-    MatInput,
-    MatLabel,
-    NgIf,
-    SearchableTableComponent,
-    ReactiveFormsModule,
-    MatSelect,
-    MatOption,
-    NgForOf,
-    FiltableSelectInputComponent,
-    RowReorderTableComponent,
-    MatTable,
-    MatHeaderCell,
-    MatHeaderRow,
-    MatColumnDef,
-    MatCell,
-    MatRow,
-    MatHeaderCellDef,
-    MatCellDef,
-    MatButton,
-    MatHeaderRowDef,
-    MatRowDef,
-    MatError,
-    MatDatepickerInput,
-    MatDatepicker,
-    MatDatepickerModule,
-    MatInputModule,
-    MatNativeDateModule,
-  ],
+    imports: [
+        RecruitmentRoutes,
+        BreadcrumbComponent,
+        MatCard,
+        MatCardContent,
+        MatCardFooter,
+        MatCardHeader,
+        MatCardTitle,
+        MatFormField,
+        MatInput,
+        MatLabel,
+        NgIf,
+        SearchableTableComponent,
+        ReactiveFormsModule,
+        MatSelect,
+        MatOption,
+        NgForOf,
+        FiltableSelectInputComponent,
+        RowReorderTableComponent,
+        MatTable,
+        MatHeaderCell,
+        MatHeaderRow,
+        MatColumnDef,
+        MatCell,
+        MatRow,
+        MatHeaderCellDef,
+        MatCellDef,
+        MatButton,
+        MatHeaderRowDef,
+        MatRowDef,
+        MatError,
+        MatDatepickerInput,
+        MatDatepicker,
+        MatDatepickerModule,
+        MatInputModule,
+        MatNativeDateModule,
+        MatCheckbox,
+        MatIcon,
+        MatIconButton,
+        MatTabGroup,
+        MatTab,
+        MatTabLabel,
+        MatList,
+        MatListItem,
+        NgClass,
+        DatePipe,
+        MatListItemLine,
+    ],
   providers: [
     { provide: NAV_ITEMS, useValue: recruitmentMenu }
   ]

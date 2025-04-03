@@ -87,10 +87,10 @@ import {
   ɵɵtemplateRefExtractor,
   ɵɵviewQuery
 } from "./chunk-SMGPAF3V.js";
+import "./chunk-WSXI74FV.js";
 import {
   merge
 } from "./chunk-LBBSG2YE.js";
-import "./chunk-WSXI74FV.js";
 import {
   Subject,
   Subscription,

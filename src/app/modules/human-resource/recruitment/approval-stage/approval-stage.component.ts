@@ -90,7 +90,7 @@ export class ApprovalStageComponent implements OnInit{
       }
     },
     {
-      label: "Add Job Category",
+      label: "Add Approval Stage",
       icon: "ti-plus",
       modalId: "CREATEAPPROVALSTAGE",
       function: () => {
@@ -115,6 +115,7 @@ export class ApprovalStageComponent implements OnInit{
   }
 
   ngOnInit(): void {
+    console.log("hhjkhkjh")
     this.loadData();
     this.loadEmployeeData();
   }
@@ -169,7 +170,7 @@ export class ApprovalStageComponent implements OnInit{
       .subscribe({
         next: (jobCategory) => {
           if(jobCategory) {
-            this.toastr.success(this.translateService.instant("Recruitment approval stage successfully created"), undefined,{
+            this.toastr.success(this.translateService.instant(`Recruitment approval stage successfully created `), undefined,{
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -375,7 +376,7 @@ export class ApprovalStageComponent implements OnInit{
 
   openPriorityModal(data?: TableDataItemInterface) {
     this.priorityModal = true;
-    console.log(data)
+    console.log("data")
     // this.approvalForm.reset();
     //
     // if(data) {

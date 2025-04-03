@@ -1,37 +1,8 @@
 import {BaseInterface} from "../../../../shared";
-import {GenderEnum} from "../../../../shared/interfaces/GenderEnum";
 import {SectionInterface} from "./section.interface";
 import {DesignationInterface} from "./designation.interface";
 import {SubDepartmentInterface} from "./sub-department.interface";
-
-export enum Title {
-  MR = "MR",
-  MRS = "MRS",
-  MS = "MS",
-  DR = "DR",
-  PROF = "PROF"
-}
-
-export enum MaritalStatus {
-  SINGLE = "SINGLE",
-  MARRIED = "MARRIED",
-  DIVORCED = "DIVORCED",
-  SEPARATED = "SEPARATED",
-  WIDOWED = "WIDOWED"
-}
-
-export enum Status {
-  ACTIVE = "ACTIVE",
-  INACTIVE = "INACTIVE",
-  TERMINATED = "TERMINATED"
-}
-
-export enum EmploymentType {
-  PERMANENT = "PERMANENT",
-  CONTRACT = "CONTRACT",
-  TEMPORARY = "TEMPORARY",
-  INTERN = "INTERN"
-}
+import {EmploymentType, Gender, MaritalStatus, Status, Title} from "../../../../shared/enums/Enums";
 
 export interface EmployeeInterface extends BaseInterface {
   firstname: string;
@@ -43,7 +14,7 @@ export interface EmployeeInterface extends BaseInterface {
   nationalId: string;
   ecnumber: string;
   dateOfBirth?: Date;
-  gender?: GenderEnum;
+  gender?: Gender;
   address?: string;
   joiningDate?: Date;
   nationality?: string;

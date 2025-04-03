@@ -62,11 +62,11 @@ import {
   ɵɵdirectiveInject,
   ɵɵinject
 } from "./chunk-SMGPAF3V.js";
+import "./chunk-WSXI74FV.js";
 import {
   animationFrameScheduler,
   merge
 } from "./chunk-LBBSG2YE.js";
-import "./chunk-WSXI74FV.js";
 import {
   BehaviorSubject,
   Observable,

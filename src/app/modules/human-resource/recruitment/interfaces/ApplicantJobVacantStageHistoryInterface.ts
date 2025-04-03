@@ -1,0 +1,7 @@
+import {RecruitmentApplicantApprovalStageHistoryInterface} from "./RecruitmentApplicantApprovalStageHistoryInterface";
+import {RecruitmentApplicantJobVacantStageInterface} from "./RecruitmentApplicantJobVacantStageInterface";
+
+export interface ApplicantJobVacantStageHistoryInterface{
+  recruitmentApplicantJobVacantStage: RecruitmentApplicantJobVacantStageInterface,
+  recruitmentApprovalStageHistoryList: RecruitmentApplicantApprovalStageHistoryInterface[]
+}

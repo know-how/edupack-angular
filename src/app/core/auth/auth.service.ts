@@ -32,7 +32,7 @@ export class AuthService {
 
   get user(): WritableSignal<User | null> {
     const token = localStorage.getItem('token');
-    return signal(token ? this.jwtHelper.decodeToken(token) : null);
+    return signal(token ? this.getDecodedToken(token) : null);
   }
 
   isAuthenticated(): boolean {
@@ -48,13 +48,12 @@ export class AuthService {
       .pipe(
         catchError((error: HttpErrorResponse) => {
           return throwError(() => error);
-          // return of();
         }),
         tap(data => {
-          console.log(data)
           const loginSuccessData = data as LoginSuccess;
           this.storeTokens(loginSuccessData);
           this.scheduleTokenRefresh(loginSuccessData.jwtToken);
+          this.saveDecodedTokenToLocalStorage(loginSuccessData.jwtToken); // Save decoded token
           this.router.navigate(['/home']);
         })
       );
@@ -78,6 +77,7 @@ export class AuthService {
             const loginSuccessData = data as LoginSuccess;
             this.storeTokens(loginSuccessData);
             this.scheduleTokenRefresh(loginSuccessData.jwtToken);
+            this.saveDecodedTokenToLocalStorage(loginSuccessData.jwtToken); // Save decoded token
           }
         })
       );
@@ -106,7 +106,7 @@ export class AuthService {
     const refresh_token = localStorage.getItem('refresh_token');
     const translatesvc = this.injector.get(TranslateService);
     if (refresh_token){
-      this.http.post<LoginResponse>(`${environment.apiUrl}/token/invalidate`, {refresh_token}, this.CONTEXT)
+      this.http.post<LoginResponse>(`${environment.apiUrl}/auth/token/invalidate`, {refresh_token}, this.CONTEXT)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
           this.clearTokensAndRedirect(translatesvc, notify);
@@ -121,6 +121,7 @@ export class AuthService {
   private clearTokensAndRedirect(translatesvc: TranslateService, notify: boolean) {
     localStorage.removeItem('token');
     localStorage.removeItem('refresh_token');
+    localStorage.removeItem('decoded_token'); // Remove decoded token
     this.router.navigate(['/login']);
     if(notify) {
       this.toastrSvc.success(translatesvc.instant('auth.logoutSuccessMessage'), undefined, {
@@ -129,5 +130,24 @@ export class AuthService {
       });
     }
     this.logoutSubject.next();
+  }
+
+  private saveDecodedTokenToLocalStorage(token: string): void {
+    try {
+      const decodedToken = this.jwtHelper.decodeToken(token);
+      localStorage.setItem('decoded_token', JSON.stringify(decodedToken));
+    } catch (error) {
+      console.error('Error decoding and saving token:', error);
+    }
+  }
+
+  private getDecodedToken(token: string): User | null {
+    try {
+      const decodedTokenString = localStorage.getItem('decoded_token');
+      return decodedTokenString ? JSON.parse(decodedTokenString) : null;
+    } catch (error) {
+      console.error('Error retrieving and parsing decoded token:', error);
+      return null;
+    }
   }
 }

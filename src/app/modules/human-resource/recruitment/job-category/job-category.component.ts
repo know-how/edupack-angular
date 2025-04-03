@@ -119,6 +119,7 @@ export class JobCategoryComponent  implements OnInit{
             });
           }
           this.loadData();
+          this.closeModal()
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);

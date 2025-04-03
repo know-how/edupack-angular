@@ -9,6 +9,7 @@ import {RouterLink} from "@angular/router";
 import {MatMenu, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
 import {MatBadge} from "@angular/material/badge";
 import {NgIf, NgOptimizedImage} from "@angular/common";
+import {AuthService} from "../../auth/auth.service";
 // import {TablerIconComponent} from "angular-tabler-icons";
 
 @Component({
@@ -35,6 +36,7 @@ import {NgIf, NgOptimizedImage} from "@angular/common";
   encapsulation: ViewEncapsulation.None,
 })
 export class NavbarComponent {
+  private readonly authSvc = inject(AuthService);
   @Input() showToggle = true;
   @Input() toggleChecked = false;
   @Output() toggleMobileNav = new EventEmitter<void>();
@@ -42,5 +44,10 @@ export class NavbarComponent {
   @Output() toggleCollapsed = new EventEmitter<void>();
 
   showFiller = false;
-  constructor(public dialog: MatDialog) {}
+  constructor(public dialog: MatDialog) {
+  }
+
+  logout(){
+    this.authSvc.logout();
+  }
 }

@@ -1,0 +1,85 @@
+<main class="pageWrapper">
+  <app-breadcrumb [name]="'Job Vacant Applicants Management'"></app-breadcrumb>
+
+  <div class="row">
+    <div class="col-md-4">
+      <mat-card class="applicant-biography">
+        <mat-card-header>
+          <mat-card-title>
+            Vacant Details
+            <span class="badge success-badge"  >
+              Accepted
+            </span>
+
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="applicant-image-container">
+            <div class="image-wrapper">
+              <mat-icon class="default-icon">person</mat-icon>
+            </div>
+          </div>
+
+          <div class="applicant-info">
+            <mat-card class="info-card">
+              <mat-card-content>
+                <p><mat-icon>person</mat-icon><strong>Designation:</strong> {{ vacantData?.designation?.title}}</p>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="info-card">
+              <mat-card-content>
+                <p><mat-icon>email</mat-icon><strong>Grade:</strong> {{ vacantData?.designation?.grade?.grade }}</p>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="info-card">
+              <mat-card-content>
+                <p><mat-icon>phone</mat-icon><strong>Category:</strong> {{ vacantData?.category?.category }}</p>
+              </mat-card-content>
+            </mat-card>
+            <mat-card class="info-card">
+              <mat-card-content>
+                <p><mat-icon>home</mat-icon><strong>Description:</strong> {{ vacantData?.description }}</p>
+              </mat-card-content>
+            </mat-card>
+            <mat-card class="info-card">
+              <mat-card-content>
+                <div matListItemLine>
+                  <mat-icon>calendar</mat-icon>
+                  {{vacantData?.closingDate}}
+                  <p><strong>Opening Date:</strong> {{ vacantData?.openingDate | date: 'MMMM dd, yyyy' }}</p>
+                  -
+<!--                  <p><strong>Closing Date:</strong> {{ vacantData?.closingDate | date: 'MMMM dd, yyyy' }}</p>-->
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Add other applicant details here -->
+          </div>
+
+<!--          <div class="applicant-ratings">-->
+<!--            <h4>Overall Ratings</h4>-->
+<!--            <mat-list>-->
+<!--              <mat-list-item><strong>Interview:</strong>-->
+<!--                <mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star_half</mat-icon><mat-icon class="gold-star">star_border</mat-icon></mat-list-item>-->
+<!--              <mat-list-item><strong>Appearance:</strong> <mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon></mat-list-item>-->
+<!--              <mat-list-item><strong>Behavior:</strong> <mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star_border</mat-icon><mat-icon class="gold-star">star_border</mat-icon></mat-list-item>-->
+<!--              &lt;!&ndash; Add other ratings here &ndash;&gt;-->
+<!--            </mat-list>-->
+<!--          </div>-->
+        </mat-card-content>
+      </mat-card>
+    </div>
+    <div class="col-md-8">
+      <app-searchable-table
+        [columnHeaders]="tableColumnHeaders"
+        [data]="tableData"
+        [actions]="tableActions"
+        [createButton]="createButton"
+        (openCreateModal)="openModal()"
+      >
+      </app-searchable-table>
+    </div>
+  </div>
+</main>

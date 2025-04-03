@@ -17,10 +17,10 @@ import {
   ɵɵdefineNgModule,
   ɵɵinject
 } from "./chunk-SMGPAF3V.js";
+import "./chunk-WSXI74FV.js";
 import {
   defer
 } from "./chunk-LBBSG2YE.js";
-import "./chunk-WSXI74FV.js";
 import {
   map,
   mergeMap,

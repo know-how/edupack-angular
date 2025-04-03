@@ -23,7 +23,7 @@ export class JobCategoryService {
 
   createJobCategory(jobCategory:{}): Observable<JobCategoryInterface | HttpErrorResponse> {
 
-    return this.http.post<JobCategoryInterface>(`${environment.apiUrl}/v1/hr/create-job-category`, jobCategory)
+    return this.http.post<JobCategoryInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-job-category`, jobCategory)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error creating job category', error);
@@ -33,7 +33,7 @@ export class JobCategoryService {
   }
 
   loadAllJobCategories(): Observable<JobCategoryInterface[] | null> {
-    return this.http.get<JobCategoryInterface[]>(`${environment.apiUrl}/v1/hr/all-job-categories`)
+    return this.http.get<JobCategoryInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/all-job-categories`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error fetching all job categories', error);
@@ -47,7 +47,7 @@ export class JobCategoryService {
   }
 
   deactivateJobCategory(id: number, status: boolean): Observable<JobCategoryInterface | null> {
-    return this.http.get<JobCategoryInterface>(`${environment.apiUrl}/v1/hr/activate-job-category/${id}/${status}`)
+    return this.http.get<JobCategoryInterface>(`${environment.apiUrl}/v1/hr/recruitment/activate-job-category/${id}/${status}`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error deactivating job category with id', id, error);
@@ -63,7 +63,7 @@ export class JobCategoryService {
   }
 
   deleteJobCategory(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/soft-delete-job-category/${id}`)
+    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/recruitment/recruitment/soft-delete-job-category/${id}`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           return of(false);

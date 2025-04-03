@@ -1,6 +1,7 @@
 import {BaseInterface} from "../../../../shared";
 import {DesignationInterface, SubDepartmentInterface} from "../../hr/interfaces";
 import {JobCategoryInterface} from "../JobCategoryInterface";
+import {ApplicantDetailsInterface} from "./applicant-details-interface";
 
 export interface JobVacantInterface extends BaseInterface{
   designation:DesignationInterface,
@@ -8,5 +9,6 @@ export interface JobVacantInterface extends BaseInterface{
   category:JobCategoryInterface,
   description:string,
   openingDate:Date,
-  closedDate:Date,
+  closingDate:Date,
+  applicants?: ApplicantDetailsInterface[]
 }

@@ -16,7 +16,7 @@ import {CurriculumOutcomeInterface} from "../interfaces";
 import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
 import {SubDepartmentService} from "../../human-resource/services/sub-department/sub-department.service";
 import {SubDepartmentInterface} from "../../human-resource/hr/interfaces";
-import {StudyMode} from "../../Enums";
+import {StudyMode} from "../../../shared/enums/Enums";
 
 @Component({
   selector: 'app-curriculum-program',
