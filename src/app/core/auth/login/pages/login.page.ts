@@ -56,6 +56,7 @@ export class LoginPage implements OnInit {
       takeUntilDestroyed(this.destroyRef)
     ).subscribe({
       error: (error) => {
+        console.log(error)
         // check if error has message property
         if (error.error && error.error.message) {
           this.errorMessage = error.error.message;

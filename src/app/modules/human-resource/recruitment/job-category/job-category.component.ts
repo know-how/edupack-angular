@@ -181,7 +181,6 @@ export class JobCategoryComponent  implements OnInit{
     })
   }
 
-
   deleteJobCategory(id: number) {
     this.jobCategoryService.deleteJobCategory(id)
       .subscribe((value) => {

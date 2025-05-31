@@ -2,7 +2,13 @@ import {ModuleList} from "../home/card-list/ModuleList";
 
 export const hrModuleList: ModuleList[] = [
     {
-      displayName: 'HR',
+      displayName: 'Info Systems',
+      iconName: 'sliders', // Example icon
+      category: 'SystemSettings',
+      route: '/human-resource/hr',
+    },
+    {
+      displayName: 'Asset Management',
       iconName: 'sliders', // Example icon
       category: 'SystemSettings',
       route: '/human-resource/hr',
@@ -23,7 +29,7 @@ export const hrModuleList: ModuleList[] = [
       displayName: 'Leave',
       iconName: 'sliders', // Example icon
       category: 'SystemSettings',
-      route: '/hr',
+      route: '/human-resource/leave',
     },
     {
       displayName: 'Time attendance',
@@ -33,6 +39,24 @@ export const hrModuleList: ModuleList[] = [
     },
     {
       displayName: 'Employee Engagement',
+      iconName: 'sliders', // Example icon
+      category: 'SystemSettings',
+      route: '/hr',
+    },
+    {
+      displayName: 'Healthy And Safety',
+      iconName: 'sliders', // Example icon
+      category: 'SystemSettings',
+      route: '/hr',
+    },
+    {
+      displayName: 'Training And Development',
+      iconName: 'sliders', // Example icon
+      category: 'SystemSettings',
+      route: '/hr',
+    },
+    {
+      displayName: 'Performance Management',
       iconName: 'sliders', // Example icon
       category: 'SystemSettings',
       route: '/hr',

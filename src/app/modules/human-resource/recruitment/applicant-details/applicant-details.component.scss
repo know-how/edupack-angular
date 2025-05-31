@@ -93,19 +93,40 @@ mat-card {
   }
 
   .applicant-ratings {
-    h4 {
-      font-size: 16px;
-      margin-bottom: 10px;
-      font-weight: 500;
+    margin-top: 20px;
+
+    .review-count-badge {
+      font-size: 0.8em;
+      color: #666;
+      margin-left: 8px;
+      font-weight: normal;
     }
 
-    mat-list {
-      padding: 0;
+    mat-list-item {
+      // Adjust layout if needed
+      display: flex;
+      align-items: center;
+      min-height: 36px; // Reduce default height a bit
 
-      mat-list-item {
-        height: auto;
-        padding: 8px 0;
-        font-size: 14px;
+      .rating-label {
+        min-width: 100px; // Ensure labels align somewhat
+        margin-right: 10px;
+      }
+
+      .star-rating {
+        display: inline-flex; // Keep stars together
+        vertical-align: middle; // Align stars vertically
+        margin-right: 5px; // Space before number
+
+        mat-icon.gold-star {
+          color: #ffc107; // Gold color for stars
+          font-size: 20px; // Adjust star size
+        }
+      }
+      .rating-number {
+        font-size: 0.9em;
+        color: #555;
+        vertical-align: middle;
       }
     }
   }
@@ -335,4 +356,45 @@ mat-card {
   font-style: italic;
   color: #888;
   padding: 15px;
+}
+
+.card-title-container {
+  display: flex;
+  align-items: center; // Vertically align title and badge
+  flex-wrap: wrap; // Allow wrapping on small screens
+  gap: 8px; // Space between title and badge
+}
+
+/* Base styles for the status badge */
+.status-badge {
+  display: inline-block; // Allows padding and margin
+  padding: 3px 10px;     // Adjust padding as needed
+  border-radius: 12px;  // Rounded corners
+  font-size: 0.8em;     // Smaller font size than title
+  font-weight: 500;
+  color: white;         // Default text color (assuming colored backgrounds)
+  line-height: 1.2;     // Adjust line height
+  vertical-align: middle; // Align with text if not using flex container
+  // margin-left: 10px; // Add space if not using flex container with gap
+}
+
+/* Specific status colors */
+.status-new {
+  background-color: #007bff; // Blue
+  /* Or use theme colors: background-color: mat.get-theme-color($theme, primary); */
+}
+
+.status-interview {
+  background-color: #fd7e14; // Orange
+  /* Or use theme colors: background-color: mat.get-theme-color($theme, accent); */
+}
+
+.status-accepted {
+  background-color: #28a745; // Green
+  /* Or use theme colors: background-color: mat.get-theme-color($theme, success); // if defined */
+}
+
+.status-declined {
+  background-color: #dc3545; // Red
+  /* Or use theme colors: background-color: mat.get-theme-color($theme, warn); */
 }

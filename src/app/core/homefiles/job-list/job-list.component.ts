@@ -82,6 +82,7 @@ export class JobListComponent implements OnInit {
       vacant: ['', Validators.required],
       title: ['', Validators.required],
       gender: ['', Validators.required],
+      jobType: ['', Validators.required],
       maritalStatus: ['', Validators.required],
       firstname: ['', Validators.required],
       middlename: [''],
@@ -136,6 +137,7 @@ export class JobListComponent implements OnInit {
               closingDate: jobVacant.closingDate,
               description: jobVacant.description,
               active: jobVacant.active,
+              jobType: jobVacant.jobType
             }));
           } else {
             return [];

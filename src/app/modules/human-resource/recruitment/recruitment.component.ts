@@ -4,8 +4,6 @@ import {NavigationEnd, Router} from "@angular/router";
 
 @Component({
   selector: 'app-recruitment',
-  standalone: true,
-  imports: [],
   templateUrl: './recruitment.component.html',
   styleUrl: './recruitment.component.scss'
 })

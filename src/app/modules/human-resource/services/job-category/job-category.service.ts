@@ -26,7 +26,7 @@ export class JobCategoryService {
     return this.http.post<JobCategoryInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-job-category`, jobCategory)
       .pipe(
         catchError((error: HttpErrorResponse) => {
-          console.error('Error creating job category', error);
+          console.error('Error creating leave category', error);
           return throwError(()=>error)
         })
       );
@@ -63,7 +63,7 @@ export class JobCategoryService {
   }
 
   deleteJobCategory(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/recruitment/recruitment/soft-delete-job-category/${id}`)
+    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/recruitment/soft-delete-job-category/${id}`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           return of(false);

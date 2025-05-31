@@ -24,11 +24,17 @@ export class EmployeeDatabaseComponent {
   employeeForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
-    { header: 'Status', value: 'active' },];
+    { header: 'Employee Number', value: 'ecnumber'},
+    { header: 'Firstname', value: 'firstname' },
+    { header: 'Lastname', value: 'lastname' },
+    { header: 'Gender', value: 'gender' },
+    { header: 'Employee Status', value: 'employmentStatus' },
+    { header: 'Status', value: 'active' },
+  ];
   tableActions: TableActionInterface[] = [
     {
-      label: "Edit",
-      icon: "ti-pencil-alt",
+      label: "Details",
+      icon: "ti-id-badge",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         console.log("edit", data);
@@ -73,7 +79,6 @@ export class EmployeeDatabaseComponent {
 
   ngOnInit(): void {
     this.loadData();
-
   }
 
   loadData() {
@@ -83,8 +88,11 @@ export class EmployeeDatabaseComponent {
           if(employees) {
             return employees.map((employee) => ({
               id: employee.id,
-              name: employee.firstname,
-              description: employee.lastname,
+              firstname: employee.firstname,
+              lastname: employee.lastname,
+              gender: employee.gender,
+              ecnumber: employee.ecnumber,
+              employmentStatus: employee.employmentStatus,
               active: employee.active,
             }));
           } else {

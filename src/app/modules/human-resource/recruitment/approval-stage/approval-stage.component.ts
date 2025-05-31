@@ -13,7 +13,7 @@ import {
 } from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
 import {RecruitmentApprovalStageService} from "../../services/recruitment-approval/recruitment-approval-stage.service";
 import {EmployeeService} from "../../services/employee/employee.service";
-import {RecruitmentApplicantApprover} from "../interfaces/recruitment-applicant-approver";
+import {RecruitmentApplicantApproverInterface} from "../interfaces/RecruitmentApplicantApproverInterface";
 
 @Component({
   selector: 'app-approval-stage',
@@ -27,7 +27,7 @@ export class ApprovalStageComponent implements OnInit{
   private readonly formBuilder = inject(FormBuilder);
   tableData: TableDataItemInterface[] = [];
   employeeList: TableDataItemInterface[] = [];
-  selecteApprovers: RecruitmentApplicantApprover[] =[];
+  selecteApprovers: RecruitmentApplicantApproverInterface[] =[];
   stageApprovers: TableDataItemInterface[] =[];
   modalMode: 'create' | 'edit' = 'create';
   modalOpen: boolean = false;
@@ -115,7 +115,6 @@ export class ApprovalStageComponent implements OnInit{
   }
 
   ngOnInit(): void {
-    console.log("hhjkhkjh")
     this.loadData();
     this.loadEmployeeData();
   }
@@ -168,8 +167,8 @@ export class ApprovalStageComponent implements OnInit{
     }
     this.recruitmentApprovalStageService.createRecruitmentApprovalStage(this.approvalForm.value)
       .subscribe({
-        next: (jobCategory) => {
-          if(jobCategory) {
+        next: (recruitmentApprovalStage) => {
+          if(recruitmentApprovalStage) {
             this.toastr.success(this.translateService.instant(`Recruitment approval stage successfully created `), undefined,{
               progressBar: true,
               positionClass: 'toast-top-right',

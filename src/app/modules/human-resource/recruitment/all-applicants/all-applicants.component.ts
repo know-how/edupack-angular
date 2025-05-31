@@ -93,6 +93,7 @@ export class AllApplicantsComponent implements OnInit {
               educations: applicant.educations,
               skills: applicant.skills,
               experiences: applicant.experiences,
+              employmentStatus: applicant.employmentStatus
             }));
           } else {
             return [];

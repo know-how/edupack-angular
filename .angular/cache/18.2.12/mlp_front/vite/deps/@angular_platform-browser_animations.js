@@ -11,8 +11,8 @@ import {
   BrowserModule,
   DomRendererFactory2
 } from "./chunk-N4AAZ3KL.js";
-import "./chunk-2KNZ6QPA.js";
 import "./chunk-6GVHXLXB.js";
+import "./chunk-2KNZ6QPA.js";
 import {
   DOCUMENT
 } from "./chunk-5D3WSOWF.js";
@@ -30,8 +30,8 @@ import {
   ɵɵdefineNgModule,
   ɵɵinject
 } from "./chunk-SMGPAF3V.js";
-import "./chunk-WSXI74FV.js";
 import "./chunk-LBBSG2YE.js";
+import "./chunk-WSXI74FV.js";
 import "./chunk-NGNUV6BG.js";
 
 // node_modules/@angular/platform-browser/fesm2022/animations.mjs

@@ -29,10 +29,11 @@ export enum EducationLevel{
 }
 
 export enum EmploymentType {
-  PERMANENT,
+  PERMENANT,
   CONTRACT,
   TEMPORARY,
-  INTERN
+  INTERN,
+  GRADUATE_TRAINEE,
 }
 
 export enum MaritalStatus {
@@ -60,4 +61,18 @@ export enum Priority {
   HIGHEST,
   INTERMEDIATE,
   LOWEST,
+}
+
+export enum RoomCondition {
+  CLEAN,
+  DIRTY,
+  UNDER_MANTAINANCE
+}
+
+export enum EmploymentStatus {
+  NEW_APPLICANT,
+  PROCESSED_TO_INTERVIEW,
+  ACCEPTED,
+  DECLINED,
+  ONLEAVE,
 }

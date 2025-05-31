@@ -6,10 +6,15 @@
         <mat-card-header>
           <mat-card-title>
             Applicant Biography
-            <span class="badge success-badge" *ngIf="applicantData?.status === 'NEW_APPLICANT'" >
-              Accepted
+            <span class="status-badge status-new" *ngIf="String(applicantData?.employmentStatus) === 'PROCESSED_TO_INTERVIEW'">
+              NEW APPLICANT
             </span>
-
+            <span class="status-badge status-interview" *ngIf="String(applicantData?.employmentStatus) === 'PROCESSED_TO_INTERVIEW'">
+              PROCESSED TO INTERVIEW
+            </span>
+            <span class="status-badge status-accepted" *ngIf="String(applicantData?.employmentStatus) === 'ACCEPTED'">
+              ACCEPTED
+            </span>
           </mat-card-title>
         </mat-card-header>
         <mat-card-content>
@@ -24,280 +29,527 @@
             </div>
           </div>
 
+          <!-- Using mat-list for better structure -->
           <div class="applicant-info">
-            <mat-card class="info-card">
-              <mat-card-content>
-                <p><mat-icon>person</mat-icon><strong>Name:</strong> {{ applicantData?.firstname }} {{ applicantData?.lastname }}</p>
-              </mat-card-content>
-            </mat-card>
-
-            <mat-card class="info-card">
-              <mat-card-content>
-                <p><mat-icon>email</mat-icon><strong>Email:</strong> {{ applicantData?.email }}</p>
-              </mat-card-content>
-            </mat-card>
-
-            <mat-card class="info-card">
-              <mat-card-content>
-                <p><mat-icon>phone</mat-icon><strong>Phone:</strong> {{ applicantData?.phoneNumber }}</p>
-              </mat-card-content>
-            </mat-card>
-            <mat-card class="info-card">
-              <mat-card-content>
-                <p><mat-icon>home</mat-icon><strong>Address:</strong> {{ applicantData?.address }}</p>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- Add other applicant details here -->
+            <mat-list dense>
+              <mat-list-item>
+                <mat-icon matListItemIcon>person_outline</mat-icon>
+                <div matListItemTitle>Name</div>
+                <div matListItemLine>{{ applicantData?.firstname }} {{ applicantData?.lastname }}</div>
+              </mat-list-item>
+              <mat-list-item>
+                <mat-icon matListItemIcon>email</mat-icon>
+                <div matListItemTitle>Email</div>
+                <div matListItemLine>{{ applicantData?.email }}</div>
+              </mat-list-item>
+              <mat-list-item>
+                <mat-icon matListItemIcon>phone</mat-icon>
+                <div matListItemTitle>Phone</div>
+                <div matListItemLine>{{ applicantData?.phoneNumber }}</div>
+              </mat-list-item>
+              <mat-list-item>
+                <mat-icon matListItemIcon>home</mat-icon>
+                <div matListItemTitle>Address</div>
+                <div matListItemLine>{{ applicantData?.address }}</div>
+              </mat-list-item>
+            </mat-list>
           </div>
 
+          <!-- Overall Ratings Section -->
           <div class="applicant-ratings">
-            <h4>Overall Ratings</h4>
-            <mat-list>
-              <mat-list-item><strong>Interview:</strong>
-                <mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star_half</mat-icon><mat-icon class="gold-star">star_border</mat-icon></mat-list-item>
-              <mat-list-item><strong>Appearance:</strong> <mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon></mat-list-item>
-              <mat-list-item><strong>Behavior:</strong> <mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star</mat-icon><mat-icon class="gold-star">star_border</mat-icon><mat-icon class="gold-star">star_border</mat-icon></mat-list-item>
-              <!-- Add other ratings here -->
+            <h4>
+              Overall Ratings
+              <span *ngIf="overallRatings.count > 0" class="review-count-badge">
+                (Based on {{ overallRatings.count }} review<span *ngIf="overallRatings.count !== 1">s</span> for selected vacancy)
+              </span>
+              <!-- Added condition to only show 'no reviews' if a vacancy IS selected -->
+              <span *ngIf="overallRatings.count === 0 && interviewForm.get('selectedVacancyId')?.value" class="review-count-badge">
+                (No reviews yet for selected vacancy)
+              </span>
+              <!-- Hint to select vacancy if none is chosen -->
+              <span *ngIf="!interviewForm.get('selectedVacancyId')?.value" class="review-count-badge">
+                (Select vacancy in Interviews tab)
+              </span>
+            </h4>
+            <mat-list dense>
+              <mat-list-item>
+                <strong class="rating-label">Personality:</strong>
+                <span class="star-rating">
+                  <mat-icon *ngFor="let starType of getStarsArray(overallRatings.personality)" class="gold-star">{{ starType }}</mat-icon>
+                </span>
+                <!-- Ensure CommonModule is imported for this pipe -->
+                <span class="rating-number">({{ overallRatings.personality !== null ? (overallRatings.personality | number:'1.1-1') : 'N/A' }})</span>
+              </mat-list-item>
+              <mat-list-item>
+                <strong class="rating-label">Appearance:</strong>
+                <span class="star-rating">
+                  <mat-icon *ngFor="let starType of getStarsArray(overallRatings.appearance)" class="gold-star">{{ starType }}</mat-icon>
+                </span>
+                <span class="rating-number">({{ overallRatings.appearance !== null ? (overallRatings.appearance | number:'1.1-1') : 'N/A' }})</span>
+              </mat-list-item>
+              <mat-list-item>
+                <strong class="rating-label">Confidence:</strong>
+                <span class="star-rating">
+                  <mat-icon *ngFor="let starType of getStarsArray(overallRatings.confidence)" class="gold-star">{{ starType }}</mat-icon>
+                </span>
+                <span class="rating-number">({{ overallRatings.confidence !== null ? (overallRatings.confidence | number:'1.1-1') : 'N/A' }})</span>
+              </mat-list-item>
+              <mat-list-item>
+                <strong class="rating-label">Knowledge:</strong>
+                <span class="star-rating">
+                  <mat-icon *ngFor="let starType of getStarsArray(overallRatings.knowledge)" class="gold-star">{{ starType }}</mat-icon>
+                </span>
+                <span class="rating-number">({{ overallRatings.knowledge !== null ? (overallRatings.knowledge | number:'1.1-1') : 'N/A' }})</span>
+              </mat-list-item>
             </mat-list>
           </div>
         </mat-card-content>
+        <mat-card-footer>
+          <button
+            *ngIf="String(applicantData?.employmentStatus) !== 'ACCEPTED' && String(applicantData?.employmentStatus) !== 'ONLEAVE'"
+            style="width: -webkit-fill-available;" (click)="recruitApplicant()" mat-flat-button color="primary" type="submit" [disabled]="selectedVacantForAction == 0">
+            <mat-icon>save</mat-icon> Recruite Applicant
+          </button>
+        </mat-card-footer>
       </mat-card>
     </div>
+
     <div class="col-md-8">
-      <mat-card style="height: calc(100vh - 100px);">
+      <mat-card style="height: calc(100vh - 100px);"> <!-- Adjust height as needed -->
         <mat-card-header>
-          <mat-card-title>Applicant Details</mat-card-title>
+          <div class="card-title-container">
+            <mat-card-title>Applicant Details</mat-card-title>
+            <span class="status-badge status-new" *ngIf="String(applicantData?.employmentStatus) === 'PROCESSED_TO_INTERVIEW'">
+              NEW APPLICANT
+            </span>
+            <span class="status-badge status-interview" *ngIf="String(applicantData?.employmentStatus) === 'PROCESSED_TO_INTERVIEW'">
+              PROCESSED TO INTERVIEW
+            </span>
+            <span class="status-badge status-accepted" *ngIf="String(applicantData?.employmentStatus) === 'ACCEPTED'">
+              ACCEPTED
+            </span>
+          </div>
         </mat-card-header>
         <hr>
-        <mat-card-content>
-          <mat-tab-group>  <!-- Adjusted height here -->
+        <mat-card-content class="tab-content-container">
+          <mat-tab-group animationDuration="0ms"> <!-- Disable animation for faster tab switching -->
+            <!-- Jobs Applied Tab -->
             <mat-tab label="JobsApplied">
               <ng-template mat-tab-label>
-                <mat-icon>work</mat-icon>
+                <mat-icon class="tab-icon">work_outline</mat-icon>
                 Jobs Applied
               </ng-template>
-              <div class="col-md-12" *ngFor="let vacant of vacantTableData" style="margin-top: 50px">
-                <mat-card style="padding: 20px">
-                  <mat-card-header>
-                    <mat-card-title>{{ vacant?.['designation']?.title }}</mat-card-title> <!-- Assuming designation was fixed before or also needs brackets -->
-                    <!-- Corrected Access -->
-                    <span class="float-right" style="margin-left: 50%;">{{ vacant?.['stageAndHistories']?.recruitmentApplicantJobVacantStage?.stage?.name }}</span>
-                  </mat-card-header>
-                  <mat-card-content>
-                    <p><mat-icon>home</mat-icon><strong>Grade:</strong> {{ vacant?.['designation']?.grade?.grade }}</p> <!-- Assuming designation was fixed before or also needs brackets -->
-                    <!-- Corrected Access -->
-                    <p><mat-icon>home</mat-icon><strong>Sub Department:</strong> {{ vacant?.['subDepartment']?.name }}</p>
-                    <div matListItemLine>
-                      <mat-icon>calendar</mat-icon>
-                      <!-- Corrected Access -->
-                      <strong>Opening Date:</strong> {{ vacant?.['openingDate'] | date: 'MMMM dd, yyyy' }}
-                      -
-                      <!-- Corrected Access -->
-                      <strong>Closing Date:</strong> {{ vacant?.['closingDate'] | date: 'MMMM dd, yyyy' }}
-                    </div>
-                  </mat-card-content>
-                  <mat-card-footer>
-                    <div class="row">
-                      <!-- Corrected Access -->
-                      <button mat-stroked-button *ngIf="!isFinalStage(vacant)" (click)="approveApplicantModal(vacant?.['id'])" class="col-sm-4 bg-success"><mat-icon>assignment_turned_in</mat-icon> Approve</button>
-                      <!-- Corrected Access -->
-                      <button mat-stroked-button (click)="approvalHistoryModal(vacant?.['id'])" class="col-sm-4 bg-warning"><mat-icon>history</mat-icon> History</button>
-
-<!--                      <ng-container *ngIf="isFinalStage(vacant)">-->
-<!--                        &lt;!&ndash; Added buttons within the container &ndash;&gt;-->
-<!--                        <button mat-stroked-button (click)="scheduleInterview(vacant?.['id'])" class="col-sm-3 bg-info"><mat-icon>mic</mat-icon> Interview</button>-->
-<!--                        &lt;!&ndash; You might only need one interview button, or adjust layout/columns &ndash;&gt;-->
-<!--                        &lt;!&ndash; <button mat-stroked-button (click)="viewInterviewFeedback(vacant?.['id'])" class="col-sm-X bg-secondary"><mat-icon>rate_review</mat-icon> Feedback</button> &ndash;&gt;-->
-<!--                      </ng-container>-->
-                    </div>
-                  </mat-card-footer>
-                </mat-card>
-              </div>
+              <ng-container *ngIf="vacantTableData.length > 0; else noVacancies">
+                <div class="vacancy-list">
+                  <!-- Using dot notation -->
+                  <mat-card *ngFor="let vacant of vacantTableData" class="vacancy-card">
+                    <mat-card-header>
+                      <mat-card-title>{{ vacant['designation']?.title || 'Unknown Designation' }}</mat-card-title>
+                      <mat-card-subtitle>{{ vacant['subDepartment']?.name || 'Unknown Department' }}</mat-card-subtitle>
+                      <!-- Use dot notation for stage -->
+                      <span class="vacancy-stage">{{ vacant['stageAndHistories']?.recruitmentApplicantJobVacantStage?.stage?.name || 'Unknown Stage' }}</span>
+                    </mat-card-header>
+                    <mat-card-content>
+                      <!-- Use dot notation -->
+                      <p><mat-icon>grade</mat-icon><strong>Grade:</strong> {{ vacant['designation']?.grade?.grade || 'N/A' }}</p>
+                      <p><mat-icon>event</mat-icon>
+                        <!-- Use dot notation and shortDate pipe -->
+                        <strong>Opening:</strong> {{ vacant?.['openingDate'] | date: 'shortDate' }} |
+                        <strong>Closing:</strong> {{ vacant?.['closingDate'] | date: 'shortDate' }}
+                      </p>
+                    </mat-card-content>
+                    <mat-card-actions align="end">
+                      <!-- Use dot notation for IDs -->
+                      <button mat-stroked-button color="primary" (click)="approvalHistoryModal(vacant?.['id'])"><mat-icon>history</mat-icon> History</button>
+                      <button mat-stroked-button color="accent" *ngIf="!isFinalStage(vacant)" (click)="approveApplicantModal(vacant?.['id'])" class="action-button"><mat-icon>assignment_turned_in</mat-icon> Action</button>
+                    </mat-card-actions>
+                  </mat-card>
+                </div>
+              </ng-container>
+              <ng-template #noVacancies>
+                <div class="no-data-message">No jobs applied for by this applicant.</div>
+              </ng-template>
             </mat-tab>
 
+            <!-- Education Tab -->
             <mat-tab label="Education">
               <ng-template mat-tab-label>
-                <mat-icon>school</mat-icon>
+                <mat-icon class="tab-icon">school</mat-icon>
                 Education
               </ng-template>
-              <mat-card class="education-card">
-                <mat-card-content>
+
+              <!-- Use *ngIf="... as ..." pattern -->
+              <ng-container *ngIf="applicantData as data">
+                <!-- Now check the array using the non-null 'data' variable -->
+                <ng-container *ngIf="data.educations && data.educations.length > 0; else noEducationContent">
                   <mat-list>
-                    <mat-list-item *ngFor="let education of applicantData?.educations">
+                    <!-- Iterate using the non-null 'data' variable -->
+                    <mat-list-item *ngFor="let education of data.educations">
                       <mat-icon matListItemIcon>school</mat-icon>
                       <div matListItemTitle>{{ education?.school }}</div>
-                      <div matListItemLine>Degree: {{ education?.level }}</div>
+                      <div matListItemLine>Level: {{ education?.level }}</div>
                     </mat-list-item>
                   </mat-list>
-                </mat-card-content>
-              </mat-card>
+                </ng-container>
+                <!-- Else content -->
+                <ng-template #noEducationContent>
+                  <div class="no-data-message">No education information provided.</div>
+                </ng-template>
+              </ng-container> <!-- End *ngIf="applicantData as data" -->
+
+              <!-- Optional outer else (if applicantData itself is null) -->
+              <ng-template [ngIf]="!applicantData">
+                <div class="loading-or-error-message">Loading applicant data...</div> <!-- Or an error message -->
+              </ng-template>
+
             </mat-tab>
 
+            <!-- Experience Tab -->
             <mat-tab label="Experience">
               <ng-template mat-tab-label>
-                <mat-icon>work</mat-icon>
+                <mat-icon class="tab-icon">work_history</mat-icon>
                 Experience
               </ng-template>
-              <mat-card class="education-card">
-                <mat-card-content>
+
+              <!-- Use *ngIf="... as ..." pattern -->
+              <ng-container *ngIf="applicantData as data">
+                <!-- Now check the array using the non-null 'data' variable -->
+                <ng-container *ngIf="data.experiences && data.experiences.length > 0; else noExperienceContent">
                   <mat-list>
-                    <mat-list-item *ngFor="let experience of applicantData?.experiences">
-                      <mat-icon matListItemIcon>work</mat-icon> <!-- Changed icon to work -->
-                      <div matListItemTitle>{{ experience?.company }} - {{ experience?.title }}</div> <!-- Combined company and title -->
+                    <!-- Iterate using the non-null 'data' variable -->
+                    <mat-list-item *ngFor="let experience of data.experiences">
+                      <mat-icon matListItemIcon>business</mat-icon>
+                      <div matListItemTitle>{{ experience?.company }} - {{ experience?.title }}</div>
+                      <div matListItemLine><strong>Duties:</strong> {{ experience?.duties }}</div>
                       <div matListItemLine>
-                        <strong>Duties:</strong> {{ experience?.duties }}
-                      </div>
-                      <div matListItemLine>
-                        <strong>Start Date:</strong> {{ experience?.startDate | date: 'MMMM dd, yyyy' }}
-                        -
-                        <ng-container *ngIf="experience?.current; else endDate">
-                          <strong>Current</strong>
-                        </ng-container>
-                        <ng-template #endDate>
-                          <strong>End Date:</strong> {{ experience?.endDate | date: 'MMMM dd, yyyy' }}
-                        </ng-template>
+                        {{ experience?.startDate | date: 'MMM yyyy' }} -
+                        <ng-container *ngIf="experience?.current; else endDateExp"> Present </ng-container>
+                        <ng-template #endDateExp> {{ experience?.endDate | date: 'MMM yyyy' }} </ng-template>
                       </div>
                     </mat-list-item>
                   </mat-list>
-                </mat-card-content>
-              </mat-card>
+                </ng-container>
+                <!-- Else content -->
+                <ng-template #noExperienceContent>
+                  <div class="no-data-message">No work experience provided.</div>
+                </ng-template>
+              </ng-container> <!-- End *ngIf="applicantData as data" -->
+
+              <!-- Optional outer else -->
+              <ng-template [ngIf]="!applicantData">
+                <div class="loading-or-error-message">Loading applicant data...</div>
+              </ng-template>
+
             </mat-tab>
 
+
+            <!-- Skills Tab -->
             <mat-tab label="Skills">
               <ng-template mat-tab-label>
-                <mat-icon>code</mat-icon>
+                <mat-icon class="tab-icon">construction</mat-icon>
                 Skills
               </ng-template>
-              <mat-card class="skill-card">
-                <mat-card-content>
+
+              <!-- Use *ngIf="... as ..." pattern -->
+              <ng-container *ngIf="applicantData as data">
+                <!-- Now check the array using the non-null 'data' variable -->
+                <ng-container *ngIf="data.skills && data.skills.length > 0; else noSkillsContent">
                   <mat-list>
-                    <mat-list-item *ngFor="let skill of applicantData?.skills">
-                      <mat-icon matListItemIcon>code</mat-icon> <!-- Skill Icon -->
+                    <!-- Iterate using the non-null 'data' variable -->
+                    <mat-list-item *ngFor="let skill of data.skills">
+                      <mat-icon matListItemIcon>checklist</mat-icon>
                       <div matListItemTitle>{{ skill?.skill }}</div>
-                      <div matListItemLine>Years of Experience: {{ skill?.years }}</div>
+                      <div matListItemLine>Years: {{ skill?.years }}</div>
                     </mat-list-item>
                   </mat-list>
-                </mat-card-content>
-              </mat-card>
+                </ng-container>
+                <!-- Else content -->
+                <ng-template #noSkillsContent>
+                  <div class="no-data-message">No skills information provided.</div>
+                </ng-template>
+              </ng-container> <!-- End *ngIf="applicantData as data" -->
+
+              <!-- Optional outer else -->
+              <ng-template [ngIf]="!applicantData">
+                <div class="loading-or-error-message">Loading applicant data...</div>
+              </ng-template>
+
             </mat-tab>
 
+            <!-- Resume Tab -->
             <mat-tab label="Resume">
               <ng-template mat-tab-label>
-                <mat-icon>description</mat-icon>
+                <mat-icon class="tab-icon">description</mat-icon>
                 Resume
               </ng-template>
               <mat-card class="resume-card">
                 <mat-card-content>
-                  <div *ngIf="applicantData?.resume; else noResume">
-                    <iframe [src]="pdfUrl" width="100%" height="600px"></iframe>
+                  <!-- Use pdfUrl which should be a SafeResourceUrl -->
+                  <div *ngIf="pdfUrl; else noResume" class="resume-viewer">
+                    <iframe [src]="pdfUrl" width="100%" height="500px" title="Applicant Resume"></iframe>
                   </div>
                   <ng-template #noResume>
-                    <p>No resume available.</p>
+                    <div class="no-data-message">No resume file available or failed to load preview.</div>
                   </ng-template>
-                  <button mat-flat-button color="primary" (click)="downloadResume()">
+                  <button mat-flat-button color="primary" (click)="downloadResume()" [disabled]="!pdfUrl" class="download-button">
                     <mat-icon>download</mat-icon> Download Resume
                   </button>
                 </mat-card-content>
               </mat-card>
             </mat-tab>
 
+            <!-- Interviews Tab -->
             <mat-tab label="Interviews" *ngIf="shouldShowInterviewsTab">
               <ng-template mat-tab-label>
-                <mat-icon>shaking</mat-icon>
+                <mat-icon class="tab-icon">groups</mat-icon>
                 Interviews
               </ng-template>
-              <!-- Add resume details content here (e.g., link to download) -->
-              <p><a href="[Resume Link]" target="_blank">View Resume</a></p>
+              <div class="interview-content">
+                <!-- Interview Submission Form -->
+                <form [formGroup]="interviewForm" (ngSubmit)="onSubmitInterview()" class="interview-form">
+                  <fieldset class="form-fieldset">
+                    <legend class="fieldset-legend">Submit Interview Feedback</legend>
+                    <div class="row">
+                      <!-- Vacancy Selector -->
+                      <div class="col-md-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                          <mat-label>Select Vacancy for Feedback</mat-label>
+                          <mat-select formControlName="selectedVacancyId" required>
+                            <mat-option *ngFor="let vacant of vacantTableData" [value]="vacant['id']">
+                              {{ vacant['designation'].title || ('Vacancy ID: ' + vacant['id']) }} <!-- Adjust display property as needed -->
+                            </mat-option>
+                          </mat-select>
+                          <mat-error *ngIf="interviewForm.get('selectedVacancyId')?.touched && interviewForm.get('selectedVacancyId')?.hasError('required')">
+                            Vacancy selection is required.
+                          </mat-error>
+                          <mat-hint *ngIf="vacantTableData.length === 0 && applicantData">No relevant vacancies found.</mat-hint>
+                        </mat-form-field>
+                      </div>
+                      <!-- Reviewer Display -->
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                          <mat-label>Reviewer</mat-label>
+                          <input matInput [value]="user?.firstname + ' ' + user?.lastname" readonly>
+                        </mat-form-field>
+                      </div>
+                      <!-- Calculated Priority Display -->
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100">
+                          <mat-label>Calculated Priority</mat-label>
+                          <!-- Display the value directly from the form control -->
+                          <input matInput formControlName="priority" readonly>
+                          <mat-hint *ngIf="!interviewForm.get('priority')?.value && (interviewForm.get('personalityScore')?.valid || interviewForm.get('appearanceScore')?.valid || interviewForm.get('confidenceScore')?.valid || interviewForm.get('knowledgeScore')?.valid )">Enter all scores to calculate</mat-hint>
+                        </mat-form-field>
+                      </div>
+                      <!-- Score Fields -->
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100 score-field">
+                          <mat-label>Personality (0-10)</mat-label>
+                          <input matInput type="number" formControlName="personalityScore" min="0" max="10" required>
+                          <mat-error *ngIf="interviewForm.get('personalityScore')?.touched && interviewForm.get('personalityScore')?.invalid">
+                            {{ getScoreErrorMessage('personalityScore') }}
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100 score-field">
+                          <mat-label>Appearance (0-10)</mat-label>
+                          <input matInput type="number" formControlName="appearanceScore" min="0" max="10" required>
+                          <mat-error *ngIf="interviewForm.get('appearanceScore')?.touched && interviewForm.get('appearanceScore')?.invalid">
+                            {{ getScoreErrorMessage('appearanceScore') }}
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100 score-field">
+                          <mat-label>Confidence (0-10)</mat-label>
+                          <input matInput type="number" formControlName="confidenceScore" min="0" max="10" required>
+                          <mat-error *ngIf="interviewForm.get('confidenceScore')?.touched && interviewForm.get('confidenceScore')?.invalid">
+                            {{ getScoreErrorMessage('confidenceScore') }}
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100 score-field">
+                          <mat-label>Knowledge (0-10)</mat-label>
+                          <input matInput type="number" formControlName="knowledgeScore" min="0" max="10" required>
+                          <mat-error *ngIf="interviewForm.get('knowledgeScore')?.touched && interviewForm.get('knowledgeScore')?.invalid">
+                            {{ getScoreErrorMessage('knowledgeScore') }}
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                      <!-- Notes -->
+                      <div class="col-md-12">
+                        <mat-form-field appearance="outline" class="w-100 notes-field">
+                          <mat-label>Notes / Comments</mat-label>
+                          <textarea matInput formControlName="notes" rows="3" required></textarea>
+                          <mat-error *ngIf="interviewForm.get('notes')?.touched && interviewForm.get('notes')?.hasError('required')">
+                            Notes are required.
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                    <div class="form-actions">
+                      <button mat-raised-button color="primary" type="submit" [disabled]="interviewForm.invalid">
+                        <mat-icon>save</mat-icon> Submit Feedback
+                      </button>
+                    </div>
+                  </fieldset>
+                </form>
+
+                <mat-divider class="section-divider"></mat-divider>
+
+                <!-- Table of Other Reviews -->
+                <h3 class="table-heading">Previous Interview Feedback for Selected Vacancy</h3>
+                <div class="mat-elevation-z2 table-container"> <!-- Use elevation class -->
+                  <table mat-table [dataSource]="otherReviewsDataSource" class="reviews-table">
+
+                    <!-- Reviewer Column -->
+                    <ng-container matColumnDef="reviewer">
+                      <th mat-header-cell *matHeaderCellDef> Reviewer </th>
+                      <td mat-cell *matCellDef="let review"> {{ review.reviewer?.name || 'N/A' }} </td>
+                    </ng-container>
+                    <!-- Personality Column -->
+                    <ng-container matColumnDef="personality">
+                      <th mat-header-cell *matHeaderCellDef> Personality </th>
+                      <!-- Use nullish coalescing for display -->
+                      <td mat-cell *matCellDef="let review"> {{ review.personalityScore ?? 'N/A' }} </td>
+                    </ng-container>
+                    <!-- Appearance Column -->
+                    <ng-container matColumnDef="appearance">
+                      <th mat-header-cell *matHeaderCellDef> Appearance </th>
+                      <td mat-cell *matCellDef="let review"> {{ review.appearanceScore ?? 'N/A' }} </td>
+                    </ng-container>
+                    <!-- Confidence Column -->
+                    <ng-container matColumnDef="confidence">
+                      <th mat-header-cell *matHeaderCellDef> Confidence </th>
+                      <td mat-cell *matCellDef="let review"> {{ review.confidenceScore ?? 'N/A' }} </td>
+                    </ng-container>
+
+                    <!-- *** ADDED KNOWLEDGE COLUMN DEFINITION *** -->
+                    <ng-container matColumnDef="knowledge">
+                      <th mat-header-cell *matHeaderCellDef> Knowledge </th>
+                      <td mat-cell *matCellDef="let review"> {{ review.knowledgeScore ?? 'N/A' }} </td>
+                    </ng-container>
+
+                    <!-- Priority Column -->
+                    <ng-container matColumnDef="priority">
+                      <th mat-header-cell *matHeaderCellDef> Priority </th>
+                      <!-- *** USE getPriorityName helper function *** -->
+                      <td mat-cell *matCellDef="let review"> {{ getPriorityName(review.priority) }} </td>
+                    </ng-container>
+                    <!-- Notes Column -->
+                    <ng-container matColumnDef="notes">
+                      <th mat-header-cell *matHeaderCellDef> Notes </th>
+                      <td mat-cell *matCellDef="let review" class="notes-cell"> {{ review.notes || '-' }} </td>
+                    </ng-container>
+                    <!-- Date Column -->
+                    <ng-container matColumnDef="date">
+                      <th mat-header-cell *matHeaderCellDef> Date </th>
+                      <!-- *** USE correct property 'createdDate' and date pipe *** -->
+                      <td mat-cell *matCellDef="let review"> {{ review.createdDate | date:'short' }} </td>
+                    </ng-container>
+
+                    <!-- Header and Row Definitions -->
+                    <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr> <!-- Make header sticky -->
+                    <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+                    <!-- No Data Row -->
+                    <tr class="mat-row" *matNoDataRow>
+                      <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                        No previous interview feedback found for the selected vacancy.
+                      </td>
+                    </tr>
+                  </table>
+                </div> <!-- table-container -->
+              </div> <!-- .interview-content -->
             </mat-tab>
+
           </mat-tab-group>
         </mat-card-content>
       </mat-card>
     </div>
   </div>
 
-  <div *ngIf="historyModal" class="modal">
-    <mat-card *ngIf="historyModal" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content modal-lg">
-      <mat-card-header class="mat-mdc-card-header">
-        <div class="mat-mdc-card-header-text">
-          <mat-card-title class="mat-mdc-card-title m-b-0">Approval History</mat-card-title>
-        </div>
+  <!-- Modals (History & Approve) -->
+  <!-- Using simpler modal structure with backdrop -->
+  <div *ngIf="historyModal || approveModal" class="modal-backdrop" (click)="closeModal()"></div> <!-- Backdrop closes modal on click -->
+
+  <!-- History Modal -->
+  <div *ngIf="historyModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <mat-card class="modal-content modal-lg">
+      <mat-card-header>
+        <mat-card-title id="historyModalTitle">Approval History</mat-card-title>
+        <button mat-icon-button (click)="closeModal()" aria-label="Close dialog" class="modal-close-button">
+          <mat-icon>close</mat-icon>
+        </button>
       </mat-card-header>
-      <mat-card-content class="mat-mdc-card-content b-t-1">
-        <div class="history-timeline">
+      <mat-card-content class="modal-body">
+        <div class="history-timeline" *ngIf="approvalHistory.length > 0; else noHistoryContent">
           <ul>
             <li *ngFor="let historyItem of approvalHistory">
               <div class="time">{{ historyItem.createdDate | date:'medium' }}</div>
               <div class="event">
-                <div class="title">{{ historyItem.stage.name }}</div>
+                <div class="title">{{ historyItem.stage?.name || 'Unknown Stage' }}</div>
                 <div class="description">
-                  {{ historyItem.outcome }} by {{ historyItem.stageApprover.approver.firstname + ' '+ historyItem.stageApprover.approver.lastname}}
+                  {{ historyItem.outcome }} by {{ historyItem.stageApprover?.approver?.firstname }} {{ historyItem.stageApprover?.approver?.lastname || 'Unknown User'}}
                   <ng-container *ngIf="historyItem.comment">
                     <br>
-                    Comment: {{ historyItem.comment }}
+                    <em>Comment: {{ historyItem.comment }}</em>
                   </ng-container>
                 </div>
               </div>
             </li>
           </ul>
-          <div *ngIf="approvalHistory.length === 0" class="no-history">No approval history available.</div>
         </div>
+        <ng-template #noHistoryContent>
+          <div class="no-data-message">No approval history available.</div>
+        </ng-template>
       </mat-card-content>
-      <mat-card-footer>
-        <div class="row justify-content-end">
-          <div class="col-sm-12">
-            <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
-              <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
-            </button>
-          </div>
-        </div>
-      </mat-card-footer>
+      <mat-card-actions align="end">
+        <button mat-stroked-button (click)="closeModal()">Close</button>
+      </mat-card-actions>
     </mat-card>
   </div>
 
-  <div *ngIf="approveModal" class="modal">
-    <mat-card *ngIf="approveModal" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content modal-lg" style="top:-120px;">
-      <mat-card-header class="mat-mdc-card-header">
-        <div class="mat-mdc-card-header-text">
-          <mat-card-title class="mat-mdc-card-title m-b-0">Approve Applicant</mat-card-title>
-        </div>
+  <!-- Approve Modal -->
+  <div *ngIf="approveModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="approveModalTitle">
+    <mat-card class="modal-content modal-md">
+      <mat-card-header>
+        <mat-card-title id="approveModalTitle">Approve/Reject Applicant</mat-card-title>
+        <button mat-icon-button (click)="closeModal()" aria-label="Close dialog" class="modal-close-button">
+          <mat-icon>close</mat-icon>
+        </button>
       </mat-card-header>
       <form [formGroup]="approveForm" (ngSubmit)="approveApplicantForVacant()">
-        <mat-card-content class="mat-mdc-card-content b-t-1">
+        <mat-card-content class="modal-body">
           <div class="row">
             <div class="col-sm-12">
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <mat-label>Select Option</mat-label>
-                <mat-select formControlName="outcome">
-                  <mat-option *ngFor="let approvalStatus of approvalStatus" [value]="approvalStatus">{{ approvalStatus }}</mat-option>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Select Outcome</mat-label>
+                <mat-select formControlName="outcome" required>
+                  <mat-option *ngFor="let status of approvalStatus" [value]="status">{{ status }}</mat-option>
                 </mat-select>
-                <mat-error *ngIf="approveForm.get('outcome')?.hasError('required')">Option is required</mat-error>
+                <mat-error *ngIf="approveForm.get('outcome')?.touched && approveForm.get('outcome')?.hasError('required')">
+                  Outcome is required.
+                </mat-error>
               </mat-form-field>
             </div>
-
             <div class="col-sm-12">
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <mat-label>Comment</mat-label>
-                <textarea rows="3" matInput placeholder="Enter comment if any" formControlName="comment"></textarea>
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Comment (Optional)</mat-label>
+                <textarea matInput rows="3" placeholder="Enter comment if any" formControlName="comment"></textarea>
               </mat-form-field>
             </div>
           </div>
         </mat-card-content>
-        <mat-card-footer>
-          <div class="row justify-content-end">
-            <div class="col-sm-12">
-              <button type="submit" [disabled]="approveForm.invalid" color="primary" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
-                <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
-              </button>
-              <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
-                <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
-              </button>
-            </div>
-          </div>
-        </mat-card-footer>
+        <mat-card-actions align="end">
+          <button mat-stroked-button type="button" (click)="closeModal()">Cancel</button> <!-- Added type="button" -->
+          <button mat-flat-button color="primary" type="submit" [disabled]="approveForm.invalid">
+            <mat-icon>save</mat-icon> Submit Action
+          </button>
+        </mat-card-actions>
       </form>
     </mat-card>
   </div>
+
 </main>
-
-

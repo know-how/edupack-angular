@@ -5,13 +5,15 @@ import {RecruitmentApplicantApprovalStageInterface} from "../../recruitment/inte
 import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
-import {RecruitmentApplicantApprover} from "../../recruitment/interfaces/recruitment-applicant-approver";
+import {RecruitmentApplicantApproverInterface} from "../../recruitment/interfaces/RecruitmentApplicantApproverInterface";
 import {
   RecruitmentApplicantApprovalStageHistoryInterface
 } from "../../recruitment/interfaces/RecruitmentApplicantApprovalStageHistoryInterface";
 import {
   ApplicantJobVacantStageHistoryInterface
 } from "../../recruitment/interfaces/ApplicantJobVacantStageHistoryInterface";
+import {ApplicantInterviewInterface} from "../../recruitment/interfaces/applicant-interview-inerface";
+import {EmployeeInterface} from "../../hr/interfaces";
 
 @Injectable({
   providedIn: 'root'
@@ -70,7 +72,7 @@ export class RecruitmentApprovalStageService {
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error fetching all recruitment approval stage', error);
-          this._recruitmentApprovalStages.set(null);
+          // this._recruitmentApprovalStages.set(null);
           return of(null);
         }),
         tap((data) => {
@@ -80,7 +82,7 @@ export class RecruitmentApprovalStageService {
       );
   }
 
-  addStageApprovers(approvers: RecruitmentApplicantApprover[]): Observable<any>{
+  addStageApprovers(approvers: RecruitmentApplicantApproverInterface[]): Observable<any>{
     console.log(approvers)
     return this.http.post<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-recruitment-stage-approver`, approvers)
       .pipe(
@@ -130,6 +132,21 @@ export class RecruitmentApprovalStageService {
       );
   }
 
+  getRecruitmentLatestStageHistory(applicant: any, vacant: number): Observable<RecruitmentApplicantApprovalStageHistoryInterface | null>{
+    return this.http.get<RecruitmentApplicantApprovalStageHistoryInterface>(`${environment.apiUrl}/v1/hr/recruitment/get-applicant-vacant-latest-stage-history/${applicant}/${vacant}`)
+      .pipe(
+        catchError((error: HttpErrorResponse) => {
+          console.error('Error fetching all recruitment approval stage latest history', error);
+          // this._recruitmentApprovalStages.set(null);
+          return of(null);
+        }),
+        tap((data) => {
+          console.log(data)
+          //this._recruitmentApprovalStagesHistories.set(data);
+        })
+      );
+  }
+
   deactivateRecruitmentApprovalStage(id: number, status: boolean): Observable<RecruitmentApplicantApprovalStageInterface | null> {
     return this.http.get<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/activate-recruitment-approval-stage/${id}/${status}`)
       .pipe(
@@ -158,6 +175,15 @@ export class RecruitmentApprovalStageService {
           if(currentRecruitmentApprovalStages){
             this._recruitmentApprovalStages.set(currentRecruitmentApprovalStages.filter((recruitmentApprovalStage) => recruitmentApprovalStage.id !== id))
           }
+        })
+      );
+  }
+
+  recruitApplicant(applicantId: any, vacantId : number): Observable<EmployeeInterface | null>{
+    return this.http.get<EmployeeInterface>(`${environment.apiUrl}/v1/hr/recruitment/add-applicant-to-employee-database/${applicantId}/${vacantId}`)
+      .pipe(
+        catchError((error: HttpErrorResponse) => {
+          return throwError(()=>error);
         })
       );
   }

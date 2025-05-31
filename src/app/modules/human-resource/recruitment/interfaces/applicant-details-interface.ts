@@ -1,4 +1,4 @@
-import {Gender, MaritalStatus, Title} from "../../../../shared/enums/Enums";
+import {EmploymentStatus, EmploymentType, Gender, MaritalStatus, Title} from "../../../../shared/enums/Enums";
 import {ApplicantEducationInterface} from "./applicant-education-interface";
 import {ApplicantSkillInterface} from "./applicant-skill-interface";
 import {ApplicantExperienceInterface} from "./applicant-experience-interface";
@@ -28,4 +28,5 @@ export interface ApplicantDetailsInterface extends BaseInterface{
   experiences?: ApplicantExperienceInterface[],
   stage?: ApprovalStageInterface,
   interviews?: ApprovalStageInterface,
+  employmentStatus: EmploymentStatus
 }

@@ -2,7 +2,7 @@ import {BaseInterface} from "../../../../shared";
 import {SectionInterface} from "./section.interface";
 import {DesignationInterface} from "./designation.interface";
 import {SubDepartmentInterface} from "./sub-department.interface";
-import {EmploymentType, Gender, MaritalStatus, Status, Title} from "../../../../shared/enums/Enums";
+import {EmploymentStatus, EmploymentType, Gender, MaritalStatus, Status, Title} from "../../../../shared/enums/Enums";
 
 export interface EmployeeInterface extends BaseInterface {
   firstname: string;
@@ -28,6 +28,7 @@ export interface EmployeeInterface extends BaseInterface {
   position?: DesignationInterface;
   section?: SectionInterface;
   status?: Status;
+  employmentStatus: EmploymentStatus
   type?: EmploymentType;
   religion?: string;
   phoneNumber?: string;

@@ -2,7 +2,7 @@ import {NgModule} from "@angular/core";
 import {CommonModule, NgForOf, NgIf} from "@angular/common";
 import {NAV_ITEMS} from "../../core/layout/sidenav/nav-items.token";
 import {SystemSettingsRoutes} from "../system-admin/system-settings.routes";
-import {admissionMenu} from "./admissin.menu";
+import {admissionMenu} from "./admission.menu";
 import {AdmissionRoutes} from "./admission.routes";
 import {AdmissionAcademicYearComponent} from "./admission-academic-year/admission-academic-year.component";
 import {AdmissionProgramComponent} from "./admission-program/admission-program.component";

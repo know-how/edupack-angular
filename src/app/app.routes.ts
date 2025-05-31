@@ -46,6 +46,10 @@ export const routes: Routes = [
       {
         path: 'human-resource',
         loadChildren: () => import('./modules/human-resource/human-resource.module').then(m => m.HumanResourceModule)
+      },
+      {
+        path: 'hostel-management',
+        loadChildren: () => import('./modules/hostel-management/hostel-management.module').then(m => m.HostelManagement)
       }
     ]
   },

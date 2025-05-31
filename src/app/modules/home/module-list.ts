@@ -27,7 +27,7 @@ export const moduleList: ModuleList[] = [
   },
   {
     displayName: 'Billing',
-    iconName: 'dollar-sign', // Example icon
+    iconName: 'printer', // Example icon
     category: 'Finance',
     route: '/billing',
   },
@@ -51,7 +51,13 @@ export const moduleList: ModuleList[] = [
   },
   {
     displayName: 'Financials',
-    iconName: 'pie-chart', // Example icon
+    iconName: 'wallet', // Example icon
+    category: 'Finance',
+    route: '/financials',
+  },
+  {
+    displayName: 'Procurement Management',
+    iconName: 'dropbox', // Example icon
     category: 'Finance',
     route: '/financials',
   },
@@ -71,7 +77,7 @@ export const moduleList: ModuleList[] = [
     displayName: 'Hostel Management',
     iconName: 'home', // Example icon
     category: 'Administration',
-    route: '/hostel',
+    route: '/hostel-management',
   },
   {
     displayName: 'Human Resource',
@@ -87,7 +93,7 @@ export const moduleList: ModuleList[] = [
   },
   {
     displayName: 'Inventory Management',
-    iconName: 'box', // Example icon
+    iconName: 'home', // Example icon
     category: 'Finance',
     route: '/inventory',
   },

@@ -14,7 +14,6 @@ export class DepartmentService {
   constructor() { }
 
   private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
 
   private _departments: WritableSignal<DepartmentInterface[] | null> = signal(null);
 

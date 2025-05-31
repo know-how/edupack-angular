@@ -17,6 +17,10 @@ export const humanResourceRoutes: Routes = [
     path:"recruitment",
     loadChildren: () => import('./recruitment/recruitment.module').then(m => m.RecruitmentModule)
   },
+  {
+    path:"leave",
+    loadChildren: () => import('./leave/leave.module').then(m => m.LeaveModule)
+  },
 ];
 
 @NgModule({

@@ -25,6 +25,7 @@ import {SubDepartmentService} from "../../services/sub-department/sub-department
 import {DesignationService} from "../../services/designation/designation.service";
 import {JobCategoryService} from "../../services/job-category/job-category.service";
 import {Router} from "@angular/router";
+import {EmploymentType, Gender} from "../../../../shared/enums/Enums";
 
 @Component({
   selector: 'app-job-vacant',
@@ -41,6 +42,7 @@ export class JobVacantComponent implements OnInit{
   private readonly router = inject(Router); // Inject Router
 
   tableData: TableDataItemInterface[] = [];
+  employmentType: any[] = [];
   designations: DesignationInterface[] = [];
   categories: JobCategoryInterface[] = [];
   subDepartments: SubDepartmentInterface[] = [];
@@ -52,6 +54,7 @@ export class JobVacantComponent implements OnInit{
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Category', value: 'category.category' },
     { header: 'Designation', value: 'designation.title' },
+    { header: 'Job Type', value: 'designation.jobType' },
     { header: 'Sub Department', value: 'subDepartment.name' },
     { header: 'Opening Date', value: 'openingDate' },
     { header: 'Closing Date', value: 'closedDate' },
@@ -113,11 +116,13 @@ export class JobVacantComponent implements OnInit{
       subDepartment: ['', [Validators.required]],
       openingDate: ['', [Validators.required, this.pastDateValidator.bind(this)]],
       closingDate: ['', [Validators.required]],
-      description: ['', [Validators.required]]
+      description: ['', [Validators.required]],
+      jobType: ['', [Validators.required]]
     },{ validators: [this.closingDateValidator.bind(this)]});
   }
 
   ngOnInit(): void {
+    this.employmentType = Object.values(EmploymentType).filter(value => isNaN(Number(value)));
     this.loadData();
     this.loadSubDeparmentsData();
     this.loadCategoriesData();
@@ -138,7 +143,8 @@ export class JobVacantComponent implements OnInit{
               closingDate: jobVacant.closingDate,
               description: jobVacant.description,
               active: jobVacant.active,
-              applicants: jobVacant.applicants
+              applicants: jobVacant.applicants,
+              jobType: jobVacant.jobType
             }));
           } else {
             return [];

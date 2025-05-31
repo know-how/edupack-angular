@@ -1,0 +1,312 @@
+import {Component, inject, OnInit} from '@angular/core';
+import {FormBuilder, FormGroup, Validators} from "@angular/forms";
+import {LeaveTypeService} from "../../services/leaveType/leave-type.service";
+import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
+import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TranslateService} from "@ngx-translate/core";
+import {ToastrService} from "ngx-toastr";
+import {MatDialog} from "@angular/material/dialog";
+import {debounceTime, distinctUntilChanged, map, Subject} from "rxjs";
+import {HttpErrorResponse} from "@angular/common/http";
+import {
+  ConfirmationDialogComponent
+} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+import {LeaveAttachmentTypeInterface} from "../interfaces/LeaveAttachmentTypeInterface";
+import {LeaveTypeAttachmentService} from "../../services/leaveType/leave-type-attachment.service";
+import {LeaveTypeInterface} from "../interfaces/LeaveTypeInterface";
+
+@Component({
+  selector: 'app-leave-type',
+  templateUrl: './leave-type.component.html',
+  styleUrl: './leave-type.component.scss'
+})
+export class LeaveTypeComponent implements OnInit{
+  private readonly leaveTypeService = inject(LeaveTypeService);
+  private readonly leaveAttachmentTypeService = inject(LeaveTypeAttachmentService);
+  private readonly formBuilder = inject(FormBuilder);
+  tableData: TableDataItemInterface[] = [];
+  modalMode: 'create' | 'edit' = 'create';
+  modalOpen: boolean = false;
+  leaveAttachments: LeaveAttachmentTypeInterface[] = [];
+
+  leaveTypeForm!: FormGroup;
+
+  // State for pagination, search, and sort
+  totalElements: number = 0;
+  pageSize: number = 10;
+  pageIndex: number = 0;
+  searchQuery: string = '';
+  currentSort: string[] = ['id', 'asc']; // Default sort field and direction
+
+  private searchSubject = new Subject<string>(); // Subject for debouncing search input
+
+  tableColumnHeaders: TableColumnHeader[] = [
+    { header: 'Name', value: 'name' },
+    { header: 'Accrual Rate', value: 'accrualRate' },
+    { header: 'Maximum Accumulation', value: 'maximumAccumulation' },
+    { header: 'Carryover Allowed', value: 'carryoverAllowed' },
+    { header: 'Is Paid', value: 'isPaid' },
+    { header: 'Duration', value: 'duration' },
+    { header: 'Status', value: 'active' }
+  ];
+
+  tableActions: TableActionInterface[] = [
+    {
+      label: "Edit",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.openModal(data);
+      },
+    },
+    {
+      label: "Active",
+      icon: "ti-pencil-alt",
+      color: "accent",
+      function: (data: TableDataItemInterface) => {
+        this.deactivateLeaveType(data['id'], data['active']);
+      },
+    },
+    {
+      label: "Delete",
+      icon: "ti-trash",
+      color: "warn",
+      function: (data: TableDataItemInterface) => {
+        this.openDeleteConfirmationDialog(data['id'], data['category']);
+      },
+    },
+  ];
+
+  createButton: CreateButtonInterface[] = [{
+    label: "Add Leave Type",
+    icon: "ti-plus",
+    modalId: "CREATELEAVETYPE",
+    function: () => {
+      this.openModal();
+    }
+  }];
+
+  constructor(
+    private translateService: TranslateService,
+    private toastr: ToastrService,
+    private dialog: MatDialog
+  ) {
+    this.leaveTypeForm = this.formBuilder.group({
+      name: ['', [Validators.required]],
+      description: ['', [Validators.required]],
+      eligibilityCriteria: ['', [Validators.required]],
+      duration: ['', [Validators.required]],
+      isPaid: ['', [Validators.required]],
+      accrualRate: ['', [Validators.required]],
+      maximumAccumulation: ['', [Validators.required]],
+      carryoverAllowed: ['', [Validators.required]],
+      usageRestrictions: ['', [Validators.required]],
+      documentationRequirements: [[], [Validators.required]],
+    });
+  }
+
+  ngOnInit(): void {
+    this.loadLeaveAttachmentsTypeData();
+    this.loadData();
+
+    // Subscribe to searchSubject for debounced search
+    this.searchSubject.pipe(
+      debounceTime(300), // Wait for 300ms after the last keystroke
+      distinctUntilChanged() // Only emit if the current value is different from the last
+    ).subscribe(searchText => {
+      this.searchQuery = searchText;
+      this.pageIndex = 0; // Reset to first page on new search
+      this.loadData();
+    });
+  }
+
+  loadData() {
+    this.leaveTypeService.getLeaveTypesPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
+      .pipe(
+        map((pageData) => {
+          console.log(pageData)
+          if(pageData && pageData.content) {
+            // Update pagination state
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            // Map content to TableDataItemInterface if necessary, or ensure your entity implements it
+            return pageData.content.map((item: LeaveTypeInterface) => ({
+              id: item.id,
+              name: item.name,
+              isPaid: item.isPaid,
+              accrualRate: item.accrualRate,
+              maximumAccumulation: item.maximumAccumulation,
+              carryoverAllowed: item.carryoverAllowed,
+              active: item.active,
+            }));
+          } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
+            return [];
+          }
+        })
+      )
+      .subscribe({
+        next: (data) => {
+          this.tableData = data;
+        },
+        error: (error) => {
+          console.error('Error loading data:', error);
+          this.toastr.error(this.translateService.instant('Error loading data'), undefined, {
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+          this.tableData = []; // Clear data on error
+          this.totalElements = 0;
+        }
+      });
+  }
+
+  loadLeaveAttachmentsTypeData() {
+    this.leaveAttachmentTypeService.loadAllLeaveAttachmentsType()
+      .pipe(
+        map((attachmentTypes) => {
+          if(attachmentTypes ) {
+            return attachmentTypes
+              .filter(item => item.active)
+              .map((attachmentType)=>({
+                id: attachmentType.id,
+                documentName: attachmentType.documentName,
+                required: attachmentType.required,
+                active: attachmentType.active,
+              }));
+          } else {
+            return [];
+          }
+        })
+      )
+      .subscribe({
+        next: (data) => {
+          this.leaveAttachments = data;
+        },
+        error: (error) => {
+          console.error('Error loading data:', error);
+          this.toastr.error(this.translateService.instant('Error loading data'), undefined, {
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+          this.tableData = []; // Clear data on error
+          this.totalElements = 0;
+        }
+      });
+  }
+
+  createLeaveType() {
+    console.log(this.leaveTypeForm.value)
+    if (!this.leaveTypeForm.valid) {
+      this.toastr.error(this.translateService.instant("Failed to validate form data"));
+      return;
+    }
+    this.leaveTypeService.creatLeaveType(this.leaveTypeForm.value)
+      .subscribe({
+        next: (leaveType) => {
+          if(leaveType) {
+            this.toastr.success(this.translateService.instant("Leave type successfully created"), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+          }
+          this.loadData();
+          this.closeModal()
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage = this.translateService.instant(error.message);
+          if(error.error && error.error.message) {
+            errorMessage +=  `. ${error.error.message}`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+  }
+
+  openDeleteConfirmationDialog(id: number, title: string): void {
+    const dialogRef = this.dialog.open(ConfirmationDialogComponent, {
+      width: '400px',
+      data: {
+        title: this.translateService.instant("Are you sure?"),
+        message: this.translateService.instant(`Delete ${title}`),
+        confirmButtonText: this.translateService.instant("Delete"),
+        cancelButtonText: this.translateService.instant("Cancel")
+      }
+    });
+    dialogRef.afterClosed().subscribe(result => {
+      if(result) {
+        this.deleteLeaveType(id);
+      }
+    })
+  }
+
+
+  deleteLeaveType(id: number) {
+    this.leaveTypeService.deleteLeaveType(id)
+      .subscribe((value) => {
+        if (value) {
+          this.toastr.success(this.translateService.instant("Leave type successfully deleted"), undefined, {
+            progressBar: true,
+            positionClass: 'toast-top-right',
+          });
+          this.loadData();
+        }
+      });
+  }
+
+  deactivateLeaveType(id: number, status: boolean) {
+    this.leaveTypeService.deactivateLeaveType(id,status)
+      .subscribe({
+        next: (leaveType) => {
+          if(leaveType){
+            this.toastr.success(this.translateService.instant("Leave Type successfully " + (leaveType.active ? "activated": "deactivated")), undefined,{
+              progressBar: true,
+              positionClass: 'toast-top-right',
+            });
+            this.loadData();
+          }
+        },
+        error: (error: HttpErrorResponse) => {
+          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
+          if(error.error && error.error.message) {
+            errorMessage = `Error deactivating leave type: ${error.error.message}`;
+          } else {
+            errorMessage = `Error deactivating leave type`;
+          }
+          this.toastr.error(errorMessage, undefined,{
+            progressBar: true,
+            positionClass: 'toast-bottom-right',
+          });
+        }
+      });
+
+  }
+
+  openModal(data?: TableDataItemInterface) {
+    this.modalOpen = true;
+    this.leaveTypeForm.reset();
+
+    if(data) {
+      this.modalMode = 'edit';
+      this.leaveTypeForm.patchValue(data);
+    } else {
+      this.modalMode = 'create';
+    }
+  }
+
+  closeModal(){
+    this.modalOpen = false;
+  }
+}
