@@ -5,7 +5,7 @@ import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
 import {LeaveAttachmentTypeInterface} from "../../leave/interfaces/LeaveAttachmentTypeInterface";
-import {PaginationInterface} from "../../../../shared/interfaces/PaginationInterface";
+import {PaginationInterface} from "../../../../utilities/interfaces/PaginationInterface";
 import {SectionInterface} from "../../hr/interfaces";
 
 @Injectable({

@@ -1,0 +1,156 @@
+// Use global variables for colors and settings
+:host {
+  --primary-color: var(--primary);
+  --accent-color: var(--accent);
+  --error-color: var(--error);
+  --light-text-color: var(--light-text);
+  --muted-text-color: var(--muted-text);
+  --glass-border-color: var(--glass-border);
+}
+
+// --- Main Table Header (Search and Actions) ---
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap; // Allows stacking on smaller screens
+  gap: 1.5rem;
+  padding-bottom: 1.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--glass-border-color);
+}
+
+.search-input-container {
+  flex: 1 1 300px; // Flexible width, with a base of 300px
+}
+
+.actions-container {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+// --- Search Input Styling ---
+.search-input-container ::ng-deep {
+  // We use ::ng-deep here because mat-form-field styles are encapsulated
+  .mat-mdc-form-field-flex {
+    background-color: rgba(0,0,0,0.2) !important;
+    border-radius: 50px !important; // Pill shape
+    padding: 0 1rem !important;
+  }
+  .mat-mdc-form-field-icon-prefix {
+    margin-right: 0.5rem;
+    color: var(--muted-text-color);
+  }
+  input.mat-mdc-input-element {
+    color: var(--light-text-color);
+  }
+  // Remove the bottom border from the global styles for this specific input
+  .mat-mdc-form-field-flex {
+    border-bottom: none !important;
+  }
+  // Add an outline on focus
+  &.mat-focused .mat-mdc-form-field-flex {
+    outline: 2px solid var(--primary-color);
+  }
+}
+
+// --- Button Styling ---
+.export-button {
+  background-color: transparent !important;
+  border: 1px solid var(--glass-border-color) !important;
+  color: var(--muted-text-color) !important;
+  padding: 6px 16px !important; // Slightly smaller buttons
+  border-radius: 50px !important;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.05) !important;
+    color: var(--light-text-color) !important;
+    border-color: var(--primary-color) !important;
+  }
+}
+// The main "Create" button uses the global primary button style, which is perfect.
+
+// --- Main Table Styling ---
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.styled-table {
+  width: 100%;
+  background-color: transparent !important;
+  border-collapse: collapse;
+
+  // Header Row
+  .mat-mdc-header-row {
+    height: 56px;
+  }
+
+  // Header Cells
+  .mat-mdc-header-cell {
+    color: var(--accent-color) !important;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid var(--glass-border-color) !important;
+  }
+
+  // Data Rows
+  .mat-mdc-row {
+    height: 60px;
+    transition: background-color 0.2s ease;
+    border-bottom: 1px solid var(--glass-border-color) !important;
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+  }
+
+  // Data Cells
+  .mat-mdc-cell {
+    color: var(--light-text-color);
+    border-bottom: none;
+    font-weight: 500;
+  }
+
+  // "No Data" Row
+  .no-data-row {
+    padding: 2rem;
+    text-align: center;
+    font-style: italic;
+    color: var(--muted-text-color);
+  }
+}
+
+// --- Status Badge Styling ---
+.status-badge {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 50px;
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  &.active {
+    background-color: rgba(20, 222, 185, 0.1); // Success color with low opacity
+    color: #13deb9;
+  }
+  &.inactive {
+    background-color: rgba(216, 26, 33, 0.1); // Error color with low opacity
+    color: var(--error-color);
+  }
+}
+
+// --- Action Buttons within Rows ---
+.row-actions-container {
+  display: flex;
+  gap: 0.5rem;
+
+  button[mat-stroked-button] {
+    padding: 4px 12px !important;
+    font-size: 0.8rem;
+    border-width: 1px !important; // Thinner border
+    border-radius: 50px !important;
+  }
+}

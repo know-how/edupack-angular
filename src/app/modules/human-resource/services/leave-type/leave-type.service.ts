@@ -5,7 +5,7 @@ import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
 import {LeaveTypeInterface} from "../../leave/interfaces/LeaveTypeInterface";
-import {PaginationInterface} from "../../../../shared/interfaces/PaginationInterface";
+import {PaginationInterface} from "../../../../utilities/interfaces/PaginationInterface";
 import {LeaveAttachmentTypeInterface} from "../../leave/interfaces/LeaveAttachmentTypeInterface";
 
 @Injectable({
@@ -67,7 +67,6 @@ export class LeaveTypeService {
   }
 
   creatLeaveType(leaveType:{}): Observable<LeaveTypeInterface| HttpErrorResponse> {
-    console.log(leaveType)
       return this.http.post<LeaveTypeInterface>(`${environment.apiUrl}/v1/hr/leave/create-leave-type`, leaveType)
         .pipe(
           catchError((error: HttpErrorResponse) => {
