@@ -7,9 +7,9 @@ import {
   ValidationErrors,
   Validators
 } from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -17,8 +17,8 @@ import {debounceTime, distinctUntilChanged, map, Subject} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
-import {LeaveTypeAttachmentService} from "../../services/leaveType/leave-type-attachment.service";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
+import {LeaveTypeAttachmentService} from "../../services/leave-type/leave-type-attachment.service";
 import {LeaveAttachmentTypeInterface} from "../interfaces/LeaveAttachmentTypeInterface";
 import {Sort} from "@angular/material/sort";
 import {PageEvent} from "@angular/material/paginator";
@@ -61,7 +61,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -69,7 +69,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         // Ensure 'active' property exists on TableDataItemInterface if used here
@@ -78,7 +78,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['documentName'] as string); // Use documentName for title
@@ -88,7 +88,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Required Attachment Type",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATELEAVEATTACHMENTTYPE",
     function: () => {
       this.openModal();
@@ -116,7 +116,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
   }
 
   loadData() {
-    this.leaveAttachmentTypeService.getLeaveAttachmentTypesPage(
+    this.leaveAttachmentTypeService.getPage(
       this.pageIndex,
       this.pageSize,
       this.searchQuery,
@@ -165,7 +165,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.leaveAttachmentTypeService.creatLeaveAttachmentType(this.leaveAttachmentTypeForm.value)
+    this.leaveAttachmentTypeService.create(this.leaveAttachmentTypeForm.value)
       .subscribe({
         next: (leaveAttachmentType) => {
           if(leaveAttachmentType) {
@@ -195,7 +195,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.leaveAttachmentTypeService.updateLeaveAttachmentType(this.leaveAttachmentTypeForm.value, this.selectedItem)
+    this.leaveAttachmentTypeService.update(this.leaveAttachmentTypeForm.value, this.selectedItem)
       .subscribe({
         next: (leaveAttachmentType) => {
           if(leaveAttachmentType) {
@@ -239,7 +239,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
   }
 
   deleteLeaveAttachmentType(id: number) { // Corrected function name
-    this.leaveAttachmentTypeService.deleteLeaveAttachmentType(id)
+    this.leaveAttachmentTypeService.delete(id)
       .subscribe({
         next: (value) => {
           if (value == null) {
@@ -264,7 +264,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
   }
 
   deactivateLeaveAttachmentType(id: number, status: boolean) {
-    this.leaveAttachmentTypeService.deactivateLeaveAttachmentType(id,status)
+    this.leaveAttachmentTypeService.activateOrDeactivate(id,status)
       .subscribe({
         next: (leaveAttachmentType) => {
           if(leaveAttachmentType){

@@ -10,7 +10,7 @@ import {Dir} from "@angular/cdk/bidi";
 import {MatSidenavContainer} from "@angular/material/sidenav";
 import {BreadcrumbComponent} from "../../core/layout/breadcrumb/breadcrumb.component";
 import {CardListComponent} from "../home/card-list/card-list.component";
-import {SearchableTableComponent} from "../../shared/components/searchable-table/searchable-table.component";
+import {SearchableTableComponent} from "../../utilities/components/searchable-table/searchable-table.component";
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatIcon} from "@angular/material/icon";

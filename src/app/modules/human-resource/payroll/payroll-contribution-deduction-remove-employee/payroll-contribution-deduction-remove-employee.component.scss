@@ -1,0 +1,41 @@
+h2{
+  color: var(--light-text) !important;
+  background: var(--dark-card);
+}
+
+.footer-buttons{
+  float: right;
+  margin-left: 60% !important;
+}
+
+.modal-content {
+  padding: 2rem; overflow-y: auto;
+  z-index: 1050; // On top of everything
+  background: rgba(10, 18, 30, 0.5); backdrop-filter: blur(8px);
+  background: var(--dark-card);
+  color: var(--light-text) !important;
+  overflow: auto;
+
+  mat-card-content{
+    background: var(--dark-card);
+    color: var(--light-text) !important;
+  }
+
+  table{
+    color: var(--light-text) !important;
+    background: var(--dark-card);
+  }
+  mat-paginator{
+    color: var(--light-text) !important;
+  }
+}
+
+mat-dialog-actions{
+  color: var(--light-text) !important;
+  background: var(--dark-card);
+}
+
+.custom-dialog-backdrop-class{
+  color: var(--light-text) !important;
+  background: var(--dark-card);
+}

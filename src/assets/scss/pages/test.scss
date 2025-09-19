@@ -1,0 +1,344 @@
+/* ======================================================================== /
+/ 1. UNIFIED THEME & EDUPACK-INSPIRED VARIABLES                            /
+/ ======================================================================== */
+:root {
+  // EDUPACK Corporate Color Palette
+  --corp-blue: #004A99;
+  --corp-yellow: #FFD200;
+  --corp-red: #D81A21;
+  // Application Theme Colors (Dark Mode)
+  --primary: var(--corp-blue);
+  --accent: var(--corp-yellow);
+  --error: var(--corp-red);
+  --dark-bg: #0A121E;
+  --light-text: #EBF0F5;
+  --dark-text: #151c29;
+  --muted-text: #9fa8b9;
+  --dark-card: #151c29;
+  // Glassmorphism & Borders
+  --glass-bg: rgba(21, 28, 41, 0.65);
+  --glass-border: rgba(0, 74, 153, 0.5);
+  --glass-blur: 12px;
+  // Angular Material Theme Colors
+  --mat-primary: var(--primary);
+  --mat-accent: var(--accent);
+}
+/* ======================================================================== /
+/ 2. GLOBAL RESETS & BASE STYLES                                           /
+/ ======================================================================== */
+html, body {
+  font-family: 'Nunito Sans', sans-serif;
+  height: 100%;
+}
+body {
+  background-color: var(--dark-bg);
+  color: var(--light-text);
+  line-height: 1.7;
+  position: relative;
+  overflow-x: hidden;
+}
+@keyframes kenburns-zoom-in { 0% { transform: scale(1); } 100% { transform: scale(1.15); } }
+@keyframes kenburns-zoom-out { 0% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes kenburns-pan-right { 0% { transform: scale(1.1) translateX(-5%); } 100% { transform: scale(1.1) translateX(5%); } }
+@keyframes kenburns-pan-left { 0% { transform: scale(1.1) translateX(5%); } 100% { transform: scale(1.1) translateX(-5%); } }
+.body-bg {
+  &::before, &::after {
+    content: ''; position: fixed; inset: 0; z-index: -1;
+    background-size: cover; background-position: center center;
+    transition: opacity 2s ease-in-out;
+  }
+  &::before { opacity: 0; }
+  &::after { opacity: 0; }
+}
+h1, h2, h3, h4, h5, h6 { color: var(--light-text); font-weight: 700; }
+a { text-decoration: none !important; color: var(--accent); transition: color 0.3s ease; &:hover { color: lighten(#FFD200, 10%); } }
+hr { border-color: var(--glass-border); }
+.glass-container {
+  background: var(--glass-bg);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+}
+/* ======================================================================== /
+/ 2.5 UNIFIED BUTTON STYLES                                                /
+/ ======================================================================== */
+.mdc-button, button[mat-button], button[mat-flat-button], button[mat-stroked-button], button[mat-raised-button] {
+  border-radius: 50px !important; padding: 8px 24px !important; font-weight: 600 !important;
+  border: 2px solid transparent !important; transition: all 0.3s ease !important; line-height: normal !important;
+  .mdc-button__label, .mat-mdc-button-persistent-ripple { display: flex; align-items: center; gap: 8px; }
+}
+button[color="primary"] {
+  background-color: var(--primary) !important; color: var(--light-text) !important;
+  &:hover { background-color: transparent !important; border-color: var(--accent) !important; color: var(--accent) !important; }
+}
+button[color="warn"] {
+  background-color: var(--error) !important; color: var(--light-text) !important;
+  &:hover { background-color: transparent !important; border-color: var(--error) !important; color: var(--error) !important; }
+}
+button[color="accent"] {
+  background-color: var(--accent) !important; color: var(--dark-bg) !important;
+  &:hover { background-color: transparent !important; border-color: var(--primary) !important; color: var(--light-text) !important; }
+}
+/* ======================================================================== /
+/ 3. CORE LAYOUT: NAVBAR & SIDENAV SHELL                                   /
+/ ======================================================================== */
+.topbar {
+  background: rgba(10, 18, 30, 0.6) !important; backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2); border-bottom: 1px solid var(--glass-border);
+  .mat-icon, .ti-menu { color: var(--light-text); }
+}
+.mat-drawer-container { background-color: transparent !important; }
+.mat-drawer {
+  background: var(--dark-bg) !important;
+  border-right: 1px solid var(--glass-border) !important;
+  // INCREASED SIDENAV WIDTH
+  width: 280px !important;
+}
+.bg-light-primary {
+  background-color: rgba(0, 74, 153, 0.2) !important;
+  border: 1px solid var(--glass-border); border-radius: 12px;
+  h5 { color: var(--light-text); }
+}
+/* ======================================================================== /
+/ 4. HOME PAGE DASHBOARD STYLES                                            /
+/ ======================================================================== */
+.pageWrapper { position: relative; padding: 24px; min-height: calc(100vh - 64px); }
+.modules-container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
+.module-category {
+  margin-bottom: 56px;
+  &__header { margin-bottom: 32px; padding-bottom: 16px; border-bottom: 1px solid var(--glass-border);
+    .page-title { font-size: 28px; color: var(--light-text); }
+  }
+}
+.module-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 24px; }
+.glass-card {
+  @extend .glass-container;
+  padding: 20px; cursor: pointer; position: relative; overflow: hidden;
+  border-color: transparent;
+  transition: transform 0.3s ease, background-color 0.3s ease;
+  &:hover {
+    transform: translateY(-8px);
+    background: rgba(0, 74, 153, 0.5);
+    border: thin solid var(--accent);
+  }
+  .mat-mdc-card-content { padding: 0; display: flex; align-items: center; gap: 20px; }
+  &__icon i { font-size: 2.5rem; color: var(--accent); }
+  &__info h5 { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--light-text); } // Corrected color
+}
+/* ======================================================================== /
+/ 5. GLOBAL COMPONENT: SEARCH TABLE                                        /
+/ ======================================================================== */
+.search-table-container .mat-mdc-card {
+  @extend .glass-container;
+  margin-bottom: 24px; padding: 1.5rem;
+  border: 1px solid var(--primary);
+}
+.search-table-container {
+  .mat-mdc-form-field-flex { background-color: rgba(0,0,0,0.2) !important; }
+  input.mat-mdc-input-element { color: var(--light-text); }
+  .mat-mdc-form-field-outline-start, .mat-mdc-form-field-outline-end, .mat-mdc-form-field-outline-gap { border-color: var(--glass-border) !important; }
+  .mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline-thick { border-color: var(--accent) !important; }
+  .button-container { display: flex; justify-content: flex-end; align-items: center; }
+}
+.styled-table {
+  width: 100%; background-color: transparent !important;
+  th.mat-mdc-header-cell { color: var(--accent) !important; font-size: 0.85rem; font-weight: 700; text-transform: uppercase; }
+  td.mat-mdc-cell, th.mat-mdc-header-cell {
+    border-bottom: 1px solid var(--glass-border) !important; color: var(--light-text);
+  }
+  tr.mat-mdc-row:hover { background-color: rgba(255, 255, 255, 0.07); }
+}
+.mat-mdc-paginator { background: transparent !important; color: var(--muted-text); }
+/* ======================================================================== /
+/ 6. GLOBAL COMPONENT: CUSTOM SELECT                                       /
+/ ======================================================================== */
+.global-select-component .mat-mdc-form-field-flex, mat-form-field .mat-mdc-form-field-flex { background-color: rgba(0,0,0,0.2) !important; }
+.global-select-component input.mat-mdc-input-element, .global-select-component .mat-mdc-select-value, mat-form-field .mat-mdc-input-element { color: var(--light-text); }
+.global-select-component .mat-mdc-form-field-outline-start, .global-select-component .mat-mdc-form-field-outline-end, .global-select-component .mat-mdc-form-field-outline-gap, mat-form-field .mat-mdc-form-field-outline-start, mat-form-field .mat-mdc-form-field-outline-end, mat-form-field .mat-mdc-form-field-outline-gap { border-color: var(--glass-border) !important; }
+.global-select-component .mat-mdc-form-field.mat-focused .mat-mdc-form-field-outline-thick, mat-form-field.mat-focused .mat-mdc-form-field-outline-thick { border-color: var(--accent) !important; }
+.mat-mdc-form-field-label { color: var(--muted-text) !important; }
+.mat-mdc-select-panel {
+  @extend .glass-container;
+  .mat-mdc-option {
+    color: var(--light-text);
+    &:hover, &.mdc-list-item--selected { background-color: rgba(0, 74, 153, 0.3) !important; color: var(--accent); }
+  }
+}
+/* ======================================================================== /
+/ 7. ANGULAR MATERIAL OVERRIDES & FIXES                                    /
+/ ======================================================================== */
+.mat-mdc-menu-panel.topbar-dd {
+  @extend .glass-container;
+  .mat-mdc-menu-item {
+    color: var(--light-text);
+    &:hover { background-color: rgba(0, 74, 153, 0.3) !important; color: var(--accent); }
+  }
+}
+.mat-mdc-tooltip { background-color: var(--dark-card) !important; color: var(--light-text); border: 1px solid var(--glass-border); }
+/* ======================================================================== /
+/ 8. MODALS & POPUPS                                                       /
+/ ======================================================================== */
+.modal {
+  position: fixed; inset: 0; background: rgba(10, 18, 30, 0.5); backdrop-filter: blur(8px);
+  display: flex; align-items: center; justify-content: center;
+  padding: 2rem; z-index: 1050; overflow-y: auto;
+}
+.modal .modal-content {
+  @extend .glass-container;
+  width: 100%; max-width: 600px; color: var(--light-text);
+  &.modal-lg { max-width: 900px; }
+  .mat-mdc-card-header { padding: 1.5rem; border-bottom: 1px solid var(--glass-border); }
+  .mat-mdc-card-content { padding: 1.5rem; }
+  .mat-mdc-card-footer {
+    padding: 1.5rem; display: flex; justify-content: flex-end;
+    .row .col-sm-12 { display: flex; justify-content: flex-end; }
+  }
+}
+/* ======================================================================== /
+/ 10. REFINED SIDENAV & NAVIGATION (Google AI Studio Inspired Look)        /
+/ ======================================================================== */
+// --- Sidenav Shell & Width ---
+.mat-drawer {
+  // A solid, darker background, not glassmorphism
+  background: #141414 !important;
+  border-right: 1px solid #333 !important; // A subtle border
+  width: 400px !important; // A slightly narrower width
+}
+// Main list container
+.sidebar-list {
+  // Give the items some breathing room from the edges
+  padding: 0.75rem !important;
+  margin-top: 1rem;
+  .mdc-list {
+    padding: 0 !important;
+  }
+}
+// --- Section Headers (e.g., "HOME") ---
+// We hide these as they are not part of the new design aesthetic.
+.nav-caption {
+  display: none !important;
+}
+// --- General Navigation Item Styling ---
+.nav-item {
+  height: 44px !important;
+  // The new "pill" shape
+  border-radius: 50px !important;
+  margin-bottom: 0.25rem;
+  color: var(--muted-text) !important;
+  cursor: pointer;
+  position: relative;
+  // Remove the old pip indicator
+  &::before {
+    display: none;
+  }
+}
+// --- Item Content (Icon, Text, Arrow) ---
+.nav-item-icon {
+  color: var(--muted-text) !important;
+  transition: color 0.2s ease;
+  position: relative; // Needed for the active dot
+  i {
+    font-size: 20px;
+    line-height: 1;
+    width: 20px;
+    text-align: center;
+  }
+  // The small dot that appears on the active icon
+  &::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    width: 6px;
+    height: 6px;
+    background-color: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    transform: scale(0.5);
+    transition: all 0.2s ease-in-out;
+  }
+}
+.nav-item-text {
+  //flex-grow: 1;
+  font-size: 0.9rem !important;
+  font-weight: 500 !important;
+  //margin-left: 16px !important; // Generous space from icon
+  transition: color 0.2s ease;
+}
+.nav-item-arrow {
+  // This pushes the arrow all the way to the right
+  margin-left: auto;
+  // ADDED flex-grow: 1 to a wrapper around the arrow (implicitly)
+  // by removing it from the text. Now this element will take up the remaining space.
+  display: flex !important; // Ensures proper alignment
+  align-items: center;
+  justify-content: flex-end; // Aligns the icon inside to the very end
+  .expansion-indicator {
+    height: 15px !important;
+    //width: 10px !important;
+    // We are no longer rotating, so the transition is not needed
+    // transition is handled by the icon class change
+  }
+}
+// --- Item States (Hover, Active, Expanded) ---
+.nav-item:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--light-text) !important;
+  .nav-item-icon, .nav-item-text {
+    color: var(--accent) !important;
+  }
+}
+.nav-item.activeMenu {
+  // The solid pill background for the active item
+  background-color: #2a2a2a;
+  color: var(--light-text) !important;
+  .nav-item-icon, .nav-item-text {
+    color: var(--light-text) !important;
+  }
+  // Make the active dot appear
+  .nav-item-icon::after {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+// --- Nested Menu Container ---
+.nested-menu {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+  .nav-item.expanded + & {
+    max-height: 1000px;
+  }
+  // Nested items are indented but have no background
+  .nav-item {
+    background-color: transparent;
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.05);
+    }
+  }
+}
+// --- Restyled Bottom "Return Home" Box ---
+.bg-light-primary {
+  // Make it a clean, simple container
+  background-color: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  h5 {
+    display: none; // Hide the title
+  }
+  // Style the button to match the nav items
+  a.mat-flat-button {
+    background-color: transparent !important;
+    border: 1px solid var(--muted-text) !important;
+    color: var(--muted-text) !important;
+    font-weight: 500 !important;
+    width: 100%;
+    &:hover {
+      border-color: var(--light-text) !important;
+      color: var(--light-text) !important;
+      background-color: rgba(255, 255, 255, 0.05) !important;
+    }
+  }
+}

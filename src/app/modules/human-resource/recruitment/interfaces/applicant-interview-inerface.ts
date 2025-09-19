@@ -1,5 +1,5 @@
-import {BaseInterface} from "../../../../shared";
-import {Priority} from "../../../../shared/enums/Enums";
+import {BaseInterface} from "../../../../utilities";
+import {Priority} from "../../../../utilities/enums/Enums";
 import {ApplicantDetailsInterface} from "./applicant-details-interface";
 import {EmployeeInterface} from "../../hr/interfaces";
 import {JobVacantInterface} from "./job-vacant.interface";

@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../shared/interfaces/BaseInterface";
+import {BaseInterface} from "../../../utilities/interfaces/BaseInterface";
 
 export interface Group extends BaseInterface{
   id: number;

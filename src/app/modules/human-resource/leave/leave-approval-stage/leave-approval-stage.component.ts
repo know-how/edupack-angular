@@ -2,40 +2,37 @@ import {Component, inject, OnInit} from '@angular/core';
 import {LeaveApprovalStageService} from "../../services/leave-approval/leave-approval-stage.service";
 import {EmployeeService} from "../../services/employee/employee.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
 import {RecruitmentApplicantApproverInterface} from "../../recruitment/interfaces";
 import {LeaveStageApproverInterface} from "../interfaces";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
 import {map} from "rxjs";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {HttpErrorResponse} from "@angular/common/http";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-leave-approval-stage',
   templateUrl: './leave-approval-stage.component.html',
   styleUrl: './leave-approval-stage.component.scss'
 })
-export class LeaveApprovalStageComponent implements OnInit{
+export class LeaveApprovalStageComponent extends PaginationSearchAndSort implements OnInit{
 
   private readonly leaveApprovalStageService = inject(LeaveApprovalStageService);
   private readonly employeeService = inject(EmployeeService);
-  private readonly formBuilder = inject(FormBuilder);
-  tableData: TableDataItemInterface[] = [];
   employeeList: TableDataItemInterface[] = [];
   selecteApprovers: LeaveStageApproverInterface[] =[];
   stageApprovers: TableDataItemInterface[] =[]
 
-  modalMode: 'create' | 'edit' = 'create';
-  modalOpen: boolean = false;
-  appoverModalOpen: boolean = false;
   priorityModal: boolean = false;
   stageId!: number;
+  appoverModalOpen: boolean = false;
 
 
   displayedColumns: string[] = ['approver','action'];
@@ -52,7 +49,7 @@ export class LeaveApprovalStageComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -68,7 +65,7 @@ export class LeaveApprovalStageComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateLeaveApprovalStage(data['id'], data['active']);
@@ -76,7 +73,7 @@ export class LeaveApprovalStageComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -94,7 +91,7 @@ export class LeaveApprovalStageComponent implements OnInit{
     },
     {
       label: "Add Approval Stage",
-      icon: "ti-plus",
+      icon: "add_circle",
       modalId: "CREATEAPPROVALSTAGE",
       function: () => {
         this.openModal();
@@ -107,6 +104,7 @@ export class LeaveApprovalStageComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.approvalForm = this.formBuilder.group({
       name: ['', [Validators.required]]
     });
@@ -144,15 +142,26 @@ export class LeaveApprovalStageComponent implements OnInit{
   }
 
   loadEmployeeData() {
-    this.employeeService.loadAllEmployees()
+    this.employeeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
-        map((employees) => {
-          if(employees) {
-            return employees.map((employee) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((employee) => ({
               id: employee.id,
               name: employee.firstname + ' '+ employee.lastname,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -192,10 +201,12 @@ export class LeaveApprovalStageComponent implements OnInit{
   }
 
   addApprovers(){
+    this.selecteApprovers = [];
     if (!this.approversForm.valid) {
       this.toastr.error(this.translateService.instant("Please Select an approver"));
       return;
     }
+    console.log(this.approversForm.value)
     Object.values(this.approversForm.value).forEach((approver: any) => {
       if (approver && Array.isArray(approver)) {
         approver.forEach((singleApprover: any) => {

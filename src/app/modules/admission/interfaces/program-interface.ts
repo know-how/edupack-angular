@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 
 export interface ProgramInterface extends BaseInterface{
   name : string,

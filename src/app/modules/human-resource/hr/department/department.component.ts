@@ -1,29 +1,26 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {DepartmentService} from "../../services/department/department.service";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-department',
   templateUrl: './department.component.html',
   styleUrl: './department.component.scss'
 })
-export class DepartmentComponent implements OnInit{
+export class DepartmentComponent extends PaginationSearchAndSort implements OnInit{
   private readonly departmentService = inject(DepartmentService);
-  private readonly formBuilder = inject(FormBuilder);
-  tableData: TableDataItemInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
-  modalOpen: boolean = false;
 
   departmentForm!: FormGroup;
 
@@ -35,7 +32,7 @@ export class DepartmentComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -43,7 +40,7 @@ export class DepartmentComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateDepartment(data['id'], data['active']);
@@ -51,7 +48,7 @@ export class DepartmentComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -60,7 +57,7 @@ export class DepartmentComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Department",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEDEPARTMENT",
     function: () => {
       this.openModal();
@@ -72,6 +69,7 @@ export class DepartmentComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.departmentForm = this.formBuilder.group({
       name: ['', [Validators.required/*, Validators.email*/]],
       code: ['', [Validators.required/*, Validators.email*/]],
@@ -84,11 +82,16 @@ export class DepartmentComponent implements OnInit{
   }
 
   loadData() {
-    this.departmentService.loadAllDepartments()
+    this.departmentService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
         map((departments) => {
-          if(departments) {
-            return departments.map((department) => ({
+          if(departments && departments.content) {
+            return departments.content.map((department) => ({
               id: department.id,
               code: department.code,
               name: department.name,
@@ -96,6 +99,9 @@ export class DepartmentComponent implements OnInit{
               active: department.active,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -110,7 +116,7 @@ export class DepartmentComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.departmentService.createDepartment(this.departmentForm.value)
+    this.departmentService.create(this.departmentForm.value)
       .subscribe({
         next: (department) => {
           if(department) {
@@ -140,7 +146,7 @@ export class DepartmentComponent implements OnInit{
       this.toastr.error(this.translateService.instant("department.formInvalid"));
       return;
     }
-    this.departmentService.createDepartment(this.departmentForm.value)
+    this.departmentService.update(this.departmentForm.value.id,this.departmentForm.value)
       .subscribe({
         next: (department) => {
           if(department) {
@@ -184,20 +190,18 @@ export class DepartmentComponent implements OnInit{
 
 
   deleteDepartment(id: number) {
-    this.departmentService.deleteDepartment(id)
-      .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Department successfully deleted"), undefined, {
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+    this.departmentService.softDelete(id)
+      .subscribe(() => {
+        this.toastr.success(this.translateService.instant("Department successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateDepartment(id: number, status: boolean) {
-    this.departmentService.deactivateDepartment(id,status)
+    this.departmentService.activateOrDeactivate(id,status)
       .subscribe({
         next: (department) => {
           if(department){

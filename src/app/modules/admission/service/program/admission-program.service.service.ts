@@ -23,8 +23,6 @@ export class AdmissionProgramServiceService {
   }
 
   createProgram(program:{}): Observable<ProgramInterface | HttpErrorResponse> {
-    const token = localStorage.getItem('token');
-
     return this.http.post<ProgramInterface>(`${environment.apiUrl}/v1/hr/create-program`, program)
       .pipe(
         catchError((error: HttpErrorResponse) => {

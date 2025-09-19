@@ -1,6 +1,6 @@
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 import {HostelRoomCategoryInterface} from "./HostelRoomCategoryInterface";
-import {RoomCondition} from "../../../shared/enums/Enums";
+import {RoomCondition} from "../../../utilities/enums/Enums";
 import {HostelDetailInterface} from "./HostelDetailInterface";
 
 export interface HostelRoomInterface extends BaseInterface{

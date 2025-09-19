@@ -1,93 +1,93 @@
-.container {
-  height: 100%;
-  overflow: hidden;
-
-  #content {
-    display: flex;
-    height: 100%;
-    align-items: center;
-    justify-content: center;
-  }
-
-  #sidenav {
-    user-select: none;
-    height: 100%;
-    background-size: cover;
-    background-position: center;
-  }
-
-  .mat-drawer-content {
-    overflow: visible !important;
-  }
-}
-
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* semi-transparent overlay */
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 1000;
-}
-
-.modal-content {
-  //background-color: white;
-  padding: 20px;
-  border-radius: 8px;
-  width: 400px;
-}
-
-.modal-lg {
-  width: 800px !important;
-}
-
-.modal-xl {
-  width: 1140px !important;
-}
-
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
-  display: flex;
-  justify-content: center;
-  align-items: center; /* Center vertically */
-  z-index: 1000; /* Ensure modal is on top */
-}
-
-.modal-content {
-  max-height: 90vh; /* Set a maximum height for modal content */
-  overflow-y: auto; /* Enable vertical scroll within the card */
-  display: flex;
-  flex-direction: column;
-}
-.modal-xl{
-  max-width: 90vw;
-}
-.cardWithShadow {
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.modal button {
-  float: right;
-  margin-right: 10px;
-}
-
-.float-right{
-  float: right
-}
-
-.float-left{
-  float: left;
-}
-
-.center{
-
-}
+//.container {
+//  height: 100%;
+//  overflow: hidden;
+//
+//  #content {
+//    display: flex;
+//    height: 100%;
+//    align-items: center;
+//    justify-content: center;
+//  }
+//
+//  #sidenav {
+//    user-select: none;
+//    height: 100%;
+//    background-size: cover;
+//    background-position: center;
+//  }
+//
+//  .mat-drawer-content {
+//    overflow: visible !important;
+//  }
+//}
+//
+//.modal {
+//  position: fixed;
+//  top: 0;
+//  left: 0;
+//  width: 100%;
+//  height: 100%;
+//  background-color: rgba(0, 0, 0, 0.5); /* semi-transparent overlay */
+//  display: flex;
+//  justify-content: center;
+//  align-items: center;
+//  z-index: 1000;
+//}
+//
+//.modal-content {
+//  //background-color: white;
+//  padding: 20px;
+//  border-radius: 8px;
+//  width: 400px;
+//}
+//
+//.modal-lg {
+//  width: 800px !important;
+//}
+//
+//.modal-xl {
+//  width: 1140px !important;
+//}
+//
+//.modal {
+//  position: fixed;
+//  top: 0;
+//  left: 0;
+//  width: 100%;
+//  height: 100%;
+//  background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent background */
+//  display: flex;
+//  justify-content: center;
+//  align-items: center; /* Center vertically */
+//  z-index: 1000; /* Ensure modal is on top */
+//}
+//
+//.modal-content {
+//  max-height: 90vh; /* Set a maximum height for modal content */
+//  overflow-y: auto; /* Enable vertical scroll within the card */
+//  display: flex;
+//  flex-direction: column;
+//}
+//.modal-xl{
+//  max-width: 90vw;
+//}
+//.cardWithShadow {
+//  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+//}
+//
+//.modal button {
+//  float: right;
+//  margin-right: 10px;
+//}
+//
+//.float-right{
+//  float: right
+//}
+//
+//.float-left{
+//  float: left;
+//}
+//
+//.center{
+//
+//}

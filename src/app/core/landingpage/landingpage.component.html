@@ -1,0 +1,145 @@
+<!-- The main wrapper for the landing page -->
+<div class="landing-wrapper">
+
+  <!-- ============================================ -->
+  <!-- HEADER & NAVIGATION                          -->
+  <!-- ============================================ -->
+  <header class="landing-header glass-container">
+    <nav class="container">
+      <a href="#" class="logo">
+        <img src="assets/images/logos/edupack-logo-no-bg.png" alt="EDUPACK" height="30" >
+      </a>
+      <ul class="nav-links">
+        <li><a [routerLink]="['/landing-page']">Home</a></li>
+        <li><a href="#about">About Us</a></li>
+        <li><a [routerLink]="['/job-list']">Careers</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#news">News</a></li>
+        <li><a href="#contact">Contact Us</a></li>
+        <li><a [routerLink]="['/authentication/register']">Student Application</a></li>
+      </ul>
+      <a routerLink="/login" class="login-btn mdc-button">
+        <span class="mdc-button__label">Login</span>
+      </a>
+    </nav>
+  </header>
+
+  <!-- ============================================ -->
+  <!-- HERO SECTION                                 -->
+  <!-- ============================================ -->
+  <section class="hero-section" id="home">
+    <div class="container">
+      <h1 class="hero-title">Empowering Education, One Click at a Time.</h1>
+      <p class="hero-subtitle">The unified platform for seamless academic and administrative management.</p>
+      <a href="#about" class="mdc-button" color="primary">
+        <span class="mdc-button__label">Discover More</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- ABOUT US / FEATURES SECTION                  -->
+  <!-- ============================================ -->
+  <section class="section" id="about">
+    <div class="container">
+      <div class="section-title">
+        <h2>Why Choose EDUPACK?</h2>
+        <p>A comprehensive suite of tools designed for modern educational institutions.</p>
+      </div>
+      <div class="features-grid">
+        <!-- Feature Item 1 -->
+        <div class="feature-card glass-container">
+          <div class="feature-icon"><i class="ti-user"></i></div>
+          <h3>Student Management</h3>
+          <p>Centralized records, admissions, and communications for your entire student body.</p>
+        </div>
+        <!-- Feature Item 2 -->
+        <div class="feature-card glass-container">
+          <div class="feature-icon"><i class="ti-wallet"></i></div>
+          <h3>Financial Control</h3>
+          <p>Streamline fee collection, invoicing, and financial reporting with precision.</p>
+        </div>
+        <!-- Feature Item 3 -->
+        <div class="feature-card glass-container">
+          <div class="feature-icon"><i class="ti-book"></i></div>
+          <h3>Academic Excellence</h3>
+          <p>Manage curriculum, examinations, and grading with powerful, intuitive tools.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- GALLERY SECTION                              -->
+  <!-- ============================================ -->
+  <section class="section" id="gallery">
+    <div class="container">
+      <div class="section-title">
+        <h2>Campus Life in Focus</h2>
+        <p>Explore moments that define our vibrant community.</p>
+      </div>
+      <div class="gallery-grid">
+        <div class="gallery-item" *ngFor="let item of galleryItems">
+          <img [src]="item.image" [alt]="item.title">
+          <div class="gallery-overlay">
+            <h3>{{ item.title }}</h3>
+            <i class="ti-search"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- NEWS SECTION                                 -->
+  <!-- ============================================ -->
+  <section class="section" id="news">
+    <div class="container">
+      <div class="section-title">
+        <h2>Latest News & Updates</h2>
+        <p>Stay informed about our latest developments and institutional achievements.</p>
+      </div>
+      <div class="news-grid">
+        <!-- News Card -->
+        <div class="news-card glass-container" *ngFor="let post of newsItems">
+          <img [src]="post.image" alt="News Image" class="news-card-img">
+          <div class="news-card-content">
+            <p class="news-card-meta">{{ post.category }} • {{ post.date }}</p>
+            <h3 class="news-card-title">{{ post.title }}</h3>
+            <a href="#" class="news-card-link">Read More <i class="ti-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- CONTACT / FINAL CTA SECTION                  -->
+  <!-- ============================================ -->
+  <section class="section cta-section" id="contact">
+    <div class="container">
+      <h2>Ready to Transform Your Institution?</h2>
+      <p>Get in touch with our team today for a personalized demo and see the future of education management.</p>
+      <a href="#" class="mdc-button" color="accent">
+        <span class="mdc-button__label">Request a Demo</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- FOOTER                                       -->
+  <!-- ============================================ -->
+  <footer class="landing-footer">
+    <div class="container">
+      <div class="footer-content">
+        <p>&copy; {{ currentYear }} EDUPACK. All Rights Reserved.</p>
+        <div class="footer-socials">
+          <a href="#"><i class="ti-facebook"></i></a>
+          <a href="#"><i class="ti-twitter-alt"></i></a>
+          <a href="#"><i class="ti-linkedin"></i></a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+</div>

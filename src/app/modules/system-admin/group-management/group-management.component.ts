@@ -2,13 +2,13 @@ import {Component, inject, OnInit} from '@angular/core';
 import {GroupService} from "../service/groups/group.service";
 import {Group} from "../interfaces/group";
 import {map, of} from "rxjs";
-import {TableDataItemInterface, TableActionInterface} from "../../../shared"
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableDataItemInterface, TableActionInterface} from "../../../utilities"
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
 
 @Component({
   selector: 'app-group-management',
@@ -29,7 +29,7 @@ export class GroupManagementComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         console.log("edit", data);
@@ -37,7 +37,7 @@ export class GroupManagementComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateGroup(data['id'], data['active']);
@@ -45,7 +45,7 @@ export class GroupManagementComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.deleteGroup(data['id']);
@@ -54,7 +54,7 @@ export class GroupManagementComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Group",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATEGROUP",
     function: () => {
       this.openModal();

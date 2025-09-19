@@ -14,36 +14,61 @@ import {
 } from "../../recruitment/interfaces/ApplicantJobVacantStageHistoryInterface";
 import {ApplicantInterviewInterface} from "../../recruitment/interfaces/applicant-interview-inerface";
 import {EmployeeInterface} from "../../hr/interfaces";
+import {BaseCrudService, CrudActions} from "../../../../utilities/services/base-crud.service";
 
 @Injectable({
   providedIn: 'root'
 })
-export class RecruitmentApprovalStageService {
+export class RecruitmentApprovalStageService extends BaseCrudService<RecruitmentApplicantApprovalStageInterface, {}, {}>{
 
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  protected override endpoint= '/v1/hr/recruitment';
+
+  // protected override actions: CrudActions = {
+  //   ...this.actions, // Start with the defaults
+  //   getPage: 'all-approval-stage-histories-pageable',
+  //   create: 'create-approval-stage-history',
+  //   update: 'update-approval-stage-history',
+  //   findById: 'get-approval-stage-history-by-id',
+  //   findAll: 'all-approval-stage-histories',
+  //   softDelete: 'soft-delete-approval-stage-history',
+  //   delete: 'delete-approval-stage-history',
+  //   activate: 'activate-approval-stage-history',
+  // };
+  protected override actions: CrudActions = {
+    ...this.actions, // Start with the defaults
+    getPage: 'all-recruitment-approval-stages-pageable',
+    create: 'create-applicant-approval-stage',
+    update: 'update-applicant-approval-stage',
+    findById: 'get-applicant-approval-stage-by-id',
+    findAll: 'get-all-recruitment-approval-stages',
+    softDelete: 'soft-delete-recruitment-approval-stage',
+    delete: 'delete-approval-stage',
+    activate: 'activate-recruitment-approval-stage',
+  };
 
   private _recruitmentApprovalStages: WritableSignal<RecruitmentApplicantApprovalStageInterface[] | null> = signal(null);
   private _recruitmentApprovalStagesHistories: WritableSignal<RecruitmentApplicantApprovalStageHistoryInterface[] | null> = signal(null);
 
-  constructor() { }
-
-  get recruitmentApprovalStages(): WritableSignal<RecruitmentApplicantApprovalStageInterface[] | null> {
-    return this._recruitmentApprovalStages;
+  constructor() {
+    super();
   }
 
-  createRecruitmentApprovalStage(recruitmentApprovalStages:{}): Observable<RecruitmentApplicantApprovalStageInterface | HttpErrorResponse> {
-    return this.http.post<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-applicant-approval-stage`, recruitmentApprovalStages)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error creating recruitment approval stage', error);
-          return throwError(()=>error)
-        })
-      );
-  }
+  // get recruitmentApprovalStages(): WritableSignal<RecruitmentApplicantApprovalStageInterface[] | null> {
+  //   return this._recruitmentApprovalStages;
+  // }
+
+  // createRecruitmentApprovalStage(recruitmentApprovalStages:{}): Observable<RecruitmentApplicantApprovalStageInterface | HttpErrorResponse> {
+  //   return this.http.post<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-applicant-approval-stage`, recruitmentApprovalStages)
+  //     .pipe(
+  //       catchError((error: HttpErrorResponse) => {
+  //         console.error('Error creating recruitment approval stage', error);
+  //         return throwError(()=>error)
+  //       })
+  //     );
+  // }
 
   createRecruitmentApprovalStageHistory(recruitmentApprovalStagesHistory:{}): Observable<RecruitmentApplicantApprovalStageHistoryInterface | HttpErrorResponse> {
-    return this.http.post<RecruitmentApplicantApprovalStageHistoryInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-applicant-approval-stage-history`, recruitmentApprovalStagesHistory)
+    return this.http.post<RecruitmentApplicantApprovalStageHistoryInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-approval-stage-history`, recruitmentApprovalStagesHistory)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error creating recruitment approval stage history', error);
@@ -104,19 +129,19 @@ export class RecruitmentApprovalStageService {
       );
   }
 
-  loadAllRecruitmentApprovalStages(): Observable<RecruitmentApplicantApprovalStageInterface[] | null> {
-    return this.http.get<RecruitmentApplicantApprovalStageInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/get-all-recruitment-approval-stages`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error fetching all recruitment approval stages', error);
-          this._recruitmentApprovalStages.set(null);
-          return of(null);
-        }),
-        tap((data) => {
-          this._recruitmentApprovalStages.set(data);
-        })
-      );
-  }
+  // loadAllRecruitmentApprovalStages(): Observable<RecruitmentApplicantApprovalStageInterface[] | null> {
+  //   return this.http.get<RecruitmentApplicantApprovalStageInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/get-all-recruitment-approval-stages`)
+  //     .pipe(
+  //       catchError((error: HttpErrorResponse) => {
+  //         console.error('Error fetching all recruitment approval stages', error);
+  //         this._recruitmentApprovalStages.set(null);
+  //         return of(null);
+  //       }),
+  //       tap((data) => {
+  //         this._recruitmentApprovalStages.set(data);
+  //       })
+  //     );
+  // }
 
   loadAllRecruitmentApprovalStagesHistory(applicant: number, vacant: number): Observable<RecruitmentApplicantApprovalStageHistoryInterface[] | null> {
     return this.http.get<RecruitmentApplicantApprovalStageHistoryInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/get-all-recruitment-approval-stage-histories/${applicant}/${vacant}`)
@@ -147,37 +172,37 @@ export class RecruitmentApprovalStageService {
       );
   }
 
-  deactivateRecruitmentApprovalStage(id: number, status: boolean): Observable<RecruitmentApplicantApprovalStageInterface | null> {
-    return this.http.get<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/activate-recruitment-approval-stage/${id}/${status}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deactivating recruitment approval stage with id', id, error);
-          return of(null);
-        }),
-        tap((recruitmentApprovalStages) => {
-          const currentRecruitmentApprovalStages = this._recruitmentApprovalStages();
-          if(currentRecruitmentApprovalStages && recruitmentApprovalStages){
-            this._recruitmentApprovalStages.set(currentRecruitmentApprovalStages.map(g => g.id === id ? recruitmentApprovalStages : g))
-          }
-        })
-      );
-  }
+  // deactivateRecruitmentApprovalStage(id: number, status: boolean): Observable<RecruitmentApplicantApprovalStageInterface | null> {
+  //   return this.http.get<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/activate-recruitment-approval-stage/${id}/${status}`)
+  //     .pipe(
+  //       catchError((error: HttpErrorResponse) => {
+  //         console.error('Error deactivating recruitment approval stage with id', id, error);
+  //         return of(null);
+  //       }),
+  //       tap((recruitmentApprovalStages) => {
+  //         const currentRecruitmentApprovalStages = this._recruitmentApprovalStages();
+  //         if(currentRecruitmentApprovalStages && recruitmentApprovalStages){
+  //           this._recruitmentApprovalStages.set(currentRecruitmentApprovalStages.map(g => g.id === id ? recruitmentApprovalStages : g))
+  //         }
+  //       })
+  //     );
+  // }
 
-  deleteRecruitmentApprovalStage(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/recruitment/soft-delete-job-category/${id}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deleting job category with id', id, error);
-          return of(false);
-        }),
-        tap(() => {
-          const currentRecruitmentApprovalStages = this._recruitmentApprovalStages();
-          if(currentRecruitmentApprovalStages){
-            this._recruitmentApprovalStages.set(currentRecruitmentApprovalStages.filter((recruitmentApprovalStage) => recruitmentApprovalStage.id !== id))
-          }
-        })
-      );
-  }
+  // deleteRecruitmentApprovalStage(id: number): Observable<boolean> {
+  //   return this.http.delete<any>(`${environment.apiUrl}/v1/hr/recruitment/soft-delete-job-category/${id}`)
+  //     .pipe(
+  //       catchError((error: HttpErrorResponse) => {
+  //         console.error('Error deleting job category with id', id, error);
+  //         return of(false);
+  //       }),
+  //       tap(() => {
+  //         const currentRecruitmentApprovalStages = this._recruitmentApprovalStages();
+  //         if(currentRecruitmentApprovalStages){
+  //           this._recruitmentApprovalStages.set(currentRecruitmentApprovalStages.filter((recruitmentApprovalStage) => recruitmentApprovalStage.id !== id))
+  //         }
+  //       })
+  //     );
+  // }
 
   recruitApplicant(applicantId: any, vacantId : number): Observable<EmployeeInterface | null>{
     return this.http.get<EmployeeInterface>(`${environment.apiUrl}/v1/hr/recruitment/add-applicant-to-employee-database/${applicantId}/${vacantId}`)

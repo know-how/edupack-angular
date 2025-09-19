@@ -1,9 +1,9 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {RubicService} from "../services/curriculum-rubic/rubic.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,20 +11,19 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
+import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-rubic',
   templateUrl: './curriculum-rubic.component.html',
   styleUrl: './curriculum-rubic.component.scss'
 })
-export class CurriculumRubicComponent implements OnInit{
+export class CurriculumRubicComponent extends PaginationSearchAndSort implements OnInit{
   private readonly rubicService = inject(RubicService);
-  private readonly formBuilder = inject(FormBuilder);
+
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
+
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Rubic', value: 'rubic' },
@@ -35,7 +34,7 @@ export class CurriculumRubicComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -43,7 +42,7 @@ export class CurriculumRubicComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateRubic(data['id'], data['active']);
@@ -51,7 +50,7 @@ export class CurriculumRubicComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -61,7 +60,7 @@ export class CurriculumRubicComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Rubic",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATECATEGORY",
     function: () => {
       this.openModal();
@@ -74,6 +73,7 @@ export class CurriculumRubicComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.rubicForm = this.formBuilder.group({
       rubic: ['', [Validators.required]],
       description: ['', [Validators.required]]
@@ -85,11 +85,19 @@ export class CurriculumRubicComponent implements OnInit{
   }
 
   loadData() {
-    this.rubicService.loadAllRubics()
+    this.rubicService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((categories) => {
-          if(categories) {
-            return categories.map((rubic) => ({
+        map((rubics) => {
+          if(rubics && rubics.content) {
+            this.totalElements = rubics.totalElements;
+            this.pageSize = rubics.size;
+            this.pageIndex = rubics.number;
+            return rubics.content.map((rubic) => ({
               id: rubic.id,
               title: rubic.title,
               level: rubic.level,
@@ -112,7 +120,7 @@ export class CurriculumRubicComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate curriculum rubic data"));
       return;
     }
-    this.rubicService.createRubic(this.rubicForm.value)
+    this.rubicService.create(this.rubicForm.value)
       .subscribe({
         next: (rubic) => {
           if(rubic) {
@@ -154,20 +162,18 @@ export class CurriculumRubicComponent implements OnInit{
   }
 
   deleteRubic(id: number) {
-    this.rubicService.deleteRubic(id)
+    this.rubicService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Rubic successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-        }
+        this.toastr.success(this.translateService.instant("Rubic successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateRubic(id: number, status: boolean) {
-    this.rubicService.deactivateRubic(id,status)
+    this.rubicService.activateOrDeactivate(id,status)
       .subscribe({
         next: (rubic) => {
           if(rubic){

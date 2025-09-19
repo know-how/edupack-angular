@@ -1,0 +1,144 @@
+// Use global variables for perfect theme consistency
+:host {
+  display: block;
+  --primary-color: var(--primary);
+  --accent-color: var(--accent);
+  --light-text-color: var(--light-text);
+  --muted-text-color: var(--muted-text);
+}
+
+// Keyframes for the subtle animation
+@keyframes fade-in-scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Keyframes for the subtle floating animation
+@keyframes float {
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-15px); }
+  100% { transform: translateY(0px); }
+}
+
+// Keyframes for the pulsing zero
+@keyframes pulse-zero {
+  0% { transform: scale(1); text-shadow: 0 0 5px rgba(255, 210, 0, 0.3); }
+  50% { transform: scale(1.1); text-shadow: 0 0 25px rgba(255, 210, 0, 0.7); }
+  100% { transform: scale(1); text-shadow: 0 0 5px rgba(255, 210, 0, 0.3); }
+}
+
+// Main full-page wrapper
+.error-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+// The floating glass container
+.error-container {
+  text-align: center;
+  padding: 3rem 4rem;
+  max-width: 600px;
+
+  // --- EDITED: Apply animations ---
+  // Apply the entry animation
+  animation: fade-in-scale-up 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards,
+    // Apply the continuous floating animation after a delay
+  float 6s ease-in-out 0.6s infinite;
+}
+
+@keyframes float {
+  0% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-15px);
+  }
+  100% {
+    transform: translateY(0px);
+  }
+}
+
+@keyframes pulse-zero {
+  0% {
+    transform: scale(1);
+    text-shadow: 0 0 5px rgba(255, 210, 0, 0.3);
+  }
+  50% {
+    transform: scale(1.1);
+    text-shadow: 0 0 25px rgba(255, 210, 0, 0.7);
+  }
+  100% {
+    transform: scale(1);
+    text-shadow: 0 0 5px rgba(255, 210, 0, 0.3);
+  }
+}
+
+// Main full-page wrapper to center the content
+.error-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh; // Takes up the full viewport height
+  padding: 2rem;
+  // This component will be displayed on the body, so it will inherit the background
+}
+
+// The floating glass container
+.error-container {
+  text-align: center;
+  padding: 3rem 4rem;
+  max-width: 600px;
+  // Apply the floating animation
+  animation: float 6s ease-in-out infinite;
+}
+
+// The "404" text
+.error-code {
+  font-size: clamp(8rem, 25vw, 12rem); // Responsive font size
+  font-weight: 700;
+  line-height: 1;
+  color: var(--light-text-color);
+  margin-bottom: 1rem;
+  display: flex;
+  justify-content: center;
+
+  .animated-zero {
+    color: var(--accent-color);
+    // Apply the pulsing animation to the zero
+    animation: pulse-zero 4s ease-in-out infinite;
+  }
+}
+
+// The "Page Not Found" title
+.error-title {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--light-text-color);
+}
+
+// The helpful message
+.error-message {
+  font-size: 1.1rem;
+  color: var(--muted-text-color);
+  margin: 1rem 0 2.5rem;
+  max-width: 400px;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+// The "Return Home" button
+.return-home-btn {
+  // Uses your global button styles, but we can add more specific sizing
+  padding: 12px 32px !important;
+  font-size: 1rem !important;
+}

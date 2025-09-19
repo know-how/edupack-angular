@@ -1,30 +1,16 @@
-import {
-  HttpEvent,
-  HttpHandler,
-  HttpHandlerFn,
-  HttpInterceptorFn,
-  HttpRequest,
-  HttpResponse
-} from '@angular/common/http';
-import {inject} from "@angular/core";
-import {Observable, tap} from "rxjs";
-import { NgProgressRef  } from 'ngx-progressbar';
-
-export const loadingInterceptorInterceptor: HttpInterceptorFn = (req: HttpRequest<unknown>, next: HttpHandlerFn): Observable<HttpEvent<unknown>> => {
-  const progress = inject(NgProgressRef);
-
-  progress.start();
-
-  return next(req).pipe(
-    tap(
-      (event: HttpEvent<any>) => {
-        if (event instanceof HttpResponse) {
-          progress.complete();
-        }
-      },
-      () => {
-        progress.complete();
-      }
-    )
-  );
-};
+// import { HttpEvent, HttpInterceptorFn, HttpRequest, HttpResponse } from '@angular/common/http';
+// import { inject } from "@angular/core";
+// import { finalize, Observable, tap } from "rxjs";
+// import {LoadingService} from "../../../services/loading.service";
+//
+// export const loadingInterceptor: HttpInterceptorFn = (req, next) => {
+//   const loadingService = inject(LoadingService);
+//
+//   loadingService.show(); // Show the loader
+//
+//   return next(req).pipe(
+//     finalize(() => {
+//       loadingService.hide(); // Hide the loader when done
+//     })
+//   );
+// };

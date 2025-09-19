@@ -1,0 +1,22 @@
+<h2 mat-dialog-title>{{ data.event ? 'Edit Event' : 'Add Event' }}</h2>
+<mat-dialog-content [formGroup]="form">
+  <mat-form-field class="w-100">
+    <mat-label>Event Title / Name</mat-label>
+    <input matInput formControlName="title" required>
+  </mat-form-field>
+  <mat-form-field class="w-100">
+    <mat-label>Date</mat-label>
+    <input matInput [matDatepicker]="picker" formControlName="date">
+    <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+    <mat-datepicker #picker></mat-datepicker>
+  </mat-form-field>
+  <mat-radio-group formControlName="type" class="w-100">
+    <mat-radio-button value="holiday">Public Holiday</mat-radio-button>
+    <mat-radio-button value="leave" class="ms-3">Employee Leave</mat-radio-button>
+  </mat-radio-group>
+</mat-dialog-content>
+<mat-dialog-actions align="end">
+  <button mat-flat-button color="warn" (click)="delete()" *ngIf="data.event">Delete</button>
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid">Save</button>
+</mat-dialog-actions>

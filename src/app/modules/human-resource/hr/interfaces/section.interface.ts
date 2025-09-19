@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../../shared";
+import {BaseInterface} from "../../../../utilities";
 import {SubDepartmentInterface} from "./sub-department.interface";
 
 export interface SectionInterface  extends BaseInterface {

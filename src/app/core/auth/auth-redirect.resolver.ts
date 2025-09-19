@@ -10,7 +10,7 @@ export const authRedirectResolver: ResolveFn<boolean> = (route, state) => {
   if (authService.isAuthenticated()) {
     router.navigate(['/home']);
   } else {
-    router.navigate(['/login']);
+    router.navigate(['/landing-page']);
   }
   return of(true);
 };

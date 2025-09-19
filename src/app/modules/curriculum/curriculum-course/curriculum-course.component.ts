@@ -1,9 +1,9 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
 import {CourseService} from "../services/curriculum-course/course.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,30 +11,30 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {CurriculumProgramComponent} from "../curriculum-program/curriculum-program.component";
 import {CurriculumOutcomeInterface, CurriculumProgramInterface} from "../interfaces";
 import {EmployeeInterface} from "../../human-resource/hr/interfaces";
 import {ProgramService} from "../services/curriculum-program/program.service";
 import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
+import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-course',
   templateUrl: './curriculum-course.component.html',
   styleUrl: './curriculum-course.component.scss'
 })
-export class CurriculumCourseComponent implements OnInit{
+export class CurriculumCourseComponent extends PaginationSearchAndSort implements OnInit{
   private readonly courseService = inject(CourseService);
   private readonly programService = inject(ProgramService);
   private readonly outcomeService = inject(OutcomeService);
-  private readonly formBuilder = inject(FormBuilder);
+
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
+
   curriculumPrograms: CurriculumProgramInterface[] = [];
   curriculumOutcomes: CurriculumOutcomeInterface[] = [];
   instructors: EmployeeInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
+
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Code', value: 'code' },
@@ -50,7 +50,7 @@ export class CurriculumCourseComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -58,7 +58,7 @@ export class CurriculumCourseComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateCourse(data['id'], data['active']);
@@ -66,7 +66,7 @@ export class CurriculumCourseComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -76,7 +76,7 @@ export class CurriculumCourseComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Course",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATECOURSE",
     function: () => {
       this.openModal();
@@ -89,6 +89,7 @@ export class CurriculumCourseComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.courseForm = this.formBuilder.group({
       code: ['', [Validators.required]],
       title: ['', [Validators.required]],
@@ -132,11 +133,19 @@ export class CurriculumCourseComponent implements OnInit{
   }
 
   loadPrograms() {
-    this.programService.loadAllPrograms()
+    this.programService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((programs) => {
-          if(programs) {
-            return programs
+          if(programs && programs.content) {
+            this.totalElements = programs.totalElements;
+            this.pageSize = programs.size;
+            this.pageIndex = programs.number;
+            return programs.content
               .filter(program => program.active)
               .map((program) => ({
               id: program.id,
@@ -150,6 +159,9 @@ export class CurriculumCourseComponent implements OnInit{
               active: program.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -160,11 +172,19 @@ export class CurriculumCourseComponent implements OnInit{
   }
 
   loadOutcomes(){
-    this.outcomeService.loadAllOutcomes()
+    this.outcomeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((outcomes) => {
           if(outcomes) {
-            return outcomes
+            this.totalElements = outcomes.totalElements;
+            this.pageSize = outcomes.size;
+            this.pageIndex = outcomes.number;
+            return outcomes.content
               .filter(outcome => outcome.active)
               .map((outcome) => ({
               id: outcome.id,
@@ -176,6 +196,9 @@ export class CurriculumCourseComponent implements OnInit{
               active: outcome.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })

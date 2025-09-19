@@ -13,12 +13,12 @@ import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} fro
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {NgForOf, NgIf} from "@angular/common";
-import {SearchableTableComponent} from "../../../shared/components/searchable-table/searchable-table.component";
+import {SearchableTableComponent} from "../../../utilities/components/searchable-table/searchable-table.component";
 import {ReactiveFormsModule} from "@angular/forms";
 import {MatOption, MatSelect} from "@angular/material/select";
 import {
   FiltableSelectInputComponent
-} from "../../../shared/components/filtable-select-input/filtable-select-input.component";
+} from "../../../utilities/components/filtable-select-input/filtable-select-input.component";
 
 @NgModule({
   declarations: [
@@ -47,10 +47,10 @@ import {
     MatOption,
     NgForOf,
     FiltableSelectInputComponent
-  ],
-  providers: [
-    { provide: NAV_ITEMS, useValue: hrMenu }
   ]
+  // providers: [
+  //   { provide: NAV_ITEMS, useValue: hrMenu }
+  // ]
 })
 export class HrModule {
 

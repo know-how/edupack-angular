@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 import {HostelRoomInterface} from "./HostelRoomInterface";
 
 export interface HostelHistoryInterface extends BaseInterface{

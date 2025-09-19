@@ -12,7 +12,7 @@ import {BreadcrumbComponent} from "../../core/layout/breadcrumb/breadcrumb.compo
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
-import {SearchableTableComponent} from "../../shared/components/searchable-table/searchable-table.component";
+import {SearchableTableComponent} from "../../utilities/components/searchable-table/searchable-table.component";
 
 
 @NgModule({

@@ -1,9 +1,9 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {LeaveTypeService} from "../../services/leaveType/leave-type.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {LeaveTypeService} from "../../services/leave-type/leave-type.service";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,9 +11,9 @@ import {debounceTime, distinctUntilChanged, map, Subject} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {LeaveAttachmentTypeInterface} from "../interfaces/LeaveAttachmentTypeInterface";
-import {LeaveTypeAttachmentService} from "../../services/leaveType/leave-type-attachment.service";
+import {LeaveTypeAttachmentService} from "../../services/leave-type/leave-type-attachment.service";
 import {LeaveTypeInterface} from "../interfaces/LeaveTypeInterface";
 
 @Component({
@@ -45,8 +45,8 @@ export class LeaveTypeComponent implements OnInit{
     { header: 'Name', value: 'name' },
     { header: 'Accrual Rate', value: 'accrualRate' },
     { header: 'Maximum Accumulation', value: 'maximumAccumulation' },
-    { header: 'Carryover Allowed', value: 'carryoverAllowed' },
-    { header: 'Is Paid', value: 'isPaid' },
+    { header: 'Carryover Allowed', value: 'carryoverAllowed', dataType: 'boolean' },
+    { header: 'Is Paid', value: 'isPaid', dataType: 'boolean' },
     { header: 'Duration', value: 'duration' },
     { header: 'Status', value: 'active' }
   ];
@@ -54,7 +54,7 @@ export class LeaveTypeComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -62,7 +62,7 @@ export class LeaveTypeComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateLeaveType(data['id'], data['active']);
@@ -70,7 +70,7 @@ export class LeaveTypeComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['category']);
@@ -80,7 +80,7 @@ export class LeaveTypeComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Leave Type",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATELEAVETYPE",
     function: () => {
       this.openModal();
@@ -122,7 +122,7 @@ export class LeaveTypeComponent implements OnInit{
   }
 
   loadData() {
-    this.leaveTypeService.getLeaveTypesPage(
+    this.leaveTypeService.getPage(
       this.pageIndex,
       this.pageSize,
       this.searchQuery,
@@ -130,7 +130,6 @@ export class LeaveTypeComponent implements OnInit{
     )
       .pipe(
         map((pageData) => {
-          console.log(pageData)
           if(pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
@@ -171,11 +170,19 @@ export class LeaveTypeComponent implements OnInit{
   }
 
   loadLeaveAttachmentsTypeData() {
-    this.leaveAttachmentTypeService.loadAllLeaveAttachmentsType()
+    this.leaveAttachmentTypeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((attachmentTypes) => {
-          if(attachmentTypes ) {
-            return attachmentTypes
+          if(attachmentTypes && attachmentTypes.content ) {
+            this.totalElements = attachmentTypes.totalElements;
+            this.pageSize = attachmentTypes.size;
+            this.pageIndex = attachmentTypes.number;
+            return attachmentTypes.content
               .filter(item => item.active)
               .map((attachmentType)=>({
                 id: attachmentType.id,
@@ -184,6 +191,9 @@ export class LeaveTypeComponent implements OnInit{
                 active: attachmentType.active,
               }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -210,7 +220,7 @@ export class LeaveTypeComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.leaveTypeService.creatLeaveType(this.leaveTypeForm.value)
+    this.leaveTypeService.create(this.leaveTypeForm.value)
       .subscribe({
         next: (leaveType) => {
           if(leaveType) {
@@ -252,22 +262,19 @@ export class LeaveTypeComponent implements OnInit{
     })
   }
 
-
   deleteLeaveType(id: number) {
-    this.leaveTypeService.deleteLeaveType(id)
+    this.leaveTypeService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Leave type successfully deleted"), undefined, {
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+        this.toastr.success(this.translateService.instant("Leave type successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateLeaveType(id: number, status: boolean) {
-    this.leaveTypeService.deactivateLeaveType(id,status)
+    this.leaveTypeService.activateOrDeactivate(id,status)
       .subscribe({
         next: (leaveType) => {
           if(leaveType){

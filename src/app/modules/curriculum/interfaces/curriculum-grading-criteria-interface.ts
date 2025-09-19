@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 import {CurriculumRubicInterface} from "./curriculum-rubic-interface";
 
 export interface CurriculumGradingCriteriaInterface extends BaseInterface{

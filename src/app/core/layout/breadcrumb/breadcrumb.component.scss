@@ -1,0 +1,93 @@
+// Use global variables for perfect theme consistency
+:host {
+  display: block; // Ensures the component takes up full width
+  margin-bottom: 2rem; // Keep the space between the header and the content below
+
+  --primary-color: var(--primary);
+  --accent-color: var(--accent);
+  --light-text-color: var(--light-text);
+  --muted-text-color: var(--muted-text);
+  --glass-border-color: var(--glass-border);
+  --glass-bg-color: var(--glass-bg);
+}
+
+// --- NEW: Apply the Glass Container Style ---
+.page-header {
+  // Apply the beautiful glass effect
+  background: var(--glass-bg-color);
+  backdrop-filter: blur(var(--glass-blur));
+  -webkit-backdrop-filter: blur(var(--glass-blur));
+  border: 1px solid var(--glass-border-color);
+
+  // Adjust padding and remove the old border/margin
+  border-radius: 16px; // Match the standard glass container radius
+  padding: 1.5rem 2rem; // Add generous padding inside the card
+  margin-bottom: 0;   // Margin is now handled by the :host
+  border-bottom: none; // The card border replaces the old bottom line
+
+  // Keep the flexbox layout
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.page-header-info {
+  flex-grow: 1;
+}
+
+// --- Main Page Title ---
+.page-header-title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: var(--light-text-color);
+  margin: 0;
+  line-height: 1.2;
+}
+
+// --- Breadcrumb Trail Styling ---
+.breadcrumb-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.breadcrumb-item {
+  color: var(--muted-text-color);
+
+  // The separator (e.g., '>') between items
+  + .breadcrumb-item::before {
+    content: '/';
+    display: inline-block;
+    padding: 0 0.75rem;
+    color: var(--muted-text-color);
+  }
+
+  a {
+    color: var(--muted-text-color);
+    text-decoration: none;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: var(--accent-color);
+    }
+  }
+
+  // The currently active page
+  &.active {
+    color: var(--light-text-color);
+    font-weight: 500;
+  }
+}
+
+// --- Container for Action Buttons ---
+.page-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}

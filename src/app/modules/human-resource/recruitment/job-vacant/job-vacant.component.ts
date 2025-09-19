@@ -8,9 +8,9 @@ import {
   Validators
 } from "@angular/forms";
 import {JobVacantService} from "../../services/job-vacant/job-vacant.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -18,14 +18,15 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {DesignationInterface, SubDepartmentInterface} from "../../hr/interfaces";
 import {JobCategoryInterface} from "../interfaces";
 import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
 import {DesignationService} from "../../services/designation/designation.service";
 import {JobCategoryService} from "../../services/job-category/job-category.service";
 import {Router} from "@angular/router";
-import {EmploymentType, Gender} from "../../../../shared/enums/Enums";
+import {EmploymentType, Gender} from "../../../../utilities/enums/Enums";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-job-vacant',
@@ -33,21 +34,17 @@ import {EmploymentType, Gender} from "../../../../shared/enums/Enums";
   styleUrl: './job-vacant.component.scss',
   providers:[DatePipe]
 })
-export class JobVacantComponent implements OnInit{
+export class JobVacantComponent extends PaginationSearchAndSort implements OnInit{
   private readonly jobVacantService = inject(JobVacantService);
   private readonly jobCategoryService = inject(JobCategoryService);
   private readonly designationService = inject(DesignationService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly subDepartmentService = inject(SubDepartmentService);
   private readonly router = inject(Router); // Inject Router
 
-  tableData: TableDataItemInterface[] = [];
   employmentType: any[] = [];
   designations: DesignationInterface[] = [];
   categories: JobCategoryInterface[] = [];
   subDepartments: SubDepartmentInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
-  modalOpen: boolean = false;
 
   jobVacantForm!: FormGroup;
 
@@ -64,7 +61,7 @@ export class JobVacantComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -72,7 +69,7 @@ export class JobVacantComponent implements OnInit{
     },
     {
       label: "Applicants",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.navigateToDetails(data);
@@ -80,7 +77,7 @@ export class JobVacantComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateJobVacant(data['id'], data['active']);
@@ -88,7 +85,7 @@ export class JobVacantComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['vacant']);
@@ -97,7 +94,7 @@ export class JobVacantComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Job Vacant",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATEJOBCATEGORY",
     function: () => {
       this.openModal();
@@ -110,6 +107,7 @@ export class JobVacantComponent implements OnInit{
     private dialog: MatDialog,
     private datePipe: DatePipe
   ) {
+    super();
     this.jobVacantForm = this.formBuilder.group({
       designation: ['', [Validators.required]],
       category: ['', [Validators.required]],
@@ -124,17 +122,25 @@ export class JobVacantComponent implements OnInit{
   ngOnInit(): void {
     this.employmentType = Object.values(EmploymentType).filter(value => isNaN(Number(value)));
     this.loadData();
-    this.loadSubDeparmentsData();
+    this.loadSubDepartmentsData();
     this.loadCategoriesData();
     this.loadDesignationData();
   }
 
   loadData() {
-    this.jobVacantService.loadAllJobVacancies()
+    this.jobVacantService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((jobVacancies) => {
-          if(jobVacancies) {
-            return jobVacancies.map((jobVacant) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((jobVacant) => ({
               id: jobVacant.id,
               designation: jobVacant.designation,
               category: jobVacant.category,
@@ -147,6 +153,9 @@ export class JobVacantComponent implements OnInit{
               jobType: jobVacant.jobType
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -157,11 +166,19 @@ export class JobVacantComponent implements OnInit{
   }
 
   loadDesignationData(){
-    this.designationService.loadAllDesignations()
+    this.designationService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((designations) => {
-          if(designations) {
-            return designations
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content
               .filter(designation => designation.active)
               .map((designation)  => ({
               id: designation.id,
@@ -171,6 +188,9 @@ export class JobVacantComponent implements OnInit{
               active: designation.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -180,12 +200,20 @@ export class JobVacantComponent implements OnInit{
       });
   }
 
-  loadSubDeparmentsData() {
-    this.subDepartmentService.loadAllSubDepartments()
+  loadSubDepartmentsData() {
+    this.subDepartmentService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
         map((subDepartments) => {
-          if(subDepartments) {
-            return subDepartments
+          if(subDepartments && subDepartments.content) {
+            this.totalElements = subDepartments.totalElements;
+            this.pageSize = subDepartments.size;
+            this.pageIndex = subDepartments.number;
+            return subDepartments.content
               .filter(subDepartment => subDepartment.active)
               .map((subDepartment) => ({
               id: subDepartment.id,
@@ -196,6 +224,9 @@ export class JobVacantComponent implements OnInit{
               active: subDepartment.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -206,17 +237,28 @@ export class JobVacantComponent implements OnInit{
   }
 
   loadCategoriesData() {
-    this.jobCategoryService.loadAllJobCategories()
+    this.jobCategoryService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((jobCategories) => {
-          if(jobCategories) {
-            return jobCategories.map((jobCategory) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((jobCategory) => ({
               id: jobCategory.id,
               category: jobCategory.category,
               description: jobCategory.description,
               active: jobCategory.active,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -231,7 +273,7 @@ export class JobVacantComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.jobVacantService.createJobVacant(this.jobVacantForm.value)
+    this.jobVacantService.create(this.jobVacantForm.value)
       .subscribe({
         next: (jobVacant) => {
           if(jobVacant) {
@@ -261,7 +303,7 @@ export class JobVacantComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.jobVacantService.createJobVacant(this.jobVacantForm.value)
+    this.jobVacantService.create(this.jobVacantForm.value)
       .subscribe({
         next: (jobVacant) => {
           if(jobVacant) {
@@ -304,20 +346,18 @@ export class JobVacantComponent implements OnInit{
   }
 
   deleteJobVacant(id: number) {
-    this.jobVacantService.deleteJobVacant(id)
+    this.jobVacantService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Job vacant successfully deleted"), undefined, {
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+        this.toastr.success(this.translateService.instant("Job vacant successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateJobVacant(id: number, status: boolean) {
-    this.jobVacantService.deactivateJobVacant(id,status)
+    this.jobVacantService.activateOrDeactivate(id,status)
       .subscribe({
         next: (jobVacant) => {
           if(jobVacant){
@@ -359,39 +399,6 @@ export class JobVacantComponent implements OnInit{
   closeModal(){
     this.modalOpen = false;
   }
-
-  pastDateValidator(control: AbstractControl): ValidationErrors | null {
-    const selectedDate = new Date(control.value);
-    const today = new Date();
-    today.setHours(0,0,0,0);
-
-    if (selectedDate < today ) {
-      return { pastDate: true };
-    }
-    return null;
-  }
-
-  closingDateValidator(control: AbstractControl): ValidationErrors | null{
-    const openingDate = control.get('openingDate')?.value;
-    const closingDate = control.get('closingDate')?.value;
-
-    if (openingDate && closingDate){
-      const openingDateValue = new Date(openingDate);
-      const closingDateValue = new Date(closingDate);
-      if (closingDateValue < openingDateValue) {
-        return {closingDateBeforeOpening: true}
-      }
-    }
-    return null;
-  }
-
-  dateFilter = (date: Date | null): boolean => {
-    if(!date)
-      return false;
-    const today = new Date();
-    today.setHours(0,0,0,0);
-    return date >= today;
-  };
 
   navigateToDetails(applicants: TableDataItemInterface) {
     this.router.navigate(['/human-resource/recruitment/job-vacant-applicants-management', { data: JSON.stringify(applicants) }]); // Pass data as a route parameter

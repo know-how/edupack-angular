@@ -5,10 +5,10 @@ import {BreadcrumbComponent} from "../../../core/layout/breadcrumb/breadcrumb.co
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
-import {SearchableTableComponent} from "../../../shared/components/searchable-table/searchable-table.component";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {SearchableTableComponent} from "../../../utilities/components/searchable-table/searchable-table.component";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -16,7 +16,7 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {AdmissionSemesterService} from "../service/semester/admission-semester.service";
 
 @Component({
@@ -43,7 +43,7 @@ export class AdmissionSemesterComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -51,7 +51,7 @@ export class AdmissionSemesterComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateSemester(data['id'], data['active']);
@@ -59,7 +59,7 @@ export class AdmissionSemesterComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -68,7 +68,7 @@ export class AdmissionSemesterComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Semester",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEDEPARTMENT",
     function: () => {
       this.openModal();

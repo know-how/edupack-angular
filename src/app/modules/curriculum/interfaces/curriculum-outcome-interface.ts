@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 import {CurriculumCategoryInterface} from "./curriculum-category-interface";
 
 export interface CurriculumOutcomeInterface extends BaseInterface{

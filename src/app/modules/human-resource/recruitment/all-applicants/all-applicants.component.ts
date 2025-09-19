@@ -1,16 +1,16 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Router } from '@angular/router'; // Import Router
 import { VacancyApplicantService } from "../../services/vacancy-applicant/vacancy-applicant.service";
-import { TableActionInterface, TableDataItemInterface } from "../../../../shared";
-import { TableColumnHeader } from "../../../../shared/interfaces/TableColumnHeader";
-import { CreateButtonInterface } from "../../../../shared/interfaces/CreateButtonInterface";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
 import { TranslateService } from "@ngx-translate/core";
 import { ToastrService } from "ngx-toastr";
 import { MatDialog } from "@angular/material/dialog";
 import { map } from "rxjs";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 
 @Component({
   selector: 'app-all-applicants',
@@ -46,7 +46,7 @@ export class AllApplicantsComponent implements OnInit {
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['category']);

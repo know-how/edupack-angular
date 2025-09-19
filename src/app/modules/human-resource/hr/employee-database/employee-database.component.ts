@@ -1,25 +1,23 @@
-import {Component, inject} from '@angular/core';
+import {Component, inject, OnInit} from '@angular/core';
 import {EmployeeService} from "../../services/employee/employee.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-employee-database',
   templateUrl: './employee-database.component.html',
   styleUrl: './employee-database.component.scss'
 })
-export class EmployeeDatabaseComponent {
+export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implements OnInit{
   private readonly employeeService = inject(EmployeeService);
-  private readonly formBuilder = inject(FormBuilder);
-  employees = this.employeeService.employees;
-  tableData: TableDataItemInterface[] = [];
-  modalOpen: boolean = false;
+
 
   employeeForm!: FormGroup;
 
@@ -42,7 +40,7 @@ export class EmployeeDatabaseComponent {
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateEmployee(data['id'], data['active']);
@@ -50,7 +48,7 @@ export class EmployeeDatabaseComponent {
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.deleteEmployee(data['id']);
@@ -59,7 +57,7 @@ export class EmployeeDatabaseComponent {
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Employee",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEEMPLOYEE",
     function: () => {
       this.openModal();
@@ -70,6 +68,7 @@ export class EmployeeDatabaseComponent {
     private translateService: TranslateService,
     private toastr: ToastrService,
   ) {
+    super();
     this.employeeForm = this.formBuilder.group({
       name: ['', [Validators.required/*, Validators.email*/]],
       code: ['', [Validators.required/*, Validators.email*/]],
@@ -82,11 +81,16 @@ export class EmployeeDatabaseComponent {
   }
 
   loadData() {
-    this.employeeService.loadAllEmployees()
+    this.employeeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((employees) => {
-          if(employees) {
-            return employees.map((employee) => ({
+          if(employees && employees.content) {
+            return employees.content.map((employee) => ({
               id: employee.id,
               firstname: employee.firstname,
               lastname: employee.lastname,
@@ -96,12 +100,14 @@ export class EmployeeDatabaseComponent {
               active: employee.active,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
       )
       .subscribe((data) => {
-        console.log(data)
         this.tableData = data;
       });
   }
@@ -111,7 +117,7 @@ export class EmployeeDatabaseComponent {
       this.toastr.error(this.translateService.instant("employee.formInvalid"));
       return;
     }
-    this.employeeService.createEmployee(this.employeeForm.value)
+    this.employeeService.create(this.employeeForm.value)
       .subscribe({
         next: (employee) => {
           if(employee) {
@@ -138,17 +144,18 @@ export class EmployeeDatabaseComponent {
   }
 
   deleteEmployee(id: number) {
-    this.employeeService.deleteEmployee(id)
+    this.employeeService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          console.log("employee deleted");
-        }
+        this.toastr.success(this.translateService.instant("Employee successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateEmployee(id: number, status: boolean) {
-    this.employeeService.deactivateEmployee(id,status)
+    this.employeeService.activateOrDeactivate(id,status)
       .subscribe({
         next: (employee) => {
           if(employee){

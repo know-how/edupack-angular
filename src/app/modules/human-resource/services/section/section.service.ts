@@ -5,88 +5,30 @@ import {SectionInterface} from "../../hr/interfaces";
 import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
+import {BaseCrudService, CrudActions} from "../../../../utilities/services/base-crud.service";
 
 @Injectable({
   providedIn: 'root'
 })
-export class SectionService {
+export class SectionService extends BaseCrudService<SectionInterface, {},{}>{
 
-  constructor() { }
+  protected override endpoint ='/v1/hr';
 
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  protected override actions: CrudActions = {
+    ...this.actions, // Start with the defaults
+    getPage: 'all-sections-pageable',
+    create: 'create-section',
+    update: 'update-section',
+    findById: 'get-by-id-section',
+    findAll: 'all-sections',
+    softDelete: 'soft-delete-section',
+    delete: 'delete-section',
+    activate: 'activate-section',
+  };
 
-  private _sections: WritableSignal<SectionInterface[] | null> = signal(null);
-
-  get sections(): WritableSignal<SectionInterface[] | null> {
-    return this._sections;
+  constructor() {
+    super();
   }
 
-  createSection(section:{}): Observable<SectionInterface | HttpErrorResponse> {
-    return this.http.post<SectionInterface>(`${environment.apiUrl}/v1/hr/create-section`, section)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error creating group', error);
-          return throwError(()=>error)
-        })
-      );
-  }
-
-  updateSection(section: {}, id: number): Observable<SectionInterface | HttpErrorResponse> {
-    return this.http.post<SectionInterface>(`${environment.apiUrl}/v1/hr/update-section/${id}`, section)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error creating group', error);
-          return throwError(()=>error)
-        })
-      );
-  }
-
-
-  loadAllSections(): Observable<SectionInterface[] | null> {
-    return this.http.get<SectionInterface[]>(`${environment.apiUrl}/v1/hr/all-sections`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error fetching all groups', error);
-          this._sections.set(null);
-          return of(null);
-        }),
-        tap((data) => {
-          this._sections.set(data);
-        })
-      );
-  }
-
-  deactivateSection(id: number, status: boolean): Observable<SectionInterface | null> {
-    return this.http.get<SectionInterface>(`${environment.apiUrl}/v1/hr/activate-section/${id}/${status}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deactivating section with id', id, error);
-          return of(null);
-        }),
-        tap((section) => {
-          const currentSections = this._sections();
-          if(currentSections && section){
-            this._sections.set(currentSections.map(g => g.id === id ? section : g))
-          }
-        })
-      );
-  }
-
-  deleteSection(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/soft-delete-section/${id}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deleting group with id', id, error);
-          return of(false);
-        }),
-        tap(() => {
-          const currentGroups = this._sections();
-          if(currentGroups){
-            this._sections.set(currentGroups.filter((section) => section.id !== id))
-          }
-        })
-      );
-  }
 
 }

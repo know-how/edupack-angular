@@ -88,6 +88,10 @@ export class AuthService {
     localStorage.setItem('refresh_token', data.refreshToken);
   }
 
+  getAccessToken(): string | null {
+    return localStorage.getItem('token');
+  }
+
   scheduleTokenRefresh(token: string): void {
     const expirationTime = this.jwtHelper.getTokenExpirationDate(token)?.getTime();
     const refreshTime = expirationTime ? expirationTime - this.TOKEN_EXPIRY_THRESHOLD_MINUTES * 60 * 1000 : Date.now();

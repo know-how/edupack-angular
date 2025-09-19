@@ -1,14 +1,14 @@
 import {Component, inject, OnInit, OnDestroy} from '@angular/core'; // Import OnDestroy
 import { ActivatedRoute } from '@angular/router';
 import {ApplicantDetailsInterface} from "../interfaces/applicant-details-interface";
-import {TableDataItemInterface} from "../../../../shared";
+import {TableDataItemInterface} from "../../../../utilities";
 import {DomSanitizer, SafeResourceUrl} from "@angular/platform-browser";
 import {FileService} from "../../../../services/file/file.service";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
 import {FormBuilder, FormGroup, Validators, AbstractControl} from "@angular/forms"; // Import AbstractControl
-import {ApprovalStatus, EmploymentStatus, Gender, Priority} from "../../../../shared/enums/Enums";
+import {ApprovalStatus, EmploymentStatus, Gender, Priority} from "../../../../utilities/enums/Enums";
 import {RecruitmentApprovalStageService} from "../../services/recruitment-approval/recruitment-approval-stage.service";
 import {forkJoin, map, startWith, Subject, takeUntil, combineLatest, Subscription, debounceTime, of} from "rxjs";
 import {RecruitmentApplicantApprovalStageInterface} from "../interfaces";

@@ -1,34 +1,32 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {DesignationService} from "../../services/designation/designation.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {FormGroup, Validators} from "@angular/forms";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {CreateButtonInterface} from "../../../../utilities";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {GradeInterface} from "../interfaces";
-import {GradeService} from "../../services/grade/grade.service";
+import {TableColumnHeader} from "../../../../utilities";
+import {DesignationInterface, GradeInterface} from "../interfaces";
+import {GradeService} from "../../services";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities";
 import {MatDialog} from "@angular/material/dialog";
+import {PaginationSearchAndSort} from "../../../../utilities";
 
 @Component({
   selector: 'app-designation',
   templateUrl: './designation.component.html',
   styleUrl: './designation.component.scss'
 })
-export class DesignationComponent implements OnInit{
+export class DesignationComponent extends PaginationSearchAndSort implements OnInit{
   private readonly designationService = inject(DesignationService);
   private readonly gradeService = inject(GradeService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
+
   grades: GradeInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
   selectedOptionId: number | null = null;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -40,7 +38,7 @@ export class DesignationComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -48,7 +46,7 @@ export class DesignationComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateDesignation(data['id'], data['active']);
@@ -56,7 +54,7 @@ export class DesignationComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -65,7 +63,7 @@ export class DesignationComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Designation",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEDESIGNATION",
     function: () => {
       this.openModal();
@@ -78,6 +76,7 @@ export class DesignationComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.designationForm = this.formBuilder.group({
       title: ['', [Validators.required/*, Validators.email*/]],
       grade: ['', [Validators.required/*, Validators.email*/]],
@@ -91,11 +90,20 @@ export class DesignationComponent implements OnInit{
   }
 
   loadData() {
-    this.designationService.loadAllDesignations()
+    this.designationService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((designations) => {
-          if(designations) {
-            return designations.map((designation)  => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            // Update pagination state
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((designation: DesignationInterface) => ({
               id: designation.id,
               title: designation.title,
               description: designation.description,
@@ -103,6 +111,9 @@ export class DesignationComponent implements OnInit{
               active: designation.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -113,18 +124,29 @@ export class DesignationComponent implements OnInit{
   }
 
   loadGradesData() {
-    this.gradeService.loadAllGrades()
+    this.gradeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         // takeUntil(this.destroyRef),
-        map((grades) => {
-          if(grades) {
-            return grades
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content
               .filter((grade) => grade.active)
               .map((grade) => ({
                 id: grade.id,
                 grade: grade.grade
               }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -139,7 +161,7 @@ export class DesignationComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.designationService.createDesignation(this.designationForm.value)
+    this.designationService.create(this.designationForm.value)
       .subscribe({
         next: (designation) => {
           if(designation) {
@@ -182,21 +204,18 @@ export class DesignationComponent implements OnInit{
   }
 
   deleteDesignation(id: number) {
-    console.log(id)
-    this.designationService.deleteDesignation(id)
+    this.designationService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
           this.toastr.success(this.translateService.instant("Designation successfully deleted"), undefined,{
             progressBar: true,
             positionClass: 'toast-top-right',
           });
-        }
         this.loadData();
       });
   }
 
   deactivateDesignation(id: number, status: boolean) {
-    this.designationService.deactivateDesignation(id,status)
+    this.designationService.activateOrDeactivate(id,status)
       .subscribe({
         next: (designation) => {
           if(designation){

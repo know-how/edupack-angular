@@ -15,16 +15,16 @@ import {
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
 import {DatePipe, DecimalPipe, NgClass, NgForOf, NgIf} from "@angular/common";
-import {SearchableTableComponent} from "../../../shared/components/searchable-table/searchable-table.component";
+import {SearchableTableComponent} from "../../../utilities/components/searchable-table/searchable-table.component";
 import {ReactiveFormsModule} from "@angular/forms";
 import {MatOption, MatSelect} from "@angular/material/select";
 import {
   FiltableSelectInputComponent
-} from "../../../shared/components/filtable-select-input/filtable-select-input.component";
+} from "../../../utilities/components/filtable-select-input/filtable-select-input.component";
 import {ApprovalStageComponent} from "./approval-stage/approval-stage.component";
 import {JobCategoryComponent} from "./job-category/job-category.component";
 import {SelectSchemeComponent} from "./select-scheme/select-scheme.component";
-import {RowReorderTableComponent} from "../../../shared/components/row-reorder-table/row-reorder-table.component";
+import {RowReorderTableComponent} from "../../../utilities/components/row-reorder-table/row-reorder-table.component";
 import {
   MatCell, MatCellDef,
   MatColumnDef,
@@ -109,9 +109,9 @@ import {RecruitmentComponent} from "./recruitment.component";
     MatCardActions,
     MatCardModule
   ],
-  providers: [
-    { provide: NAV_ITEMS, useValue: recruitmentMenu }
-  ]
+  // providers: [
+  //   { provide: NAV_ITEMS, useValue: recruitmentMenu }
+  // ]
 })
 export class RecruitmentModule {
 }

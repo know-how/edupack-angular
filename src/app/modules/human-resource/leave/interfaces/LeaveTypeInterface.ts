@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../../shared";
+import {BaseInterface} from "../../../../utilities";
 import {LeaveAttachmentTypeInterface} from "./LeaveAttachmentTypeInterface";
 
 export interface LeaveTypeInterface extends BaseInterface{

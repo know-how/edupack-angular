@@ -27,6 +27,7 @@ import {TableActionInterface} from "../../interfaces/TableActionInterface";
 import * as jsPDF from 'jspdf';
 import * as XLSX from 'xlsx';
 import {MatSort, MatSortHeader, Sort} from "@angular/material/sort";
+import {MatListItemIcon} from "@angular/material/list";
 
 
 @Component({
@@ -44,7 +45,8 @@ import {MatSort, MatSortHeader, Sort} from "@angular/material/sort";
     MatPaginatorModule,
     MatIcon,
     MatSort,
-    MatSortHeader
+    MatSortHeader,
+    MatListItemIcon
   ],
   templateUrl: './searchable-table.component.html',
   styleUrl: './searchable-table.component.scss'

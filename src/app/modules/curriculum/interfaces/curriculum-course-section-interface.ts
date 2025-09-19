@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 import {CurriculumProgramInterface} from "./curriculum-program-interface";
 import {CurriculumOutcomeInterface} from "./curriculum-outcome-interface";
 import {EmployeeInterface} from "../../human-resource/hr/interfaces";

@@ -1,10 +1,10 @@
-import {Component, inject, signal, ViewEncapsulation} from '@angular/core';
+import {Component, inject, OnDestroy, OnInit, Renderer2, signal, ViewEncapsulation} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
-import {SidenavComponent} from "./core/layout/sidenav/sidenav.component";
-import {MatSidenav, MatSidenavContainer} from "@angular/material/sidenav";
-import {NavbarComponent} from "./core/layout/navbar/navbar.component";
 import {environment} from "../environments/environment.development";
 import {AuthService} from "./core/auth/auth.service";
+import {MatProgressBar} from "@angular/material/progress-bar";
+import {AsyncPipe, NgIf} from "@angular/common";
+// import {LoadingService} from "./services/loading.service";
 
 @Component({
   selector: 'app-root',
@@ -12,19 +12,113 @@ import {AuthService} from "./core/auth/auth.service";
   encapsulation: ViewEncapsulation.None,
   imports: [
     RouterOutlet,
-    SidenavComponent,
-    MatSidenavContainer,
-    NavbarComponent,
-    MatSidenav
+    MatProgressBar,
+    NgIf,
+    AsyncPipe,
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
 })
-export class AppComponent {
+export class AppComponent implements OnInit, OnDestroy{
   authSvc = inject(AuthService);
   isExpanded = signal(true);
   isShowing = signal(false);
   sidenavBgImageUrl = `${environment.publicUrl}/images/sidebar-2.jpg`;
+
+  private backgroundImages: string[] = [
+    'assets/images/backgrounds/sunset.jpg',
+    'assets/images/backgrounds/mountain.jpg',
+    'assets/images/backgrounds/river.jpg',
+    'assets/images/backgrounds/river-2.jpg'
+    // Add as many image paths as you like
+  ];
+  private changeInterval = 8000; // Increased to 8 seconds for a more subtle feel
+  private animationDuration = '20s'; // Long duration for a very slow, smooth effect
+
+
+  // NEW: List of available animation keyframe names from our CSS
+  private animationNames: string[] = [
+    'kenburns-zoom-in',
+    'kenburns-zoom-out',
+    'kenburns-pan-right',
+    'kenburns-pan-left'
+  ];
+
+  // --- State Management ---
+  private currentIndex = 0;
+  private intervalId: any;
+  private isBeforeVisible = true;
+  private styleTag: HTMLStyleElement;
+
+  constructor(
+    private renderer: Renderer2,
+    // public loadingService: LoadingService
+  ) {
+    this.styleTag = this.renderer.createElement('style');
+    this.styleTag.id = 'dynamic-bg-style';
+  }
+
+  ngOnInit(): void {
+    this.renderer.appendChild(document.head, this.styleTag);
+    this.renderer.addClass(document.body, 'body-bg');
+    this.updateBackgrounds(true);
+    this.intervalId = setInterval(() => this.changeBackground(), this.changeInterval);
+  }
+
+  ngOnDestroy(): void {
+    if (this.intervalId) clearInterval(this.intervalId);
+    this.renderer.removeClass(document.body, 'body-bg');
+    this.renderer.removeChild(document.head, this.styleTag);
+  }
+
+  private changeBackground(): void {
+    this.currentIndex = (this.currentIndex + 1) % this.backgroundImages.length;
+    this.updateBackgrounds();
+  }
+
+  private updateBackgrounds(isInitial = false): void {
+    const imageUrl = this.backgroundImages[this.currentIndex];
+
+    // NEW: Pick a random animation for the new image
+    const randomAnimationName = this.animationNames[Math.floor(Math.random() * this.animationNames.length)];
+
+    let newCss = '';
+
+    // Determine which pseudo-element is fading IN and which is fading OUT
+    const fadeInSelector = this.isBeforeVisible && !isInitial ? '.body-bg::after' : '.body-bg::before';
+    const fadeOutSelector = this.isBeforeVisible && !isInitial ? '.body-bg::before' : '.body-bg::after';
+
+    if (isInitial) {
+      // On first load, just set and fade in the ::before element
+      newCss = `
+        .body-bg::before {
+          background-image: url(${imageUrl});
+          animation: ${randomAnimationName} ${this.animationDuration} ease-in-out infinite alternate;
+          opacity: 1;
+        }
+      `;
+    } else {
+      // For subsequent changes, fade one in while fading the other out
+      newCss = `
+        ${fadeInSelector} {
+          background-image: url(${imageUrl});
+          animation: ${randomAnimationName} ${this.animationDuration} ease-in-out infinite alternate;
+          opacity: 1;
+        }
+        ${fadeOutSelector} {
+          opacity: 0;
+          animation: none; /* Stop animation on the hidden layer for performance */
+        }
+      `;
+    }
+
+    this.styleTag.innerHTML = newCss;
+
+    // Toggle the state for the next cycle
+    if (!isInitial) {
+      this.isBeforeVisible = !this.isBeforeVisible;
+    }
+  }
 
   mouseenter() {
     if (!this.isExpanded()) {

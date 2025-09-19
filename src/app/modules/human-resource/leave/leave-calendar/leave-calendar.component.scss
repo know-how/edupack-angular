@@ -1,0 +1,19 @@
+// Custom styles to make events look distinct
+.cal-event-cell .cal-event {
+  padding: 3px 5px;
+  border-radius: 3px;
+  color: white;
+}
+
+// Ensure proper spacing for the header
+.calendar-header {
+  margin-bottom: 20px;
+}
+
+.loading-spinner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 300px;
+  flex-direction: column;
+}

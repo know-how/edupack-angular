@@ -1,8 +1,8 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -10,27 +10,24 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {RecruitmentApprovalStageService} from "../../services/recruitment-approval/recruitment-approval-stage.service";
 import {EmployeeService} from "../../services/employee/employee.service";
 import {RecruitmentApplicantApproverInterface} from "../interfaces/RecruitmentApplicantApproverInterface";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-approval-stage',
   templateUrl: './approval-stage.component.html',
   styleUrl: './approval-stage.component.scss'
 })
-export class ApprovalStageComponent implements OnInit{
+export class ApprovalStageComponent extends PaginationSearchAndSort implements OnInit{
 
   private readonly recruitmentApprovalStageService = inject(RecruitmentApprovalStageService);
   private readonly employeeService = inject(EmployeeService);
-  private readonly formBuilder = inject(FormBuilder);
-  tableData: TableDataItemInterface[] = [];
   employeeList: TableDataItemInterface[] = [];
   selecteApprovers: RecruitmentApplicantApproverInterface[] =[];
   stageApprovers: TableDataItemInterface[] =[];
-  modalMode: 'create' | 'edit' = 'create';
-  modalOpen: boolean = false;
   appoverModalOpen: boolean = false;
   priorityModal: boolean = false;
   stageId!: number;
@@ -49,7 +46,7 @@ export class ApprovalStageComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -65,7 +62,7 @@ export class ApprovalStageComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateRecruitmentApprovalStage(data['id'], data['active']);
@@ -73,7 +70,7 @@ export class ApprovalStageComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['category']);
@@ -91,7 +88,7 @@ export class ApprovalStageComponent implements OnInit{
     },
     {
       label: "Add Approval Stage",
-      icon: "ti-plus",
+      icon: "add_circle",
       modalId: "CREATEAPPROVALSTAGE",
       function: () => {
         this.openModal();
@@ -105,6 +102,7 @@ export class ApprovalStageComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.approvalForm = this.formBuilder.group({
       name: ['', [Validators.required/*, Validators.email*/]]
     });
@@ -120,7 +118,7 @@ export class ApprovalStageComponent implements OnInit{
   }
 
   loadData() {
-    this.recruitmentApprovalStageService.loadAllRecruitmentApprovalStages()
+    this.recruitmentApprovalStageService.findAll()
       .pipe(
         map((approvalStages) => {
           if(approvalStages) {
@@ -142,15 +140,26 @@ export class ApprovalStageComponent implements OnInit{
   }
 
   loadEmployeeData() {
-    this.employeeService.loadAllEmployees()
+    this.employeeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
-        map((employees) => {
-          if(employees) {
-            return employees.map((employee) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((employee) => ({
               id: employee.id,
               name: employee.firstname + ' '+ employee.lastname,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -165,7 +174,7 @@ export class ApprovalStageComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.recruitmentApprovalStageService.createRecruitmentApprovalStage(this.approvalForm.value)
+    this.recruitmentApprovalStageService.create(this.approvalForm.value)
       .subscribe({
         next: (recruitmentApprovalStage) => {
           if(recruitmentApprovalStage) {
@@ -190,6 +199,7 @@ export class ApprovalStageComponent implements OnInit{
   }
 
   addApprovers(){
+    this.selecteApprovers = [];
     if (!this.approversForm.valid) {
       this.toastr.error(this.translateService.instant("Please Select an approver"));
       return;
@@ -264,7 +274,7 @@ export class ApprovalStageComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.recruitmentApprovalStageService.createRecruitmentApprovalStage(this.approvalForm.value)
+    this.recruitmentApprovalStageService.update(this.approvalForm.value.id,this.approvalForm.value)
       .subscribe({
         next: (approvalStage) => {
           if(approvalStage) {
@@ -306,20 +316,18 @@ export class ApprovalStageComponent implements OnInit{
   }
 
   deleteRecruitmentApprovalStage(id: number) {
-    this.recruitmentApprovalStageService.deleteRecruitmentApprovalStage(id)
+    this.recruitmentApprovalStageService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Recruitment approval stage successfully deleted"), undefined, {
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+        this.toastr.success(this.translateService.instant("Recruitment approval stage successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateRecruitmentApprovalStage(id: number, status: boolean) {
-    this.recruitmentApprovalStageService.deactivateRecruitmentApprovalStage(id,status)
+    this.recruitmentApprovalStageService.activateOrDeactivate(id,status)
       .subscribe({
         next: (approvalStage) => {
           if(approvalStage){

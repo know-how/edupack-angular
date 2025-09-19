@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../../shared";
+import {BaseInterface} from "../../../../utilities";
 import {RecruitmentApplicantApprovalStageInterface} from "./recruitment-applicant-approval-stage.interface";
 import {ApplicantDetailsInterface} from "./applicant-details-interface";
 import {JobVacantInterface} from "./job-vacant.interface";

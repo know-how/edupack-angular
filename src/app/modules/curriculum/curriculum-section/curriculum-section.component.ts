@@ -1,8 +1,8 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -10,28 +10,27 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {CourseSectionService} from "../services/curriculum-section/course-section.service";
 import {CurriculumOutcomeInterface, CurriculumProgramInterface} from "../interfaces";
 import {ProgramService} from "../services/curriculum-program/program.service";
 import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
+import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-section',
   templateUrl: './curriculum-section.component.html',
   styleUrl: './curriculum-section.component.scss'
 })
-export class CurriculumSectionComponent implements OnInit{
+export class CurriculumSectionComponent extends PaginationSearchAndSort implements OnInit{
   private readonly sectionService = inject(CourseSectionService);
   private readonly programService = inject(ProgramService);
   private readonly outcomeService = inject(OutcomeService);
-  private readonly formBuilder = inject(FormBuilder);
+
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
+
   programs: CurriculumProgramInterface[] = [];
   outcomes: CurriculumOutcomeInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Code', value: 'code' },
@@ -44,7 +43,7 @@ export class CurriculumSectionComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -52,7 +51,7 @@ export class CurriculumSectionComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateSection(data['id'], data['active']);
@@ -60,7 +59,7 @@ export class CurriculumSectionComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -70,7 +69,7 @@ export class CurriculumSectionComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Section",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATECATEGORY",
     function: () => {
       this.openModal();
@@ -83,6 +82,7 @@ export class CurriculumSectionComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.sectionForm = this.formBuilder.group({
       title: ['', [Validators.required]],
       code: ['', [Validators.required]],
@@ -99,11 +99,19 @@ export class CurriculumSectionComponent implements OnInit{
   }
 
   loadData() {
-    this.sectionService.loadAllSections()
+    this.sectionService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((sections) => {
-          if(sections) {
-            return sections.map((section) => ({
+          if(sections && sections.content) {
+            this.totalElements = sections.totalElements;
+            this.pageSize = sections.size;
+            this.pageIndex = sections.number;
+            return sections.content.map((section) => ({
               id: section.id,
               title: section.title,
               code: section.code,
@@ -113,6 +121,9 @@ export class CurriculumSectionComponent implements OnInit{
               active: section.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -124,11 +135,20 @@ export class CurriculumSectionComponent implements OnInit{
   }
 
   loadPrograms() {
-    this.programService.loadAllPrograms()
+    this.programService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((programs) => {
-          if(programs) {
-            return programs
+          if(programs && programs.content) {
+            this.totalElements = programs.totalElements;
+            this.pageSize = programs.size;
+            this.pageIndex = programs.number;
+
+            return programs.content
               .filter(program => program.active)
               .map((program) => ({
                 id: program.id,
@@ -142,6 +162,9 @@ export class CurriculumSectionComponent implements OnInit{
                 active: program.active
               }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -152,11 +175,19 @@ export class CurriculumSectionComponent implements OnInit{
   }
 
   loadOutcomes(){
-    this.outcomeService.loadAllOutcomes()
+    this.outcomeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((outcomes) => {
-          if(outcomes) {
-            return outcomes
+          if(outcomes && outcomes.content) {
+            this.totalElements = outcomes.totalElements;
+            this.pageSize = outcomes.size;
+            this.pageIndex = outcomes.number;
+            return outcomes.content
               .filter(outcome => outcome.active)
               .map((outcome) => ({
                 id: outcome.id,
@@ -168,6 +199,9 @@ export class CurriculumSectionComponent implements OnInit{
                 active: outcome.active
               }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -182,7 +216,7 @@ export class CurriculumSectionComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate curriculum section data"));
       return;
     }
-    this.sectionService.createSection(this.sectionForm.value)
+    this.sectionService.create(this.sectionForm.value)
       .subscribe({
         next: (section) => {
           if(section) {
@@ -224,20 +258,18 @@ export class CurriculumSectionComponent implements OnInit{
   }
 
   deleteSection(id: number) {
-    this.sectionService.deleteSection(id)
+    this.sectionService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-        }
+        this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateSection(id: number, status: boolean) {
-    this.sectionService.deactivateSection(id,status)
+    this.sectionService.activateOrDeactivate(id,status)
       .subscribe({
         next: (section) => {
           if(section){

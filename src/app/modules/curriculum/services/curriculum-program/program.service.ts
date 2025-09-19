@@ -5,86 +5,29 @@ import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
 import {Router} from "@angular/router";
 import {CurriculumProgramInterface} from "../../interfaces";
+import {BaseCrudService, CrudActions} from "../../../../utilities/services/base-crud.service";
 
 @Injectable({
   providedIn: 'root'
 })
-export class ProgramService {
+export class ProgramService extends BaseCrudService<CurriculumProgramInterface, {}, {}>{
 
-  constructor() { }
+  protected override endpoint = '/v1/curriculum'
 
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  protected override actions: CrudActions = {
+    ...this.actions, // Start with the defaults
+    getPage: 'all-curriculum-program-pageable',
+    create: 'curriculum-create-program',
+    update: 'curriculum-update-program',
+    findById: 'get-program-by-id',
+    findAll: 'all-curriculum-program',
+    softDelete: 'soft-delete-program',
+    delete: 'delete-program',
+    activate: 'activate-program',
+  };
 
-  private _categories: WritableSignal<CurriculumProgramInterface[] | null> = signal(null);
-
-  get categories(): WritableSignal<CurriculumProgramInterface[] | null> {
-    return this._categories;
+  constructor() {
+    super();
   }
 
-  createProgram(program:{}): Observable<CurriculumProgramInterface | HttpErrorResponse> {
-    return this.http.post<CurriculumProgramInterface>(`${environment.apiUrl}/v1/curriculum/curriculum-create-program`, program)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error creating group', error);
-          return throwError(()=>error)
-        })
-      );
-  }
-
-  updateProgram(program: CurriculumProgramInterface) : Observable<CurriculumProgramInterface | HttpErrorResponse> {
-    return this.http.put<CurriculumProgramInterface>(`${environment.apiUrl}/v1/curriculum/curriculum-update-program/${program.id}`, program)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error creating group', error);
-          return throwError(()=>error)
-        })
-      );
-  }
-
-  loadAllPrograms(): Observable<CurriculumProgramInterface[] | null> {
-    return this.http.get<CurriculumProgramInterface[]>(`${environment.apiUrl}/v1/curriculum/all-curriculum-program`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error fetching all groups', error);
-          this._categories.set(null);
-          return of(null);
-        }),
-        tap((data) => {
-          this._categories.set(data);
-        })
-      );
-  }
-
-  deactivateProgram(id: number, status: boolean): Observable<CurriculumProgramInterface | null> {
-    return this.http.get<CurriculumProgramInterface>(`${environment.apiUrl}/v1/curriculum/activate-program/${id}/${status}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deactivating program with id', id, error);
-          return of(null);
-        }),
-        tap((program) => {
-          const currentPrograms = this._categories();
-          if(currentPrograms && program){
-            this._categories.set(currentPrograms.map(g => g.id === id ? program : g))
-          }
-        })
-      );
-  }
-
-  deleteProgram(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/curriculum/soft-delete-program/${id}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deleting program with id', id, error);
-          return of(false);
-        }),
-        tap(() => {
-          const currentGroups = this._categories();
-          if(currentGroups){
-            this._categories.set(currentGroups.filter((program) => program.id !== id))
-          }
-        })
-      );
-  }
 }

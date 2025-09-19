@@ -56,5 +56,13 @@ export const recruitmentMenu: NavItem[] = [
     displayName: 'Selection Scheme',
     iconName: 'ti-layout-sidebar-right',
     route: '/human-resource/recruitment/sub-department-management',
-  }
+  },
+  {
+    navCap: 'Return HR Dashboard',
+  },
+  {
+    displayName: 'Return',
+    iconName: 'ti-back-left',
+    route: '/human-resource',
+  },
   ]

@@ -1,9 +1,9 @@
 import {Component, inject} from '@angular/core';
 import {AdmissionProgramServiceService} from "../service/program/admission-program.service.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,7 +11,7 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 
 @Component({
   selector: 'app-admission-program',
@@ -36,7 +36,7 @@ export class AdmissionProgramComponent {
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -44,7 +44,7 @@ export class AdmissionProgramComponent {
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateProgram(data['id'], data['active']);
@@ -52,7 +52,7 @@ export class AdmissionProgramComponent {
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -61,7 +61,7 @@ export class AdmissionProgramComponent {
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Program",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEDEPARTMENT",
     function: () => {
       this.openModal();

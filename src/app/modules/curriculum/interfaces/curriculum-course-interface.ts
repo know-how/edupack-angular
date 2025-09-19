@@ -1,7 +1,7 @@
 import {CurriculumProgramInterface} from "./curriculum-program-interface";
 import {CurriculumOutcomeInterface} from "./curriculum-outcome-interface";
 import {EmployeeInterface} from "../../human-resource/hr/interfaces";
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 
 export interface CurriculumCourseInterface extends BaseInterface{
   title: string,

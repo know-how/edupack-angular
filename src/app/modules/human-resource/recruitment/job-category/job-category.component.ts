@@ -1,9 +1,9 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
 import {JobCategoryService} from "../../services/job-category/job-category.service";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,19 +11,16 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-job-category',
   templateUrl: './job-category.component.html',
   styleUrl: './job-category.component.scss'
 })
-export class JobCategoryComponent  implements OnInit{
+export class JobCategoryComponent extends PaginationSearchAndSort implements OnInit{
   private readonly jobCategoryService = inject(JobCategoryService);
-  private readonly formBuilder = inject(FormBuilder);
-  tableData: TableDataItemInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
-  modalOpen: boolean = false;
 
   jobCategoryForm!: FormGroup;
 
@@ -36,7 +33,7 @@ export class JobCategoryComponent  implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -44,7 +41,7 @@ export class JobCategoryComponent  implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateJobCategory(data['id'], data['active']);
@@ -52,7 +49,7 @@ export class JobCategoryComponent  implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['category']);
@@ -61,7 +58,7 @@ export class JobCategoryComponent  implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Job Category",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATEJOBCATEGORY",
     function: () => {
       this.openModal();
@@ -73,6 +70,7 @@ export class JobCategoryComponent  implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.jobCategoryForm = this.formBuilder.group({
       category: ['', [Validators.required/*, Validators.email*/]],
       description: ['', [Validators.required/*, Validators.email*/]]
@@ -84,17 +82,28 @@ export class JobCategoryComponent  implements OnInit{
   }
 
   loadData() {
-    this.jobCategoryService.loadAllJobCategories()
+    this.jobCategoryService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((jobCategories) => {
-          if(jobCategories) {
-            return jobCategories.map((jobCategory) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((jobCategory) => ({
               id: jobCategory.id,
               category: jobCategory.category,
               description: jobCategory.description,
               active: jobCategory.active,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -109,7 +118,7 @@ export class JobCategoryComponent  implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.jobCategoryService.createJobCategory(this.jobCategoryForm.value)
+    this.jobCategoryService.create(this.jobCategoryForm.value)
       .subscribe({
         next: (jobCategory) => {
           if(jobCategory) {
@@ -139,7 +148,7 @@ export class JobCategoryComponent  implements OnInit{
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.jobCategoryService.createJobCategory(this.jobCategoryForm.value)
+    this.jobCategoryService.update(this.jobCategoryForm.value.id,this.jobCategoryForm.value)
       .subscribe({
         next: (jobCategory) => {
           if(jobCategory) {
@@ -182,20 +191,18 @@ export class JobCategoryComponent  implements OnInit{
   }
 
   deleteJobCategory(id: number) {
-    this.jobCategoryService.deleteJobCategory(id)
+    this.jobCategoryService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Job category successfully deleted"), undefined, {
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+        this.toastr.success(this.translateService.instant("Job category successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateJobCategory(id: number, status: boolean) {
-    this.jobCategoryService.deactivateJobCategory(id,status)
+    this.jobCategoryService.activateOrDeactivate(id,status)
       .subscribe({
         next: (jobCategory) => {
           if(jobCategory){

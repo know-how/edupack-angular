@@ -1,6 +1,6 @@
 import {BaseInterface} from "../../../../utilities";
 
-export interface PayrollTimeOffInterface extends BaseInterface{
+export interface PayrollTimeOffTypeInterface extends BaseInterface{
   name: string;
   description:  string;
 }

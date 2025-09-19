@@ -1,10 +1,10 @@
 import {Component, EventEmitter, forwardRef, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
 import {TableDataItemInterface} from "../../interfaces/TableDataItemInterface";
-import {MatFormField, MatLabel} from "@angular/material/form-field";
+import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatOption, MatSelect, MatSelectChange} from "@angular/material/select";
 import {ControlValueAccessor, FormControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule} from "@angular/forms";
 import {MatInput} from "@angular/material/input";
-import {NgForOf} from "@angular/common";
+import {NgForOf, NgIf} from "@angular/common";
 import {SelectDisplayInterface} from "../../interfaces/SelectDisplayInterface";
 
 @Component({
@@ -18,7 +18,9 @@ import {SelectDisplayInterface} from "../../interfaces/SelectDisplayInterface";
     FormsModule,
     MatInput,
     NgForOf,
-    ReactiveFormsModule
+    ReactiveFormsModule,
+    MatError,
+    NgIf
   ],
   templateUrl: './filtable-select-input.component.html',
   styleUrl: './filtable-select-input.component.scss',

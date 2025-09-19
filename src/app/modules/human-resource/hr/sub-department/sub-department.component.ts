@@ -1,35 +1,32 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {DepartmentInterface, GradeInterface} from "../interfaces";
 import {DepartmentService} from "../../services/department/department.service";
-import {SelectDisplayInterface} from "../../../../shared/interfaces/SelectDisplayInterface";
+import {SelectDisplayInterface} from "../../../../utilities/interfaces/SelectDisplayInterface";
 import {MatDialog} from "@angular/material/dialog";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-sub-department',
   templateUrl: './sub-department.component.html',
   styleUrl: './sub-department.component.scss'
 })
-export class SubDepartmentComponent implements OnInit{
+export class SubDepartmentComponent extends PaginationSearchAndSort implements OnInit{
   private readonly subDepartmentService = inject(SubDepartmentService);
   private readonly departmentService = inject(DepartmentService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
   departments: DepartmentInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
   selectedOptionId: number | null = null;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -42,7 +39,7 @@ export class SubDepartmentComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -50,7 +47,7 @@ export class SubDepartmentComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateSubDepartment(data['id'], data['active']);
@@ -58,7 +55,7 @@ export class SubDepartmentComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -67,7 +64,7 @@ export class SubDepartmentComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add SubDepartment",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATESUBDEPARMRNT",
     function: () => {
       this.openModal();
@@ -80,6 +77,7 @@ export class SubDepartmentComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.subDepartmentForm = this.formBuilder.group({
       name: ['', [Validators.required/*, Validators.email*/]],
       code: ['', [Validators.required/*, Validators.email*/]],
@@ -95,11 +93,19 @@ export class SubDepartmentComponent implements OnInit{
   }
 
   loadData() {
-    this.subDepartmentService.loadAllSubDepartments()
+    this.subDepartmentService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((subDepartments) => {
-          if(subDepartments) {
-            return subDepartments.map((subDepartment) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((subDepartment) => ({
               id: subDepartment.id,
               name: subDepartment.name,
               code: subDepartment.code,
@@ -108,6 +114,9 @@ export class SubDepartmentComponent implements OnInit{
               active: subDepartment.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -118,11 +127,19 @@ export class SubDepartmentComponent implements OnInit{
   }
 
   loadDeparmentsData() {
-    this.departmentService.loadAllDepartments()
+    this.departmentService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
         map((departments) => {
-          if(departments) {
-            return departments
+          if(departments && departments.content) {
+            this.totalElements = departments.totalElements;
+            this.pageSize = departments.size;
+            this.pageIndex = departments.number;
+            return departments.content
               .filter(department => department.active)
               .map((department) => ({
               id: department.id,
@@ -132,6 +149,9 @@ export class SubDepartmentComponent implements OnInit{
               active: department.active,
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -147,7 +167,7 @@ export class SubDepartmentComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.subDepartmentService.createSubDepartment(this.subDepartmentForm.value)
+    this.subDepartmentService.create(this.subDepartmentForm.value)
       .subscribe({
         next: (subDepartment) => {
           if(subDepartment) {
@@ -193,20 +213,18 @@ export class SubDepartmentComponent implements OnInit{
 
   deleteSubDepartment(id: number) {
     console.log(id)
-    this.subDepartmentService.deleteSubDepartment(id)
-      .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Sub department successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+    this.subDepartmentService.softDelete(id)
+      .subscribe(() => {
+        this.toastr.success(this.translateService.instant("Sub department successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateSubDepartment(id: number, status: boolean) {
-    this.subDepartmentService.deactivateSubDepartment(id,status)
+    this.subDepartmentService.activateOrDeactivate(id,status)
       .subscribe({
         next: (subDepartment) => {
           if(subDepartment){

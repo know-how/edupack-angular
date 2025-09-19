@@ -5,7 +5,7 @@ import {BreadcrumbComponent} from "../../core/layout/breadcrumb/breadcrumb.compo
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
-import {SearchableTableComponent} from "../../shared/components/searchable-table/searchable-table.component";
+import {SearchableTableComponent} from "../../utilities/components/searchable-table/searchable-table.component";
 import {CurriculumProgramComponent} from "./curriculum-program/curriculum-program.component";
 import {CurriculumComponent} from "./curriculum.component";
 import {CurriculumCategoryComponent} from "./curriculum-category/curriculum-category.component";
@@ -17,7 +17,7 @@ import {CurriculumGradingCriteriaComponent} from "./curriculum-grading-criteria/
 import {CurriculumOutcomeComponent} from "./curriculum-outcome/curriculum-outcome.component";
 import {
   FiltableSelectInputComponent
-} from "../../shared/components/filtable-select-input/filtable-select-input.component";
+} from "../../utilities/components/filtable-select-input/filtable-select-input.component";
 import {MatOption} from "@angular/material/autocomplete";
 import {MatSelect} from "@angular/material/select";
 

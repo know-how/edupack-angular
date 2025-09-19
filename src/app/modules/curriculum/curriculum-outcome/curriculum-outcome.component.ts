@@ -1,9 +1,9 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,28 +11,28 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {GradeInterface} from "../../human-resource/hr/interfaces";
 import {CurriculumCategoryInterface, CurriculumGradingCriteriaInterface} from "../interfaces";
 import {CategoryService} from "../services/curriculum-category/category.service";
 import {GradingCriteriaService} from "../services/curriculum-grading-criteria/grading-criteria.service";
+import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-outcome',
   templateUrl: './curriculum-outcome.component.html',
   styleUrl: './curriculum-outcome.component.scss'
 })
-export class CurriculumOutcomeComponent implements OnInit{
+export class CurriculumOutcomeComponent extends PaginationSearchAndSort implements OnInit{
   private readonly outcomeService = inject(OutcomeService);
   private readonly categoryService = inject(CategoryService);
   private readonly gradingCriteriaService = inject(GradingCriteriaService);
-  private readonly formBuilder = inject(FormBuilder);
+
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
+
   categories: CurriculumCategoryInterface[] = [];
   gradingCriterias: CurriculumGradingCriteriaInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
+
   selectedOptionId: number | null = null;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -48,7 +48,7 @@ export class CurriculumOutcomeComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -56,7 +56,7 @@ export class CurriculumOutcomeComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateOutcome(data['id'], data['active']);
@@ -64,7 +64,7 @@ export class CurriculumOutcomeComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -74,7 +74,7 @@ export class CurriculumOutcomeComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Outcome",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATECATEGORY",
     function: () => {
       this.openModal();
@@ -87,6 +87,7 @@ export class CurriculumOutcomeComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.outcomeForm = this.formBuilder.group({
       title: ['', [Validators.required]],
       level: ['', [Validators.required]],
@@ -104,11 +105,19 @@ export class CurriculumOutcomeComponent implements OnInit{
   }
 
   loadData() {
-    this.outcomeService.loadAllOutcomes()
+    this.outcomeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((outcomes) => {
-          if(outcomes) {
-            return outcomes.map((outcome) => ({
+          if(outcomes && outcomes.content) {
+            this.totalElements = outcomes.totalElements;
+            this.pageSize = outcomes.size;
+            this.pageIndex = outcomes.number;
+            return outcomes.content.map((outcome) => ({
               id: outcome.id,
               title: outcome.title,
               level: outcome.level,
@@ -118,6 +127,9 @@ export class CurriculumOutcomeComponent implements OnInit{
               active: outcome.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -128,11 +140,19 @@ export class CurriculumOutcomeComponent implements OnInit{
   }
 
   loadCategories() {
-    this.categoryService.loadAllCategories()
+    this.categoryService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((categories) => {
-          if(categories) {
-            return categories
+          if(categories && categories.content) {
+            this.totalElements = categories.totalElements;
+            this.pageSize = categories.size;
+            this.pageIndex = categories.number;
+            return categories.content
               .filter((category) => category.active)
               .map((category) => ({
               id: category.id,
@@ -141,6 +161,9 @@ export class CurriculumOutcomeComponent implements OnInit{
               active: category.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -151,11 +174,19 @@ export class CurriculumOutcomeComponent implements OnInit{
   }
 
   loadGradingCriterias() {
-    this.gradingCriteriaService.loadAllGradingCriteria()
+    this.gradingCriteriaService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((gradingCriterias) => {
-          if(gradingCriterias) {
-            return gradingCriterias
+          if(gradingCriterias && gradingCriterias.content) {
+            this.totalElements = gradingCriterias.totalElements;
+            this.pageSize = gradingCriterias.size;
+            this.pageIndex = gradingCriterias.number;
+            return gradingCriterias.content
               .filter((gradingCriteria) => gradingCriteria.active)
               .map((gradingCriteria) => ({
               id: gradingCriteria.id,
@@ -166,6 +197,9 @@ export class CurriculumOutcomeComponent implements OnInit{
               active: gradingCriteria.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -180,7 +214,7 @@ export class CurriculumOutcomeComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate curriculum outcome data"));
       return;
     }
-    this.outcomeService.createOutcome(this.outcomeForm.value)
+    this.outcomeService.create(this.outcomeForm.value)
       .subscribe({
         next: (outcome) => {
           if(outcome) {
@@ -222,20 +256,18 @@ export class CurriculumOutcomeComponent implements OnInit{
   }
 
   deleteOutcome(id: number) {
-    this.outcomeService.deleteOutcome(id)
+    this.outcomeService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Outcome successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-        }
+        this.toastr.success(this.translateService.instant("Outcome successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateOutcome(id: number, status: boolean) {
-    this.outcomeService.deactivateOutcome(id,status)
+    this.outcomeService.activateOrDeactivate(id,status)
       .subscribe({
         next: (outcome) => {
           if(outcome){

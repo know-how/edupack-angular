@@ -1,5 +1,5 @@
 import {CurriculumCourseInterface} from "./curriculum-course-interface";
-import {BaseInterface} from "../../../shared";
+import {BaseInterface} from "../../../utilities";
 
 export interface CurriculumCourseResourcesInterface extends BaseInterface{
   name: string,

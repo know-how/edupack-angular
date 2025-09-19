@@ -1,80 +1,69 @@
 import {inject, Injectable, signal, WritableSignal} from '@angular/core';
-import {HttpClient, HttpErrorResponse} from "@angular/common/http";
+import {HttpClient, HttpErrorResponse, HttpParams} from "@angular/common/http";
 import {Router} from "@angular/router";
 import {EmployeeInterface} from "../../hr/interfaces";
 import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
+import {BaseCrudService, CrudActions} from "../../../../utilities/services/base-crud.service";
 
 @Injectable({
   providedIn: 'root'
 })
-export class EmployeeService {
+export class EmployeeService extends BaseCrudService<EmployeeInterface, {}, {}>{
 
-  constructor() { }
-
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
-
-  private _employees: WritableSignal<EmployeeInterface[] | null> = signal(null);
-
-  get employees(): WritableSignal<EmployeeInterface[] | null> {
-    return this._employees;
+  protected override endpoint ='/v1/hr';
+  protected override actions: CrudActions = {
+    ...this.actions, // Start with the defaults
+    getPage: 'employees/paginated',
+    create: 'create-employee',
+    update: 'update',
+    findById: 'get-employee-by-id',
+    findAll: 'get-all-employees',
+    softDelete: 'soft-delete-employee',
+    delete: 'delete-employee',
+    // changeStatus: 'employee', // Assuming this is a specific action for toggling status
+    // updateMyAccount: 'my-account',
+    // getProfile: 'profile',
+  };
+  constructor() {
+    super();
   }
 
-  createEmployee(employee:{}): Observable<EmployeeInterface | HttpErrorResponse> {
-    return this.http.post<EmployeeInterface>(`${environment.apiUrl}/v1/hr/employee/employee/create`, employee)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error creating group', error);
-          return throwError(()=>error)
-        })
-      );
+  /**
+   * Fetches a paginated list of employees with dynamic filters.
+   * @param page The page number (0-indexed).
+   * @param size The number of items per page.
+   * @param filters An object containing filter key-value pairs.
+   * Example: { searchQuery: 'john', 'department.name': 'IT' }
+   * @param sort An array with the sort field and direction.
+   */
+  deepFilter(page: number, size: number, filters: { [key: string]: any }, sort: string[]): Observable<any> {
+    let params = new HttpParams()
+      .set('page', page.toString())
+      .set('size', size.toString());
+
+    // Add sort parameters
+    if (sort && sort.length === 2) {
+      params = params.set('sort', `${sort[0]},${sort[1]}`);
+    }
+
+    // Iterate over the filters object and add each filter as a query parameter.
+    // This is the key change to support dynamic filtering, including deep filters.
+    for (const key in filters) {
+      if (filters.hasOwnProperty(key) && filters[key]) {
+        params = params.set(key, filters[key]);
+      }
+    }
+
+    // Construct the full URL with the parameters.
+    // The backend should be configured to parse these parameters correctly.
+    // For a filter like 'department.name', the backend would need to handle this key
+    // to build a join query on the 'department' relationship.
+    console.log('Final URL with params:', `${environment.apiUrl}${this.endpoint}/all-employees-pageable`, params.toString());
+
+    return this.http.get<any>(`${environment.apiUrl}${this.endpoint}/all-employees-pageable`, { params });
+
   }
 
-  loadAllEmployees(): Observable<EmployeeInterface[] | null> {
-    return this.http.get<EmployeeInterface[]>(`${environment.apiUrl}/v1/hr/get-all-employees`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          this._employees.set(null);
-          return of(null);
-        }),
-        tap((data) => {
-          this._employees.set(data);
-        })
-      );
-  }
-
-  deactivateEmployee(id: number, status: boolean): Observable<EmployeeInterface | null> {
-    console.log(`${environment.apiUrl}/v1/groups/activate-group/${id}/${status}`)
-    return this.http.get<EmployeeInterface>(`${environment.apiUrl}/v1/groups/activate-group/${id}/${status}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deactivating group with id', id, error);
-          return of(null);
-        }),
-        tap((employee) => {
-          const currentEmployees = this._employees();
-          if(currentEmployees && employee){
-            this._employees.set(currentEmployees.map(g => g.id === id ? employee : g))
-          }
-        })
-      );
-  }
-
-  deleteEmployee(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/groups/delete-group/${id}`)
-      .pipe(
-        catchError((error: HttpErrorResponse) => {
-          console.error('Error deleting group with id', id, error);
-          return of(false);
-        }),
-        tap(() => {
-          const currentGroups = this._employees();
-          if(currentGroups){
-            this._employees.set(currentGroups.filter((section) => section.id !== id))
-          }
-        })
-      );
-  }
 }

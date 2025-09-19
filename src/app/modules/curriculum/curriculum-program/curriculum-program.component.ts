@@ -1,9 +1,9 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {ProgramService} from "../services/curriculum-program/program.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,30 +11,29 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {CurriculumOutcomeInterface} from "../interfaces";
 import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
 import {SubDepartmentService} from "../../human-resource/services/sub-department/sub-department.service";
 import {SubDepartmentInterface} from "../../human-resource/hr/interfaces";
-import {StudyMode} from "../../../shared/enums/Enums";
+import {StudyMode} from "../../../utilities/enums/Enums";
+import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-program',
   templateUrl: './curriculum-program.component.html',
   styleUrl: './curriculum-program.component.scss'
 })
-export class CurriculumProgramComponent implements OnInit{
+export class CurriculumProgramComponent extends PaginationSearchAndSort implements OnInit{
   private readonly programService = inject(ProgramService);
   private readonly outcomeService = inject(OutcomeService);
   private readonly subDepartmentService = inject(SubDepartmentService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
+
   outcomes: CurriculumOutcomeInterface[] = [];
   subDepartments : SubDepartmentInterface[] = [];
   studyMode : any [] = [];
-  modalMode: 'create' | 'edit' = 'create';
+
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Code', value: 'code' },
@@ -50,7 +49,7 @@ export class CurriculumProgramComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -58,7 +57,7 @@ export class CurriculumProgramComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateProgram(data['id'], data['active']);
@@ -66,7 +65,7 @@ export class CurriculumProgramComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -76,7 +75,7 @@ export class CurriculumProgramComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add Program",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEPROGRAM",
     function: () => {
       this.openModal();
@@ -89,6 +88,7 @@ export class CurriculumProgramComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.programForm = this.formBuilder.group({
       code: ['', [Validators.required]],
       name: ['', [Validators.required]],
@@ -110,11 +110,19 @@ export class CurriculumProgramComponent implements OnInit{
   }
 
   loadData() {
-    this.programService.loadAllPrograms()
+    this.programService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
         map((programs) => {
-          if(programs) {
-            return programs.map((program) => ({
+          if(programs && programs.content) {
+            this.totalElements = programs.totalElements;
+            this.pageSize = programs.size;
+            this.pageIndex = programs.number;
+            return programs.content.map((program) => ({
               id: program.id,
               code: program.code,
               name: program.name,
@@ -126,6 +134,9 @@ export class CurriculumProgramComponent implements OnInit{
               active: program.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -136,11 +147,19 @@ export class CurriculumProgramComponent implements OnInit{
   }
 
   loadCategories() {
-    this.outcomeService.loadAllOutcomes()
+    this.outcomeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort,
+    )
       .pipe(
         map((outcomes) => {
-          if(outcomes) {
-            return outcomes
+          if(outcomes && outcomes.content) {
+            this.totalElements = outcomes.totalElements;
+            this.pageSize = outcomes.size;
+            this.pageIndex = outcomes.number;
+            return outcomes.content
               .filter((outcome) => outcome.active)
               .map((outcome) => ({
                 id: outcome.id,
@@ -152,6 +171,9 @@ export class CurriculumProgramComponent implements OnInit{
                 active: outcome.active
               }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -162,21 +184,32 @@ export class CurriculumProgramComponent implements OnInit{
   }
 
   loadSubDepartments() {
-    this.subDepartmentService.loadAllSubDepartments()
+    this.subDepartmentService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((subDepartments) => {
-          if(subDepartments) {
-            return subDepartments
+          if(subDepartments && subDepartments.content) {
+            this.totalElements = subDepartments.totalElements;
+            this.pageSize = subDepartments.size;
+            this.pageIndex = subDepartments.number;
+            return subDepartments.content
               .filter(subDepartment => subDepartment.active)
               .map((subDepartment) => ({
-              id: subDepartment.id,
-              name: subDepartment.name,
-              code: subDepartment.code,
-              description: subDepartment.description,
-              department: subDepartment.department,
-              active: subDepartment.active
-            }));
+                id: subDepartment.id,
+                name: subDepartment.name,
+                code: subDepartment.code,
+                description: subDepartment.description,
+                department: subDepartment.department,
+                active: subDepartment.active
+              }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -191,7 +224,7 @@ export class CurriculumProgramComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate curriculum program data"));
       return;
     }
-    this.programService.createProgram(this.programForm.value)
+    this.programService.create(this.programForm.value)
       .subscribe({
         next: (program) => {
           if(program) {
@@ -233,20 +266,18 @@ export class CurriculumProgramComponent implements OnInit{
   }
 
   deleteProgram(id: number) {
-    this.programService.deleteProgram(id)
+    this.programService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Program successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-        }
+        this.toastr.success(this.translateService.instant("Program successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateProgram(id: number, status: boolean) {
-    this.programService.deactivateProgram(id,status)
+    this.programService.activateOrDeactivate(id,status)
       .subscribe({
         next: (program) => {
           if(program){

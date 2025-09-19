@@ -1,9 +1,9 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {GradingCriteriaService} from "../services/curriculum-grading-criteria/grading-criteria.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../shared";
-import {TableColumnHeader} from "../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
+import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
@@ -11,20 +11,19 @@ import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
   ConfirmationDialogComponent
-} from "../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
+import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-grading-criteria',
   templateUrl: './curriculum-grading-criteria.component.html',
   styleUrl: './curriculum-grading-criteria.component.scss'
 })
-export class CurriculumGradingCriteriaComponent implements OnInit{
+export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort implements OnInit{
   private readonly gradingCriteriaService = inject(GradingCriteriaService);
-  private readonly formBuilder = inject(FormBuilder);
+
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
+
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Grading Criteria', value: 'title' },
@@ -36,7 +35,7 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -44,7 +43,7 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateGradingCriteria(data['id'], data['active']);
@@ -52,7 +51,7 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -62,7 +61,7 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
 
   createButton: CreateButtonInterface[] = [{
     label: "Add GradingCriteria",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEGRADINGCRITERIA",
     function: () => {
       this.openModal();
@@ -75,6 +74,7 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.gradingCriteriaForm = this.formBuilder.group({
       title: ['', [Validators.required]],
       weight: ['', [Validators.required]],
@@ -87,11 +87,19 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
   }
 
   loadData() {
-    this.gradingCriteriaService.loadAllGradingCriteria()
+    this.gradingCriteriaService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((gradingCriterias) => {
-          if(gradingCriterias) {
-            return gradingCriterias.map((gradingCriteria) => ({
+          if(gradingCriterias && gradingCriterias.content) {
+            this.totalElements = gradingCriterias.totalElements;
+            this.pageSize = gradingCriterias.size;
+            this.pageIndex = gradingCriterias.number;
+            return gradingCriterias.content.map((gradingCriteria) => ({
               id: gradingCriteria.id,
               title: gradingCriteria.title,
               description: gradingCriteria.description,
@@ -100,6 +108,9 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
               active: gradingCriteria.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -114,7 +125,7 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate curriculum grading-criteria data"));
       return;
     }
-    this.gradingCriteriaService.createGradingCriteria(this.gradingCriteriaForm.value)
+    this.gradingCriteriaService.create(this.gradingCriteriaForm.value)
       .subscribe({
         next: (gradingCriteria) => {
           if(gradingCriteria) {
@@ -156,20 +167,18 @@ export class CurriculumGradingCriteriaComponent implements OnInit{
   }
 
   deleteGradingCriteria(id: number) {
-    this.gradingCriteriaService.deleteGradingCriteria(id)
+    this.gradingCriteriaService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("GradingCriteria successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-        }
+        this.toastr.success(this.translateService.instant("GradingCriteria successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateGradingCriteria(id: number, status: boolean) {
-    this.gradingCriteriaService.deactivateGradingCriteria(id,status)
+    this.gradingCriteriaService.activateOrDeactivate(id,status)
       .subscribe({
         next: (gradingCriteria) => {
           if(gradingCriteria){

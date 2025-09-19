@@ -1,35 +1,32 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {SectionService} from "../../services/section/section.service";
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
 import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {DepartmentInterface, SectionInterface, SubDepartmentInterface} from "../interfaces";
 import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
-import {SelectDisplayInterface} from "../../../../shared/interfaces/SelectDisplayInterface";
+import {SelectDisplayInterface} from "../../../../utilities/interfaces/SelectDisplayInterface";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-section',
   templateUrl: './section.component.html',
   styleUrl: './section.component.scss'
 })
-export class SectionComponent implements OnInit{
+export class SectionComponent extends PaginationSearchAndSort implements OnInit{
   private readonly sectionService = inject(SectionService);
   private readonly subDepartmentService = inject(SubDepartmentService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
   subDepartments: SubDepartmentInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
   selectedSectionId: number | null = null;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -41,7 +38,7 @@ export class SectionComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -49,7 +46,7 @@ export class SectionComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateSection(data['id'], data['active']);
@@ -57,7 +54,7 @@ export class SectionComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['name']);
@@ -66,7 +63,7 @@ export class SectionComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Section",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId: "CREATESECTION",
     function: () => {
       this.openModal();
@@ -79,6 +76,7 @@ export class SectionComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.sectionForm = this.formBuilder.group({
       code: ['', [Validators.required/*, Validators.email*/]],
       name: ['', [Validators.required/*, Validators.email*/]],
@@ -94,11 +92,19 @@ export class SectionComponent implements OnInit{
   }
 
   loadData() {
-    this.sectionService.loadAllSections()
+    this.sectionService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((sections) => {
-          if(sections) {
-            return sections.map((section) => ({
+          if(sections && sections.content) {
+            this.totalElements = sections.totalElements;
+            this.pageSize = sections.size;
+            this.pageIndex = sections.number;
+            return sections.content.map((section) => ({
               id: section.id,
               name: section.name,
               code: section.code,
@@ -106,22 +112,34 @@ export class SectionComponent implements OnInit{
               active: section.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
       )
       .subscribe((data) => {
-        console.log(data)
         this.tableData = data;
       });
   }
 
   loadSubDeparmentsData() {
-    this.subDepartmentService.loadAllSubDepartments()
+    this.subDepartmentService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
         map((subDepartments) => {
-          if(subDepartments) {
-            return subDepartments.map((subDepartment) => ({
+          if(subDepartments && subDepartments.content) {
+            this.totalElements = subDepartments.totalElements;
+            this.pageSize = subDepartments.size;
+            this.pageIndex = subDepartments.number;
+            return subDepartments.content
+              .filter(item => item.active)
+              .map((subDepartment) => ({
               id: subDepartment.id,
               name: subDepartment.name,
               code: subDepartment.code,
@@ -130,6 +148,9 @@ export class SectionComponent implements OnInit{
               active: subDepartment.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -145,7 +166,7 @@ export class SectionComponent implements OnInit{
       return;
     }
     if(this.modalMode === 'create'){
-      this.sectionService.createSection(this.sectionForm.value)
+      this.sectionService.create(this.sectionForm.value)
         .subscribe({
           next: (section) => {
             if(section) {
@@ -170,7 +191,7 @@ export class SectionComponent implements OnInit{
         });
     } else {
       if(this.selectedSectionId){
-        this.sectionService.updateSection(this.selectedSectionId, this.sectionForm.value)
+        this.sectionService.update(this.selectedSectionId, this.sectionForm.value)
           .subscribe({
             next: (section) => {
               if(section) {
@@ -215,20 +236,18 @@ export class SectionComponent implements OnInit{
   }
 
   deleteSection(id: number) {
-    this.sectionService.deleteSection(id)
-      .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-          this.loadData();
-        }
+    this.sectionService.softDelete(id)
+      .subscribe(() => {
+        this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined,{
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
+        this.loadData();
       });
   }
 
   deactivateSection(id: number, status: boolean) {
-    this.sectionService.deactivateSection(id,status)
+    this.sectionService.activateOrDeactivate(id,status)
       .subscribe({
         next: (section) => {
           if(section){

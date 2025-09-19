@@ -18,19 +18,21 @@ import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
 import {EmployeeInterface} from "../../hr/interfaces";
 import {LeaveApplicationStageHistoryInterface} from "../../leave/interfaces/LeaveApplicationStageHistoryInterface";
+import {BaseCrudService} from "../../../../utilities/services/base-crud.service";
 
 @Injectable({
   providedIn: 'root'
 })
-export class LeaveApprovalStageService {
+export class LeaveApprovalStageService extends BaseCrudService<LeaveApprovalStageInterface, { }, {}>{
 
-  private readonly http = inject(HttpClient);
-  private readonly router = inject(Router);
+  protected override endpoint= '/v1/hr/leave';
 
   private _leaveApprovalStages: WritableSignal<LeaveApprovalStageInterface[] | null> = signal(null);
   private _leaveApprovalStagesHistories: WritableSignal<LeaveApprovalStageHistoryInterface[] | null> = signal(null);
 
-  constructor() { }
+  constructor() {
+    super();
+  }
 
   get recruitmentApprovalStages(): WritableSignal<LeaveApprovalStageInterface[] | null> {
     return this._leaveApprovalStages;

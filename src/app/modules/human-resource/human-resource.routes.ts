@@ -4,23 +4,38 @@ import {GroupManagementComponent} from "../system-admin/group-management/group-m
 import {UserManagementComponent} from "../system-admin/user-management/user-management.component";
 import {NgModule} from "@angular/core";
 import {HumanResourceComponent} from "./human-resource.component";
+import {recruitmentMenu} from "./recruitment/recruitment.menu";
+import {payrollManagementMenu} from "./payroll/payroll-management.menu";
+import {leaveMenu} from "./leave/leave.menu";
+import {hrMenu} from "./hr/hr.menu";
 
 export const humanResourceRoutes: Routes = [
-  {path:"", component:HumanResourceComponent},
+  {
+    path:"",
+    component:HumanResourceComponent,
+  },
   {path:"system-settings-group-management", component:GroupManagementComponent},
   {path:"system-settings-user-management", component:UserManagementComponent},
   {
     path:"hr",
+    data: { menu: hrMenu },
     loadChildren: () => import('./hr/hr.module').then(m => m.HrModule)
   },
   {
     path:"recruitment",
+    data: { menu: recruitmentMenu },
     loadChildren: () => import('./recruitment/recruitment.module').then(m => m.RecruitmentModule)
   },
   {
     path:"leave",
+    data: { menu: leaveMenu },
     loadChildren: () => import('./leave/leave.module').then(m => m.LeaveModule)
   },
+  {
+    path:"payroll",
+    data: { menu: payrollManagementMenu },
+    loadChildren: () => import('./payroll/payroll-management.module').then(m => m.PayrollManagementModule)
+  }
 ];
 
 @NgModule({

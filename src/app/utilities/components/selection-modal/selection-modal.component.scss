@@ -1,0 +1,78 @@
+// Use global variables for perfect theme consistency
+//:host {
+//  display: block;
+//  --primary-color: var(--primary);
+//  --glass-border-color: var(--glass-border);
+//  --light-text-color: var(--light-text);
+//  --muted-text-color: var(--muted-text);
+//}
+
+.modal-lg { max-width: 100% !important; }
+.modal {
+  left: 0% !important;
+}
+
+.justify-end{
+  float: right;
+}
+
+// --- Dialog Title Styling ---
+//.modal-header {
+//  padding: 1.5rem 2rem;
+//  border-bottom: 1px solid var(--glass-border-color);
+//
+//  .mat-mdc-dialog-title {
+//    margin: 0;
+//    font-size: 1.25rem;
+//    font-weight: 700;
+//    color: var(--light-text-color);
+//  }
+//}
+//
+//// --- Dialog Content Area ---
+//// Make the content area expand and handle scrolling
+//.mat-mdc-dialog-content {
+//  padding: 0 !important; // Remove default padding to allow the table to be flush
+//  max-height: 60vh; // Set a max height to prevent overly tall modals
+//  overflow: auto;
+//}
+
+// --- Dialog Actions (Footer) ---
+//.mat-mdc-dialog-actions {
+//  padding: 1rem 2rem;
+//  border-top: 1px solid var(--glass-border-color);
+//  display: flex;
+//  justify-content: flex-end;
+//  gap: 0.75rem;
+//
+//  // The global button styles will handle the buttons,
+//  // but we can add specific styles if needed.
+//  .save-button[disabled] {
+//    background-color: rgba(255, 255, 255, 0.1) !important;
+//    color: var(--muted-text-color) !important;
+//    cursor: not-allowed;
+//  }
+//}
+//
+//.full-screen-modal {
+//  width: 100vw; /* Full width */
+//  height: 100vh; /* Full height */
+//  position: fixed; /* Fixed positioning */
+//  top: 0;
+//  left: 0;
+//  z-index: 1000; /* Make sure it's on top */
+//  background-color: rgba(0, 0, 0, 0.87); /* Semi-transparent background */
+//  display: flex;
+//  flex-direction: column;
+//  padding: 25px;
+//}
+//
+//.full-content {
+//  flex: 1; /* Allow full content to grow and take available space */
+//  padding: 50px;
+//  overflow: hidden;
+//}
+//
+//.close-icon{
+//  float: right;
+//}

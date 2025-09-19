@@ -1,13 +1,19 @@
-<!--<div class="col-sm-6 col-lg-3">-->
-  <mat-card (click)="navigateToB($event)" class="mat-mdc-card mdc-card invoice-tab cardWithShadow cursor-pointer bg-light-primary shadow-none active-tab">
-    <mat-card-content class="mat-mdc-card-content p-24 d-flex align-items-center gap-16">
-      <div class="icon icon-38 rounded d-flex align-items-center justify-content-center bg-primary text-white">
-        <i class="ti-{{module.iconName}}"></i>
-      </div>
-      <div class="info">
-<!--        <h5 class="mat-subtitle-1 f-w-400 lh-sm f-s-14">{{ module.displayName }}</h5>-->
-        <h5 class="mat-subtitle-1 f-w-500 lh-sm f-s-14">{{ module.displayName}}</h5>
-      </div>
-    </mat-card-content>
-  </mat-card>
-<!--</div>-->
+<!-- Use a routerLink to make the card navigable -->
+<mat-card
+  [routerLink]="module.route"
+  class="mat-mdc-card mdc-card glass-card">
+
+  <mat-card-content class="p-0">
+    <div class="glass-card__icon">
+      <!-- Using Tabler Icons (ti) prefix as in your original code -->
+      <mat-icon matListItemIcon class="nav-item-icon">
+        <span class="material-symbols-outlined">{{ module.iconName }}</span>
+      </mat-icon>
+<!--      <i class="ti-{{ module.iconName }}"></i>-->
+    </div>
+    <div class="glass-card__info">
+      <h5>{{ module.displayName }}</h5>
+    </div>
+  </mat-card-content>
+
+</mat-card>

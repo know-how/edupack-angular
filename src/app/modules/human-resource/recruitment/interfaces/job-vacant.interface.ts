@@ -1,8 +1,8 @@
-import {BaseInterface} from "../../../../shared";
+import {BaseInterface} from "../../../../utilities";
 import {DesignationInterface, SubDepartmentInterface} from "../../hr/interfaces";
 import {JobCategoryInterface} from "../JobCategoryInterface";
 import {ApplicantDetailsInterface} from "./applicant-details-interface";
-import {EmploymentType} from "../../../../shared/enums/Enums";
+import {EmploymentType} from "../../../../utilities/enums/Enums";
 
 export interface JobVacantInterface extends BaseInterface{
   designation:DesignationInterface,

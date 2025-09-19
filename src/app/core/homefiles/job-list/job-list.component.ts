@@ -5,17 +5,17 @@ import {FormBuilder, FormGroup, ReactiveFormsModule, Validators, FormArray, Form
 import {MatActionList} from "@angular/material/list";
 import {map} from "rxjs";
 import {VacancyService} from "../services/vacancy/vacancy.service";
-import {TableDataItemInterface} from "../../../shared";
+import {TableDataItemInterface} from "../../../utilities";
 import {NgForOf, NgIf} from "@angular/common";
 import {JobVacantInterface} from "../../../modules/human-resource/recruitment/interfaces";
 import {
   FiltableSelectInputComponent
-} from "../../../shared/components/filtable-select-input/filtable-select-input.component";
+} from "../../../utilities/components/filtable-select-input/filtable-select-input.component";
 import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/material/datepicker";
 import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatOption, MatSelect} from "@angular/material/select";
-import {EducationLevel, Gender, MaritalStatus, Title} from "../../../shared/enums/Enums";
+import {EducationLevel, Gender, MaritalStatus, Title} from "../../../utilities/enums/Enums";
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";

@@ -9,7 +9,7 @@ import {
   ApplicantSkillInterface
 } from "../../../../modules/human-resource/recruitment/interfaces/applicant-skill-interface";
 import {JobVacantInterface} from "../../../../modules/human-resource/recruitment/interfaces";
-import {Gender, MaritalStatus, Title} from "../../../../shared/enums/Enums";
+import {Gender, MaritalStatus, Title} from "../../../../utilities/enums/Enums";
 
 export interface Vacancy {
   vacant:JobVacantInterface

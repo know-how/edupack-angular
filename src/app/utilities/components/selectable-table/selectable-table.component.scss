@@ -1,0 +1,104 @@
+// Basic styling for the selectable table
+:host {
+  display: block;
+}
+.table-header { padding: 1rem; }
+.search-input { width: 100%; }
+.table-responsive { overflow-x: auto; }
+// Your global .styled-table styles will apply here
+
+// Use global variables
+:host {
+  display: block;
+  --primary-color: var(--primary);
+  --accent-color: var(--accent);
+  --light-text-color: var(--light-text);
+  --muted-text-color: var(--muted-text);
+  --glass-border-color: var(--glass-border);
+}
+
+// --- Table Header (Search Input) ---
+.table-header {
+  padding: 1rem 1.5rem;
+
+  // Reuse the bottom-border input style from your global form styles
+  mat-form-field {
+    width: 100%;
+
+    .mat-mdc-form-field-flex {
+      background-color: transparent !important;
+      border-bottom: 1px solid var(--glass-border-color) !important;
+    }
+    .mdc-notched-outline__leading, .mdc-notched-outline__trailing, .mdc-notched-outline__notch {
+      border: none !important;
+    }
+    .mat-mdc-form-field-label {
+      color: var(--muted-text-color) !important;
+    }
+    &.mat-focused .mat-mdc-form-field-flex {
+      border-bottom-color: var(--primary-color) !important;
+      border-bottom-width: 2px !important;
+    }
+    .mat-mdc-icon-button {
+      color: var(--muted-text-color);
+    }
+    input {
+      color: var(--light-text-color);
+    }
+  }
+}
+
+// --- Table Styling ---
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+}
+
+// This uses the same class as your other tables for consistency
+.styled-table {
+  width: 100%;
+  background-color: transparent !important;
+
+  th.mat-mdc-header-cell {
+    color: var(--accent-color) !important;
+    font-size: 0.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-bottom: 2px solid var(--glass-border-color) !important;
+    padding: 0 1.5rem;
+  }
+
+  td.mat-mdc-cell {
+    color: var(--light-text-color);
+    border-bottom: 1px solid var(--glass-border-color) !important;
+    padding: 0 1.5rem;
+  }
+
+  tr.mat-mdc-row {
+    height: 52px;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    &:hover {
+      background-color: rgba(255, 255, 255, 0.04);
+    }
+  }
+}
+
+// --- Checkbox Styling ---
+mat-checkbox {
+  // Use the theme's primary color for the checkbox
+  --mdc-checkbox-selected-icon-color: var(--primary-color);
+  --mdc-checkbox-selected-focus-icon-color: var(--primary-color);
+  --mdc-checkbox-selected-hover-icon-color: var(--primary-color);
+  --mdc-checkbox-selected-pressed-icon-color: var(--primary-color);
+  --mdc-checkbox-unselected-focus-state-layer-color: var(--primary-color);
+  --mdc-checkbox-unselected-hover-state-layer-color: var(--primary-color);
+  --mdc-checkbox-unselected-pressed-state-layer-color: var(--primary-color);
+}
+
+// --- Paginator Styling ---
+mat-paginator {
+  background: transparent !important;
+  color: var(--muted-text-color);
+  border-top: 1px solid var(--glass-border-color);
+}

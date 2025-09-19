@@ -1,4 +1,4 @@
-import {ApprovalStageHistoryInterface} from "../../../../shared/interfaces/ApprovalStageHistoryInterface";
+import {ApprovalStageHistoryInterface} from "../../../../utilities/interfaces/ApprovalStageHistoryInterface";
 import {
   LeaveApprovalStageInterface, LeaveStageApproverInterface, LeaveTypeInterface
 } from "../../leave/interfaces";

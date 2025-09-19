@@ -1,4 +1,4 @@
-import {BaseInterface} from "../../../../shared";
+import {BaseInterface} from "../../../../utilities";
 import {GradeInterface} from "./grade.interface";
 
 export interface DesignationInterface  extends BaseInterface {

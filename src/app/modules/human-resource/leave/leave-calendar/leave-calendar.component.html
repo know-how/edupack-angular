@@ -1,0 +1,77 @@
+<div class="calendar-container">
+  <!-- Header for Navigation and View Switching -->
+  <div class="row text-center calendar-header">
+    <div class="col-md-4">
+      <div class="btn-group">
+        <div class="btn btn-primary" mwlCalendarPreviousView [view]="view" [(viewDate)]="viewDate" (viewDateChange)="closeOpenMonthViewDay()">
+          Previous
+        </div>
+        <div class="btn btn-outline-secondary" mwlCalendarToday [(viewDate)]="viewDate">
+          Today
+        </div>
+        <div class="btn btn-primary" mwlCalendarNextView [view]="view" [(viewDate)]="viewDate" (viewDateChange)="closeOpenMonthViewDay()">
+          Next
+        </div>
+      </div>
+    </div>
+    <div class="col-md-4">
+      <h3>{{ viewDate | calendarDate:(view + 'ViewTitle'):'en' }}</h3>
+    </div>
+    <div class="col-md-4">
+      <div class="btn-group">
+        <div class="btn btn-primary" (click)="setView(CalendarView.Month)" [class.active]="view === CalendarView.Month">
+          Month
+        </div>
+        <div class="btn btn-primary" (click)="setView(CalendarView.Week)" [class.active]="view === CalendarView.Week">
+          Week
+        </div>
+        <div class="btn btn-primary" (click)="setView(CalendarView.Day)" [class.active]="view === CalendarView.Day">
+          Day
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- The Calendar Component -->
+  <div [ngSwitch]="view">
+    <mwl-calendar-month-view
+      *ngSwitchCase="CalendarView.Month"
+      [viewDate]="viewDate"
+      [events]="events"
+      [refresh]="refresh"
+      [activeDayIsOpen]="activeDayIsOpen"
+      (dayClicked)="dayClicked($event.day)"
+      (eventClicked)="eventClicked($event)"
+      [tooltipTemplate]="eventTooltip"> <!-- FIX: Added tooltip template -->
+    </mwl-calendar-month-view>
+
+    <mwl-calendar-week-view
+      *ngSwitchCase="CalendarView.Week"
+      [viewDate]="viewDate"
+      [events]="events"
+      [refresh]="refresh"
+      (eventClicked)="eventClicked($event)"
+      [tooltipTemplate]="eventTooltip"> <!-- FIX: Added tooltip template -->
+    </mwl-calendar-week-view>
+
+    <mwl-calendar-day-view
+      *ngSwitchCase="CalendarView.Day"
+      [viewDate]="viewDate"
+      [events]="events"
+      [refresh]="refresh"
+      (eventClicked)="eventClicked($event)"
+      [tooltipTemplate]="eventTooltip"> <!-- FIX: Added tooltip template -->
+    </mwl-calendar-day-view> <!-- FIX: Corrected the closing tag -->
+  </div>
+</div>
+
+<!-- Template for the event tooltip (hover) -->
+<ng-template #eventTooltip let-event="event" let-placement="placement">
+  <div class="event-tooltip" [ngClass]="'cal-tooltip-' + placement">
+    <div class="cal-tooltip-arrow"></div>
+    <div class="cal-tooltip-inner">
+      <b>{{ event.title }}</b>
+      <p class="mb-0">Type: {{ event.meta.type | titlecase }}</p>
+    </div>
+  </div>
+</ng-template>

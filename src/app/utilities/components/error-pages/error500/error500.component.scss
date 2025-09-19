@@ -1,0 +1,118 @@
+// Use global variables for perfect theme consistency
+:host {
+  display: block;
+  --primary-color: var(--primary);
+  --error-color: var(--corp-red); // Use the corporate red for the icon
+  --light-text-color: var(--light-text);
+  --muted-text-color: var(--muted-text);
+}
+
+// Keyframes for the icon's pulsing animation
+@keyframes fade-in-scale-up {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+// Keyframes for the icon's pulsing animation
+@keyframes pulse-icon {
+  // ... (this keyframe remains the same) ...
+}
+
+// Main full-page wrapper
+.error-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+// The glass container
+.error-container {
+  text-align: center;
+  padding: 3rem 4rem;
+  max-width: 600px;
+
+  // --- EDITED: Apply entry animation ---
+  animation: fade-in-scale-up 0.6s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
+}
+
+// The animated "500" icon
+.error-icon {
+  font-size: 6rem;
+  line-height: 1;
+  color: var(--error-color);
+  margin-bottom: 2rem;
+  // The continuous pulse animation is already applied here, which is perfect
+  animation: pulse-icon 3s ease-in-out infinite;
+}
+@keyframes pulse-icon {
+  0% {
+    transform: scale(1);
+    opacity: 0.7;
+    text-shadow: 0 0 5px rgba(216, 26, 33, 0.4);
+  }
+  50% {
+    transform: scale(1.05);
+    opacity: 1;
+    text-shadow: 0 0 20px rgba(216, 26, 33, 0.8);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.7;
+    text-shadow: 0 0 5px rgba(216, 26, 33, 0.4);
+  }
+}
+
+// Main full-page wrapper to center the content
+.error-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 2rem;
+}
+
+// The floating glass container
+.error-container {
+  text-align: center;
+  padding: 3rem 4rem;
+  max-width: 600px;
+}
+
+// The animated "500" icon
+.error-icon {
+  font-size: 6rem;
+  line-height: 1;
+  color: var(--error-color);
+  margin-bottom: 2rem;
+  animation: pulse-icon 3s ease-in-out infinite;
+}
+
+// The "Internal Server Error" title
+.error-title {
+  font-size: 2rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--light-text-color);
+}
+
+// The helpful message
+.error-message {
+  font-size: 1.1rem;
+  color: var(--muted-text-color);
+  max-width: 450px;
+  margin: 1rem auto 2.5rem;
+}
+
+// The "Try Again" button
+.action-btn {
+  padding: 12px 32px !important;
+  font-size: 1rem !important;
+}

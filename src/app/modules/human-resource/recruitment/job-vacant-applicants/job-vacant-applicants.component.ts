@@ -8,13 +8,13 @@ import {MatCard, MatCardContent, MatCardHeader, MatCardTitle} from "@angular/mat
 import {MatIcon} from "@angular/material/icon";
 import {MatList, MatListItem, MatListItemLine} from "@angular/material/list";
 import {DatePipe, NgIf} from "@angular/common";
-import {SearchableTableComponent} from "../../../../shared/components/searchable-table/searchable-table.component";
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {SearchableTableComponent} from "../../../../utilities/components/searchable-table/searchable-table.component";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {VacancyApplicantService} from "../../services/vacancy-applicant/vacancy-applicant.service";
 import {TranslateService} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
@@ -70,7 +70,7 @@ export class JobVacantApplicantsComponent implements OnInit {
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['category']);

@@ -6,7 +6,8 @@ import { Component } from '@angular/core';
     <div class="branding">
       <a href="/">
         <img
-          src="./assets/images/logos/dark-logo.svg"
+          src="./assets/images/logos/edupack-logo-no-bg.png"
+          height="50"
           class="align-middle m-2"
           alt="logo"
         />

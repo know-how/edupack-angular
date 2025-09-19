@@ -1,35 +1,30 @@
 import {Component, EventEmitter, inject, Input, input, Output, output, ViewEncapsulation} from '@angular/core';
-import {LanguageSelectComponent} from "./components/language-select/language-select.component";
-import {MatAnchor, MatButton, MatIconButton} from "@angular/material/button";
+import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 import {MatToolbar} from "@angular/material/toolbar";
 import {TranslateModule} from "@ngx-translate/core";
 import {MatDialog} from "@angular/material/dialog";
-import {RouterLink} from "@angular/router";
 import {MatMenu, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
-import {MatBadge} from "@angular/material/badge";
-import {NgIf, NgOptimizedImage} from "@angular/common";
+import {NgIf} from "@angular/common";
 import {AuthService} from "../../auth/auth.service";
+import {LanguageSelectComponent} from "./components/language-select/language-select.component";
 // import {TablerIconComponent} from "angular-tabler-icons";
 
 @Component({
   selector: 'app-navbar',
   standalone: true,
   imports: [
-    LanguageSelectComponent,
     MatButton,
     MatIcon,
     MatIconButton,
     MatToolbar,
     TranslateModule,
-    RouterLink,
-    MatAnchor,
     MatMenuItem,
     MatMenu,
     MatMenuTrigger,
-    MatBadge,
     NgIf,
-    NgOptimizedImage,
+    LanguageSelectComponent,
+
   ],
   templateUrl: './navbar.component.html',
   styleUrl: './navbar.component.scss',

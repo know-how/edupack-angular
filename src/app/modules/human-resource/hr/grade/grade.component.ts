@@ -1,31 +1,28 @@
 import {Component, DestroyRef, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from '@angular/forms';
 import {GradeService} from '../../services/grade/grade.service';
-import {TableActionInterface, TableDataItemInterface} from "../../../../shared";
-import {CreateButtonInterface} from "../../../../shared/interfaces/CreateButtonInterface";
+import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {GroupService} from "../../../system-admin/service/groups/group.service";
 import {ToastrService} from "ngx-toastr";
 import {TranslateService} from "@ngx-translate/core";
 import {map} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../shared/interfaces/TableColumnHeader";
+import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {
   ConfirmationDialogComponent
-} from "../../../../shared/components/confirmation-dialog/confirmation-dialog.component";
+} from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 import {MatDialog} from "@angular/material/dialog";
+import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-grade',
   templateUrl: './grade.component.html',
   styleUrl: './grade.component.scss'
 })
-export class GradeComponent implements OnInit{
+export class GradeComponent extends PaginationSearchAndSort implements OnInit{
   private readonly gradeService = inject(GradeService);
-  private readonly formBuilder = inject(FormBuilder);
   private readonly destroyRef = inject(DestroyRef);
-  modalOpen: boolean = false;
-  tableData: TableDataItemInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Grade', value: 'grade' },
@@ -34,7 +31,7 @@ export class GradeComponent implements OnInit{
   tableActions: TableActionInterface[] = [
     {
       label: "Edit",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.openModal(data);
@@ -42,7 +39,7 @@ export class GradeComponent implements OnInit{
     },
     {
       label: "Active",
-      icon: "ti-pencil-alt",
+      icon: "edit_note",
       color: "accent",
       function: (data: TableDataItemInterface) => {
         this.deactivateGrade(data['id'], data['active']);
@@ -50,7 +47,7 @@ export class GradeComponent implements OnInit{
     },
     {
       label: "Delete",
-      icon: "ti-trash",
+      icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
         this.openDeleteConfirmationDialog(data['id'], data['grade']);
@@ -59,7 +56,7 @@ export class GradeComponent implements OnInit{
   ];
   createButton: CreateButtonInterface[] = [{
     label: "Add Grade",
-    icon: "ti-plus",
+    icon: "add_circle",
     modalId:"CREATEGRADE",
     function: () => {
       this.openModal();
@@ -72,6 +69,7 @@ export class GradeComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.gradeForm = this.formBuilder.group({
       grade: ['', [Validators.required/*, Validators.email*/]]
     });
@@ -82,16 +80,27 @@ export class GradeComponent implements OnInit{
   }
 
   loadData() {
-    this.gradeService.loadAllGrades()
+    this.gradeService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((grades) => {
-          if(grades) {
-            return grades.map((grade) => ({
+        map((pageData) => {
+          if(pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            this.pageSize = pageData.size;
+            this.pageIndex = pageData.number;
+            return pageData.content.map((grade) => ({
               id: grade.id,
               grade: grade.grade,
               active: grade.active
             }));
           } else {
+            this.totalElements = 0;
+            this.pageSize = 10;
+            this.pageIndex = 0;
             return [];
           }
         })
@@ -106,7 +115,7 @@ export class GradeComponent implements OnInit{
       this.toastr.error(this.translateService.instant("Failed to validate group data"));
       return;
     }
-    this.gradeService.createGrade(this.gradeForm.value)
+    this.gradeService.create(this.gradeForm.value)
       .subscribe({
         next: (grade) => {
           if(grade) {
@@ -149,17 +158,18 @@ export class GradeComponent implements OnInit{
   }
 
   deleteGrade(id: number) {
-    this.gradeService.deleteGrade(id)
+    this.gradeService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          console.log("group deleted");
-        }
+        this.toastr.success(this.translateService.instant("Grade successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateGrade(id: number, status: boolean) {
-    this.gradeService.deactivateGrade(id,status)
+    this.gradeService.activateOrDeactivate(id,status)
       .subscribe({
         next: (grade) => {
           if(grade){
