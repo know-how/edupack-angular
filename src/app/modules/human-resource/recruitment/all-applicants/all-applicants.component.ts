@@ -13,9 +13,10 @@ import {
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 
 @Component({
-  selector: 'app-all-applicants',
-  templateUrl: './all-applicants.component.html',
-  styleUrl: './all-applicants.component.scss'
+    selector: 'app-all-applicants',
+    templateUrl: './all-applicants.component.html',
+    styleUrl: './all-applicants.component.scss',
+    standalone: false
 })
 export class AllApplicantsComponent implements OnInit {
   private readonly vacancyApplicantService = inject(VacancyApplicantService);

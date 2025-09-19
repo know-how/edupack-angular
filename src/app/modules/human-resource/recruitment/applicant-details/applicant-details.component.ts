@@ -20,9 +20,10 @@ import {HttpErrorResponse} from "@angular/common/http";
 
 
 @Component({
-  selector: 'app-applicant-details',
-  templateUrl: './applicant-details.component.html',
-  styleUrls: ['./applicant-details.component.scss']
+    selector: 'app-applicant-details',
+    templateUrl: './applicant-details.component.html',
+    styleUrls: ['./applicant-details.component.scss'],
+    standalone: false
 })
 export class ApplicantDetailsComponent implements OnInit, OnDestroy { // Implement OnDestroy
   private readonly fileService = inject(FileService);

@@ -8,29 +8,28 @@ import {NgForOf, NgIf} from "@angular/common";
 import {SelectDisplayInterface} from "../../interfaces/SelectDisplayInterface";
 
 @Component({
-  selector: 'app-filtable-select-input',
-  standalone: true,
-  imports: [
-    MatFormField,
-    MatSelect,
-    MatOption,
-    MatLabel,
-    FormsModule,
-    MatInput,
-    NgForOf,
-    ReactiveFormsModule,
-    MatError,
-    NgIf
-  ],
-  templateUrl: './filtable-select-input.component.html',
-  styleUrl: './filtable-select-input.component.scss',
-  providers: [
-    {
-      provide: NG_VALUE_ACCESSOR,
-      useExisting: forwardRef(() => FiltableSelectInputComponent),
-      multi: true
-    }
-  ]
+    selector: 'app-filtable-select-input',
+    imports: [
+        MatFormField,
+        MatSelect,
+        MatOption,
+        MatLabel,
+        FormsModule,
+        MatInput,
+        NgForOf,
+        ReactiveFormsModule,
+        MatError,
+        NgIf
+    ],
+    templateUrl: './filtable-select-input.component.html',
+    styleUrl: './filtable-select-input.component.scss',
+    providers: [
+        {
+            provide: NG_VALUE_ACCESSOR,
+            useExisting: forwardRef(() => FiltableSelectInputComponent),
+            multi: true
+        }
+    ]
 })
 export class FiltableSelectInputComponent implements ControlValueAccessor, OnChanges, OnInit  {
   @Input() data: TableDataItemInterface[] = [];

@@ -20,9 +20,10 @@ import {StudyMode} from "../../../utilities/enums/Enums";
 import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-curriculum-program',
-  templateUrl: './curriculum-program.component.html',
-  styleUrl: './curriculum-program.component.scss'
+    selector: 'app-curriculum-program',
+    templateUrl: './curriculum-program.component.html',
+    styleUrl: './curriculum-program.component.scss',
+    standalone: false
 })
 export class CurriculumProgramComponent extends PaginationSearchAndSort implements OnInit{
   private readonly programService = inject(ProgramService);

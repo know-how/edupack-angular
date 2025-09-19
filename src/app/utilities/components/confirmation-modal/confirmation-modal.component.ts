@@ -11,20 +11,19 @@ import {MatButton, MatIconButton} from "@angular/material/button";
 import {MatIcon} from "@angular/material/icon";
 
 @Component({
-  selector: 'app-confirmation-modal',
-  standalone: true,
-  imports: [
-    TranslateModule,
-    MatDialogTitle,
-    MatIconButton,
-    MatIcon,
-    MatDialogContent,
-    MatDialogActions,
-    MatButton,
-    MatDialogClose
-  ],
-  templateUrl: './confirmation-modal.component.html',
-  styleUrl: './confirmation-modal.component.scss'
+    selector: 'app-confirmation-modal',
+    imports: [
+        TranslateModule,
+        MatDialogTitle,
+        MatIconButton,
+        MatIcon,
+        MatDialogContent,
+        MatDialogActions,
+        MatButton,
+        MatDialogClose
+    ],
+    templateUrl: './confirmation-modal.component.html',
+    styleUrl: './confirmation-modal.component.scss'
 })
 export class ConfirmationModalComponent implements OnInit {
   public message!: string;

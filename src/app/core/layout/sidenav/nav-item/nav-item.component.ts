@@ -7,20 +7,19 @@ import {MatListItem, MatListItemIcon, MatListSubheaderCssMatStyler, MatNavList} 
 import {MatIcon} from "@angular/material/icon";
 
 @Component({
-  selector: 'app-nav-item',
-  templateUrl: './nav-item.component.html',
-  styleUrls: [],
-  imports: [
-    NgIf,
-    MatListItemIcon,
-    MatListItem,
-    NgClass,
-    MatListSubheaderCssMatStyler,
-    MatIcon,
-    MatNavList,
-    NgForOf
-  ],
-  standalone: true
+    selector: 'app-nav-item',
+    templateUrl: './nav-item.component.html',
+    styleUrls: [],
+    imports: [
+        NgIf,
+        MatListItemIcon,
+        MatListItem,
+        NgClass,
+        MatListSubheaderCssMatStyler,
+        MatIcon,
+        MatNavList,
+        NgForOf
+    ]
 })
 export class AppNavItemComponent implements OnInit, OnChanges  {
   @Input() item!: NavItem;

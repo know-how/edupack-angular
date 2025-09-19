@@ -31,25 +31,24 @@ import {MatListItemIcon} from "@angular/material/list";
 
 
 @Component({
-  selector: 'app-searchable-table',
-  standalone: true,
-  imports: [
-    FormsModule,
-    CommonModule,
-    MatTableModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatButtonModule,
-    MatCard,
-    MatCardContent,
-    MatPaginatorModule,
-    MatIcon,
-    MatSort,
-    MatSortHeader,
-    MatListItemIcon
-  ],
-  templateUrl: './searchable-table.component.html',
-  styleUrl: './searchable-table.component.scss'
+    selector: 'app-searchable-table',
+    imports: [
+        FormsModule,
+        CommonModule,
+        MatTableModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatButtonModule,
+        MatCard,
+        MatCardContent,
+        MatPaginatorModule,
+        MatIcon,
+        MatSort,
+        MatSortHeader,
+        MatListItemIcon
+    ],
+    templateUrl: './searchable-table.component.html',
+    styleUrl: './searchable-table.component.scss'
 })
 export class SearchableTableComponent implements OnInit, OnChanges, AfterViewInit {
   @Input() columnHeaders: TableColumnHeader[] = [];

@@ -20,26 +20,25 @@ interface TableItem {
 }
 
 @Component({
-  selector: 'app-row-reorder-table',
-  standalone: true,
-  imports: [
-    CdkDrag,
-    MatTable,
-    MatHeaderCell,
-    MatColumnDef,
-    MatCell,
-    MatIcon,
-    MatHeaderRow,
-    MatIconButton,
-    CdkDragHandle,
-    MatRow,
-    MatHeaderRowDef,
-    MatRowDef,
-    MatHeaderCellDef,
-    MatCellDef
-  ],
-  templateUrl: './row-reorder-table.component.html',
-  styleUrl: './row-reorder-table.component.scss'
+    selector: 'app-row-reorder-table',
+    imports: [
+        CdkDrag,
+        MatTable,
+        MatHeaderCell,
+        MatColumnDef,
+        MatCell,
+        MatIcon,
+        MatHeaderRow,
+        MatIconButton,
+        CdkDragHandle,
+        MatRow,
+        MatHeaderRowDef,
+        MatRowDef,
+        MatHeaderCellDef,
+        MatCellDef
+    ],
+    templateUrl: './row-reorder-table.component.html',
+    styleUrl: './row-reorder-table.component.scss'
 })
 export class RowReorderTableComponent {
   @Input() data: TableItem[] = [

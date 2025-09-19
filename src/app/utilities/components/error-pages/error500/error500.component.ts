@@ -2,13 +2,12 @@ import { Component } from '@angular/core';
 import {MatButton} from "@angular/material/button";
 
 @Component({
-  selector: 'app-error500',
-  standalone: true,
-  imports: [
-    MatButton
-  ],
-  templateUrl: './error500.component.html',
-  styleUrl: './error500.component.scss'
+    selector: 'app-error500',
+    imports: [
+        MatButton
+    ],
+    templateUrl: './error500.component.html',
+    styleUrl: './error500.component.scss'
 })
 export class Error500Component {
   // No longer need to inject Location service in the constructor

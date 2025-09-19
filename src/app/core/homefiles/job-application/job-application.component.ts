@@ -9,25 +9,24 @@ import {NgIf} from "@angular/common";
 import {FormGroup, ReactiveFormsModule} from "@angular/forms";
 
 @Component({
-  selector: 'app-job-application',
-  standalone: true,
-  imports: [
-    MatButton,
-    MatCard,
-    MatCardContent,
-    MatCheckbox,
-    MatFormField,
-    MatInput,
-    MatLabel,
-    MatSidenavContainer,
-    NgIf,
-    ReactiveFormsModule,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardFooter
-  ],
-  templateUrl: './job-application.component.html',
-  styleUrl: './job-application.component.scss'
+    selector: 'app-job-application',
+    imports: [
+        MatButton,
+        MatCard,
+        MatCardContent,
+        MatCheckbox,
+        MatFormField,
+        MatInput,
+        MatLabel,
+        MatSidenavContainer,
+        NgIf,
+        ReactiveFormsModule,
+        MatCardHeader,
+        MatCardTitle,
+        MatCardFooter
+    ],
+    templateUrl: './job-application.component.html',
+    styleUrl: './job-application.component.scss'
 })
 export class JobApplicationComponent implements OnInit{
   modalOpen: boolean = false;

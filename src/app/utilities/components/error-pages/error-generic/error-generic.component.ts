@@ -3,14 +3,13 @@ import {ActivatedRoute, RouterLink} from "@angular/router";
 import {MatAnchor} from "@angular/material/button";
 
 @Component({
-  selector: 'app-error-generic',
-  standalone: true,
-  imports: [
-    RouterLink,
-    MatAnchor
-  ],
-  templateUrl: './error-generic.component.html',
-  styleUrl: './error-generic.component.scss'
+    selector: 'app-error-generic',
+    imports: [
+        RouterLink,
+        MatAnchor
+    ],
+    templateUrl: './error-generic.component.html',
+    styleUrl: './error-generic.component.scss'
 })
 export class ErrorGenericComponent implements OnInit{
   title = 'An Error Occurred';

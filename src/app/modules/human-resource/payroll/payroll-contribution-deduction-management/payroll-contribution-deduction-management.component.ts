@@ -32,9 +32,10 @@ import {FormGroup, Validators, FormBuilder} from "@angular/forms";
 
 
 @Component({
-  selector: 'app-payroll-contribution-deduction-management',
-  templateUrl: './payroll-contribution-deduction-management.component.html',
-  styleUrls: ['./payroll-contribution-deduction-management.component.scss'],
+    selector: 'app-payroll-contribution-deduction-management',
+    templateUrl: './payroll-contribution-deduction-management.component.html',
+    styleUrls: ['./payroll-contribution-deduction-management.component.scss'],
+    standalone: false
 })
 export class PayrollContributionDeductionManagementComponent extends PaginationSearchAndSort implements OnInit, OnDestroy {
   // Services

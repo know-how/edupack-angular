@@ -14,22 +14,21 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 const MONITOR_VIEW = 'screen and (min-width: 1024px)';
 
 @Component({
-  selector: 'app-home',
-  standalone: true,
-  imports: [
-    NavbarComponent,
-    CardListComponent, // Make sure CardListComponent is imported
-    MatSidenavContainer,
-    MatSidenavModule,
-    NgForOf,
-    BreadcrumbComponent,
-    TitleCasePipe,
-  ],
-  templateUrl: './home.component.html',
-  styleUrl: './home.component.scss',
-  // IMPORTANT: This allows the .pageWrapper styles to apply correctly from this component's SCSS.
-  // Alternatively, move the .pageWrapper styles to your global styles.scss file.
-  encapsulation: ViewEncapsulation.None,
+    selector: 'app-home',
+    imports: [
+        NavbarComponent,
+        CardListComponent, // Make sure CardListComponent is imported
+        MatSidenavContainer,
+        MatSidenavModule,
+        NgForOf,
+        BreadcrumbComponent,
+        TitleCasePipe,
+    ],
+    templateUrl: './home.component.html',
+    styleUrl: './home.component.scss',
+    // IMPORTANT: This allows the .pageWrapper styles to apply correctly from this component's SCSS.
+    // Alternatively, move the .pageWrapper styles to your global styles.scss file.
+    encapsulation: ViewEncapsulation.None
 })
 export class HomeComponent implements OnInit {
   @ViewChild('leftsidenav')

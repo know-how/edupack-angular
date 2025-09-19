@@ -19,9 +19,10 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 const MONITOR_VIEW = 'screen and (min-width: 1024px)';
 
 @Component({
-  selector: 'app-human-resource',
-  templateUrl: './human-resource.component.html',
-  styleUrl: './human-resource.component.scss'
+    selector: 'app-human-resource',
+    templateUrl: './human-resource.component.html',
+    styleUrl: './human-resource.component.scss',
+    standalone: false
 })
 export class HumanResourceComponent implements  OnInit, OnDestroy{
   @ViewChild('leftsidenav')

@@ -17,19 +17,18 @@ import { MatAnchor } from "@angular/material/button";
 import {Subject, takeUntil} from "rxjs";
 
 @Component({
-  selector: 'app-sidenav',
-  standalone: true,
-  // This imports array reflects what a modern, clean component would need
-  imports: [       // Provides NgForOf, NgIf, etc.
-    RouterLink,           // For routerLink directive
-    MatNavList,
-    AppNavItemComponent,  // Your custom component for each nav item
-    BrandingComponent,    // Your branding/logo component
-    MatAnchor,
-    NgForOf
-  ],
-  templateUrl: './sidenav.component.html',
-  styleUrl: './sidenav.component.scss'
+    selector: 'app-sidenav',
+    // This imports array reflects what a modern, clean component would need
+    imports: [
+        RouterLink, // For routerLink directive
+        MatNavList,
+        AppNavItemComponent, // Your custom component for each nav item
+        BrandingComponent, // Your branding/logo component
+        MatAnchor,
+        NgForOf
+    ],
+    templateUrl: './sidenav.component.html',
+    styleUrl: './sidenav.component.scss'
 })
 export class SidenavComponent implements OnInit, OnDestroy {
 

@@ -3,11 +3,10 @@ import {NavigationEnd, Router} from "@angular/router";
 import {filter, Subscription} from "rxjs";
 
 @Component({
-  selector: 'app-hr',
-  standalone: true,
-  imports: [],
-  templateUrl: './hr.component.html',
-  styleUrl: './hr.component.scss'
+    selector: 'app-hr',
+    imports: [],
+    templateUrl: './hr.component.html',
+    styleUrl: './hr.component.scss'
 })
 export class HrComponent implements OnInit, OnDestroy{
   private routerSubscription: Subscription | undefined;

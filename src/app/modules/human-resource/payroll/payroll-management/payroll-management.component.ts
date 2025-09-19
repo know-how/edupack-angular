@@ -18,9 +18,10 @@ import {HttpErrorResponse} from "@angular/common/http";
 import {PayrollPayPeriodService} from "../../services";
 
 @Component({
-  selector: 'app-payroll-management',
-  templateUrl: './payroll-management.component.html',
-  styleUrl: './payroll-management.component.scss'
+    selector: 'app-payroll-management',
+    templateUrl: './payroll-management.component.html',
+    styleUrl: './payroll-management.component.scss',
+    standalone: false
 })
 export class PayrollManagementComponent extends PaginationSearchAndSort implements OnInit{
   private readonly payrollService = inject(PayrollService);

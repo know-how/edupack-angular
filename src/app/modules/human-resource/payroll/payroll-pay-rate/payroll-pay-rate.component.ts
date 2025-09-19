@@ -20,9 +20,10 @@ import {PayRateType, PayRateTypeDisplay} from "../../../../utilities/enums/Enums
 import {PayrollPayPeriodService} from "../../services/payroll-pay-period/payroll-pay-period.service";
 
 @Component({
-  selector: 'app-payroll-pay-rate',
-  templateUrl: './payroll-pay-rate.component.html',
-  styleUrl: './payroll-pay-rate.component.scss'
+    selector: 'app-payroll-pay-rate',
+    templateUrl: './payroll-pay-rate.component.html',
+    styleUrl: './payroll-pay-rate.component.scss',
+    standalone: false
 })
 export class PayrollPayRateComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayRateService = inject(PayrollPayRateService);

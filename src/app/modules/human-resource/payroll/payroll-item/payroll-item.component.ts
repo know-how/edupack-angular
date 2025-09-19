@@ -16,9 +16,10 @@ import {EmployeeInterface, GradeInterface} from "../../hr/interfaces";
 import {PayrollService} from "../../services/payroll/payroll.service";
 
 @Component({
-  selector: 'app-payroll-item',
-  templateUrl: './payroll-item.component.html',
-  styleUrl: './payroll-item.component.scss'
+    selector: 'app-payroll-item',
+    templateUrl: './payroll-item.component.html',
+    styleUrl: './payroll-item.component.scss',
+    standalone: false
 })
 export class PayrollItemComponent extends PaginationSearchAndSort implements OnInit{
   private readonly payrollItemService = inject(PayrollItemService);

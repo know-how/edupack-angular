@@ -20,9 +20,10 @@ import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
 import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-curriculum-course',
-  templateUrl: './curriculum-course.component.html',
-  styleUrl: './curriculum-course.component.scss'
+    selector: 'app-curriculum-course',
+    templateUrl: './curriculum-course.component.html',
+    styleUrl: './curriculum-course.component.scss',
+    standalone: false
 })
 export class CurriculumCourseComponent extends PaginationSearchAndSort implements OnInit{
   private readonly courseService = inject(CourseService);

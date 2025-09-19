@@ -6,18 +6,17 @@ import {MatButton} from "@angular/material/button";
 import {UpperCasePipe} from "@angular/common";
 
 @Component({
-  selector: 'app-language-select',
-  standalone: true,
-  imports: [
-    MatMenu,
-    MatIcon,
-    MatMenuTrigger,
-    MatButton,
-    MatMenuItem,
-    UpperCasePipe
-  ],
-  templateUrl: './language-select.component.html',
-  styleUrl: './language-select.component.scss'
+    selector: 'app-language-select',
+    imports: [
+        MatMenu,
+        MatIcon,
+        MatMenuTrigger,
+        MatButton,
+        MatMenuItem,
+        UpperCasePipe
+    ],
+    templateUrl: './language-select.component.html',
+    styleUrl: './language-select.component.scss'
 })
 export class LanguageSelectComponent{
   protected readonly translateSvc = inject(TranslateService);

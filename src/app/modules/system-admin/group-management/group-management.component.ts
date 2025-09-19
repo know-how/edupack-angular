@@ -11,9 +11,10 @@ import {HttpErrorResponse} from "@angular/common/http";
 import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
 
 @Component({
-  selector: 'app-group-management',
-  templateUrl: './group-management.component.html',
-  styleUrl: './group-management.component.scss'
+    selector: 'app-group-management',
+    templateUrl: './group-management.component.html',
+    styleUrl: './group-management.component.scss',
+    standalone: false
 })
 export class GroupManagementComponent implements OnInit{
   private readonly formBuilder = inject(FormBuilder);

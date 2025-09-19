@@ -18,9 +18,10 @@ import {HttpErrorResponse} from "@angular/common/http";
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-leave-approval-stage',
-  templateUrl: './leave-approval-stage.component.html',
-  styleUrl: './leave-approval-stage.component.scss'
+    selector: 'app-leave-approval-stage',
+    templateUrl: './leave-approval-stage.component.html',
+    styleUrl: './leave-approval-stage.component.scss',
+    standalone: false
 })
 export class LeaveApprovalStageComponent extends PaginationSearchAndSort implements OnInit{
 

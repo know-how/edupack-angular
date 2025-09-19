@@ -19,9 +19,10 @@ import {GradingCriteriaService} from "../services/curriculum-grading-criteria/gr
 import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-curriculum-outcome',
-  templateUrl: './curriculum-outcome.component.html',
-  styleUrl: './curriculum-outcome.component.scss'
+    selector: 'app-curriculum-outcome',
+    templateUrl: './curriculum-outcome.component.html',
+    styleUrl: './curriculum-outcome.component.scss',
+    standalone: false
 })
 export class CurriculumOutcomeComponent extends PaginationSearchAndSort implements OnInit{
   private readonly outcomeService = inject(OutcomeService);

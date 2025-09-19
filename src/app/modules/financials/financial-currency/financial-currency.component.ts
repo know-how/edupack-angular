@@ -16,9 +16,10 @@ import {FinancialCurrencyInterface} from "../interfaces/FinancialCurrencyInterfa
 import {FinancialCurrencyService} from "../services/financial-currency/financial-currency.service";
 
 @Component({
-  selector: 'app-financial-currency',
-  templateUrl: './financial-currency.component.html',
-  styleUrl: './financial-currency.component.scss'
+    selector: 'app-financial-currency',
+    templateUrl: './financial-currency.component.html',
+    styleUrl: './financial-currency.component.scss',
+    standalone: false
 })
 export class FinancialCurrencyComponent extends PaginationSearchAndSort implements OnInit {
   private readonly financialCurrencyService = inject(FinancialCurrencyService);

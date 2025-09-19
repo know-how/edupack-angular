@@ -18,9 +18,10 @@ import {
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-sub-department',
-  templateUrl: './sub-department.component.html',
-  styleUrl: './sub-department.component.scss'
+    selector: 'app-sub-department',
+    templateUrl: './sub-department.component.html',
+    styleUrl: './sub-department.component.scss',
+    standalone: false
 })
 export class SubDepartmentComponent extends PaginationSearchAndSort implements OnInit{
   private readonly subDepartmentService = inject(SubDepartmentService);

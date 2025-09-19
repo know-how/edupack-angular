@@ -18,9 +18,10 @@ import {HttpErrorResponse} from "@angular/common/http";
 import {GradeInterface} from "../../hr/interfaces";
 
 @Component({
-  selector: 'app-payroll-pay-grade',
-  templateUrl: './payroll-pay-grade.component.html',
-  styleUrl: './payroll-pay-grade.component.scss'
+    selector: 'app-payroll-pay-grade',
+    templateUrl: './payroll-pay-grade.component.html',
+    styleUrl: './payroll-pay-grade.component.scss',
+    standalone: false
 })
 export class PayrollPayGradeComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayGradeService = inject(PayrollPayGradeService);

@@ -27,9 +27,10 @@ export interface EmployeeMiniInterface{
 }
 
 @Component({
-  selector: 'app-payroll-time-off',
-  templateUrl: './payroll-time-off.component.html',
-  styleUrl: './payroll-time-off.component.scss'
+    selector: 'app-payroll-time-off',
+    templateUrl: './payroll-time-off.component.html',
+    styleUrl: './payroll-time-off.component.scss',
+    standalone: false
 })
 export class PayrollTimeOffComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollTimeOffService = inject(PayrollTimeOffService);

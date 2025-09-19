@@ -13,9 +13,10 @@ import { endDateGreaterThanStartDateValidator } from '../../../../utilities/vali
 
 
 @Component({
-  selector: 'app-payroll-contribution-deduction-add-employees',
-  templateUrl: './payroll-contribution-deduction-add-employees.component.html',
-  styleUrls: ['./payroll-contribution-deduction-add-employees.component.scss'],
+    selector: 'app-payroll-contribution-deduction-add-employees',
+    templateUrl: './payroll-contribution-deduction-add-employees.component.html',
+    styleUrls: ['./payroll-contribution-deduction-add-employees.component.scss'],
+    standalone: false
 })
 export class PayrollContributionDeductionAddEmployeesComponent extends PaginationSearchAndSort implements OnInit {
   // Services

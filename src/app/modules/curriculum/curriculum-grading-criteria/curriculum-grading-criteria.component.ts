@@ -15,9 +15,10 @@ import {
 import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-curriculum-grading-criteria',
-  templateUrl: './curriculum-grading-criteria.component.html',
-  styleUrl: './curriculum-grading-criteria.component.scss'
+    selector: 'app-curriculum-grading-criteria',
+    templateUrl: './curriculum-grading-criteria.component.html',
+    styleUrl: './curriculum-grading-criteria.component.scss',
+    standalone: false
 })
 export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort implements OnInit{
   private readonly gradingCriteriaService = inject(GradingCriteriaService);

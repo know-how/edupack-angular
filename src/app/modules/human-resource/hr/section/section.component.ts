@@ -18,9 +18,10 @@ import {SelectDisplayInterface} from "../../../../utilities/interfaces/SelectDis
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-section',
-  templateUrl: './section.component.html',
-  styleUrl: './section.component.scss'
+    selector: 'app-section',
+    templateUrl: './section.component.html',
+    styleUrl: './section.component.scss',
+    standalone: false
 })
 export class SectionComponent extends PaginationSearchAndSort implements OnInit{
   private readonly sectionService = inject(SectionService);

@@ -3,14 +3,13 @@ import {RouterLink} from "@angular/router";
 import {NgForOf} from "@angular/common";
 
 @Component({
-  selector: 'app-landingpage',
-  standalone: true,
-  imports: [
-    RouterLink,
-    NgForOf
-  ],
-  templateUrl: './landingpage.component.html',
-  styleUrl: './landingpage.component.scss'
+    selector: 'app-landingpage',
+    imports: [
+        RouterLink,
+        NgForOf
+    ],
+    templateUrl: './landingpage.component.html',
+    styleUrl: './landingpage.component.scss'
 })
 export class LandingpageComponent {
   currentYear = new Date().getFullYear();

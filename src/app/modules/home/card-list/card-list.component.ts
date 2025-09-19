@@ -6,17 +6,16 @@ import {MatIcon} from "@angular/material/icon";
 import {MatListItemIcon} from "@angular/material/list";
 
 @Component({
-  selector: 'app-card-list',
-  standalone: true,
-  imports: [
-    MatCard,
-    MatCardContent,
-    RouterLink,
-    MatIcon,
-    MatListItemIcon
-  ],
-  templateUrl: './card-list.component.html',
-  styleUrl: './card-list.component.scss'
+    selector: 'app-card-list',
+    imports: [
+        MatCard,
+        MatCardContent,
+        RouterLink,
+        MatIcon,
+        MatListItemIcon
+    ],
+    templateUrl: './card-list.component.html',
+    styleUrl: './card-list.component.scss'
 })
 export class CardListComponent {
   @Input() module: ModuleList | any;

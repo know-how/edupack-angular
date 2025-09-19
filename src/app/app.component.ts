@@ -7,17 +7,16 @@ import {AsyncPipe, NgIf} from "@angular/common";
 // import {LoadingService} from "./services/loading.service";
 
 @Component({
-  selector: 'app-root',
-  standalone: true,
-  encapsulation: ViewEncapsulation.None,
-  imports: [
-    RouterOutlet,
-    MatProgressBar,
-    NgIf,
-    AsyncPipe,
-  ],
-  templateUrl: './app.component.html',
-  styleUrl: './app.component.scss'
+    selector: 'app-root',
+    encapsulation: ViewEncapsulation.None,
+    imports: [
+        RouterOutlet,
+        MatProgressBar,
+        NgIf,
+        AsyncPipe,
+    ],
+    templateUrl: './app.component.html',
+    styleUrl: './app.component.scss'
 })
 export class AppComponent implements OnInit, OnDestroy{
   authSvc = inject(AuthService);

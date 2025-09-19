@@ -14,9 +14,10 @@ import {
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
 
 @Component({
-  selector: 'app-admission-program',
-  templateUrl: './admission-program.component.html',
-  styleUrl: './admission-program.component.scss'
+    selector: 'app-admission-program',
+    templateUrl: './admission-program.component.html',
+    styleUrl: './admission-program.component.scss',
+    standalone: false
 })
 export class AdmissionProgramComponent {
   private readonly programService = inject(AdmissionProgramServiceService);

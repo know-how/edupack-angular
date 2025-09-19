@@ -13,24 +13,23 @@ const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 const MONITOR_VIEW = 'screen and (min-width: 1024px)';
 
 @Component({
-  selector: 'app-full',
-  templateUrl: './full.component.html',
-  styleUrls: [],
-  imports: [
-    NavbarComponent,
-    SidenavComponent,
-    MatSidenavModule,
-    MatSidenavContainer,
-    RouterOutlet,
-    MatSidenav
-  ],
-  providers: [
-    {
-      provide: NAV_ITEMS,
-      useFactory: () => inject(ActivatedRoute).snapshot.data['navItems']
-    }
-  ],
-  standalone: true
+    selector: 'app-full',
+    templateUrl: './full.component.html',
+    styleUrls: [],
+    imports: [
+        NavbarComponent,
+        SidenavComponent,
+        MatSidenavModule,
+        MatSidenavContainer,
+        RouterOutlet,
+        MatSidenav
+    ],
+    providers: [
+        {
+            provide: NAV_ITEMS,
+            useFactory: () => inject(ActivatedRoute).snapshot.data['navItems']
+        }
+    ]
 })
 export class FullComponent implements OnInit {
 

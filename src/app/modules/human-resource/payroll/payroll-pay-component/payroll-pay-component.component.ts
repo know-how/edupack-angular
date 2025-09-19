@@ -19,9 +19,10 @@ import {isCoreSystemComponent, PayComponentType} from "../enums/PayComponentType
 import {Router} from "@angular/router";
 
 @Component({
-  selector: 'app-payroll-pay-component',
-  templateUrl: './payroll-pay-component.component.html',
-  styleUrl: './payroll-pay-component.component.scss'
+    selector: 'app-payroll-pay-component',
+    templateUrl: './payroll-pay-component.component.html',
+    styleUrl: './payroll-pay-component.component.scss',
+    standalone: false
 })
 export class PayrollPayComponentComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollComponentService = inject(PayrollComponentService);

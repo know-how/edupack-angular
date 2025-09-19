@@ -16,9 +16,10 @@ import {
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-payroll-time-off',
-  templateUrl: './payroll-time-off-type.component.html',
-  styleUrl: './payroll-time-off-type.component.scss'
+    selector: 'app-payroll-time-off',
+    templateUrl: './payroll-time-off-type.component.html',
+    styleUrl: './payroll-time-off-type.component.scss',
+    standalone: false
 })
 export class PayrollTimeOffTypeComponent extends PaginationSearchAndSort implements OnInit{
   private readonly payrollTimeOffTypeService = inject(PayrollTimeOffTypeService);

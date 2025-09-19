@@ -16,9 +16,10 @@ import {MatDialog} from "@angular/material/dialog";
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-grade',
-  templateUrl: './grade.component.html',
-  styleUrl: './grade.component.scss'
+    selector: 'app-grade',
+    templateUrl: './grade.component.html',
+    styleUrl: './grade.component.scss',
+    standalone: false
 })
 export class GradeComponent extends PaginationSearchAndSort implements OnInit{
   private readonly gradeService = inject(GradeService);

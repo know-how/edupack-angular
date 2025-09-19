@@ -3,9 +3,10 @@ import {filter, Subscription} from "rxjs";
 import {NavigationEnd, Router} from "@angular/router";
 
 @Component({
-  selector: 'app-recruitment',
-  templateUrl: './recruitment.component.html',
-  styleUrl: './recruitment.component.scss'
+    selector: 'app-recruitment',
+    templateUrl: './recruitment.component.html',
+    styleUrl: './recruitment.component.scss',
+    standalone: false
 })
 export class RecruitmentComponent implements OnInit, OnDestroy{
   private routerSubscription: Subscription | undefined;

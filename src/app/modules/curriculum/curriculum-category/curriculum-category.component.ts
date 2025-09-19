@@ -15,9 +15,10 @@ import {
 import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-curriculum-category',
-  templateUrl: './curriculum-category.component.html',
-  styleUrl: './curriculum-category.component.scss'
+    selector: 'app-curriculum-category',
+    templateUrl: './curriculum-category.component.html',
+    styleUrl: './curriculum-category.component.scss',
+    standalone: false
 })
 export class CurriculumCategoryComponent extends PaginationSearchAndSort implements OnInit{
   private readonly categoryService = inject(CategoryService);

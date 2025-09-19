@@ -29,10 +29,11 @@ import {EmploymentType, Gender} from "../../../../utilities/enums/Enums";
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-job-vacant',
-  templateUrl: './job-vacant.component.html',
-  styleUrl: './job-vacant.component.scss',
-  providers:[DatePipe]
+    selector: 'app-job-vacant',
+    templateUrl: './job-vacant.component.html',
+    styleUrl: './job-vacant.component.scss',
+    providers: [DatePipe],
+    standalone: false
 })
 export class JobVacantComponent extends PaginationSearchAndSort implements OnInit{
   private readonly jobVacantService = inject(JobVacantService);

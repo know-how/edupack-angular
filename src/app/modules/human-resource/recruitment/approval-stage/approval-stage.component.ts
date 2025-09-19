@@ -17,9 +17,10 @@ import {RecruitmentApplicantApproverInterface} from "../interfaces/RecruitmentAp
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-approval-stage',
-  templateUrl: './approval-stage.component.html',
-  styleUrl: './approval-stage.component.scss'
+    selector: 'app-approval-stage',
+    templateUrl: './approval-stage.component.html',
+    styleUrl: './approval-stage.component.scss',
+    standalone: false
 })
 export class ApprovalStageComponent extends PaginationSearchAndSort implements OnInit{
 

@@ -15,9 +15,10 @@ import {MatDialog} from "@angular/material/dialog";
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-department',
-  templateUrl: './department.component.html',
-  styleUrl: './department.component.scss'
+    selector: 'app-department',
+    templateUrl: './department.component.html',
+    styleUrl: './department.component.scss',
+    standalone: false
 })
 export class DepartmentComponent extends PaginationSearchAndSort implements OnInit{
   private readonly departmentService = inject(DepartmentService);

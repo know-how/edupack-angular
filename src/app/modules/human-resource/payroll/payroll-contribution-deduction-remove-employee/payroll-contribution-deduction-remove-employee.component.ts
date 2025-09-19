@@ -15,9 +15,10 @@ interface DialogData {
 }
 
 @Component({
-  selector: 'app-payroll-contribution-deduction-remove-employee',
-  templateUrl: './payroll-contribution-deduction-remove-employee.component.html',
-  styleUrls: ['./payroll-contribution-deduction-remove-employee.component.scss'],
+    selector: 'app-payroll-contribution-deduction-remove-employee',
+    templateUrl: './payroll-contribution-deduction-remove-employee.component.html',
+    styleUrls: ['./payroll-contribution-deduction-remove-employee.component.scss'],
+    standalone: false
 })
 export class PayrollContributionDeductionRemoveEmployeeComponent implements OnInit {
   private readonly dialogRef = inject(MatDialogRef<PayrollContributionDeductionRemoveEmployeeComponent>);

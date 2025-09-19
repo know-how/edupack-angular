@@ -31,15 +31,14 @@ export interface FilterField {
 }
 
 @Component({
-  selector: 'app-selectable-table',
-  standalone: true,
-  imports: [
-    CommonModule, FormsModule, MatTableModule, MatCheckboxModule,
-    MatPaginatorModule, MatSortModule, MatFormFieldModule, MatInputModule, MatIconModule,
-    MatSelectModule, MatOptionModule
-  ],
-  templateUrl: './selectable-table.component.html',
-  styleUrls: ['./selectable-table.component.scss']
+    selector: 'app-selectable-table',
+    imports: [
+        CommonModule, FormsModule, MatTableModule, MatCheckboxModule,
+        MatPaginatorModule, MatSortModule, MatFormFieldModule, MatInputModule, MatIconModule,
+        MatSelectModule, MatOptionModule
+    ],
+    templateUrl: './selectable-table.component.html',
+    styleUrls: ['./selectable-table.component.scss']
 })
 export class SelectableTableComponent<T extends SelectableItem> implements OnInit, OnChanges {
   // --- INPUTS ---

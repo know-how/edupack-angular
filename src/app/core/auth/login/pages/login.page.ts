@@ -13,25 +13,24 @@ import {MatSidenavContainer} from "@angular/material/sidenav";
 import {NgIf} from "@angular/common";
 
 @Component({
-  selector: 'app-login',
-  standalone: true,
-  imports: [
-    MatButton,
-    MatCard,
-    MatCardContent,
-    MatCardTitle,
-    MatFormField,
-    MatInput,
-    ReactiveFormsModule,
-    RouterLink,
-    MatLabel,
-    MatCheckbox,
-    MatAnchor,
-    MatSidenavContainer,
-    NgIf
-  ],
-  templateUrl: './login.page.html',
-  styleUrl: './login.page.scss'
+    selector: 'app-login',
+    imports: [
+        MatButton,
+        MatCard,
+        MatCardContent,
+        MatCardTitle,
+        MatFormField,
+        MatInput,
+        ReactiveFormsModule,
+        RouterLink,
+        MatLabel,
+        MatCheckbox,
+        MatAnchor,
+        MatSidenavContainer,
+        NgIf
+    ],
+    templateUrl: './login.page.html',
+    styleUrl: './login.page.scss'
 })
 export class LoginPage implements OnInit {
   private readonly authSvc = inject(AuthService);

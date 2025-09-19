@@ -15,9 +15,10 @@ import {
 import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-curriculum-rubic',
-  templateUrl: './curriculum-rubic.component.html',
-  styleUrl: './curriculum-rubic.component.scss'
+    selector: 'app-curriculum-rubic',
+    templateUrl: './curriculum-rubic.component.html',
+    styleUrl: './curriculum-rubic.component.scss',
+    standalone: false
 })
 export class CurriculumRubicComponent extends PaginationSearchAndSort implements OnInit{
   private readonly rubicService = inject(RubicService);

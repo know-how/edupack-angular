@@ -17,9 +17,10 @@ import {
 import {greaterThanZeroValidator, maxGreaterThanMinValidator} from "../../../../utilities/validator/Validators";
 
 @Component({
-  selector: 'app-payroll-pay-tax',
-  templateUrl: './payroll-pay-tax.component.html',
-  styleUrl: './payroll-pay-tax.component.scss'
+    selector: 'app-payroll-pay-tax',
+    templateUrl: './payroll-pay-tax.component.html',
+    styleUrl: './payroll-pay-tax.component.scss',
+    standalone: false
 })
 export class PayrollPayTaxComponent extends PaginationSearchAndSort implements OnInit{
   private readonly payrollPayTaxService = inject(PayrollPayTaxService);

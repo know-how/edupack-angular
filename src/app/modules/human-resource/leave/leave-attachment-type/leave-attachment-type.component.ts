@@ -24,9 +24,10 @@ import {Sort} from "@angular/material/sort";
 import {PageEvent} from "@angular/material/paginator";
 
 @Component({
-  selector: 'app-leave-attachment-type',
-  templateUrl: './leave-attachment-type.component.html',
-  styleUrl: './leave-attachment-type.component.scss'
+    selector: 'app-leave-attachment-type',
+    templateUrl: './leave-attachment-type.component.html',
+    styleUrl: './leave-attachment-type.component.scss',
+    standalone: false
 })
 export class LeaveAttachmentTypeComponent implements OnInit {
   private readonly leaveAttachmentTypeService = inject(LeaveTypeAttachmentService);

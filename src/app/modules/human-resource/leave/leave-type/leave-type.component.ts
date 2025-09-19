@@ -17,9 +17,10 @@ import {LeaveTypeAttachmentService} from "../../services/leave-type/leave-type-a
 import {LeaveTypeInterface} from "../interfaces/LeaveTypeInterface";
 
 @Component({
-  selector: 'app-leave-type',
-  templateUrl: './leave-type.component.html',
-  styleUrl: './leave-type.component.scss'
+    selector: 'app-leave-type',
+    templateUrl: './leave-type.component.html',
+    styleUrl: './leave-type.component.scss',
+    standalone: false
 })
 export class LeaveTypeComponent implements OnInit{
   private readonly leaveTypeService = inject(LeaveTypeService);

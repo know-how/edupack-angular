@@ -26,27 +26,26 @@ export interface SelectionModalData<T extends SelectableItem> {
 }
 
 @Component({
-  selector: 'app-selection-modal',
-  standalone: true,
-  imports: [
-    CommonModule,
-    MatDialogModule,
-    MatButtonModule,
-    SelectableTableComponent,
-    FormsModule,
-    MatFormFieldModule,
-    MatInputModule,
-    MatIconModule,
-    MatSelectModule,
-    MatOptionModule,
-    MatCard,
-    MatCardHeader,
-    MatCardTitle,
-    MatCardContent,
-    MatCardFooter
-  ],
-  templateUrl: './selection-modal.component.html',
-  styleUrls: ['./selection-modal.component.scss']
+    selector: 'app-selection-modal',
+    imports: [
+        CommonModule,
+        MatDialogModule,
+        MatButtonModule,
+        SelectableTableComponent,
+        FormsModule,
+        MatFormFieldModule,
+        MatInputModule,
+        MatIconModule,
+        MatSelectModule,
+        MatOptionModule,
+        MatCard,
+        MatCardHeader,
+        MatCardTitle,
+        MatCardContent,
+        MatCardFooter
+    ],
+    templateUrl: './selection-modal.component.html',
+    styleUrls: ['./selection-modal.component.scss']
 })
 export class SelectionModalComponent<T extends SelectableItem> implements OnInit {
   public title: string;

@@ -20,27 +20,26 @@ export interface DialogData {
 }
 
 @Component({
-  selector: 'app-leave-calendar-add-edit-event-modal',
-  standalone: true,
-  imports: [
-    MatFormField,
-    MatLabel,
-    MatInput,
-    MatDatepickerToggle,
-    MatDatepicker,
-    MatRadioGroup,
-    MatRadioButton,
-    FormsModule,
-    MatDialogActions,
-    MatButton,
-    MatDialogClose,
-    MatDialogContent,
-    MatDialogTitle,
-    ReactiveFormsModule,
-    MatDatepickerInput
-  ],
-  templateUrl: './leave-calendar-add-edit-event-modal.component.html',
-  styleUrl: './leave-calendar-add-edit-event-modal.component.scss'
+    selector: 'app-leave-calendar-add-edit-event-modal',
+    imports: [
+        MatFormField,
+        MatLabel,
+        MatInput,
+        MatDatepickerToggle,
+        MatDatepicker,
+        MatRadioGroup,
+        MatRadioButton,
+        FormsModule,
+        MatDialogActions,
+        MatButton,
+        MatDialogClose,
+        MatDialogContent,
+        MatDialogTitle,
+        ReactiveFormsModule,
+        MatDatepickerInput
+    ],
+    templateUrl: './leave-calendar-add-edit-event-modal.component.html',
+    styleUrl: './leave-calendar-add-edit-event-modal.component.scss'
 })
 export class LeaveCalendarAddEditEventModalComponent implements OnInit {
   private fb = inject(FormBuilder);

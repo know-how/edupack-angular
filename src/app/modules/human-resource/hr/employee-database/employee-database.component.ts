@@ -11,9 +11,10 @@ import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHea
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-employee-database',
-  templateUrl: './employee-database.component.html',
-  styleUrl: './employee-database.component.scss'
+    selector: 'app-employee-database',
+    templateUrl: './employee-database.component.html',
+    styleUrl: './employee-database.component.scss',
+    standalone: false
 })
 export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implements OnInit{
   private readonly employeeService = inject(EmployeeService);

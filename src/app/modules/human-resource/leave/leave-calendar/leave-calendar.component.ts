@@ -11,9 +11,10 @@ import {
 import {HolidayInterface} from "../../../parameters/interfaces/HolidayInterface";
 
 @Component({
-  selector: 'app-leave-calendar',
-  templateUrl: './leave-calendar.component.html',
-  styleUrl: './leave-calendar.component.scss'
+    selector: 'app-leave-calendar',
+    templateUrl: './leave-calendar.component.html',
+    styleUrl: './leave-calendar.component.scss',
+    standalone: false
 })
 export class LeaveCalendarComponent implements OnInit {
   // Services

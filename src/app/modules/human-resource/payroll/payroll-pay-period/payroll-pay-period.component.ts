@@ -18,9 +18,10 @@ import {ApprovalStatus, Cycle} from "../../../../utilities/enums/Enums";
 import {endDateGreaterThanStartDateValidator} from "../../../../utilities/validator/Validators";
 
 @Component({
-  selector: 'app-payroll-pay-period',
-  templateUrl: './payroll-pay-period.component.html',
-  styleUrl: './payroll-pay-period.component.scss'
+    selector: 'app-payroll-pay-period',
+    templateUrl: './payroll-pay-period.component.html',
+    styleUrl: './payroll-pay-period.component.scss',
+    standalone: false
 })
 export class PayrollPayPeriodComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayPeriodService = inject(PayrollPayPeriodService);

@@ -20,9 +20,10 @@ import {
 import {AdmissionSemesterService} from "../service/semester/admission-semester.service";
 
 @Component({
-  selector: 'app-admission-semester',
-  templateUrl: './admission-semester.component.html',
-  styleUrl: './admission-semester.component.scss'
+    selector: 'app-admission-semester',
+    templateUrl: './admission-semester.component.html',
+    styleUrl: './admission-semester.component.scss',
+    standalone: false
 })
 export class AdmissionSemesterComponent implements OnInit{
 

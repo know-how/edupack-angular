@@ -1,4 +1,4 @@
-import {APP_INITIALIZER, ApplicationConfig, importProvidersFrom} from '@angular/core';
+import { ApplicationConfig, importProvidersFrom, inject, provideAppInitializer } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
@@ -30,12 +30,10 @@ export const appConfig: ApplicationConfig = {
       ]),
     ),
 
-    {
-      provide: APP_INITIALIZER,
-      useFactory: initializerFactory,
-      multi: true,
-      deps: [AuthService, TranslateService],
-    },
+    provideAppInitializer(() => {
+        const initializerFn = (initializerFactory)(inject(AuthService), inject(TranslateService));
+        return initializerFn();
+      }),
     importProvidersFrom([
       // HttpClient, // HttpClient is already provided by provideHttpClient
       JwtModule.forRoot({

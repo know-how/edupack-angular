@@ -15,9 +15,10 @@ import {
 import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-job-category',
-  templateUrl: './job-category.component.html',
-  styleUrl: './job-category.component.scss'
+    selector: 'app-job-category',
+    templateUrl: './job-category.component.html',
+    styleUrl: './job-category.component.scss',
+    standalone: false
 })
 export class JobCategoryComponent extends PaginationSearchAndSort implements OnInit{
   private readonly jobCategoryService = inject(JobCategoryService);

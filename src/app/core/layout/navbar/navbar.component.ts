@@ -11,24 +11,22 @@ import {LanguageSelectComponent} from "./components/language-select/language-sel
 // import {TablerIconComponent} from "angular-tabler-icons";
 
 @Component({
-  selector: 'app-navbar',
-  standalone: true,
-  imports: [
-    MatButton,
-    MatIcon,
-    MatIconButton,
-    MatToolbar,
-    TranslateModule,
-    MatMenuItem,
-    MatMenu,
-    MatMenuTrigger,
-    NgIf,
-    LanguageSelectComponent,
-
-  ],
-  templateUrl: './navbar.component.html',
-  styleUrl: './navbar.component.scss',
-  encapsulation: ViewEncapsulation.None,
+    selector: 'app-navbar',
+    imports: [
+        MatButton,
+        MatIcon,
+        MatIconButton,
+        MatToolbar,
+        TranslateModule,
+        MatMenuItem,
+        MatMenu,
+        MatMenuTrigger,
+        NgIf,
+        LanguageSelectComponent,
+    ],
+    templateUrl: './navbar.component.html',
+    styleUrl: './navbar.component.scss',
+    encapsulation: ViewEncapsulation.None
 })
 export class NavbarComponent {
   private readonly authSvc = inject(AuthService);

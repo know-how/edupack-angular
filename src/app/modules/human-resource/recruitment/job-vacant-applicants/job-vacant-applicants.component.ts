@@ -21,8 +21,7 @@ import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
 
 @Component({
-  selector: 'app-job-vacant-applicants',
-  standalone: true,
+    selector: 'app-job-vacant-applicants',
     imports: [
         BreadcrumbComponent,
         MatCard,
@@ -37,8 +36,8 @@ import {MatDialog} from "@angular/material/dialog";
         MatListItemLine,
         SearchableTableComponent
     ],
-  templateUrl: './job-vacant-applicants.component.html',
-  styleUrl: './job-vacant-applicants.component.scss'
+    templateUrl: './job-vacant-applicants.component.html',
+    styleUrl: './job-vacant-applicants.component.scss'
 })
 export class JobVacantApplicantsComponent implements OnInit {
   private readonly router = inject(Router); // Inject Router
