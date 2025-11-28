@@ -1,4 +1,4 @@
-@use "functions" as *;
+@use "./functions" as *;
 
 // Utility Map
 
@@ -88,3 +88,21 @@ $sizes: (
   full: 100%,
   auto: auto,
 ) !default;
+
+
+// Base Colors
+$primary: #6200EE;
+$accent: #03DAC5;
+$success: #4CAF50;
+$warning: #FFC107;
+$error: #F44336;
+$white: #FFFFFF;
+$light: #F8F9FA;
+$gray-100: #F1F1F1;
+
+// Light-themed Colors (often for backgrounds or borders)
+$light-error: #FFEBEE;
+$light-accent: #E0F2F1;
+$light-success: #E8F5E9;
+$light-warning: #FFF3E0;
+$light-primary: #EDE7F6;

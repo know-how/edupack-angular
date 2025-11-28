@@ -161,6 +161,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
   }
 
   loadPayrollData() {
+    console.log("jhj")
     this.payrollPayrollService.getPage(
       this.pageIndex,
       this.pageSize,

@@ -16,7 +16,9 @@
   </mat-radio-group>
 </mat-dialog-content>
 <mat-dialog-actions align="end">
-  <button mat-flat-button color="warn" (click)="delete()" *ngIf="data.event">Delete</button>
+  @if (data.event) {
+    <button mat-flat-button color="warn" (click)="delete()">Delete</button>
+  }
   <button mat-button mat-dialog-close>Cancel</button>
   <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid">Save</button>
 </mat-dialog-actions>

@@ -7,7 +7,7 @@ import {BreadcrumbComponent} from "../../../../core/layout/breadcrumb/breadcrumb
 import {MatCard, MatCardContent, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatIcon} from "@angular/material/icon";
 import {MatList, MatListItem, MatListItemLine} from "@angular/material/list";
-import {DatePipe, NgIf} from "@angular/common";
+import { DatePipe } from "@angular/common";
 import {SearchableTableComponent} from "../../../../utilities/components/searchable-table/searchable-table.component";
 import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
 import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
@@ -23,19 +23,16 @@ import {MatDialog} from "@angular/material/dialog";
 @Component({
     selector: 'app-job-vacant-applicants',
     imports: [
-        BreadcrumbComponent,
-        MatCard,
-        MatCardContent,
-        MatCardHeader,
-        MatCardTitle,
-        MatIcon,
-        MatList,
-        MatListItem,
-        NgIf,
-        DatePipe,
-        MatListItemLine,
-        SearchableTableComponent
-    ],
+    BreadcrumbComponent,
+    MatCard,
+    MatCardContent,
+    MatCardHeader,
+    MatCardTitle,
+    MatIcon,
+    DatePipe,
+    MatListItemLine,
+    SearchableTableComponent
+],
     templateUrl: './job-vacant-applicants.component.html',
     styleUrl: './job-vacant-applicants.component.scss'
 })

@@ -19,7 +19,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideRouter(routes),
     provideAnimationsAsync(),
-    provideAnimations(),
     provideToastr(),
     provideHttpClient(
       withInterceptors([

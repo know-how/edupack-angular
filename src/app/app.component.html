@@ -4,5 +4,8 @@
 <!--  color="accent"-->
 <!--  style="position: fixed; top: 0; left: 0; z-index: 9999;">-->
 <!--</mat-progress-bar>-->
-
+@if (loadingService.isLoading()) {
+  <h1>Loading</h1>
+  <mat-progress-bar mode="indeterminate" class="router-loading-bar"></mat-progress-bar>
+}
 <router-outlet></router-outlet>

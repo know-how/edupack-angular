@@ -1,6 +1,6 @@
 @use 'sass:map';
 @use 'sass:math';
-@use 'variables';
+@use './variables';
 
 @function bp($name, $breakpoints: variables.$breakpoints) {
   $min: map.get($breakpoints, $name);

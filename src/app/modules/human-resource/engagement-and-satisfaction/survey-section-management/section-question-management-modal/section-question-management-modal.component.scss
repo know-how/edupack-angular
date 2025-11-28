@@ -1,0 +1,138 @@
+// ========================================================================
+// 1. MODAL & DIALOG LAYOUT
+// ========================================================================
+.modal-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+mat-dialog-content {
+  flex-grow: 1;
+  overflow: auto;
+}
+
+:host ::ng-deep .mat-mdc-dialog-actions {
+  padding-top: 16px;
+  justify-content: flex-end !important;
+}
+
+
+// ========================================================================
+// 2. LOADING STATE
+// ========================================================================
+.loading-shade {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.15);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+
+// ========================================================================
+// 3. TABLE & TOOLBAR STYLES
+// ========================================================================
+.table-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 8px 0 16px 0;
+
+  .toolbar-spacer {
+    flex-grow: 1;
+  }
+}
+
+.editable-table {
+  width: 100%;
+
+  td.mat-cell, th.mat-header-cell {
+    padding: 8px;
+    vertical-align: top;
+  }
+}
+
+
+// ========================================================================
+// 4. "DETAILS & OPTIONS" CELL - MAIN LAYOUT & CONDITIONAL FILTERS
+// ========================================================================
+td.details-cell {
+  padding-top: 16px !important;
+  padding-bottom: 16px !important;
+  width: 50%;
+
+  .details-row {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 12px;
+  }
+
+  .filter-section {
+    border-top: 1px solid var(--glass-border, #e0e0e0);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+
+  .type-select {
+    flex-grow: 1;
+  }
+
+  .required-toggle {
+    margin-left: auto;
+  }
+
+  .w-100 {
+    width: 100%;
+  }
+
+  .star-rating-options {
+    .preview-stars {
+      color: var(--accent, #FFD200);
+      display: flex;
+      align-items: center;
+    }
+  }
+
+  .matrix-options-container {
+    .matrix-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .option-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+
+      .option-input {
+        flex-grow: 1;
+      }
+
+      &:not(:last-child) {
+        button[mat-icon-button] mat-icon:has-text('add') {
+          display: none;
+        }
+      }
+    }
+  }
+
+  .slider-labels-container {
+    .slider-row {
+      gap: 8px;
+      justify-content: space-between;
+    }
+    .slider-center-label {
+      flex-grow: 1;
+    }
+  }
+}

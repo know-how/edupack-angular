@@ -10,25 +10,22 @@ import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
 import {RouterLink} from "@angular/router";
 import {MatCheckbox} from "@angular/material/checkbox";
 import {MatSidenavContainer} from "@angular/material/sidenav";
-import {NgIf} from "@angular/common";
+
 
 @Component({
     selector: 'app-login',
     imports: [
-        MatButton,
-        MatCard,
-        MatCardContent,
-        MatCardTitle,
-        MatFormField,
-        MatInput,
-        ReactiveFormsModule,
-        RouterLink,
-        MatLabel,
-        MatCheckbox,
-        MatAnchor,
-        MatSidenavContainer,
-        NgIf
-    ],
+    MatButton,
+    MatCard,
+    MatCardContent,
+    MatFormField,
+    MatInput,
+    ReactiveFormsModule,
+    RouterLink,
+    MatLabel,
+    MatCheckbox,
+    MatAnchor
+],
     templateUrl: './login.page.html',
     styleUrl: './login.page.scss'
 })

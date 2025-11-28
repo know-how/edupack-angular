@@ -4,7 +4,7 @@ import {CardListComponent} from "../home/card-list/card-list.component";
 import {Dir} from "@angular/cdk/bidi";
 import {MatSidenav, MatSidenavContainer, MatSidenavContent} from "@angular/material/sidenav";
 import {NavbarComponent} from "../../core/layout/navbar/navbar.component";
-import {NgForOf, NgIf} from "@angular/common";
+
 import {BreakpointObserver} from "@angular/cdk/layout";
 import {filter, Subscription} from "rxjs";
 import {hrModuleList} from "./human-resource-module-list";

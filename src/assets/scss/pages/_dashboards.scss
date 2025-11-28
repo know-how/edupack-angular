@@ -1,4 +1,9 @@
 /* ======================================================================== */
+/* 0. SASS MODULE IMPORTS                                                   */
+/* ======================================================================== */
+@use 'sass:color'; // <-- FIX: Import the built-in sass:color module
+
+/* ======================================================================== */
 /* 1. UNIFIED THEME & EDUPACK-INSPIRED VARIABLES                            */
 /* ======================================================================== */
 :root {
@@ -53,7 +58,13 @@ body {
 }
 
 h1, h2, h3, h4, h5, h6 { color: var(--light-text); font-weight: 700; }
-a { text-decoration: none !important; color: var(--accent); transition: color 0.3s ease; &:hover { color: lighten(#FFD200, 10%); } }
+a {
+  text-decoration: none !important;
+  color: var(--accent);
+  transition: color 0.3s ease;
+  // --- FIX: Replaced lighten() with color.adjust() ---
+  &:hover { color: color.adjust(#FFD200, $lightness: 10%); }
+}
 hr { border-color: var(--glass-border); }
 
 .glass-container {
@@ -76,15 +87,18 @@ hr { border-color: var(--glass-border); }
 }
 button[color="primary"] {
   background-color: var(--primary) !important; color: var(--light-text) !important;
-  &:hover { background-color: lighten(#004A99, 5%) !important; }
+  // --- FIX: Replaced lighten() with color.adjust() ---
+  &:hover { background-color: color.adjust(#004A99, $lightness: 5%) !important; }
 }
 button[color="warn"] {
   background-color: var(--error) !important; color: var(--light-text) !important;
-  &:hover { background-color: lighten(#D81A21, 5%) !important; }
+  // --- FIX: Replaced lighten() with color.adjust() ---
+  &:hover { background-color: color.adjust(#D81A21, $lightness: 5%) !important; }
 }
 button[color="accent"] {
   background-color: var(--accent) !important; color: var(--dark-bg) !important;
-  &:hover { background-color: darken(#FFD200, 5%) !important; }
+  // --- FIX: Replaced darken() with color.adjust() and a negative lightness value ---
+  &:hover { background-color: color.adjust(#FFD200, $lightness: -5%) !important; }
 }
 
 
@@ -92,15 +106,22 @@ button[color="accent"] {
 /* 3. CORE LAYOUT: NAVBAR & SIDENAV SHELL                                   */
 /* ======================================================================== */
 .topbar {
-  background: rgba(10, 18, 30, 0.6) !important; backdrop-filter: blur(var(--glass-blur));
-  box-shadow: 0 5px 20px rgba(0,0,0,0.2); border-bottom: 1px solid var(--glass-border);
-  .mat-icon, .ti-menu { color: var(--light-text); }
+  color: var(--light-text) !important;
+  background: rgba(10, 18, 30, 0.6) !important;
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+  border-bottom: 1px solid var(--glass-border);
+  .mat-icon, .ti-menu { color: var(--light-text) !important; }
 }
 .mat-drawer-container { background-color: transparent !important; }
 .mat-drawer {
   background: var(--dark-bg) !important; // Solid dark background for sidenav
   border-right: 1px solid var(--glass-border) !important;
   width: 280px !important;
+}
+
+.flex-layout{
+  color: var(--light-text) !important;
 }
 
 
@@ -255,6 +276,7 @@ mat-form-field {
 }
 
 .sidebar-list {
+  color: var(--light-text) !important;
   padding: 0.75rem !important;
   margin-top: 1rem;
   .mdc-list { padding: 0 !important; }
@@ -265,7 +287,7 @@ mat-form-field {
   height: 44px !important;
   border-radius: 50px !important;
   margin-bottom: 0.25rem;
-  color: var(--muted-text) !important;
+  color: var(--light-text) !important;
   cursor: pointer; position: relative;
   //gap
   display: flex !important; /* Ensure it's a flex container */
@@ -297,6 +319,7 @@ mat-form-field {
   }
 }
 .nav-item-text {
+  color: var(--muted-text) !important;
   font-size: 0.9rem !important; font-weight: 500 !important;
   //margin-left: 15px !important;
   transition: color 0.2s ease;
@@ -428,7 +451,7 @@ mat-form-field {
 // --- Error Alert ---
 .auth-error-alert {
   background-color: rgba(216, 26, 33, 0.2);
-  color: lighten(#fa896b, 10%);
+  color: color.adjust(#fa896b, $lightness: 10%);
   border: 1px solid var(--error);
   border-radius: 8px;
   padding: 1rem;

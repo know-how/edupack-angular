@@ -5,26 +5,20 @@ import {MatCheckbox} from "@angular/material/checkbox";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatSidenavContainer} from "@angular/material/sidenav";
-import {NgIf} from "@angular/common";
+
 import {FormGroup, ReactiveFormsModule} from "@angular/forms";
 
 @Component({
     selector: 'app-job-application',
     imports: [
-        MatButton,
-        MatCard,
-        MatCardContent,
-        MatCheckbox,
-        MatFormField,
-        MatInput,
-        MatLabel,
-        MatSidenavContainer,
-        NgIf,
-        ReactiveFormsModule,
-        MatCardHeader,
-        MatCardTitle,
-        MatCardFooter
-    ],
+    MatCard,
+    MatCardContent,
+    MatSidenavContainer,
+    ReactiveFormsModule,
+    MatCardHeader,
+    MatCardTitle,
+    MatCardFooter
+],
     templateUrl: './job-application.component.html',
     styleUrl: './job-application.component.scss'
 })

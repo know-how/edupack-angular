@@ -8,7 +8,7 @@ import {catchError} from "rxjs/operators";
   providedIn: 'root'
 })
 export class HolidayService extends BaseCrudService<HolidayInterface, any, any>{
-  protected override endpoint: string="/v1/holidays";
+  protected override endpoint: string="/v1/parameters/holidays";
 
   protected override actions: CrudActions = {
     // Maps to the /create-holiday endpoint for adding a new holiday.
@@ -34,7 +34,7 @@ export class HolidayService extends BaseCrudService<HolidayInterface, any, any>{
   }
 
   getHolidays(year: number): Observable<HolidayInterface[]> {
-    return this.http.get<HolidayInterface[]>(this.getUrl(`holidays-by-year?year=${year}`)).pipe(
+    return this.http.get<HolidayInterface[]>(this.getUrl(`holidays-by-year`,year)).pipe(
       catchError(this.handleError)
     );
   }

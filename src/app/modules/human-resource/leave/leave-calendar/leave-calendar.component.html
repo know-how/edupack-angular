@@ -1,3 +1,4 @@
+<main class="pageWrapper">
 <div class="calendar-container">
   <!-- Header for Navigation and View Switching -->
   <div class="row text-center calendar-header">
@@ -32,46 +33,47 @@
     </div>
   </div>
 
-  <!-- The Calendar Component -->
+  <!-- FIX: Use ngSwitch instead of @switch for NgModule-based components -->
   <div [ngSwitch]="view">
     <mwl-calendar-month-view
-      *ngSwitchCase="CalendarView.Month"
+      *ngSwitchCase="'month'"
       [viewDate]="viewDate"
-      [events]="events"
+      [events]="$any(events)"
       [refresh]="refresh"
       [activeDayIsOpen]="activeDayIsOpen"
-      (dayClicked)="dayClicked($event.day)"
-      (eventClicked)="eventClicked($event)"
-      [tooltipTemplate]="eventTooltip"> <!-- FIX: Added tooltip template -->
+      (dayClicked)="dayClicked($any($event.day))"
+      (eventClicked)="eventClicked($any($event))"
+      [tooltipTemplate]="eventTooltip">
     </mwl-calendar-month-view>
 
     <mwl-calendar-week-view
-      *ngSwitchCase="CalendarView.Week"
+      *ngSwitchCase="'week'"
       [viewDate]="viewDate"
-      [events]="events"
+      [events]="$any(events)"
       [refresh]="refresh"
-      (eventClicked)="eventClicked($event)"
-      [tooltipTemplate]="eventTooltip"> <!-- FIX: Added tooltip template -->
+      (eventClicked)="eventClicked($any($event))"
+      [tooltipTemplate]="eventTooltip">
     </mwl-calendar-week-view>
 
     <mwl-calendar-day-view
-      *ngSwitchCase="CalendarView.Day"
+      *ngSwitchCase="'day'"
       [viewDate]="viewDate"
-      [events]="events"
+      [events]="$any(events)"
       [refresh]="refresh"
-      (eventClicked)="eventClicked($event)"
-      [tooltipTemplate]="eventTooltip"> <!-- FIX: Added tooltip template -->
-    </mwl-calendar-day-view> <!-- FIX: Corrected the closing tag -->
+      (eventClicked)="eventClicked($any($event))"
+      [tooltipTemplate]="eventTooltip">
+    </mwl-calendar-day-view>
   </div>
-</div>
 
-<!-- Template for the event tooltip (hover) -->
-<ng-template #eventTooltip let-event="event" let-placement="placement">
-  <div class="event-tooltip" [ngClass]="'cal-tooltip-' + placement">
-    <div class="cal-tooltip-arrow"></div>
-    <div class="cal-tooltip-inner">
-      <b>{{ event.title }}</b>
-      <p class="mb-0">Type: {{ event.meta.type | titlecase }}</p>
+  <!-- Template for the event tooltip (hover) -->
+  <ng-template #eventTooltip let-event="event" let-placement="placement">
+    <div class="event-tooltip" [ngClass]="'cal-tooltip-' + placement">
+      <div class="cal-tooltip-arrow"></div>
+      <div class="cal-tooltip-inner">
+        <b>{{ event.title }}</b>
+        <p class="mb-0">Type: {{ event.meta.type | titlecase }}</p>
+      </div>
     </div>
-  </div>
-</ng-template>
+  </ng-template>
+</div>
+</main>

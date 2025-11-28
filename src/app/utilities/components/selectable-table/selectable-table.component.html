@@ -1,73 +1,92 @@
-<div class="selectable-table-container">
-  <!-- Header: Dynamic Filter Inputs -->
-  <div class="table-header flex flex-wrap gap-4 p-4 bg-gray-100 rounded-md mb-4">
-    <ng-container *ngFor="let filterField of filterFields">
-      <div class="w-full sm:w-1/2 md:w-1/3 lg:w-1/4">
-        <mat-form-field appearance="outline" class="w-full">
-          <!-- Filter type: Text Input -->
-          <ng-container *ngIf="filterField.fieldType === 'input'">
-            <mat-icon matPrefix>search</mat-icon>
-            <input matInput
-                   [placeholder]="filterField.fieldName"
-                   [(ngModel)]="currentFilters[filterField.modelKey]"
-                   (ngModelChange)="onFilterChange()">
-          </ng-container>
+<!--<div class="selectable-table-container p-6 bg-gray-50 min-h-screen font-sans antialiased">-->
+<!--  <div class="max-w-6xl mx-auto rounded-lg shadow-lg bg-white p-6">-->
+<!--    &lt;!&ndash; Header: Dynamic Filter Inputs &ndash;&gt;-->
+<!--    <div class="table-header flex flex-wrap gap-4 p-4 bg-white border-b-2 rounded-t-lg mb-4">-->
+<!--      @for (filterField of filterFields; track filterField) {-->
+<!--        <div class="w-full sm:w-1/2 md:w-1/3 lg:w-1/4">-->
+<!--          <mat-form-field appearance="outline" class="w-full">-->
+<!--            &lt;!&ndash; Filter type: Text Input &ndash;&gt;-->
+<!--            @if (filterField.fieldType === 'input') {-->
+<!--              &lt;!&ndash; FIX: Wrap mat-icon in ng-container for content projection &ndash;&gt;-->
+<!--              <ng-container matPrefix>-->
+<!--                <mat-icon>search</mat-icon>-->
+<!--              </ng-container>-->
+<!--              <input matInput-->
+<!--                     [placeholder]="filterField.fieldName"-->
+<!--                     [(ngModel)]="currentFilters[filterField.modelKey]"-->
+<!--                     (ngModelChange)="onFilterChange()">-->
+<!--            }-->
+<!--            &lt;!&ndash; Filter type: Select Dropdown &ndash;&gt;-->
+<!--            @if (filterField.fieldType === 'select') {-->
+<!--              &lt;!&ndash; FIX: Wrap mat-label in ng-container for content projection &ndash;&gt;-->
+<!--              <ng-container mat-label>{{ filterField.fieldName }}</ng-container>-->
+<!--              <mat-select-->
+<!--                [(ngModel)]="currentFilters[filterField.modelKey]"-->
+<!--                (ngModelChange)="onFilterChange()">-->
+<!--                <mat-option value="">&#45;&#45; All &#45;&#45;</mat-option>-->
+<!--                @for (item of filterField.data; track item) {-->
+<!--                  <mat-option [value]="getNestedValue(item, filterField.valueKey)">-->
+<!--                    {{ getNestedValue(item, filterField.displayedNameKey) }}-->
+<!--                  </mat-option>-->
+<!--                }-->
+<!--              </mat-select>-->
+<!--            }-->
+<!--          </mat-form-field>-->
+<!--        </div>-->
+<!--      }-->
+<!--    </div>-->
 
-          <!-- Filter type: Select Dropdown -->
-          <ng-container *ngIf="filterField.fieldType === 'select'">
-            <mat-label>{{ filterField.fieldName }}</mat-label>
-            <mat-select
-              [(ngModel)]="currentFilters[filterField.modelKey]"
-              (ngModelChange)="onFilterChange()">
-              <mat-option value="">-- All --</mat-option>
-              <mat-option *ngFor="let item of filterField.data" [value]="getNestedValue(item, filterField.valueKey)">
-                {{ getNestedValue(item, filterField.displayedNameKey) }}
-              </mat-option>
-            </mat-select>
-          </ng-container>
-        </mat-form-field>
-      </div>
-    </ng-container>
-  </div>
+<!--    &lt;!&ndash; Table &ndash;&gt;-->
+<!--    <div class="table-responsive overflow-x-auto">-->
+<!--      <table mat-table [dataSource]="dataSource" matSort (matSortChange)="onSort($event)" class="w-full styled-table">-->
+<!--        &lt;!&ndash; Checkbox Column &ndash;&gt;-->
+<!--        <ng-container matColumnDef="select">-->
+<!--          <th mat-header-cell *matHeaderCellDef>-->
+<!--            <mat-checkbox (change)="$event ? masterToggle() : null"-->
+<!--                          [checked]="selection.hasValue() && isAllSelected()"-->
+<!--                          [indeterminate]="selection.hasValue() && !isAllSelected()"-->
+<!--                          [aria-label]="checkboxLabel()">-->
+<!--            </mat-checkbox>-->
+<!--          </th>-->
+<!--          <td mat-cell *matCellDef="let row">-->
+<!--            <mat-checkbox (click)="$event.stopPropagation()"-->
+<!--                          (change)="$event ? onRowToggle(row) : null"-->
+<!--                          [checked]="selection.isSelected(row)"-->
+<!--                          [aria-label]="checkboxLabel(row)">-->
+<!--            </mat-checkbox>-->
+<!--          </td>-->
+<!--        </ng-container>-->
 
-  <!-- Table -->
-  <div class="table-responsive">
-    <table mat-table [dataSource]="dataSource" matSort (matSortChange)="onSort($event)" class="styled-table">
-      <!-- Checkbox Column -->
-      <ng-container matColumnDef="select">
-        <th mat-header-cell *matHeaderCellDef>
-          <mat-checkbox (change)="$event ? masterToggle() : null"
-                        [checked]="selection.hasValue() && isAllSelected()"
-                        [indeterminate]="selection.hasValue() && !isAllSelected()"
-                        [aria-label]="checkboxLabel()">
-          </mat-checkbox>
-        </th>
-        <td mat-cell *matCellDef="let row">
-          <mat-checkbox (click)="$event.stopPropagation()"
-                        (change)="$event ? onRowToggle(row) : null"
-                        [checked]="selection.isSelected(row)"
-                        [aria-label]="checkboxLabel(row)">
-          </mat-checkbox>
-        </td>
-      </ng-container>
+<!--        &lt;!&ndash; Dynamic Data Columns &ndash;&gt;-->
+<!--        @for (col of columnHeaders; track col) {-->
+<!--          <ng-container [matColumnDef]="col.header">-->
+<!--            <th mat-header-cell *matHeaderCellDef mat-sort-header [id]="col.value">{{ col.header }}</th>-->
+<!--            &lt;!&ndash; CORRECTED: Use the getNestedValue function here &ndash;&gt;-->
+<!--            <td mat-cell *matCellDef="let element">{{ getNestedValue(element, col.value) }}</td>-->
+<!--          </ng-container>-->
+<!--        }-->
 
-      <!-- Dynamic Data Columns -->
-      <ng-container *ngFor="let col of columnHeaders" [matColumnDef]="col.header">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header [id]="col.value">{{ col.header }}</th>
-        <!-- CORRECTED: Use the getNestedValue function here -->
-        <td mat-cell *matCellDef="let element">{{ getNestedValue(element, col.value) }}</td>
-      </ng-container>
+<!--        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>-->
+<!--        <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowToggle(row)"></tr>-->
 
-      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-      <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowToggle(row)"></tr>
-    </table>
-  </div>
+<!--        &lt;!&ndash; No Results message &ndash;&gt;-->
+<!--        @if (dataSource.data.length === 0) {-->
+<!--          <tr class="mat-row no-data-row">-->
+<!--            <td class="mat-cell" [attr.colspan]="displayedColumns.length">-->
+<!--              No matching data found.-->
+<!--            </td>-->
+<!--          </tr>-->
+<!--        }-->
+<!--      </table>-->
+<!--    </div>-->
 
-  <!-- Paginator -->
-  <mat-paginator [length]="totalElements"
-                 [pageSize]="pageSize"
-                 [pageIndex]="pageIndex"
-                 [pageSizeOptions]="[5, 10, 25]"
-                 (page)="onPage($event)">
-  </mat-paginator>
-</div>
+<!--    &lt;!&ndash; Paginator &ndash;&gt;-->
+<!--    <mat-paginator-->
+<!--      [length]="totalElements()"-->
+<!--      [pageSize]="pageSize()"-->
+<!--      [pageIndex]="pageIndex()"-->
+<!--      [pageSizeOptions]="[5, 10, 25]"-->
+<!--      (page)="onPage($event)">-->
+<!--    </mat-paginator>-->
+<!--  </div>-->
+<!--</div>-->

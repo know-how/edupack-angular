@@ -1,7 +1,8 @@
+@use '../variables';
 // card
 .mat-mdc-card {
   margin-bottom: 30px;
-  border-radius: $border-radius;
+  border-radius: variables.$border-radius;
 }
 .mat-mdc-card-header {
   padding: 24px 24px 0;
@@ -12,11 +13,11 @@
 }
 
 .mat-mdc-card {
-  background-color: $cardbg;
+  background-color: variables.$cardbg;
 }
 
 .cardWithShadow {
-  box-shadow: $cardshadow !important;
+  box-shadow: variables.$cardshadow !important;
 }
 
 .mat-mdc-card-title {

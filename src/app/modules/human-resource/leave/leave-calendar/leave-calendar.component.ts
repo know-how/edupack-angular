@@ -1,45 +1,32 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import {HolidayService} from "../../../parameters/services/holiday/holiday.service";
-import {CalendarAppEvent} from "../interfaces/CalendarAppEvent";
-import { CalendarView, CalendarEventAction } from 'angular-calendar';
-import {Subject, forkJoin, map} from "rxjs";
-import {isSameDay, isSameMonth} from "date-fns";
-import {
-  LeaveCalendarAddEditEventModalComponent
-} from "../leave-calendar-add-edit-event-modal/leave-calendar-add-edit-event-modal.component";
-import {HolidayInterface} from "../../../parameters/interfaces/HolidayInterface";
+import { HolidayService } from "../../../parameters/services/holiday/holiday.service";
+import { CalendarAppEvent } from "../interfaces/CalendarAppEvent";
+import { CalendarView } from 'angular-calendar';
+import { Subject, forkJoin, map } from "rxjs";
+import { isSameDay, isSameMonth } from "date-fns";
+import { LeaveCalendarAddEditEventModalComponent } from "../leave-calendar-add-edit-event-modal/leave-calendar-add-edit-event-modal.component";
 
 @Component({
-    selector: 'app-leave-calendar',
-    templateUrl: './leave-calendar.component.html',
-    styleUrl: './leave-calendar.component.scss',
-    standalone: false
+  selector: 'app-leave-calendar',
+  templateUrl: './leave-calendar.component.html',
+  styleUrls: ['./leave-calendar.component.scss'],
+  standalone: false // <-- FIX: Set to false to make it an NgModule component
 })
 export class LeaveCalendarComponent implements OnInit {
-  // Services
-private dialog = inject(MatDialog);
-private holidayService = inject(HolidayService);
-// private leaveService = inject(LeaveService);
+  private dialog = inject(MatDialog);
+  private holidayService = inject(HolidayService);
 
-  // Calendar State
+  // All properties remain the same
   view: CalendarView = CalendarView.Month;
-  CalendarView = CalendarView;
+  CalendarView = CalendarView; // Expose enum to the template
   viewDate: Date = new Date();
   activeDayIsOpen: boolean = false;
-
   refresh = new Subject<void>();
-  events: {
-    start: Date;
-    title: any;
-    color: { primary: string; secondary: string };
-    meta: { id: number | null | undefined; type: string; source: HolidayInterface }
-  }[] = [];
-
-  // Define colors for different event types
+  events: CalendarAppEvent[] = [];
   colors = {
-    holiday: { primary: '#ad2121', secondary: '#FAE3E3' }, // Red for holidays
-    leave: { primary: '#1e90ff', secondary: '#D1E8FF' }  // Blue for leaves
+    holiday: { primary: '#ad2121', secondary: '#FAE3E3' },
+    leave: { primary: '#1e90ff', secondary: '#D1E8FF' }
   };
 
   ngOnInit(): void {
@@ -48,53 +35,38 @@ private holidayService = inject(HolidayService);
 
   fetchEvents(): void {
     const year = this.viewDate.getFullYear();
-
     forkJoin({
-               holidays: this.holidayService.getHolidays(year),
-    // leaves: this.leaveService.getLeaves(year)
-}).pipe(
-    map(({ holidays/*, leaves */}) => {
-      const holidayEvents: {
-        start: Date;
-        title: any;
-        color: { primary: string; secondary: string };
-        meta: { id: number | null | undefined; type: string; source: HolidayInterface }
-      }[] = holidays.map(h => ({
-        start: new Date(h.date),
-        title: h.definition.name,
-        color: this.colors.holiday,
-        meta: { id: h.id, type: 'holiday', source: h }
-      }));
+      holidays: this.holidayService.getHolidays(year), // Using the current year
+    }).pipe(
+      map(({ holidays }) => {
+        const holidayEvents: CalendarAppEvent[] = holidays.map(h => ({
+          start: new Date(h.date),
+          title: h.definition.name,
+          color: this.colors.holiday,
+          meta: { id: h.id!, type: 'holiday', source: h }
+        }));
+        return holidayEvents;
+      })
+    ).subscribe(allEvents => {
+      this.events = allEvents;
+      this.refresh.next();
+    });
+  }
 
-      // const leaveEvents: CalendarAppEvent[] = leaves.map(l => ({
-      //   start: new Date(l.leaveDate),
-      //   title: `Leave: ${l.leaveType.name}`,
-      //   color: this.colors.leave,
-      //   meta: { id: l.id, type: 'leave', source: l }
-      // }));
-
-      return [...holidayEvents/*, ...leaveEvents*/];
-    })
-  ).subscribe(allEvents => {
-    this.events = allEvents;
-    this.refresh.next();
-  });
-}
-
+  // --- All other methods (dayClicked, eventClicked, etc.) are correct and remain the same ---
   dayClicked({ date, events }: { date: Date; events: CalendarAppEvent[] }): void {
     if (isSameMonth(date, this.viewDate)) {
-    if ((isSameDay(this.viewDate, date) && this.activeDayIsOpen === true) || events.length === 0) {
-      this.activeDayIsOpen = false;
-      // If no events on this day, open the "add" modal immediately
-      if (events.length === 0) {
-        this.openAddEditModal(date);
+      if ((isSameDay(this.viewDate, date) && this.activeDayIsOpen) || events.length === 0) {
+        this.activeDayIsOpen = false;
+        if (events.length === 0) {
+          this.openAddEditModal(date);
+        }
+      } else {
+        this.activeDayIsOpen = true;
       }
-    } else {
-      this.activeDayIsOpen = true;
+      this.viewDate = date;
     }
-    this.viewDate = date;
   }
-}
 
   eventClicked({ event }: { event: CalendarAppEvent }): void {
     console.log('Event clicked:', event);
@@ -107,7 +79,7 @@ private holidayService = inject(HolidayService);
 
   closeOpenMonthViewDay(): void {
     this.activeDayIsOpen = false;
-    this.fetchEvents(); // Refetch events when month/year changes
+    this.fetchEvents();
   }
 
   openAddEditModal(date: Date, event?: CalendarAppEvent): void {
@@ -119,13 +91,11 @@ private holidayService = inject(HolidayService);
     dialogRef.afterClosed().subscribe(result => {
       if (result) {
         if (result.action === 'save') {
-          // Here you would call a service to save/update the event to your backend
           console.log('Save event:', result.data);
-          this.fetchEvents(); // Refresh calendar after saving
+          this.fetchEvents();
         } else if (result.action === 'delete') {
-          // Here you would call a service to delete the event from your backend
           console.log('Delete event:', result.event);
-          this.fetchEvents(); // Refresh calendar after deleting
+          this.fetchEvents();
         }
       }
     });

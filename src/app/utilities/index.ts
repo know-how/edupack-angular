@@ -7,7 +7,7 @@ export * from './components/filtable-select-input/filtable-select-input.componen
 export * from './components/row-reorder-table/row-reorder-table.component'
 export * from './components/searchable-table/searchable-table.component'
 export * from './components/searchable-table/searchable-table.component'
-export * from './components/selection-modal/selection-modal.component'
+// export * from './components/selection-modal/selection-modal.component'
 
 export * from './interfaces/BaseInterface'
 export * from './interfaces/TableDataItemInterface'

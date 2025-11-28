@@ -1,28 +1,39 @@
-import {Component, inject, OnDestroy, OnInit, Renderer2, signal, ViewEncapsulation} from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  inject,
+  OnDestroy,
+  OnInit,
+  Renderer2,
+  signal,
+  ViewEncapsulation
+} from '@angular/core';
 import {RouterOutlet} from '@angular/router';
 import {environment} from "../environments/environment.development";
 import {AuthService} from "./core/auth/auth.service";
 import {MatProgressBar} from "@angular/material/progress-bar";
-import {AsyncPipe, NgIf} from "@angular/common";
+import { AsyncPipe } from "@angular/common";
+import {LoadingService} from "./core/auth/loading.service";
 // import {LoadingService} from "./services/loading.service";
 
 @Component({
     selector: 'app-root',
     encapsulation: ViewEncapsulation.None,
     imports: [
-        RouterOutlet,
-        MatProgressBar,
-        NgIf,
-        AsyncPipe,
+      RouterOutlet,
+      MatProgressBar,
     ],
     templateUrl: './app.component.html',
-    styleUrl: './app.component.scss'
+    styleUrl: './app.component.scss',
+    changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class AppComponent implements OnInit, OnDestroy{
   authSvc = inject(AuthService);
   isExpanded = signal(true);
   isShowing = signal(false);
   sidenavBgImageUrl = `${environment.publicUrl}/images/sidebar-2.jpg`;
+  public loadingService = inject(LoadingService);
+  currentPage = signal<string | null>(null);
 
   private backgroundImages: string[] = [
     'assets/images/backgrounds/sunset.jpg',
@@ -55,6 +66,15 @@ export class AppComponent implements OnInit, OnDestroy{
   ) {
     this.styleTag = this.renderer.createElement('style');
     this.styleTag.id = 'dynamic-bg-style';
+  }
+
+  navigateTo(page: string): void {
+    this.loadingService.startLoading();
+    // Simulate a network delay
+    setTimeout(() => {
+      this.currentPage.set(page);
+      this.loadingService.stopLoading();
+    }, 1500); // 1.5 seconds delay
   }
 
   ngOnInit(): void {

@@ -1,7 +1,7 @@
 import {Component, inject, OnInit} from '@angular/core';
 import {FormBuilder, FormGroup, Validators} from "@angular/forms";
 import {LeaveTypeService} from "../../services/leave-type/leave-type.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
+import {PaginationSearchAndSort, TableActionInterface, TableDataItemInterface} from "../../../../utilities";
 import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
@@ -22,25 +22,13 @@ import {LeaveTypeInterface} from "../interfaces/LeaveTypeInterface";
     styleUrl: './leave-type.component.scss',
     standalone: false
 })
-export class LeaveTypeComponent implements OnInit{
+export class LeaveTypeComponent extends PaginationSearchAndSort implements OnInit{
   private readonly leaveTypeService = inject(LeaveTypeService);
   private readonly leaveAttachmentTypeService = inject(LeaveTypeAttachmentService);
-  private readonly formBuilder = inject(FormBuilder);
-  tableData: TableDataItemInterface[] = [];
-  modalMode: 'create' | 'edit' = 'create';
-  modalOpen: boolean = false;
+
   leaveAttachments: LeaveAttachmentTypeInterface[] = [];
 
   leaveTypeForm!: FormGroup;
-
-  // State for pagination, search, and sort
-  totalElements: number = 0;
-  pageSize: number = 10;
-  pageIndex: number = 0;
-  searchQuery: string = '';
-  currentSort: string[] = ['id', 'asc']; // Default sort field and direction
-
-  private searchSubject = new Subject<string>(); // Subject for debouncing search input
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Name', value: 'name' },
@@ -93,6 +81,7 @@ export class LeaveTypeComponent implements OnInit{
     private toastr: ToastrService,
     private dialog: MatDialog
   ) {
+    super();
     this.leaveTypeForm = this.formBuilder.group({
       name: ['', [Validators.required]],
       description: ['', [Validators.required]],

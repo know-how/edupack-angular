@@ -1,14 +1,16 @@
+@use 'sass:color';
+
 @mixin alert-variant($background, $border, $color) {
   background-color: $background;
   border-color: $border;
   color: $color;
 
   hr {
-    border-top-color: darken($border, 10%);
+    border-top-color: color.adjust($border, $lightness: -10%);
   }
 
   .alert-link {
-    color: darken($color, 10%);
+    color: color.adjust($color, $lightness: -10%);
   }
 }
 

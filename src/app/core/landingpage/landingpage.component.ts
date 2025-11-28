@@ -1,13 +1,12 @@
 import { Component } from '@angular/core';
 import {RouterLink} from "@angular/router";
-import {NgForOf} from "@angular/common";
+
 
 @Component({
     selector: 'app-landingpage',
     imports: [
-        RouterLink,
-        NgForOf
-    ],
+    RouterLink
+],
     templateUrl: './landingpage.component.html',
     styleUrl: './landingpage.component.scss'
 })

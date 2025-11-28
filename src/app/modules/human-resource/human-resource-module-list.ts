@@ -49,7 +49,7 @@ export const hrModuleList: ModuleList[] = [
     displayName: 'Employee Engagement',
     iconName: 'sentiment_satisfied', // Represents employee morale and satisfaction
     category: 'HumanResource', // Corrected category
-    route: '/human-resource/engagement', // Recommended route change
+    route: '/human-resource/engagement-and-satisfaction', // Recommended route change
   },
   {
     displayName: 'Healthy And Safety',

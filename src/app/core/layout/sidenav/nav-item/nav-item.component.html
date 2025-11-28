@@ -1,45 +1,50 @@
 <!-- Renders the section header (e.g., "HOME", "SETTINGS") -->
-<div mat-subheader *ngIf="item.navCap" class="nav-caption">
-  {{ item.navCap }}
-</div>
+@if (item.navCap) {
+  <div mat-subheader class="nav-caption">
+    {{ item.navCap }}
+  </div>
+}
 
 <!-- Renders the actual navigation item -->
-<mat-list-item
-  *ngIf="!item.navCap"
-  [ngClass]="{ 'expanded': expanded, 'activeMenu': isActive() }"
-  (click)="onItemSelected(item)"
-  [style.padding-left.px]="depth * 15"
-  class="nav-item">
-
-  <!-- Icon -->
-  <mat-icon matListItemIcon class="nav-item-icon">
-    <span class="material-symbols-outlined">
-      {{Object.prototype.hasOwnProperty.call(item, 'iconName') ? item.iconName : 'subdirectory_arrow_right'}}
-    </span>
-<!--    <i [ngClass]=" Object.prototype.hasOwnProperty.call(item, 'iconName') ? item.iconName : 'ti-direction'"></i>-->
-<!--    <i class="{{item.iconName}}"></i>-->
-  </mat-icon>
-
-  <!-- Display Name -->
-  <span class="nav-item-text">{{ item.displayName }}</span>
-
-  <!-- Expansion Arrow (only for items with children) -->
-  <span class="nav-item-arrow" *ngIf="item.children && item.children.length > 0">
-    <mat-icon class="expansion-indicator">
-      <!-- Show ti-angle-down if expanded, otherwise show ti-angle-up -->
+@if (!item.navCap) {
+  <mat-list-item
+    [ngClass]="{ 'expanded': expanded, 'activeMenu': isActive() }"
+    (click)="onItemSelected(item)"
+    [style.padding-left.px]="depth * 15"
+    class="nav-item">
+    <!-- Icon -->
+    <mat-icon matListItemIcon class="nav-item-icon">
       <span class="material-symbols-outlined">
-      {{ expanded ? 'arrow_drop_down' : 'keyboard_arrow_up'}}
-    </span>
-      <i [ngClass]="expanded ? 'ti-angle-down' : 'ti-angle-up'"></i>
+        {{Object.prototype.hasOwnProperty.call(item, 'iconName') ? item.iconName : 'subdirectory_arrow_right'}}
+      </span>
+      <!--    <i [ngClass]=" Object.prototype.hasOwnProperty.call(item, 'iconName') ? item.iconName : 'ti-direction'"></i>-->
+      <!--    <i class="{{item.iconName}}"></i>-->
     </mat-icon>
-  </span>
-</mat-list-item>
+    <!-- Display Name -->
+    <span class="nav-item-text">{{ item.displayName }}</span>
+    <!-- Expansion Arrow (only for items with children) -->
+    @if (item.children && item.children.length > 0) {
+      <span class="nav-item-arrow">
+        <mat-icon class="expansion-indicator">
+          <!-- Show ti-angle-down if expanded, otherwise show ti-angle-up -->
+          <span class="material-symbols-outlined">
+            {{ expanded ? 'arrow_drop_down' : 'keyboard_arrow_up'}}
+          </span>
+          <i [ngClass]="expanded ? 'ti-angle-down' : 'ti-angle-up'"></i>
+        </mat-icon>
+      </span>
+    }
+  </mat-list-item>
+}
 
 <!-- Renders the nested children in a separate container -->
-<div class="nested-menu" *ngIf="expanded">
-  <app-nav-item
-    *ngFor="let child of item.children"
-    [item]="child"
-    [depth]="depth + 1">
-  </app-nav-item>
-</div>
+@if (expanded) {
+  <div class="nested-menu">
+    @for (child of item.children; track child) {
+      <app-nav-item
+        [item]="child"
+        [depth]="depth + 1">
+      </app-nav-item>
+    }
+  </div>
+}

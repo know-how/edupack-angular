@@ -91,3 +91,38 @@
 //.center{
 //
 //}
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+:host {
+  --tw-text-opacity: 1;
+  font-family: 'Inter', sans-serif;
+}
+.router-loading-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  z-index: 1000;
+  height: 4px;
+}
+.mat-toolbar {
+  padding: 16px 32px;
+  box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+}
+.mat-flat-button {
+  border-radius: 9999px;
+  padding: 8px 24px;
+  font-weight: 600;
+}
+.text-center {
+  text-align: center;
+}
+.text-gray-800 {
+  color: rgb(31 41 55);
+}
+.text-gray-500 {
+  color: rgb(107 114 128);
+}
+.text-gray-600 {
+  color: rgb(75 85 99);
+}

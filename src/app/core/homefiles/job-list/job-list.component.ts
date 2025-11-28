@@ -6,7 +6,7 @@ import {MatActionList} from "@angular/material/list";
 import {map} from "rxjs";
 import {VacancyService} from "../services/vacancy/vacancy.service";
 import {TableDataItemInterface} from "../../../utilities";
-import {NgForOf, NgIf} from "@angular/common";
+
 import {JobVacantInterface} from "../../../modules/human-resource/recruitment/interfaces";
 import {
   FiltableSelectInputComponent
@@ -15,7 +15,7 @@ import {MatDatepicker, MatDatepickerInput, MatDatepickerToggle} from "@angular/m
 import {MatError, MatFormField, MatLabel, MatSuffix} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {MatOption, MatSelect} from "@angular/material/select";
-import {EducationLevel, Gender, MaritalStatus, Title} from "../../../utilities/enums/Enums";
+import {EducationLevel, Gender, MaritalStatus, Title} from "../../../utilities";
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
 import {MatIcon} from "@angular/material/icon";
 import {MatButton, MatIconButton} from "@angular/material/button";
@@ -27,33 +27,29 @@ import {MatCheckbox} from "@angular/material/checkbox";
 @Component({
     selector: 'app-job-list',
     imports: [
-        MatCard,
-        MatCardContent,
-        MatCardFooter,
-        MatCardHeader,
-        MatCardTitle,
-        MatSidenavContainer,
-        ReactiveFormsModule,
-        MatActionList,
-        NgForOf,
-        FiltableSelectInputComponent,
-        MatDatepicker,
-        MatDatepickerInput,
-        MatDatepickerToggle,
-        MatError,
-        MatFormField,
-        MatInput,
-        MatLabel,
-        MatSuffix,
-        NgIf,
-        MatSelect,
-        MatOption,
-        MatIcon,
-        MatIconButton,
-        MatButton,
-        MatCheckbox,
-        MatCheckbox
-    ],
+    MatCard,
+    MatCardContent,
+    MatCardFooter,
+    MatCardHeader,
+    MatCardTitle,
+    MatSidenavContainer,
+    ReactiveFormsModule,
+    MatDatepicker,
+    MatDatepickerInput,
+    MatDatepickerToggle,
+    MatError,
+    MatFormField,
+    MatInput,
+    MatLabel,
+    MatSuffix,
+    MatSelect,
+    MatOption,
+    MatIcon,
+    MatIconButton,
+    MatButton,
+    MatCheckbox,
+    MatCheckbox
+],
     templateUrl: './job-list.component.html',
     styleUrl: './job-list.component.scss'
 })

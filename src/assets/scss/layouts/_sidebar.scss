@@ -1,6 +1,13 @@
+@use '../variables'; // This loads the variables into the 'variables' namespace
+
 .sidebarNav {
-  width: $sidenav-desktop !important;
+  color: white;
+  // FIX: Access the variable through its namespace
+  width: variables.$sidenav-desktop !important;
   flex-shrink: 0;
+  // Note: 'swift-ease-out' is likely a custom function/mixin. If it's in variables.scss,
+  // you'd call it like 'variables.swift-ease-out(width)'. If it's from another library
+  // like Angular Material, you need to @use that library as well.
   transition: swift-ease-out(width);
   position: absolute;
   overflow-x: hidden;
@@ -38,11 +45,13 @@
 
       &.activeMenu {
         .mdc-list-item__primary-text {
-          color: $white !important;
+          // FIX: Access the variable through its namespace
+          color: variables.$white !important;
         }
 
         .mat-mdc-list-item-icon {
-          color: $white !important;
+          // FIX: Access the variable through its namespace
+          color: variables.$white !important;
         }
       }
 
@@ -52,7 +61,8 @@
         width: 20px;
         height: 20px;
         fill: transparent !important;
-        color: $textPrimary;
+        // FIX: Access the variable through its namespace
+        color: variables.$textPrimary;
         display: flex;
       }
 

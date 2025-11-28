@@ -26,3 +26,9 @@ export * from './recruitment-approval/recruitment-approval-stage.service';
 export * from './section/section.service';
 export * from './sub-department/sub-department.service';
 export * from './vacancy-applicant/vacancy-applicant.service';
+
+///Engagement
+export * from './engagement-and-satisfaction/survey/survey.service';
+export * from './engagement-and-satisfaction/survey-question/survey-question.service';
+export * from './engagement-and-satisfaction/survey-answer-category/survey-answer-category.service';
+export * from './engagement-and-satisfaction/survey-section/survey-section.service';

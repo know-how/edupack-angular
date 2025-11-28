@@ -5,7 +5,7 @@ import {MatSidenav, MatSidenavContainer, MatSidenavModule} from "@angular/materi
 import {CardListComponent} from "./card-list/card-list.component";
 import {Subscription} from "rxjs";
 import { BreakpointObserver } from '@angular/cdk/layout';
-import {NgForOf, NgIf, TitleCasePipe} from "@angular/common";
+import { TitleCasePipe } from "@angular/common";
 import {moduleList} from "./module-list";
 import {BreadcrumbComponent} from "../../core/layout/breadcrumb/breadcrumb.component";
 
@@ -16,14 +16,13 @@ const MONITOR_VIEW = 'screen and (min-width: 1024px)';
 @Component({
     selector: 'app-home',
     imports: [
-        NavbarComponent,
-        CardListComponent, // Make sure CardListComponent is imported
-        MatSidenavContainer,
-        MatSidenavModule,
-        NgForOf,
-        BreadcrumbComponent,
-        TitleCasePipe,
-    ],
+    NavbarComponent,
+    CardListComponent,
+    MatSidenavContainer,
+    MatSidenavModule,
+    BreadcrumbComponent,
+    TitleCasePipe
+],
     templateUrl: './home.component.html',
     styleUrl: './home.component.scss',
     // IMPORTANT: This allows the .pageWrapper styles to apply correctly from this component's SCSS.
@@ -71,7 +70,6 @@ export class HomeComponent implements OnInit {
       return acc;
     }, {} as { [key: string]: any[] });
 
-    console.log(this.groupedModules);
   }
 
   // --- Your existing methods ---

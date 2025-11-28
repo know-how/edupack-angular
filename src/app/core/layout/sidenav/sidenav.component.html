@@ -1,7 +1,9 @@
 <div class="flex-layout">
   <app-branding></app-branding>
   <mat-nav-list class="sidebar-list">
-    <app-nav-item *ngFor="let item of navItems" [item]="item"> </app-nav-item>
+    @for (item of navItems; track item) {
+      <app-nav-item [item]="item"> </app-nav-item>
+    }
   </mat-nav-list>
   <div class="p-24">
     <div class="bg-light-primary d-flex align-items-center rounded p-20 m-t-20">
@@ -14,7 +16,7 @@
           color="primary"
           routerLink="/home"
           class="d-flex justify-content-center"
-        >
+          >
           <i class="ti-angle-double-left"></i>
           Return Home
         </a>

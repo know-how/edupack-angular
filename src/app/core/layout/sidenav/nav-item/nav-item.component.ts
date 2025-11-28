@@ -2,7 +2,7 @@ import {Component, Input, OnChanges, OnInit} from '@angular/core';
 import { NavItem } from './nav-item';
 import { Router } from '@angular/router';
 import { NavService } from '../../../../services/nav.service';
-import {NgClass, NgForOf, NgIf} from "@angular/common";
+import { NgClass } from "@angular/common";
 import {MatListItem, MatListItemIcon, MatListSubheaderCssMatStyler, MatNavList} from "@angular/material/list";
 import {MatIcon} from "@angular/material/icon";
 
@@ -11,15 +11,12 @@ import {MatIcon} from "@angular/material/icon";
     templateUrl: './nav-item.component.html',
     styleUrls: [],
     imports: [
-        NgIf,
-        MatListItemIcon,
-        MatListItem,
-        NgClass,
-        MatListSubheaderCssMatStyler,
-        MatIcon,
-        MatNavList,
-        NgForOf
-    ]
+    MatListItemIcon,
+    MatListItem,
+    NgClass,
+    MatListSubheaderCssMatStyler,
+    MatIcon
+]
 })
 export class AppNavItemComponent implements OnInit, OnChanges  {
   @Input() item!: NavItem;

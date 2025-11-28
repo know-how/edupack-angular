@@ -5,7 +5,7 @@ import {MatToolbar} from "@angular/material/toolbar";
 import {TranslateModule} from "@ngx-translate/core";
 import {MatDialog} from "@angular/material/dialog";
 import {MatMenu, MatMenuItem, MatMenuTrigger} from "@angular/material/menu";
-import {NgIf} from "@angular/common";
+
 import {AuthService} from "../../auth/auth.service";
 import {LanguageSelectComponent} from "./components/language-select/language-select.component";
 // import {TablerIconComponent} from "angular-tabler-icons";
@@ -13,17 +13,16 @@ import {LanguageSelectComponent} from "./components/language-select/language-sel
 @Component({
     selector: 'app-navbar',
     imports: [
-        MatButton,
-        MatIcon,
-        MatIconButton,
-        MatToolbar,
-        TranslateModule,
-        MatMenuItem,
-        MatMenu,
-        MatMenuTrigger,
-        NgIf,
-        LanguageSelectComponent,
-    ],
+    MatButton,
+    MatIcon,
+    MatIconButton,
+    MatToolbar,
+    TranslateModule,
+    MatMenuItem,
+    MatMenu,
+    MatMenuTrigger,
+    LanguageSelectComponent
+],
     templateUrl: './navbar.component.html',
     styleUrl: './navbar.component.scss',
     encapsulation: ViewEncapsulation.None

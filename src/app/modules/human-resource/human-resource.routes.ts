@@ -8,6 +8,7 @@ import {recruitmentMenu} from "./recruitment/recruitment.menu";
 import {payrollManagementMenu} from "./payroll/payroll-management.menu";
 import {leaveMenu} from "./leave/leave.menu";
 import {hrMenu} from "./hr/hr.menu";
+import {engagementAndSatisfactionMenu} from "./engagement-and-satisfaction/engagement-and-satisfaction.menu";
 
 export const humanResourceRoutes: Routes = [
   {
@@ -35,6 +36,11 @@ export const humanResourceRoutes: Routes = [
     path:"payroll",
     data: { menu: payrollManagementMenu },
     loadChildren: () => import('./payroll/payroll-management.module').then(m => m.PayrollManagementModule)
+  },
+  {
+    path:"engagement-and-satisfaction",
+    data: { menu: engagementAndSatisfactionMenu },
+    loadChildren: () => import('./engagement-and-satisfaction/engagement-and-satisfaction.module').then(m => m.EngagementAndSatisfactionModule)
   }
 ];
 

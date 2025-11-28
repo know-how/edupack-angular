@@ -1,15 +1,9 @@
 import {inject, Injectable, signal, WritableSignal} from '@angular/core';
 import {HttpClient, HttpErrorResponse} from "@angular/common/http";
-import {Router} from "@angular/router";
-import {RecruitmentApplicantApprovalStageInterface} from "../../recruitment/interfaces";
-import {
-  RecruitmentApplicantApprovalStageHistoryInterface
-} from "../../recruitment/interfaces/RecruitmentApplicantApprovalStageHistoryInterface";
 import {ApplicantInterviewInterface} from "../../recruitment/interfaces/applicant-interview-inerface";
 import {Observable, of, tap, throwError} from "rxjs";
 import {environment} from "../../../../../environments/environment.development";
 import {catchError} from "rxjs/operators";
-import {error} from "@angular/compiler-cli/src/transformers/util";
 
 @Injectable({
   providedIn: 'root'

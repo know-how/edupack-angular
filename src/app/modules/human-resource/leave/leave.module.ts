@@ -10,7 +10,7 @@ import {
 } from "@angular/material/card";
 import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput, MatInputModule} from "@angular/material/input";
-import {DatePipe, DecimalPipe, NgClass, NgForOf, NgIf, NgSwitch, TitleCasePipe} from "@angular/common";
+import {DatePipe, DecimalPipe, NgClass, NgForOf, NgIf, NgSwitch, NgSwitchCase, TitleCasePipe} from "@angular/common";
 import {SearchableTableComponent} from "../../../utilities/components/searchable-table/searchable-table.component";
 import {ReactiveFormsModule} from "@angular/forms";
 import {MatOption, MatSelect} from "@angular/material/select";
@@ -35,8 +35,6 @@ import {MatIcon} from "@angular/material/icon";
 import {MatTab, MatTabGroup, MatTabLabel} from "@angular/material/tabs";
 import {MatList, MatListItem, MatListItemLine} from "@angular/material/list";
 import {MatDivider} from "@angular/material/divider";
-// import {NAV_ITEMS} from "../../../core/layout/sidenav/nav-items.token";
-// import {leaveMenu} from "./leave.menu";
 import {LeaveComponent} from "./leave.component";
 import {LeaveTypeComponent} from "./leave-type/leave-type.component";
 import {LeaveRoutes} from "./leave.routes";
@@ -118,15 +116,18 @@ import {
     CalendarPreviousViewDirective,
     CalendarTodayDirective,
     CalendarNextViewDirective,
-    NgSwitch,
     CalendarMonthViewComponent,
     CalendarWeekViewComponent,
     TitleCasePipe,
-    // CalendarModule.forRoot({
-    //   provide: DateAdapter,
-    //   useFactory: adapterFactory,
-    // }),
+    CalendarModule.forRoot({
+      provide: DateAdapter,
+      useFactory: adapterFactory,
+    }),
+
+    // The modal is standalone, so we import it directly.
     LeaveCalendarAddEditEventModalComponent,
+    NgSwitch,
+    NgSwitchCase,
   ],
   // providers: [
   //   { provide: NAV_ITEMS, useValue: leaveMenu }

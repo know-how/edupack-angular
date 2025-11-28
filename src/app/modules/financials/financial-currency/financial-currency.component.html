@@ -6,49 +6,57 @@
     [actions]="tableActions"
     [createButton]="createButton"
     (openCreateModal)="openModal()"
-  >
+    >
   </app-searchable-table>
 
-  <div *ngIf="modalOpen" class="modal">
-    <mat-card *ngIf="modalOpen" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content modal-lg">
-      <mat-card-header class="mat-mdc-card-header">
-        <div class="mat-mdc-card-header-text">
-          <mat-card-title class="mat-mdc-card-title m-b-0">{{modalMode === 'create' ? 'Create Pay Tax Bracket' : 'Edit Pay Tax Bracket'}}</mat-card-title>
-        </div>
-      </mat-card-header>
-      <form [formGroup]="financialCurrencyForm" (ngSubmit)="createFinancialCurrency()">
-        <mat-card-content class="mat-mdc-card-content b-t-1">
-          <div class="row">
-            <div class="col-sm-6">
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <mat-label>Currency Name</mat-label>
-                <input matInput placeholder="Currency Name" formControlName="name" />
-                <mat-error *ngIf="financialCurrencyForm.get('name')?.hasError('required')">Currency name is required</mat-error>
-              </mat-form-field>
+  @if (modalOpen) {
+    <div class="modal">
+      @if (modalOpen) {
+        <mat-card class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content modal-lg">
+          <mat-card-header class="mat-mdc-card-header">
+            <div class="mat-mdc-card-header-text">
+              <mat-card-title class="mat-mdc-card-title m-b-0">{{modalMode === 'create' ? 'Create Pay Tax Bracket' : 'Edit Pay Tax Bracket'}}</mat-card-title>
             </div>
-            <div class="col-sm-6">
-              <mat-form-field appearance="outline" class="w-100" color="primary">
-                <mat-label>Currency Code</mat-label>
-                <input matInput placeholder="Currency Code" formControlName="code" />
-                <mat-error *ngIf="financialCurrencyForm.get('code')?.hasError('required')">Currency Code is required</mat-error>
-              </mat-form-field>
-            </div>
-          </div>
-        </mat-card-content>
-        <hr>
-        <mat-card-footer>
-          <div class="row justify-content-end">
-            <div class="col-sm-12">
-              <button type="submit" [disabled]="financialCurrencyForm.invalid"  color="primary" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
-                <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
-              </button>
-              <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
-                <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
-              </button>
-            </div>
-          </div>
-        </mat-card-footer>
-      </form>
-    </mat-card>
-  </div>
-</main>
+          </mat-card-header>
+          <form [formGroup]="financialCurrencyForm" (ngSubmit)="createFinancialCurrency()">
+            <mat-card-content class="mat-mdc-card-content b-t-1">
+              <div class="row">
+                <div class="col-sm-6">
+                  <mat-form-field appearance="outline" class="w-100" color="primary">
+                    <mat-label>Currency Name</mat-label>
+                    <input matInput placeholder="Currency Name" formControlName="name" />
+                    @if (financialCurrencyForm.get('name')?.hasError('required')) {
+                      <mat-error>Currency name is required</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+                <div class="col-sm-6">
+                  <mat-form-field appearance="outline" class="w-100" color="primary">
+                    <mat-label>Currency Code</mat-label>
+                    <input matInput placeholder="Currency Code" formControlName="code" />
+                    @if (financialCurrencyForm.get('code')?.hasError('required')) {
+                      <mat-error>Currency Code is required</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
+            </mat-card-content>
+            <hr>
+              <mat-card-footer>
+                <div class="row justify-content-end">
+                  <div class="col-sm-12">
+                    <button type="submit" [disabled]="financialCurrencyForm.invalid"  color="primary" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
+                      <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
+                    </button>
+                    <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
+                      <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
+                    </button>
+                  </div>
+                </div>
+              </mat-card-footer>
+            </form>
+          </mat-card>
+        }
+      </div>
+    }
+  </main>

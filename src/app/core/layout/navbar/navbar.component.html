@@ -1,10 +1,12 @@
 <mat-toolbar class="topbar" >
   <!-- Mobile Menu -->
-  <button mat-icon-button (click)="toggleMobileNav.emit()" *ngIf="showToggle">
-    <mat-icon>
-      <i class="ti-menu"></i>
-    </mat-icon>
-  </button>
+  @if (showToggle) {
+    <button mat-icon-button (click)="toggleMobileNav.emit()">
+      <mat-icon>
+        <i class="ti-menu"></i>
+      </mat-icon>
+    </button>
+  }
   <!-- --------------------------------------------------------------- -->
 
 
@@ -18,41 +20,41 @@
     mat-icon-button
     [matMenuTriggerFor]="profilemenu"
     aria-label="Notifications"
-  >
+    >
     <img
       src="/assets/images/profile/user-1.jpg"
       class="rounded-circle object-cover"
       width="35"
-     alt=""/>
+      alt=""/>
   </button>
   <mat-menu #profilemenu="matMenu" class="topbar-dd cardWithShadow">
     <button mat-menu-item>
       <mat-icon class="d-flex align-items-center"
-      ></mat-icon
-      >My Profile
-    </button>
-    <button mat-menu-item>
-      <mat-icon class="d-flex align-items-center"
-      ></mat-icon
-      >My Account
-    </button>
-    <button mat-menu-item>
-      <mat-icon class="d-flex align-items-center"
-      >
-      </mat-icon
-      >My Task
-    </button>
-
-    <div class="p-x-12 m-t-12">
-      <button
-        (click)="logout()"
-        mat-stroked-button
-        color="primary"
-        class="w-100"
-      >
-        <mat-icon><i class="ti-layout-sidebar-right"></i> </mat-icon>
-        Logout
+        ></mat-icon
+        >My Profile
       </button>
-    </div>
-  </mat-menu>
-</mat-toolbar>
+      <button mat-menu-item>
+        <mat-icon class="d-flex align-items-center"
+          ></mat-icon
+          >My Account
+        </button>
+        <button mat-menu-item>
+          <mat-icon class="d-flex align-items-center"
+            >
+            </mat-icon
+            >My Task
+          </button>
+
+          <div class="p-x-12 m-t-12">
+            <button
+              (click)="logout()"
+              mat-stroked-button
+              color="primary"
+              class="w-100"
+              >
+              <mat-icon><i class="ti-layout-sidebar-right"></i> </mat-icon>
+              Logout
+            </button>
+          </div>
+        </mat-menu>
+      </mat-toolbar>

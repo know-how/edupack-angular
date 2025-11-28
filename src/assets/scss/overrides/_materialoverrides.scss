@@ -1,15 +1,19 @@
-html {
-  @import "./buttons";
-  @import "./drawer";
-  @import "./form";
-  @import "./card";
-  @import "./typography";
-  @import "./borderColor";
-  @import "./table";
-  @import "./list";
-  @import "./checkbox";
+@use '../variables';
+@use './buttons';
+@use './drawer';
+@use './form';
+@use './card';
+@use './typography';
+@use './borderColor';
+@use './table';
+@use './list';
+@use './checkbox';
+
+// Global styles applied to the body
+body {
+  // All the imported styles are now available at the top level
 }
 
 .topbar {
-  background-color: $toolbar;
+  background-color: variables.$toolbar;
 }

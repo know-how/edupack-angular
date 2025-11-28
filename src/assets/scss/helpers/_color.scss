@@ -1,3 +1,4 @@
+@use "./variables" as vars;
 @use "sass:meta";
 
 @mixin syntax-colors($args...) {
@@ -13,27 +14,27 @@
 }
 
 @include syntax-colors(
-  $primary: $primary,
-  $accent: $accent,
-  $success: $success,
-  $warning: $warning,
-  $error: $error,
-  $white: $white,
-  $light: $light,
-  $gray-100: $gray-100,
-  $light-error: $light-error,
-  $light-accent: $light-accent,
-  $light-success: $light-success,
-  $light-warning: $light-warning,
-  $light-primary: $light-primary
+  $primary: vars.$primary,
+  $accent: vars.$accent,
+  $success: vars.$success,
+  $warning: vars.$warning,
+  $error: vars.$error,
+  $white: vars.$white,
+  $light: vars.$light,
+  $gray-100: vars.$gray-100,
+  $light-error: vars.$light-error,
+  $light-accent: vars.$light-accent,
+  $light-success: vars.$light-success,
+  $light-warning: vars.$light-warning,
+  $light-primary: vars.$light-primary
 );
 
 .fill-warning svg {
-  fill: $warning;
-  color: $warning;
+  fill: vars.$warning;
+  color: vars.$warning;
 }
 
 .fill-light svg {
-  fill: $light;
-  color: $light;
+  fill: vars.$light;
+  color: vars.$light;
 }
