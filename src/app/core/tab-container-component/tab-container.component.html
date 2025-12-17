@@ -1,0 +1,25 @@
+<div class="app-container">
+  <div class="tab-header" *ngIf="tabs.length > 0">
+    <div class="tab-bar">
+      <div class="tab"
+           *ngFor="let tab of tabs; trackBy: trackByTabId"
+           [class.active]="tab.isActive"
+           (click)="activateTab(tab.id)"
+           [matTooltip]="tab.title">
+        <mat-icon class="tab-icon" *ngIf="tab.icon">{{ tab.icon }}</mat-icon>
+        <span class="tab-title">{{ tab.title }}</span>
+        <button mat-icon-button
+                class="close-btn"
+                *ngIf="tab.canClose"
+                [matTooltip]="'Close ' + tab.title"
+                (click)="closeTab($event, tab.id)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-area">
+    <router-outlet></router-outlet>
+  </div>
+</div>

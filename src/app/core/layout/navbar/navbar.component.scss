@@ -8,3 +8,84 @@
   }
 }
 
+// Use the global --corp-yellow for consistency
+$accent-color: var(--corp-yellow);
+
+/* --- Header & Navigation --- */
+.landing-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: rgba(15, 23, 42, 0.6); // Fallback if glass-container fails
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+  nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    
+    img {
+        height: 40px;
+        width: auto;
+    }
+  }
+
+  .nav-links {
+    display: flex;
+    flex-direction: row; // Explicit row
+    align-items: center;
+    list-style: none !important; // Force removal of bullets
+    margin: 0;
+    padding: 0;
+    gap: 2rem;
+
+    li {
+        margin: 0;
+        padding: 0;
+    }
+
+    a {
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+      
+      &:hover {
+        color: #fff;
+      }
+
+      &.active {
+        color: $accent-color;
+      }
+    }
+  }
+
+  .login-btn {
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    background: $accent-color;
+    color: #0f172a !important; // Dark text on yellow btn
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: none !important;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.3);
+    }
+  }
+}

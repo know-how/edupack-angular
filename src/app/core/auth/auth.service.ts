@@ -1,18 +1,18 @@
-import {DestroyRef, inject, Injectable, Injector, signal, WritableSignal} from '@angular/core';
-import {HttpClient, HttpContext, HttpErrorResponse} from "@angular/common/http";
-import {Router} from "@angular/router";
-import {Observable, of, Subject, tap, throwError} from "rxjs";
-import {JwtHelperService} from "@auth0/angular-jwt";
-import {environment} from "../../../environments/environment.development";
-import {Login} from "./login/interfaces";
-import {User} from "./user.interface";
-import {LoginResponse} from "./login/types/login-response.type";
-import {LoginSuccess} from "./login/interfaces";
-import {IS_PUBLIC} from "./interceptors/auth.interceptor";
-import {catchError} from "rxjs/operators";
-import {ToastrService} from "ngx-toastr";
-import {TranslateService} from "@ngx-translate/core";
-import {takeUntilDestroyed} from "@angular/core/rxjs-interop";
+import { DestroyRef, inject, Injectable, Injector, signal, WritableSignal } from '@angular/core';
+import { HttpClient, HttpContext, HttpErrorResponse } from "@angular/common/http";
+import { Router } from "@angular/router";
+import { Observable, of, Subject, tap, throwError } from "rxjs";
+import { JwtHelperService } from "@auth0/angular-jwt";
+import { environment } from "../../../environments/environment.development";
+import { Login } from "./login/interfaces";
+import { User } from "./user.interface";
+import { LoginResponse } from "./login/types/login-response.type";
+import { LoginSuccess } from "./login/interfaces";
+import { IS_PUBLIC } from "./interceptors/auth.interceptor";
+import { catchError } from "rxjs/operators";
+import { ToastrService } from "ngx-toastr";
+import { TranslateService } from "@ngx-translate/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 
 @Injectable({
   providedIn: 'root'
@@ -24,7 +24,7 @@ export class AuthService {
   private readonly toastrSvc = inject(ToastrService);
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly CONTEXT = {context: new HttpContext().set(IS_PUBLIC, true)};
+  private readonly CONTEXT = { context: new HttpContext().set(IS_PUBLIC, true) };
   private readonly TOKEN_EXPIRY_THRESHOLD_MINUTES = 5;
 
   private logoutSubject = new Subject<void>();
@@ -40,7 +40,7 @@ export class AuthService {
   }
 
   isAdmin(): boolean {
-    return this.user()?.roles.includes('ROLE_ADMIN') ?? false;
+    return this.user()?.roles?.includes('ROLE_ADMIN') ?? false;
   }
 
   login(body: Login): Observable<LoginResponse> {
@@ -66,7 +66,7 @@ export class AuthService {
     }
 
     return this.http.post<LoginResponse>(
-      `${environment.apiUrl}/auth/token/refresh`,  refreshToken, { ...this.CONTEXT, headers: { 'Content-Type': 'text/plain' } })
+      `${environment.apiUrl}/auth/token/refresh`, refreshToken, { ...this.CONTEXT, headers: { 'Content-Type': 'text/plain' } })
       .pipe(
         catchError((error) => {
           this.logout(false);
@@ -109,15 +109,15 @@ export class AuthService {
   logout(notify = true): void {
     const refresh_token = localStorage.getItem('refresh_token');
     const translatesvc = this.injector.get(TranslateService);
-    if (refresh_token){
-      this.http.post<LoginResponse>(`${environment.apiUrl}/auth/token/invalidate`, {refresh_token}, this.CONTEXT)
+    if (refresh_token) {
+      this.http.post<LoginResponse>(`${environment.apiUrl}/auth/token/invalidate`, { refresh_token }, this.CONTEXT)
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe(() => {
           this.clearTokensAndRedirect(translatesvc, notify);
         }, () => {
           this.clearTokensAndRedirect(translatesvc, notify);
         });
-    }else {
+    } else {
       this.clearTokensAndRedirect(translatesvc, notify);
     }
   }
@@ -127,7 +127,7 @@ export class AuthService {
     localStorage.removeItem('refresh_token');
     localStorage.removeItem('decoded_token'); // Remove decoded token
     this.router.navigate(['/login']);
-    if(notify) {
+    if (notify) {
       this.toastrSvc.success(translatesvc.instant('auth.logoutSuccessMessage'), undefined, {
         progressBar: true,
         positionClass: 'toast-bottom-right',

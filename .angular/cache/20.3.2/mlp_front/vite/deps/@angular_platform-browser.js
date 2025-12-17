@@ -28,7 +28,7 @@ import {
   withI18nSupport,
   withIncrementalHydration,
   withNoHttpTransferCache
-} from "./chunk-ZB7P7K25.js";
+} from "./chunk-5VMCSUUF.js";
 import {
   DomRendererFactory2,
   EVENT_MANAGER_PLUGINS,
@@ -37,10 +37,10 @@ import {
   REMOVE_STYLES_ON_COMPONENT_DESTROY,
   SharedStylesHost
 } from "./chunk-AOQZDOTY.js";
-import "./chunk-UR32IUSK.js";
 import {
   getDOM
 } from "./chunk-6FEIEDGK.js";
+import "./chunk-UR32IUSK.js";
 import "./chunk-ZJ25XCV3.js";
 import "./chunk-5OSMSXEK.js";
 import "./chunk-CTXEKBJK.js";

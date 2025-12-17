@@ -97,7 +97,6 @@ export class SectionQuestionManagementModalComponent implements OnInit {
   }
 
   supportsAnswerCategory(type: any): boolean {
-    console.log("Supports:::"+ QuestionType[QuestionType.CheckBox])
     return [QuestionType[QuestionType.CheckBox], QuestionType[QuestionType.MultipleChoice], QuestionType[QuestionType.Dropdown]].includes(type);
   }
 
@@ -137,7 +136,6 @@ export class SectionQuestionManagementModalComponent implements OnInit {
   }
 
   onQuestionTypeChange(questionControl: AbstractControl, newType: QuestionType): void {
-    console.log("Test data::: "+newType)
     // Get controls for optional sections
     const answerCategoryId = questionControl.get('answerCategoryId');
     const matrixOptions = questionControl.get('matrixOptions') as FormArray;
@@ -205,6 +203,7 @@ export class SectionQuestionManagementModalComponent implements OnInit {
   }
 
   private executeSave(controlsToSave: FormGroup[]): void {
+    console.log("Here I am");
     const payload = controlsToSave.map(control => {
       const formValue = control.value;
       return {
@@ -223,6 +222,7 @@ export class SectionQuestionManagementModalComponent implements OnInit {
         sliderRightLabel: formValue.sliderRightLabel,
       };
     });
+
 
     this.questionService.batchSaveOrUpdate(payload).subscribe({
       next: (savedQuestions) => {

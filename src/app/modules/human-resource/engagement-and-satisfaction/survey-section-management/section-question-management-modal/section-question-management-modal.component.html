@@ -1,171 +1,215 @@
-<div class="modal-container">
-  <h2 mat-dialog-title>Manage Questions for: {{ section.name }}</h2>
+<div class="question-management-modal animate-scale-in">
+  <!-- Modal Header -->
+  <div class="modal-header-enhanced">
+    <div class="header-content">
+      <span class="material-icons header-icon">quiz</span>
+      <h2 class="modal-title-enhanced">Manage Questions for: {{ section.name }}</h2>
+    </div>
+    <button mat-icon-button class="modal-close-enhanced" [mat-dialog-close]="true">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
 
-  <mat-dialog-content>
+  <!-- Modal Body -->
+  <mat-dialog-content class="modal-body-enhanced">
     @if (isLoading) {
-      <div class="loading-shade">
-        <mat-spinner></mat-spinner>
-      </div>
+    <div class="loading-container">
+      <mat-spinner diameter="50"></mat-spinner>
+      <p class="loading-text">Loading questions...</p>
+    </div>
     } @else {
-      <div class="table-toolbar">
-        <button mat-raised-button color="primary" (click)="addQuestionRow()">
-          <mat-icon>add</mat-icon> Add New Question
-        </button>
-        <span class="toolbar-spacer"></span>
-        <button mat-raised-button color="accent"
-                [disabled]="!questionsFormArray.dirty || questionsFormArray.invalid"
-                (click)="saveAllChanges()">
-          <mat-icon>save</mat-icon> Save All Changes
-        </button>
-        <button mat-raised-button color="warn" [disabled]="selection.isEmpty()" (click)="deleteSelected()">
-          <mat-icon>delete_sweep</mat-icon> Delete Selected
-        </button>
-      </div>
+    <!-- Action Toolbar -->
+    <div class="action-toolbar glass-panel">
+      <button class="btn-modern btn-primary ripple" (click)="addQuestionRow()">
+        <mat-icon>add</mat-icon>
+        <span>Add New Question</span>
+      </button>
 
-      <form [formGroup]="questionForm">
-        <div formArrayName="questions">
-          <table mat-table [dataSource]="dataSource" class="mat-elevation-z8 editable-table">
+      <div class="toolbar-spacer"></div>
 
-            <ng-container matColumnDef="select">
-              <th mat-header-cell *matHeaderCellDef>
-                <mat-checkbox (change)="$event ? masterToggle() : null"
-                              [checked]="selection.hasValue() && isAllSelected()"
-                              [indeterminate]="selection.hasValue() && !isAllSelected()">
-                </mat-checkbox>
-              </th>
-              <td mat-cell *matCellDef="let row">
-                <mat-checkbox (click)="$event.stopPropagation()"
-                              (change)="$event ? selection.toggle(row) : null"
-                              [checked]="selection.isSelected(row)">
-                </mat-checkbox>
-              </td>
-            </ng-container>
+      <button class="btn-modern btn-secondary ripple"
+        [disabled]="!questionsFormArray.dirty || questionsFormArray.invalid" (click)="saveAllChanges()">
+        <mat-icon>save</mat-icon>
+        <span>Save All Changes</span>
+      </button>
 
-            <ng-container matColumnDef="question">
-              <th mat-header-cell *matHeaderCellDef> Question </th>
-              <td mat-cell *matCellDef="let element; let i = index" [formGroupName]="i">
-                <mat-form-field appearance="outline" class="w-100">
-                  <mat-label>Question Text</mat-label>
-                  <input matInput formControlName="questionText">
-                </mat-form-field>
-              </td>
-            </ng-container>
+      <button class="btn-modern btn-ghost ripple" [disabled]="selection.isEmpty()" (click)="deleteSelected()"
+        style="color: #ef4444;">
+        <mat-icon>delete_sweep</mat-icon>
+        <span>Delete Selected</span>
+      </button>
+    </div>
 
-            <ng-container matColumnDef="details">
-              <th mat-header-cell *matHeaderCellDef> Type & Options </th>
-              <td mat-cell *matCellDef="let element; let i = index" [formGroupName]="i" class="details-cell">
-
-                <div class="details-row">
-                  <mat-form-field appearance="outline" class="type-select">
-                    <mat-label>Question Type</mat-label>
-                    <mat-select formControlName="type">
-                      @for (type of questionTypes; track type) {
-                        <mat-option [value]="type">{{ type }}</mat-option>
-                      }
-                    </mat-select>
-                  </mat-form-field>
-                  <mat-slide-toggle formControlName="isRequired" class="required-toggle">Required</mat-slide-toggle>
-                </div>
-
-
-                <!-- ======== CORRECTED CONDITIONAL FOR ANSWER CATEGORY ======== -->
-                @if (supportsAnswerCategory(element.get('type').value)) {
-                  <div class="filter-section">
-                    <div class="details-row">
-                      <mat-form-field appearance="outline" class="w-100">
-                        <mat-label>Select Answer Category</mat-label>
-                        <!-- CORRECTED: formControlName is now answerCategoryId -->
-                        <mat-select formControlName="answerCategoryId">
-                          @for (cat of answerCategories; track cat.id) {
-                            <mat-option [value]="cat.id">{{ cat.category }}</mat-option>
-                          }
-                        </mat-select>
-                      </mat-form-field>
-                    </div>
-                  </div>
-                }
-
-                @if (element.get('type').value === QuestionType[QuestionType.StarRating]) {
-                  <div class="filter-section star-rating-options">
-                    <mat-form-field appearance="outline">
-                      <mat-label>Scale (2-10)</mat-label>
-                      <input matInput type="number" formControlName="starRatingScale" min="2" max="10">
-                    </mat-form-field>
-                    <div class="preview-stars">
-                      @for (star of [].constructor((element.get('starRatingScale').value || 5)); track $index) {
-                        <mat-icon>star_border</mat-icon>
-                      }
-                    </div>
-                  </div>
-                }
-
-                @if (element.get('type').value === QuestionType[QuestionType.MatrixRatingScale]) {
-                  <div class="filter-section matrix-options-container">
-                    <div class="details-row matrix-header">
-                      <mat-label>Matrix Row Options</mat-label>
-                      <mat-checkbox formControlName="useScaledOptions" class="matrix-checkbox">
-                        Use Scaled Options Instead
-                      </mat-checkbox>
-                    </div>
-                    <div formArrayName="matrixOptions">
-                      @for (option of getMatrixOptions(element).controls; track option; let optIndex = $index) {
-                        <div class="option-row">
-                          <mat-form-field appearance="outline" class="option-input">
-                            <input matInput [formControlName]="optIndex" placeholder="Enter option text">
-                          </mat-form-field>
-                          <button mat-icon-button type="button" (click)="addMatrixOption(element)">
-                            <mat-icon>add</mat-icon>
-                          </button>
-                          <button mat-icon-button type="button" (click)="removeMatrixOption(element, optIndex)">
-                            <mat-icon>delete_outline</mat-icon>
-                          </button>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
-
-                @if (element.get('type').value === QuestionType.Slider) {
-                  <div class="filter-section slider-labels-container">
-                    <mat-label>Scale Range Labels</mat-label>
-                    <div class="details-row slider-row">
-                      <mat-form-field appearance="outline">
-                        <mat-label>Left</mat-label>
-                        <input matInput type="number" formControlName="sliderLeftLabel">
-                      </mat-form-field>
-                      <mat-form-field appearance="outline" class="slider-center-label">
-                        <mat-label>Center (optional)</mat-label>
-                        <input matInput formControlName="sliderCenterLabel">
-                      </mat-form-field>
-                      <mat-form-field appearance="outline">
-                        <mat-label>Right</mat-label>
-                        <input matInput type="number" formControlName="sliderRightLabel">
-                      </mat-form-field>
-                    </div>
-                  </div>
-                }
-
-              </td>
-            </ng-container>
-
-            <ng-container matColumnDef="actions">
-              <th mat-header-cell *matHeaderCellDef> Actions </th>
-              <td mat-cell *matCellDef="let element; let i = index">
-                <button mat-icon-button color="warn" title="Delete Question" (click)="removeQuestionRow(i)">
-                  <mat-icon>delete</mat-icon>
-                </button>
-              </td>
-            </ng-container>
-
-            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-          </table>
+    <!-- Questions Table -->
+    <form [formGroup]="questionForm">
+      <div formArrayName="questions" class="questions-container">
+        @if (questionsFormArray.length === 0) {
+        <div class="empty-state">
+          <div class="empty-state-icon">
+            <mat-icon>quiz</mat-icon>
+          </div>
+          <h3 class="empty-state-title">No Questions Yet</h3>
+          <p class="empty-state-description">
+            Get started by adding your first question to this section
+          </p>
+          <button class="btn-modern btn-primary ripple" (click)="addQuestionRow()">
+            <mat-icon>add</mat-icon>
+            <span>Add First Question</span>
+          </button>
         </div>
-      </form>
+        } @else {
+        <table mat-table [dataSource]="dataSource" class="questions-table modern-card">
+          <!-- Selection Column -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef class="select-column">
+              <mat-checkbox (change)="$event ? masterToggle() : null"
+                [checked]="selection.hasValue() && isAllSelected()"
+                [indeterminate]="selection.hasValue() && !isAllSelected()">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let row" class="select-column">
+              <mat-checkbox (click)="$event.stopPropagation()" (change)="$event ? selection.toggle(row) : null"
+                [checked]="selection.isSelected(row)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Question Column -->
+          <ng-container matColumnDef="question">
+            <th mat-header-cell *matHeaderCellDef>Question</th>
+            <td mat-cell *matCellDef="let element; let i = index" [formGroupName]="i">
+              <mat-form-field appearance="outline" class="question-input">
+                <mat-label>Question Text</mat-label>
+                <input matInput formControlName="questionText" placeholder="Enter your question">
+              </mat-form-field>
+            </td>
+          </ng-container>
+
+          <!-- Details Column -->
+          <ng-container matColumnDef="details">
+            <th mat-header-cell *matHeaderCellDef>Type & Options</th>
+            <td mat-cell *matCellDef="let element; let i = index" [formGroupName]="i" class="details-cell">
+
+              <!-- Type and Required -->
+              <div class="type-row">
+                <mat-form-field appearance="outline" class="type-select">
+                  <mat-label>Question Type</mat-label>
+                  <mat-select formControlName="type">
+                    @for (type of questionTypes; track type) {
+                    <mat-option [value]="type">{{ type }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+                <mat-slide-toggle formControlName="isRequired" class="required-toggle">
+                  Required
+                </mat-slide-toggle>
+              </div>
+
+              <!-- Answer Category (for Multiple Choice, Checkbox, Dropdown) -->
+              @if (supportsAnswerCategory(element.get('type').value)) {
+              <div class="options-section">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Select Answer Category</mat-label>
+                  <mat-select formControlName="answerCategoryId">
+                    @for (cat of answerCategories; track cat.id) {
+                    <mat-option [value]="cat.id">{{ cat.category }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              }
+
+              <!-- Star Rating Options -->
+              @if (element.get('type').value === QuestionType[QuestionType.StarRating]) {
+              <div class="options-section star-rating-section">
+                <mat-form-field appearance="outline" class="scale-input">
+                  <mat-label>Scale (2-10)</mat-label>
+                  <input matInput type="number" formControlName="starRatingScale" min="2" max="10">
+                </mat-form-field>
+                <div class="star-preview">
+                  @for (star of [].constructor((element.get('starRatingScale').value || 5)); track $index) {
+                  <mat-icon class="star-icon">star_border</mat-icon>
+                  }
+                </div>
+              </div>
+              }
+
+              <!-- Matrix Rating Scale Options -->
+              @if (element.get('type').value === QuestionType[QuestionType.MatrixRatingScale]) {
+              <div class="options-section matrix-section">
+                <div class="matrix-header">
+                  <label class="section-label">Matrix Row Options</label>
+                  <mat-checkbox formControlName="useScaledOptions">
+                    Use Scaled Options
+                  </mat-checkbox>
+                </div>
+                <div formArrayName="matrixOptions" class="matrix-options">
+                  @for (option of getMatrixOptions(element).controls; track option; let optIndex = $index) {
+                  <div class="matrix-option-row">
+                    <mat-form-field appearance="outline" class="option-input">
+                      <input matInput [formControlName]="optIndex" placeholder="Option text">
+                    </mat-form-field>
+                    <button mat-icon-button type="button" (click)="addMatrixOption(element)" class="add-btn">
+                      <mat-icon>add_circle</mat-icon>
+                    </button>
+                    <button mat-icon-button type="button" (click)="removeMatrixOption(element, optIndex)"
+                      class="remove-btn">
+                      <mat-icon>remove_circle</mat-icon>
+                    </button>
+                  </div>
+                  }
+                </div>
+              </div>
+              }
+
+              <!-- Slider Options -->
+              @if (element.get('type').value === QuestionType.Slider) {
+              <div class="options-section slider-section">
+                <label class="section-label">Scale Range Labels</label>
+                <div class="slider-labels">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Left</mat-label>
+                    <input matInput type="number" formControlName="sliderLeftLabel">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Center (optional)</mat-label>
+                    <input matInput formControlName="sliderCenterLabel">
+                  </mat-form-field>
+                  <mat-form-field appearance="outline">
+                    <mat-label>Right</mat-label>
+                    <input matInput type="number" formControlName="sliderRightLabel">
+                  </mat-form-field>
+                </div>
+              </div>
+              }
+
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let element; let i = index" class="actions-cell">
+              <button mat-icon-button class="delete-btn" (click)="removeQuestionRow(i)" title="Delete Question">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="question-row"></tr>
+        </table>
+        }
+      </div>
+    </form>
     }
   </mat-dialog-content>
 
-  <mat-dialog-actions align="end">
-    <button mat-button [mat-dialog-close]="true">Close</button>
+  <!-- Modal Footer -->
+  <mat-dialog-actions class="modal-footer-enhanced">
+    <button class="btn-modern btn-ghost" [mat-dialog-close]="true">
+      <mat-icon>close</mat-icon>
+      <span>Close</span>
+    </button>
   </mat-dialog-actions>
 </div>

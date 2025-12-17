@@ -1,11 +1,8 @@
-<!--<mat-progress-bar-->
-<!--  *ngIf="loadingService.isLoading$ | async"-->
-<!--  mode="indeterminate"-->
-<!--  color="accent"-->
-<!--  style="position: fixed; top: 0; left: 0; z-index: 9999;">-->
-<!--</mat-progress-bar>-->
 @if (loadingService.isLoading()) {
-  <h1>Loading</h1>
+<div class="splash-screen">
+  <h1>Loading Edupack OS...</h1>
   <mat-progress-bar mode="indeterminate" class="router-loading-bar"></mat-progress-bar>
+</div>
 }
+
 <router-outlet></router-outlet>

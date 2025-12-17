@@ -1,22 +1,23 @@
-import {Routes} from '@angular/router';
-import {authGuard, accountGuard, adminGuard} from "./core/auth/guards";
-import {FullComponent} from "./core/layout/full.component";
-import {authRedirectResolver} from "./core/auth/auth-redirect.resolver";
-import {HomeComponent} from "./modules/home/home.component";
-import {AuthRedirectPlaceholderComponent} from "./core/auth/auth-redirect-placeholder.component";
+import { Routes } from '@angular/router';
+import { authGuard, accountGuard, adminGuard } from "./core/auth/guards";
+import { FullComponent } from "./core/layout/full.component";
+import { authRedirectResolver } from "./core/auth/auth-redirect.resolver";
+import { HomeComponent } from "./modules/home/home.component";
+import { AuthRedirectPlaceholderComponent } from "./core/auth/auth-redirect-placeholder.component";
 // import {navItemsResolver} from "./core/layout/sidenav/nav-item/nav-items.resolver";
-import {JobApplicationComponent} from "./core/homefiles/job-application/job-application.component";
-import {JobListComponent} from "./core/homefiles/job-list/job-list.component";
-import {HostelManagementModule} from "./modules/hostel-management/hostel-management.module";
-import {admissionMenu} from "./modules/admission/admission.menu";
-import {curriculumMenu} from "./modules/curriculum/curriculum.menu";
-import {hostelManagementMenu} from "./modules/hostel-management/hostel-management.menu";
-import {financialsMenu} from "./modules/financials/financials.menu";
+import { JobApplicationComponent } from "./core/homefiles/job-application/job-application.component";
+import { JobListComponent } from "./core/homefiles/job-list/job-list.component";
+import { HostelManagementModule } from "./modules/hostel-management/hostel-management.module";
+import { admissionMenu } from "./modules/admission/admission.menu";
+import { curriculumMenu } from "./modules/curriculum/curriculum.menu";
+import { hostelManagementMenu } from "./modules/hostel-management/hostel-management.menu";
+import { financialsMenu } from "./modules/financials/financials.menu";
 
 export const routes: Routes = [
 
-  {path: '',
-    resolve: { authCheck: authRedirectResolver},
+  {
+    path: '',
+    resolve: { authCheck: authRedirectResolver },
     component: AuthRedirectPlaceholderComponent,
     pathMatch: 'full'
   },
@@ -28,23 +29,22 @@ export const routes: Routes = [
   {
     path: 'home',
     canActivate: [authGuard],
-    component : HomeComponent
+    loadComponent: () => import('./core/layout/desktop-layout/desktop-layout.component').then(m => m.DesktopLayoutComponent)
   },
   {
     path: '',
     canActivate: [authGuard],
-    // resolve: { navItems: navItemsResolver },
-    component : FullComponent,
-    children:[
+    loadComponent: () => import('./core/layout/desktop-layout/desktop-layout.component').then(m => m.DesktopLayoutComponent),
+    children: [
       {
         path: 'admissions',
         data: { menu: admissionMenu },
-        loadChildren:() => import('./modules/admission/admission.module').then(m => m.AdmissionModule)
+        loadChildren: () => import('./modules/admission/admission.module').then(m => m.AdmissionModule)
       },
       {
         path: 'curriculum',
-        data: { menu: curriculumMenu},
-        loadChildren:() => import('./modules/curriculum/curriculum.module').then(m => m.CurriculumModule)
+        data: { menu: curriculumMenu },
+        loadChildren: () => import('./modules/curriculum/curriculum.module').then(m => m.CurriculumModule)
       },
       {
         path: 'system-settings',

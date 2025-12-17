@@ -46,7 +46,9 @@ export class SurveyQuestionService extends BaseCrudService<HumanResourceEngageme
    * @param questions The array of question data to save.
    */
   batchSaveOrUpdate(questions: Partial<HumanResourceEngagementQuestionInterface>[]): Observable<HumanResourceEngagementQuestionInterface[]> {
-    const url = this.getUrl('batch-save-or-update');
+    const url = this.getUrl('batch-save-or-update-questions');
+    console.log(url);
+    console.log(questions);
     // The backend should return the updated list of questions with their new IDs
     return this.http.post<HumanResourceEngagementQuestionInterface[]>(url, questions);
   }

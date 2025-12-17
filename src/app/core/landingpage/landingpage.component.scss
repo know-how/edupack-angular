@@ -15,67 +15,78 @@ $accent-color: var(--corp-yellow);
 /* --- Header & Navigation --- */
 .landing-header {
   position: fixed;
-  top: 1rem;
-  left: 1rem;
-  right: 1rem;
+  top: 0;
+  left: 0;
+  right: 0;
   z-index: 1000;
+  background: rgba(15, 23, 42, 0.6); // Fallback if glass-container fails
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 
   nav {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 0.75rem 1.5rem;
+    padding: 1rem 2rem;
+    max-width: 1400px;
+    margin: 0 auto;
   }
 
   .logo {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--light-text);
+    display: flex;
+    align-items: center;
+    text-decoration: none;
+    
+    img {
+        height: 40px;
+        width: auto;
+    }
   }
 
   .nav-links {
     display: flex;
-    list-style: none;
-    gap: 2rem;
+    flex-direction: row; // Explicit row
+    align-items: center;
+    list-style: none !important; // Force removal of bullets
     margin: 0;
     padding: 0;
+    gap: 2rem;
+
+    li {
+        margin: 0;
+        padding: 0;
+    }
 
     a {
-      color: var(--muted-text);
-      font-weight: 600;
-      position: relative;
-      padding-bottom: 0.5rem;
-      &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background-color: $accent-color;
-        transform: scaleX(0);
-        transform-origin: bottom right;
-        transition: transform 0.3s ease-out;
-      }
+      text-decoration: none;
+      color: rgba(255, 255, 255, 0.7);
+      font-weight: 500;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+      
       &:hover {
-        color: var(--light-text);
-        &::after {
-          transform: scaleX(1);
-          transform-origin: bottom left;
-        }
+        color: #fff;
+      }
+
+      &.active {
+        color: $accent-color;
       }
     }
   }
 
   .login-btn {
-    // Uses the global button styles, but we can override if needed
-    background-color: transparent !important;
-    border: 2px solid $accent-color !important;
-    color: $accent-color !important;
+    padding: 0.5rem 1.5rem;
+    border-radius: 6px;
+    background: $accent-color;
+    color: #0f172a !important; // Dark text on yellow btn
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.2s;
+    border: none !important;
 
     &:hover {
-      background-color: $accent-color !important;
-      color: var(--dark-bg) !important;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(250, 204, 21, 0.3);
     }
   }
 }

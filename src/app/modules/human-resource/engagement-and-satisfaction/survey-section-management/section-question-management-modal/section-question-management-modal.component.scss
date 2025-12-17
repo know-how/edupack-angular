@@ -1,138 +1,359 @@
-// ========================================================================
-// 1. MODAL & DIALOG LAYOUT
-// ========================================================================
-.modal-container {
+.question-management-modal {
   display: flex;
   flex-direction: column;
-  height: 100%;
-}
+  max-height: 90vh;
+  background: var(--bg-glass);
+  border-radius: 12px;
+  overflow: hidden;
 
-mat-dialog-content {
-  flex-grow: 1;
-  overflow: auto;
-}
-
-:host ::ng-deep .mat-mdc-dialog-actions {
-  padding-top: 16px;
-  justify-content: flex-end !important;
-}
-
-
-// ========================================================================
-// 2. LOADING STATE
-// ========================================================================
-.loading-shade {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.15);
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-
-// ========================================================================
-// 3. TABLE & TOOLBAR STYLES
-// ========================================================================
-.table-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 8px 0 16px 0;
-
-  .toolbar-spacer {
-    flex-grow: 1;
-  }
-}
-
-.editable-table {
-  width: 100%;
-
-  td.mat-cell, th.mat-header-cell {
-    padding: 8px;
-    vertical-align: top;
-  }
-}
-
-
-// ========================================================================
-// 4. "DETAILS & OPTIONS" CELL - MAIN LAYOUT & CONDITIONAL FILTERS
-// ========================================================================
-td.details-cell {
-  padding-top: 16px !important;
-  padding-bottom: 16px !important;
-  width: 50%;
-
-  .details-row {
+  // Modal Header
+  .modal-header-enhanced {
+    padding: 20px 24px;
+    background: var(--bg-secondary);
+    border-bottom: 1px solid var(--border-color);
     display: flex;
     align-items: center;
-    gap: 16px;
-    margin-bottom: 12px;
-  }
+    justify-content: space-between;
 
-  .filter-section {
-    border-top: 1px solid var(--glass-border, #e0e0e0);
-    padding-top: 12px;
-    margin-top: 12px;
-  }
-
-  .type-select {
-    flex-grow: 1;
-  }
-
-  .required-toggle {
-    margin-left: auto;
-  }
-
-  .w-100 {
-    width: 100%;
-  }
-
-  .star-rating-options {
-    .preview-stars {
-      color: var(--accent, #FFD200);
+    .header-content {
       display: flex;
       align-items: center;
-    }
-  }
+      gap: 12px;
 
-  .matrix-options-container {
-    .matrix-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .option-row {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-
-      .option-input {
-        flex-grow: 1;
+      .header-icon {
+        font-size: 28px;
+        color: var(--accent-primary);
       }
 
-      &:not(:last-child) {
-        button[mat-icon-button] mat-icon:has-text('add') {
-          display: none;
+      .modal-title-enhanced {
+        margin: 0;
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--text-primary);
+      }
+    }
+
+    .modal-close-enhanced {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: var(--bg-hover);
+      }
+    }
+  }
+
+  // Modal Body
+  .modal-body-enhanced {
+    flex: 1;
+    padding: 24px;
+    overflow-y: auto;
+    background: var(--bg-primary);
+
+    // Loading State
+    .loading-container {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 20px;
+      gap: 16px;
+
+      .loading-text {
+        color: var(--text-secondary);
+        font-size: 14px;
+      }
+    }
+
+    // Action Toolbar
+    .action-toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 16px;
+      margin-bottom: 24px;
+      border-radius: 8px;
+
+      .toolbar-spacer {
+        flex: 1;
+      }
+    }
+
+    // Questions Container
+    .questions-container {
+
+      // Questions Table
+      .questions-table {
+        width: 100%;
+        background: var(--bg-glass);
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: var(--shadow-sm);
+
+        // Header
+        .mat-mdc-header-row {
+          background: var(--bg-secondary);
+
+          .mat-mdc-header-cell {
+            color: var(--text-primary);
+            font-weight: 600;
+            font-size: 14px;
+            border-bottom: 2px solid var(--border-color);
+          }
+        }
+
+        // Rows
+        .mat-mdc-row {
+          transition: background 0.2s ease;
+
+          &:hover {
+            background: var(--bg-hover);
+          }
+
+          .mat-mdc-cell {
+            border-bottom: 1px solid var(--border-color);
+            padding: 16px 12px;
+          }
+        }
+
+        // Columns
+        .select-column {
+          width: 60px;
+          text-align: center;
+        }
+
+        .actions-cell {
+          width: 80px;
+          text-align: center;
+
+          .delete-btn {
+            color: #ef4444;
+            transition: all 0.2s ease;
+
+            &:hover {
+              background: rgba(239, 68, 68, 0.1);
+            }
+          }
+        }
+
+        // Question Input
+        .question-input {
+          width: 100%;
+          min-width: 250px;
+        }
+
+        // Details Cell
+        .details-cell {
+          min-width: 400px;
+
+          // Type Row
+          .type-row {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            margin-bottom: 12px;
+
+            .type-select {
+              flex: 1;
+              min-width: 200px;
+            }
+
+            .required-toggle {
+              white-space: nowrap;
+            }
+          }
+
+          // Options Section
+          .options-section {
+            padding: 12px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            margin-top: 12px;
+
+            .section-label {
+              display: block;
+              font-size: 13px;
+              font-weight: 500;
+              color: var(--text-primary);
+              margin-bottom: 8px;
+            }
+
+            .full-width {
+              width: 100%;
+            }
+
+            // Star Rating
+            &.star-rating-section {
+              display: flex;
+              gap: 16px;
+              align-items: center;
+
+              .scale-input {
+                width: 120px;
+              }
+
+              .star-preview {
+                display: flex;
+                gap: 4px;
+
+                .star-icon {
+                  color: #fbbf24;
+                  font-size: 20px;
+                }
+              }
+            }
+
+            // Matrix Section
+            &.matrix-section {
+              .matrix-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                margin-bottom: 12px;
+              }
+
+              .matrix-options {
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+
+                .matrix-option-row {
+                  display: flex;
+                  gap: 8px;
+                  align-items: center;
+
+                  .option-input {
+                    flex: 1;
+                  }
+
+                  .add-btn {
+                    color: var(--accent-primary);
+                  }
+
+                  .remove-btn {
+                    color: #ef4444;
+                  }
+                }
+              }
+            }
+
+            // Slider Section
+            &.slider-section {
+              .slider-labels {
+                display: flex;
+                gap: 12px;
+
+                mat-form-field {
+                  flex: 1;
+                }
+              }
+            }
+          }
         }
       }
     }
   }
 
-  .slider-labels-container {
-    .slider-row {
-      gap: 8px;
-      justify-content: space-between;
+  // Modal Footer
+  .modal-footer-enhanced {
+    padding: 16px 24px;
+    background: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    justify-content: flex-end;
+  }
+}
+
+// Material Form Field Overrides
+::ng-deep {
+  .question-management-modal {
+    .mat-mdc-form-field {
+      .mat-mdc-text-field-wrapper {
+        background: var(--bg-primary);
+      }
+
+      .mat-mdc-form-field-focus-overlay {
+        background-color: transparent;
+      }
+
+      &.mat-focused {
+
+        .mdc-notched-outline__leading,
+        .mdc-notched-outline__notch,
+        .mdc-notched-outline__trailing {
+          border-color: var(--accent-primary) !important;
+        }
+      }
     }
-    .slider-center-label {
-      flex-grow: 1;
+
+    .mat-mdc-select-panel {
+      background: var(--bg-glass);
+      backdrop-filter: blur(40px);
+    }
+
+    .mat-mdc-option {
+      color: var(--text-primary);
+
+      &:hover {
+        background: var(--bg-hover);
+      }
+
+      &.mat-mdc-option-active {
+        background: var(--bg-hover);
+      }
+    }
+
+    .mat-mdc-checkbox {
+      .mdc-checkbox__background {
+        border-color: var(--border-color);
+      }
+
+      &.mat-mdc-checkbox-checked {
+        .mdc-checkbox__background {
+          background-color: var(--accent-primary);
+          border-color: var(--accent-primary);
+        }
+      }
+    }
+
+    .mat-mdc-slide-toggle {
+      .mdc-switch__track {
+        background-color: var(--bg-secondary);
+      }
+
+      &.mat-mdc-slide-toggle-checked {
+        .mdc-switch__track {
+          background-color: var(--accent-primary);
+        }
+      }
+    }
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .question-management-modal {
+    .modal-body-enhanced {
+      padding: 16px;
+
+      .action-toolbar {
+        flex-wrap: wrap;
+      }
+
+      .questions-container {
+        .questions-table {
+          .details-cell {
+            min-width: 300px;
+
+            .type-row {
+              flex-direction: column;
+              align-items: stretch;
+            }
+          }
+        }
+      }
     }
   }
 }

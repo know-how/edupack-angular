@@ -7,7 +7,7 @@
   <header class="landing-header glass-container">
     <nav class="container">
       <a href="#" class="logo">
-        <img src="assets/images/logos/edupack-logo-no-bg.png" alt="EDUPACK" height="30" >
+        <img src="assets/images/logos/edupack-logo-no-bg.png" alt="EDUPACK" height="30">
       </a>
       <ul class="nav-links">
         <li><a href="#home">Home</a></li>
@@ -51,21 +51,21 @@
 
         <!-- Error Message -->
         @if (errorMessage) {
-          <div class="auth-error-alert">
-            {{ errorMessage }}
-          </div>
+        <div class="auth-error-alert">
+          {{ errorMessage }}
+        </div>
         }
 
         <!-- Login Form -->
         <form [formGroup]="loginForm" (ngSubmit)="onLoginFormSubmitted()" class="auth-form">
           <mat-label>Username</mat-label>
           <mat-form-field appearance="outline" class="w-100" color="primary">
-            <input type="text" matInput formControlName="username"/>
+            <input type="text" matInput formControlName="username" />
           </mat-form-field>
 
           <mat-label>Password</mat-label>
           <mat-form-field appearance="outline" class="w-100" color="primary">
-            <input matInput type="password" formControlName="password"/>
+            <input matInput type="password" formControlName="password" />
           </mat-form-field>
 
           <div class="form-actions">

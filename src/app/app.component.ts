@@ -8,26 +8,60 @@ import {
   signal,
   ViewEncapsulation
 } from '@angular/core';
-import {RouterOutlet} from '@angular/router';
-import {environment} from "../environments/environment.development";
-import {AuthService} from "./core/auth/auth.service";
-import {MatProgressBar} from "@angular/material/progress-bar";
+import { RouterOutlet } from '@angular/router';
+import { environment } from "../environments/environment.development";
+import { AuthService } from "./core/auth/auth.service";
+import { MatProgressBar } from "@angular/material/progress-bar";
 import { AsyncPipe } from "@angular/common";
-import {LoadingService} from "./core/auth/loading.service";
+import { LoadingService } from "./core/auth/loading.service";
+import { TabContainerComponent } from './core/tab-container-component/tab-container.component';
+
+
 // import {LoadingService} from "./services/loading.service";
 
 @Component({
-    selector: 'app-root',
-    encapsulation: ViewEncapsulation.None,
-    imports: [
-      RouterOutlet,
-      MatProgressBar,
-    ],
-    templateUrl: './app.component.html',
-    styleUrl: './app.component.scss',
-    changeDetection: ChangeDetectionStrategy.OnPush,
+  selector: 'app-root',
+  encapsulation: ViewEncapsulation.None,
+  imports: [
+    RouterOutlet,
+    MatProgressBar,
+  ],
+  templateUrl: './app.component.html',
+  //   template: `
+  //       <div class="app-wrapper">
+  //         <!-- Global Loading Bar -->
+  // <!--        @if (loadingService.loading()) {-->
+  // <!--          <mat-progress-bar mode="indeterminate" class="global-loading-bar"></mat-progress-bar>-->
+  // <!--        }-->
+  //
+  //         <!-- Tab Container with RouterOutlet -->
+  //         <app-tab-container></app-tab-container>
+  //
+  //         <!-- Modal Container -->
+  // <!--        <app-modal-container></app-modal-container>-->
+  //       </div>
+  //     `,
+  styleUrl: './app.component.scss',
+  // styles: [`
+  //     .app-wrapper {
+  //       height: 100vh;
+  //       display: flex;
+  //       flex-direction: column;
+  //       overflow: hidden;
+  //     }
+  //
+  //     .global-loading-bar {
+  //       position: fixed;
+  //       top: 0;
+  //       left: 0;
+  //       right: 0;
+  //       z-index: 10000;
+  //     }
+  //   `],
+
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class AppComponent implements OnInit, OnDestroy{
+export class AppComponent implements OnInit, OnDestroy {
   authSvc = inject(AuthService);
   isExpanded = signal(true);
   isShowing = signal(false);

@@ -1,11 +1,11 @@
-import {HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest} from '@angular/common/http';
-import {inject} from "@angular/core";
-import {Router} from "@angular/router";
-import {catchError, switchMap, take} from "rxjs/operators";
-import {BehaviorSubject, filter, throwError} from "rxjs";
-import {ToastrService} from "ngx-toastr";
-import {TranslateService} from "@ngx-translate/core";
-import {AuthService} from "../auth.service";
+import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { inject, Injector } from "@angular/core";
+import { Router } from "@angular/router";
+import { catchError, switchMap, take } from "rxjs/operators";
+import { BehaviorSubject, filter, throwError } from "rxjs";
+import { ToastrService } from "ngx-toastr";
+import { TranslateService } from "@ngx-translate/core";
+import { AuthService } from "../auth.service";
 
 // Token refresh logic (can be in the same file or imported)
 let isRefreshing = false;
@@ -14,7 +14,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
   const authSvc = inject(AuthService);
   const router = inject(Router);
   const toastr = inject(ToastrService);
-  const translate = inject(TranslateService);
+  const injector = inject(Injector);
 
   return next(req).pipe(
     catchError((error: HttpErrorResponse) => {
@@ -35,7 +35,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
       }
 
       // For all other errors, show a popup toast message.
-      handlePopupError(error, toastr, translate);
+      handlePopupError(error, toastr, injector);
 
       // Re-throw the error so the component's error block can catch it.
       return throwError(() => error);
@@ -44,7 +44,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 };
 
 // --- Helper function for showing toastr popups ---
-const handlePopupError = (error: HttpErrorResponse, toastr: ToastrService, translate: TranslateService) => {
+const handlePopupError = (error: HttpErrorResponse, toastr: ToastrService, injector: Injector) => {
+  // Lazy load TranslateService to avoid circular dependency
+  const translate = injector.get(TranslateService);
+
   let errorMessageKey = 'ERRORS.UNKNOWN';
   const position = { progressBar: true, positionClass: 'toast-bottom-right' };
 
