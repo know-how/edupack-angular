@@ -1,35 +1,37 @@
 {
-  "home": {
-    "greetings": "Welcome"
+  "COMMON": {
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "ADD": "Add",
+    "SEARCH": "Search",
+    "ACTIONS": "Actions"
   },
-  "sidebar": {
-    "home": "Home",
-    "administration": {
-      "title": "Administration",
-      "users": "Users"
-    }
+  "NOTIFICATIONS": {
+    "SUCCESS": "Success",
+    "ERROR": "Error",
+    "WARNING": "Warning",
+    "INFO": "Info",
+    "SAVED_SUCCESSFULLY": "Saved successfully",
+    "UPDATED_SUCCESSFULLY": "Updated successfully",
+    "DELETED_SUCCESSFULLY": "Deleted successfully",
+    "ERROR_OCCURRED": "An error occurred"
   },
-  "navbar": {
-    "logout": "Logout"
+  "INSTITUTE": {
+    "PROFILE": "Institute Profile",
+    "CHANGE_LOGO": "Change Logo",
+    "DETAILS": "Details"
   },
-  "auth": {
-    "logoutSuccessMessage": "You have been logged out successfully",
-    "loginSuccessMessage": "Welcome back"
-  },
-  "modal": {
-    "no": "No",
-    "yes": "Yes",
-    "logoutConfirm": "Are you sure you want to logout?"
-  },
-
   "ERRORS": {
-    "UNKNOWN": "An unexpected error occurred. Please try again.",
-    "BAD_REQUEST": "Your request was invalid. Please check the data and try again.",
-    "TIMEOUT": "The server took too long to respond. Please check your connection and try again.",
-    "TOO_MANY_REQUESTS": "You have made too many requests. Please wait a moment before trying again.",
-    "VALIDATION_FAILED": "The submitted data is not valid.",
-    "INTERNAL_SERVER_ERROR": "A server error occurred. Please try again later.",
-    "SERVICE_UNAVAILABLE": "The service is temporarily unavailable. Please try again later."
+    "UNKNOWN": "An unknown error has occurred.",
+    "BAD_REQUEST": "Bad Request.",
+    "NOT_FOUND": "Resource not found.",
+    "TIMEOUT": "Request timed out.",
+    "TOO_MANY_REQUESTS": "Too many requests.",
+    "INTERNAL_SERVER_ERROR": "Internal Server Error.",
+    "SERVICE_UNAVAILABLE": "Service Unavailable.",
+    "VALIDATION_FAILED": "Validation failed.",
+    "SERVER_UNREACHABLE": "Server is unreachable. Please check your internet connection or try again later."
   }
-
 }

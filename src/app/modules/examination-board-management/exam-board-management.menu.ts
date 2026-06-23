@@ -7,6 +7,6 @@ export const examBoardManagementMenu: NavItem[] = [
   {
     displayName: 'Dashboard',
     iconName: 'ti-home',
-    route: '/billing',
+    route: '/examination-board-management',
   }
 ]

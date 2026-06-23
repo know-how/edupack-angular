@@ -1,28 +1,28 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {PaginationSearchAndSort} from "../../../../utilities";
-import {FormGroup, Validators} from "@angular/forms";
-import {PayrollPayComponentInterface} from "../interfaces";
-import {TableColumnHeader} from "../../../../utilities";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { PaginationSearchAndSort } from "../../../../utilities";
+import { FormGroup, Validators } from "@angular/forms";
+import { PayrollPayComponentInterface } from "../interfaces";
+import { TableColumnHeader } from "../../../../utilities";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities";
-import {CalculationType, Cycle} from "../../../../utilities";
-import {PayrollComponentService} from "../../services";
-import {isCoreSystemComponent, PayComponentType} from "../enums/PayComponentType";
-import {Router} from "@angular/router";
+import { CalculationType, Cycle } from "../../../../utilities";
+import { PayrollComponentService } from "../../services";
+import { isCoreSystemComponent, PayComponentType } from "../enums/PayComponentType";
+import { Router } from "@angular/router";
 
 @Component({
-    selector: 'app-payroll-pay-component',
-    templateUrl: './payroll-pay-component.component.html',
-    styleUrl: './payroll-pay-component.component.scss',
-    standalone: false
+  selector: 'app-payroll-pay-component',
+  templateUrl: './payroll-pay-component.component.html',
+  styleUrl: './payroll-pay-component.component.scss',
+  standalone: false
 })
 export class PayrollPayComponentComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollComponentService = inject(PayrollComponentService);
@@ -62,7 +62,7 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
       color: "accent",
       function: (data: TableDataItemInterface) => {
         // CORRECTED: Use 'data' which is the row element passed to the function
-        this.manageAssignments( data['id'], data['name']);
+        this.manageAssignments(data['id'], data['name']);
       },
     },
     {
@@ -169,7 +169,7 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollComponentService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -178,7 +178,7 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -233,8 +233,8 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
     this.payrollComponentService.create(formValue)
       .subscribe({
         next: (payrollComponent) => {
-          if(payrollComponent) {
-            this.toastr.success(this.translateService.instant("Payroll deduction successfully created"), undefined,{
+          if (payrollComponent) {
+            this.toastr.success(this.translateService.instant("Payroll deduction successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -244,10 +244,10 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -266,7 +266,7 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollComponent(id);
       }
     })
@@ -284,11 +284,11 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
   }
 
   deactivatePayrollComponent(id: number, status: boolean) {
-    this.payrollComponentService.activateOrDeactivate(id,status)
+    this.payrollComponentService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollComponent) => {
-          if(payrollComponent){
-            this.toastr.success(this.translateService.instant("Payroll Component successfully " + (payrollComponent.active ? "activated": "deactivated")), undefined,{
+          if (payrollComponent) {
+            this.toastr.success(this.translateService.instant("Payroll Component successfully " + (payrollComponent.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -296,13 +296,13 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll deduction type: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll deduction type: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -341,7 +341,7 @@ export class PayrollPayComponentComponent extends PaginationSearchAndSort implem
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 

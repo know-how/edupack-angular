@@ -1,0 +1,29 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Institute Values'"></app-breadcrumb>
+    <app-searchable-table [data]="values" [columnHeaders]="tableColumns" [actions]="tableActions"
+        [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
+        (pageChange)="loadData()"></app-searchable-table>
+</main>
+
+<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Value' : 'New Value'" (closeModal)="closeModal()">
+    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 p-2">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Title</mat-label>
+            <input matInput formControlName="title" placeholder="Value Title">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="4" class="resize-none"></textarea>
+        </mat-form-field>
+
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || isLoading">
+            <span *ngIf="!isLoading">Save</span>
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        </button>
+    </div>
+</app-window-modal>

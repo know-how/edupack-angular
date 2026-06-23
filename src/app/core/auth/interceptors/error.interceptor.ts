@@ -20,9 +20,10 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((error: HttpErrorResponse) => {
       // --- Primary Error Handling ---
 
-      // If it's a 401 error, delegate to the specialized token refresh logic.
+      // Let `authInterceptor` handle 401 refresh logic so we don't trigger
+      // duplicate refresh requests and accidentally log the user out.
       if (error.status === 401) {
-        return handle401Error(req, next, authSvc, router);
+        return throwError(() => error);
       }
 
       // --- All other errors (400, 403, 500, etc.) are handled here ---
@@ -52,11 +53,15 @@ const handlePopupError = (error: HttpErrorResponse, toastr: ToastrService, injec
   const position = { progressBar: true, positionClass: 'toast-bottom-right' };
 
   switch (error.status) {
+    case 0: errorMessageKey = 'ERRORS.SERVER_UNREACHABLE'; break;
     case 400: errorMessageKey = 'ERRORS.BAD_REQUEST'; break;
     case 404: errorMessageKey = 'ERRORS.NOT_FOUND'; break; // Added 404 for API endpoints
     case 408: errorMessageKey = 'ERRORS.TIMEOUT'; break;
     case 429: errorMessageKey = 'ERRORS.TOO_MANY_REQUESTS'; break;
-    case 500: errorMessageKey = 'ERRORS.INTERNAL_SERVER_ERROR'; break;
+    case 500:
+      const msg = error.error?.message || translate.instant('ERRORS.INTERNAL_SERVER_ERROR');
+      toastr.error(msg, 'Server Error', position);
+      return;
     case 503: errorMessageKey = 'ERRORS.SERVICE_UNAVAILABLE'; break;
     // Special handling for 422 where the server message is more useful
     case 422:
@@ -78,12 +83,20 @@ const handle401Error = (req: HttpRequest<any>, next: HttpHandlerFn, authSvc: Aut
     return authSvc.refreshToken().pipe(
       switchMap((tokenResponse: any) => {
         isRefreshing = false;
-        refreshTokenSubject.next(tokenResponse.accessToken);
+
+        const newToken = tokenResponse?.jwtToken ?? tokenResponse?.accessToken;
+        if (!newToken) {
+          console.log("refresh token response is null")
+          authSvc.logout();
+          return throwError(() => new Error('Refresh token failed'));
+        }
+
+        refreshTokenSubject.next(newToken);
 
         console.log("refreshing token")
 
         // Retry the original request with the new token
-        return next(addAuthorizationHeader(req, tokenResponse.accessToken));
+        return next(addAuthorizationHeader(req, newToken));
       }),
       catchError((err) => {
         console.log("failed to refreshing token")

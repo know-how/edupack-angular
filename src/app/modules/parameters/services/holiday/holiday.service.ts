@@ -1,14 +1,17 @@
 import { Injectable } from '@angular/core';
+import { HttpContext } from '@angular/common/http';
 import {BaseCrudService, CrudActions} from "../../../../utilities";
 import {HolidayInterface} from "../../interfaces/HolidayInterface";
 import {Observable} from "rxjs";
 import {catchError} from "rxjs/operators";
+import { IS_PUBLIC } from '../../../../core/auth/interceptors/auth.interceptor';
 
 @Injectable({
   providedIn: 'root'
 })
 export class HolidayService extends BaseCrudService<HolidayInterface, any, any>{
   protected override endpoint: string="/v1/parameters/holidays";
+  private readonly PUBLIC_CONTEXT = { context: new HttpContext().set(IS_PUBLIC, true) };
 
   protected override actions: CrudActions = {
     // Maps to the /create-holiday endpoint for adding a new holiday.
@@ -33,8 +36,14 @@ export class HolidayService extends BaseCrudService<HolidayInterface, any, any>{
     super();
   }
 
+  override findAll(): Observable<HolidayInterface[]> {
+    return this.http.get<HolidayInterface[]>(this.getUrl(this.actions.findAll), this.PUBLIC_CONTEXT).pipe(
+      catchError(this.handleError)
+    );
+  }
+
   getHolidays(year: number): Observable<HolidayInterface[]> {
-    return this.http.get<HolidayInterface[]>(this.getUrl(`holidays-by-year`,year)).pipe(
+    return this.http.get<HolidayInterface[]>(this.getUrl(`holidays-by-year`, year), this.PUBLIC_CONTEXT).pipe(
       catchError(this.handleError)
     );
   }

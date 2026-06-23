@@ -14,6 +14,10 @@ import { provideNativeDateAdapter } from "@angular/material/core";
 import { errorInterceptor } from "./core/auth/interceptors/error.interceptor";
 // import { loadingInterceptor } from "./core/auth/interceptors/loading.interceptor";
 import { TranslateLoader, TranslateModule, TranslateService } from "@ngx-translate/core";
+import { MatDialog } from "@angular/material/dialog";
+import { DialogDragService } from "./utilities/services/dialog-drag.service";
+import { CalendarModule, DateAdapter } from "angular-calendar";
+import { adapterFactory } from "angular-calendar/date-adapters/moment";
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -30,9 +34,18 @@ export const appConfig: ApplicationConfig = {
     ),
 
     provideAppInitializer(() => {
-        const initializerFn = (initializerFactory)(inject(AuthService), inject(TranslateService));
-        return initializerFn();
-      }),
+      const initializerFn = (initializerFactory)(inject(AuthService), inject(TranslateService));
+      return initializerFn();
+    }),
+
+    // Make ALL MatDialog dialogs draggable by their title bar
+    provideAppInitializer(() => {
+      const dialog = inject(MatDialog);
+      const dialogDragSvc = inject(DialogDragService);
+      dialog.afterOpened.subscribe((dialogRef) => {
+        dialogDragSvc.enableDrag(dialogRef);
+      });
+    }),
     importProvidersFrom([
       // HttpClient, // HttpClient is already provided by provideHttpClient
       JwtModule.forRoot({
@@ -41,13 +54,17 @@ export const appConfig: ApplicationConfig = {
         }
       }),
       TranslateModule.forRoot({
-        defaultLanguage: 'fr',
+        defaultLanguage: 'en',
         loader: {
           provide: TranslateLoader,
           useFactory: (http: HttpClient) => new MyTranslateLoader(http), // Pass http instance
           deps: [HttpClient]
         },
-      })
+      }),
+      CalendarModule.forRoot({
+        provide: DateAdapter,
+        useFactory: adapterFactory,
+      }),
     ]),
     provideNativeDateAdapter()
   ]
@@ -57,7 +74,7 @@ export const appConfig: ApplicationConfig = {
 export class MyTranslateLoader implements TranslateLoader {
   private readonly CONTEXT = { context: new HttpContext().set(IS_PUBLIC, true) };
 
-  constructor(private http: HttpClient) {} // Accept http client via constructor
+  constructor(private http: HttpClient) { } // Accept http client via constructor
 
   public getTranslation(lang: string): Observable<Object> {
     return this.http.get(`/assets/i18n/${lang}.json`, this.CONTEXT);

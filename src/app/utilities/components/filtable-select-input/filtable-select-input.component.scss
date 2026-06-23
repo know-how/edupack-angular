@@ -1,0 +1,29 @@
+.sticky-top {
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    background-color: var(--mat-select-panel-background-color, inherit);
+    /* Fallback or use CSS variable if available, otherwise solid background required for sticky */
+    background: white; // Default light
+}
+
+// Dark mode support detection (assuming global class or media query)
+:host-context(.dark-theme),
+:host-context([data-theme="dark"]) {
+    .sticky-top {
+        background: #424242; // Material dark background approximate
+        background: var(--mat-select-container-background-color, #424242);
+    }
+}
+
+// Ensure the search input is compact
+.dense-form-field {
+    .mat-mdc-form-field-wrapper {
+        padding-bottom: 0;
+    }
+
+    .mat-mdc-form-field-flex {
+        height: 40px;
+        align-items: center;
+    }
+}

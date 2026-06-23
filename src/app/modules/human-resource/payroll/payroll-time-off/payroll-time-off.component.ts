@@ -1,24 +1,24 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
-import {PayrollTimeOffService} from "../../services/payroll-time-off/payroll-time-off.service";
-import {FormGroup, Validators} from "@angular/forms";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollTimeOffInterface, PayrollTimeOffTypeInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { PayrollTimeOffService } from "../../services/payroll-time-off/payroll-time-off.service";
+import { FormGroup, Validators } from "@angular/forms";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollTimeOffInterface, PayrollTimeOffTypeInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PayrollTimeOffTypeService} from "../../services/payroll-time-off-type/payroll-time-off-type.service";
-import {endDateGreaterThanStartDateValidator} from "../../../../utilities/validator/Validators";
-import {EmployeeService} from "../../services/employee/employee.service";
+import { PayrollTimeOffTypeService } from "../../services/payroll-time-off-type/payroll-time-off-type.service";
+import { endDateGreaterThanStartDateValidator } from "../../../../utilities/validator/Validators";
+import { EmployeeService } from "../../services/employee/employee.service";
 
-export interface EmployeeMiniInterface{
+export interface EmployeeMiniInterface {
   id: number;
   firstname: string;
   lastname: string;
@@ -27,10 +27,10 @@ export interface EmployeeMiniInterface{
 }
 
 @Component({
-    selector: 'app-payroll-time-off',
-    templateUrl: './payroll-time-off.component.html',
-    styleUrl: './payroll-time-off.component.scss',
-    standalone: false
+  selector: 'app-payroll-time-off',
+  templateUrl: './payroll-time-off.component.html',
+  styleUrl: './payroll-time-off.component.scss',
+  standalone: false
 })
 export class PayrollTimeOffComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollTimeOffService = inject(PayrollTimeOffService);
@@ -129,7 +129,7 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollTimeOffService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -138,7 +138,7 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -184,7 +184,7 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -193,10 +193,10 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
             return pageData.content
               .filter((item) => item.active)
               .map((item: PayrollTimeOffTypeInterface) => ({
-              id: item.id,
-              name: item.name,
-              description: item.description,
-            }));
+                id: item.id,
+                name: item.name,
+                description: item.description,
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -231,8 +231,8 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
     this.payrollTimeOffService.create(this.payrollTimeOffForm.value)
       .subscribe({
         next: (payrollTimeOff) => {
-          if(payrollTimeOff) {
-            this.toastr.success(this.translateService.instant("Payroll time off successfully created"), undefined,{
+          if (payrollTimeOff) {
+            this.toastr.success(this.translateService.instant("Payroll time off successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -242,10 +242,10 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -264,7 +264,7 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollTimeOff(id);
       }
     })
@@ -282,11 +282,11 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
   }
 
   deactivatePayrollTimeOff(id: number, status: boolean) {
-    this.payrollTimeOffService.activateOrDeactivate(id,status)
+    this.payrollTimeOffService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollTimeOff) => {
-          if(payrollTimeOff){
-            this.toastr.success(this.translateService.instant("Payroll Time Off successfully " + (payrollTimeOff.active ? "activated": "deactivated")), undefined,{
+          if (payrollTimeOff) {
+            this.toastr.success(this.translateService.instant("Payroll Time Off successfully " + (payrollTimeOff.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -294,13 +294,13 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll time off type: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll time off type: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -313,7 +313,7 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
     this.modalOpen = true;
     this.payrollTimeOffForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollTimeOffForm.patchValue(data);
     } else {
@@ -353,7 +353,7 @@ export class PayrollTimeOffComponent extends PaginationSearchAndSort implements 
     //   }
     // });
   }
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

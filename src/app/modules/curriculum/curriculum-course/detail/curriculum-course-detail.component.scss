@@ -1,0 +1,48 @@
+@import '../../../../../assets/scss/variables';
+
+.pageWrapper {
+    padding: 16px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.detail-container {
+    border-radius: 8px;
+    overflow: hidden;
+
+    ::ng-deep {
+        .mat-mdc-tab-body-wrapper {
+            background: white;
+        }
+    }
+}
+
+.overview-content {
+    h3 {
+        margin-bottom: 24px;
+        color: #333;
+    }
+}
+
+.font-bold {
+    font-weight: 600;
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.9rem;
+    color: #666;
+}
+
+p {
+    margin-bottom: 0;
+    font-size: 1rem;
+    color: #333;
+}
+
+.syllabus-box {
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    background-color: #fcfcfc;
+}

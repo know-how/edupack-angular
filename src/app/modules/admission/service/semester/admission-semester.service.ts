@@ -1,10 +1,10 @@
-import {inject, Injectable, signal, WritableSignal} from '@angular/core';
-import {HttpClient, HttpErrorResponse} from "@angular/common/http";
-import {Router} from "@angular/router";
-import {SemesterInterface} from "../../interfaces";
-import {Observable, of, tap, throwError} from "rxjs";
-import {environment} from "../../../../../environments/environment.development";
-import {catchError} from "rxjs/operators";
+import { inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
+import { Router } from "@angular/router";
+import { SemesterInterface } from "../../interfaces";
+import { Observable, of, tap, throwError } from "rxjs";
+import { environment } from "../../../../../environments/environment.development";
+import { catchError } from "rxjs/operators";
 
 @Injectable({
   providedIn: 'root'
@@ -22,20 +22,20 @@ export class AdmissionSemesterService {
     return this._semesters;
   }
 
-  createSemester(semester:{}): Observable<SemesterInterface | HttpErrorResponse> {
+  createSemester(semester: {}): Observable<SemesterInterface | HttpErrorResponse> {
     const token = localStorage.getItem('token');
 
-    return this.http.post<SemesterInterface>(`${environment.apiUrl}/v1/hr/create-semester`, semester)
+    return this.http.post<SemesterInterface>(`${environment.apiUrl}/api/v1/admissions/setup/semesters`, semester)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error creating group', error);
-          return throwError(()=>error)
+          return throwError(() => error)
         })
       );
   }
 
   loadAllSemesters(): Observable<SemesterInterface[] | null> {
-    return this.http.get<SemesterInterface[]>(`${environment.apiUrl}/v1/hr/all-semester`)
+    return this.http.get<SemesterInterface[]>(`${environment.apiUrl}/api/v1/admissions/setup/semesters/all`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error fetching all groups', error);
@@ -49,7 +49,7 @@ export class AdmissionSemesterService {
   }
 
   deactivateSemester(id: number, status: boolean): Observable<SemesterInterface | null> {
-    return this.http.get<SemesterInterface>(`${environment.apiUrl}/v1/hr/activate-semester/${id}/${status}`)
+    return this.http.put<SemesterInterface>(`${environment.apiUrl}/api/v1/admissions/setup/semesters/${id}/activate?status=${status}`, {})
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error deactivating semester with id', id, error);
@@ -57,7 +57,7 @@ export class AdmissionSemesterService {
         }),
         tap((semester) => {
           const currentSemesters = this._semesters();
-          if(currentSemesters && semester){
+          if (currentSemesters && semester) {
             this._semesters.set(currentSemesters.map(g => g.id === id ? semester : g))
           }
         })
@@ -65,7 +65,7 @@ export class AdmissionSemesterService {
   }
 
   deleteSemester(id: number): Observable<boolean> {
-    return this.http.delete<any>(`${environment.apiUrl}/v1/hr/soft-delete-semester/${id}`)
+    return this.http.delete<any>(`${environment.apiUrl}/api/v1/admissions/setup/semesters/${id}`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error deleting semester with id', id, error);
@@ -73,7 +73,7 @@ export class AdmissionSemesterService {
         }),
         tap(() => {
           const currentGroups = this._semesters();
-          if(currentGroups){
+          if (currentGroups) {
             this._semesters.set(currentGroups.filter((semester) => semester.id !== id))
           }
         })

@@ -1,26 +1,47 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
-import {DepartmentService} from "../../services/department/department.service";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { DepartmentService } from "../../services/department/department.service";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {MatDialog} from "@angular/material/dialog";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { MatDialog } from "@angular/material/dialog";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { TableFilterField } from "../../../../utilities/interfaces/TableFilterField";
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
 
 @Component({
-    selector: 'app-department',
-    templateUrl: './department.component.html',
-    styleUrl: './department.component.scss',
-    standalone: false
+  selector: 'app-department',
+  templateUrl: './department.component.html',
+  styleUrl: './department.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ]
 })
-export class DepartmentComponent extends PaginationSearchAndSort implements OnInit{
+export class DepartmentComponent extends PaginationSearchAndSort implements OnInit {
   private readonly departmentService = inject(DepartmentService);
 
   departmentForm!: FormGroup;
@@ -29,6 +50,17 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
     { header: 'Code', value: 'code' },
     { header: 'Name', value: 'name' },
     { header: 'Status', value: 'active' }
+  ];
+
+  filterFields: TableFilterField[] = [
+    { name: 'code', label: 'Code', type: 'text', colSpan: 'col-md-3' },
+    { name: 'name', label: 'Name', type: 'text', colSpan: 'col-md-6' },
+    {
+      name: 'active', label: 'Status', type: 'select', colSpan: 'col-md-3', options: [
+        { label: 'Active', value: true },
+        { label: 'Inactive', value: false }
+      ]
+    }
   ];
   tableActions: TableActionInterface[] = [
     {
@@ -59,7 +91,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
   createButton: CreateButtonInterface[] = [{
     label: "Add Department",
     icon: "add_circle",
-    modalId:"CREATEDEPARTMENT",
+    modalId: "CREATEDEPARTMENT",
     function: () => {
       this.openModal();
     }
@@ -82,7 +114,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
     this.loadData();
   }
 
-  loadData() {
+  override loadData() {
     this.departmentService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -91,7 +123,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
     )
       .pipe(
         map((departments) => {
-          if(departments && departments.content) {
+          if (departments && departments.content) {
             return departments.content.map((department) => ({
               id: department.id,
               code: department.code,
@@ -112,7 +144,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
       });
   }
 
-  createDepartment(){
+  createDepartment() {
     if (!this.departmentForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
@@ -120,8 +152,8 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
     this.departmentService.create(this.departmentForm.value)
       .subscribe({
         next: (department) => {
-          if(department) {
-            this.toastr.success(this.translateService.instant("Department successfully created"), undefined,{
+          if (department) {
+            this.toastr.success(this.translateService.instant("Department successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -131,10 +163,10 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -142,16 +174,16 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
       });
   }
 
-  updateDepartment(){
+  updateDepartment() {
     if (!this.departmentForm.valid) {
       this.toastr.error(this.translateService.instant("department.formInvalid"));
       return;
     }
-    this.departmentService.update(this.departmentForm.value.id,this.departmentForm.value)
+    this.departmentService.update(this.departmentForm.value.id, this.departmentForm.value)
       .subscribe({
         next: (department) => {
-          if(department) {
-            this.toastr.success(this.translateService.instant("department.createSuccessMessage"), undefined,{
+          if (department) {
+            this.toastr.success(this.translateService.instant("department.createSuccessMessage"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -161,10 +193,10 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant("department.createFailed");
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -183,7 +215,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteDepartment(id);
       }
     })
@@ -202,11 +234,11 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
   }
 
   deactivateDepartment(id: number, status: boolean) {
-    this.departmentService.activateOrDeactivate(id,status)
+    this.departmentService.activateOrDeactivate(id, status)
       .subscribe({
         next: (department) => {
-          if(department){
-            this.toastr.success(this.translateService.instant("Department successfully " + (department.active ? "activated": "deactivated")), undefined,{
+          if (department) {
+            this.toastr.success(this.translateService.instant("Department successfully " + (department.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -214,13 +246,13 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("department.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("department.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating department: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating department`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -233,7 +265,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
     this.modalOpen = true;
     this.departmentForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.departmentForm.patchValue(data);
     } else {
@@ -241,8 +273,19 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
+  }
+
+  handleBatchAction(event: { action: string, data: any[] }) {
+    if (event.action === 'modify') {
+      this.openModal(event.data[0]);
+    } else if (event.action === 'delete') {
+      if (confirm(`Are you sure you want to delete ${event.data.length} departments?`)) {
+        event.data.forEach(item => this.departmentService.softDelete(item.id).subscribe());
+        setTimeout(() => this.loadData(), 500);
+      }
+    }
   }
 
 }

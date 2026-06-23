@@ -1,0 +1,66 @@
+@import '../../../../../assets/scss/variables';
+
+.pageWrapper {
+    padding: 24px;
+}
+
+.header-actions {
+    display: flex;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.structure-container {
+    background: white;
+    border-radius: 8px;
+    padding: 24px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+// Tree Styles
+.mat-tree {
+    background: transparent;
+}
+
+.node-content {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: inherit;
+
+    &.leaf {
+        font-size: 14px;
+        color: #334155;
+
+        .node-icon {
+            font-size: 18px;
+            width: 18px;
+            height: 18px;
+            color: #64748b;
+        }
+    }
+
+    &.group {
+        font-weight: 500;
+
+        .group-label.year {
+            font-size: 16px;
+            color: #1e293b;
+            font-weight: 700;
+        }
+
+        .group-label.semester {
+            font-size: 15px;
+            color: #475569;
+        }
+    }
+}
+
+.action-btn {
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+mat-tree-node:hover .action-btn {
+    opacity: 1;
+}

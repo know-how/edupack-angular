@@ -1,0 +1,41 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Accreditations'"></app-breadcrumb>
+    <app-searchable-table [data]="accreditations" [columnHeaders]="tableColumns" [actions]="tableActions"
+        [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
+        (pageChange)="loadData()"></app-searchable-table>
+</main>
+
+<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Accreditation' : 'New Accreditation'"
+    (closeModal)="closeModal()">
+    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 p-2">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Accreditation Name</mat-label>
+            <input matInput formControlName="name" placeholder="Name">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Issuing Body</mat-label>
+            <input matInput formControlName="issuingBody" placeholder="Authority">
+        </mat-form-field>
+
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Date Issued</mat-label>
+                <input matInput type="date" formControlName="dateIssued">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Expiry Date</mat-label>
+                <input matInput type="date" formControlName="expiryDate">
+            </mat-form-field>
+        </div>
+
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || isLoading">
+            <span *ngIf="!isLoading">Save</span>
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        </button>
+    </div>
+</app-window-modal>

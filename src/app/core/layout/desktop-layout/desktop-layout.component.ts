@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, HostListener, signal } from '@angular/core';
+import { Component, inject, OnInit, HostListener, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { WindowService } from '../../services/window.service';
@@ -9,6 +9,9 @@ import { DesktopCalendarWidgetComponent } from '../desktop-calendar-widget/deskt
 import { ModuleWindowComponent } from '../window/module-window/module-window.component';
 import { WindowComponent } from '../window/window.component';
 import { moduleList } from '../../../modules/home/module-list';
+import { MatDialog } from '@angular/material/dialog';
+import { SystemOverviewDialogComponent } from '../../components/system-overview-dialog/system-overview-dialog.component';
+import { getModuleConfig } from './module-config';
 
 @Component({
     selector: 'app-desktop-layout',
@@ -24,14 +27,28 @@ import { moduleList } from '../../../modules/home/module-list';
         <div class="desktop-container" (click)="closeStartMenu(); closeContextMenu()" (contextmenu)="onDesktopRightClick($event)">
             <!-- Desktop Workspace Area - Windows + Icons -->
             <div class="desktop-workspace">
-                <!-- Desktop Icons Grid -->
-                <div class="desktop-icons-grid">
-                    @for (mod of filteredModules(); track mod.route) {
-                        <div class="desktop-icon"
-                             (click)="launch(mod)"
-                             (contextmenu)="onIconRightClick($event, mod)">
-                            <span class="material-icons icon-img">{{mod.iconName}}</span>
-                            <div class="icon-label">{{mod.displayName}}</div>
+
+                <!-- Desktop Icons Grid (Grouped) -->
+                <div class="desktop-layout-container">
+                    @for (category of categoryKeys(); track category) {
+                        <div class="module-category">
+                            <div class="module-category__header">
+                                <span class="header-line"></span>
+                                <h4>{{ category }}</h4>
+                            </div>
+                            <div class="desktop-icons-grid" [class]="'size-' + iconSize">
+                                @for (mod of groupedModules()[category]; track mod.route) {
+                                    <div class="desktop-icon"
+                                         (click)="launch(mod)"
+                                         (contextmenu)="onIconRightClick($event, mod)"
+                                         [title]="mod.description || mod.displayName">
+                                        <div class="icon-tile" [style.background]="mod.color || 'linear-gradient(135deg,#3b82f6,#1d4ed8)'">
+                                            <span class="material-icons">{{mod.iconName}}</span>
+                                        </div>
+                                        <div class="icon-label">{{mod.displayName}}</div>
+                                    </div>
+                                }
+                            </div>
                         </div>
                     }
                 </div>
@@ -47,14 +64,14 @@ import { moduleList } from '../../../modules/home/module-list';
                             <span>Refresh</span>
                         </div>
                         <div class="context-separator"></div>
-                        
+
                         <!-- View submenu -->
                         <div class="context-item context-submenu"
                              (mouseenter)="showSubmenu('view')"
                              (mouseleave)="hideSubmenu()">
                             <span class="material-icons">view_module</span>
                             <span>View</span>
-                            
+
                             @if (activeSubmenu === 'view') {
                                 <div class="submenu" (mouseenter)="keepSubmenuOpen()" (mouseleave)="hideSubmenu()">
                                     <div class="context-item" (click)="changeView('large')">
@@ -72,14 +89,14 @@ import { moduleList } from '../../../modules/home/module-list';
                                 </div>
                             }
                         </div>
-                        
+
                         <!-- Sort by submenu -->
                         <div class="context-item context-submenu"
                              (mouseenter)="showSubmenu('sort')"
                              (mouseleave)="hideSubmenu()">
                             <span class="material-icons">sort</span>
                             <span>Sort by</span>
-                            
+
                             @if (activeSubmenu === 'sort') {
                                 <div class="submenu" (mouseenter)="keepSubmenuOpen()" (mouseleave)="hideSubmenu()">
                                     <div class="context-item" (click)="sortIcons('name')">
@@ -97,8 +114,12 @@ import { moduleList } from '../../../modules/home/module-list';
                                 </div>
                             }
                         </div>
-                        
+
                         <div class="context-separator"></div>
+                        <div class="context-item" (click)="showSystemOverview()">
+                            <span class="material-icons">help_outline</span>
+                            <span>System Overview</span>
+                        </div>
                         <div class="context-item" (click)="openSettings(contextMenu.item)">
                             <span class="material-icons">settings</span>
                             <span>Settings</span>
@@ -122,7 +143,7 @@ import { moduleList } from '../../../modules/home/module-list';
 
             <!-- Taskbar - Bottom -->
             <app-taskbar
-                (startClick)="toggleStartMenu()">
+                (click)="toggleStartMenu()">
             </app-taskbar>
         </div>
     `,
@@ -141,79 +162,146 @@ import { moduleList } from '../../../modules/home/module-list';
         .desktop-workspace {
             position: relative;
             flex: 1;
-            overflow: hidden;
+            overflow: auto; /* Allow scrolling if many groups */
+            padding: 20px 40px;
+        }
+
+        .desktop-layout-container {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            padding-bottom: 76px; /* Space for floating taskbar */
+            max-width: 1600px;
+        }
+
+        .module-category {
+            margin-bottom: 1px;
+        }
+
+        .module-category__header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        .header-line {
+            width: 4px;
+            height: 16px;
+            background: #0078d4; /* Windows Acccent */
+            margin-right: 12px;
+            border-radius: 2px;
+            box-shadow: 0 0 8px rgba(0, 120, 212, 0.6);
+        }
+
+        .module-category__header h4 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            font-family: 'Segoe UI', sans-serif;
         }
 
         .desktop-icons-grid {
             display: flex;
-            flex-direction: column;
+            flex-direction: row;
             flex-wrap: wrap;
-            gap: 16px;
-            padding: 20px;
-            height: calc(100% - 60px);
-            align-content: flex-start;
+            gap: 14px;
         }
 
+        /* ── Icon tile container ── */
         .desktop-icon {
-            width: 90px;
-            height: auto;
-            min-height: 90px;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: flex-start;
+            gap: 6px;
             cursor: pointer;
-            padding: 8px;
-            border-radius: 4px;
+            padding: 8px 6px;
+            border-radius: 10px;
             background: transparent;
             border: 1px solid transparent;
-            transition: all 0.2s;
+            transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
+            width: 96px;
         }
 
         .desktop-icon:hover {
-            background: var(--bg-hover);
-            border-color: var(--border-color);
+            background: rgba(255, 255, 255, 0.12);
+            border-color: rgba(255, 255, 255, 0.18);
+            transform: translateY(-3px);
         }
 
-        .desktop-icon.active {
-            background: var(--bg-active);
-            border-color: var(--accent-primary);
+        .desktop-icon:active {
+            transform: translateY(0) scale(0.96);
         }
 
-        .icon-img {
-            font-size: 48px;
-            margin-bottom: 4px;
-            color: var(--text-primary);
-            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        /* ── Coloured tile (the "app icon" square) ── */
+        .icon-tile {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            transition: box-shadow 0.18s ease, transform 0.18s ease;
+            flex-shrink: 0;
         }
 
+        .desktop-icon:hover .icon-tile {
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+            transform: scale(1.05);
+        }
+
+        .icon-tile .material-icons {
+            font-size: 30px;
+            color: #ffffff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+        }
+
+        /* ── Size variants ── */
+        .size-large .desktop-icon { width: 110px; }
+        .size-large .icon-tile    { width: 72px; height: 72px; border-radius: 16px; }
+        .size-large .icon-tile .material-icons { font-size: 36px; }
+        .size-large .icon-label   { font-size: 0.8rem; }
+
+        .size-medium .desktop-icon { width: 96px; }   /* default */
+
+        .size-small .desktop-icon { width: 80px; }
+        .size-small .icon-tile    { width: 46px; height: 46px; border-radius: 10px; }
+        .size-small .icon-tile .material-icons { font-size: 22px; }
+        .size-small .icon-label   { font-size: 0.7rem; }
+
+        /* ── Label ── */
         .icon-label {
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             text-align: center;
-            color: var(--text-primary);
-            text-shadow: 0 1px 3px rgba(0,0,0,0.8),
-                         0 0 8px rgba(0,0,0,0.6);
-            line-height: 1.2;
-            max-width: 100%;
-            white-space: normal;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            padding: 2px 4px;
-            border-radius: 2px;
+            color: #ffffff;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+            line-height: 1.3;
+            width: 100%;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-weight: 500;
+            font-family: 'Segoe UI', sans-serif;
+            margin-top: 2px;
         }
 
+        /* Context Menu Styles - Existing */
         .context-menu {
             position: absolute;
-            background: var(--bg-glass);
-            backdrop-filter: blur(40px);
-            -webkit-backdrop-filter: blur(40px);
-            border: 1px solid var(--border-glass);
+            background: var(--bg-glass, rgba(30, 30, 30, 0.85));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
-            box-shadow: var(--shadow-lg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             min-width: 220px;
             padding: 4px;
             z-index: 10000;
-            color: var(--text-primary);
+            color: #fff;
         }
 
         .context-item {
@@ -225,21 +313,21 @@ import { moduleList } from '../../../modules/home/module-list';
             font-size: 0.875rem;
             border-radius: 4px;
             transition: all 0.15s;
-            color: var(--text-primary);
+            color: #eee;
         }
 
         .context-item:hover {
-            background: var(--bg-hover);
+            background: rgba(255, 255, 255, 0.1);
         }
 
         .context-item .material-icons {
             font-size: 18px;
-            color: var(--text-secondary);
+            color: #aaa;
         }
 
         .context-separator {
             height: 1px;
-            background: var(--border-color);
+            background: rgba(255, 255, 255, 0.1);
             margin: 4px 0;
         }
 
@@ -253,7 +341,7 @@ import { moduleList } from '../../../modules/home/module-list';
             position: absolute;
             right: 8px;
             font-size: 18px;
-            color: var(--text-secondary);
+            color: #aaa;
         }
 
         .submenu {
@@ -261,12 +349,12 @@ import { moduleList } from '../../../modules/home/module-list';
             left: 100%;
             top: -4px;
             margin-left: 4px;
-            background: var(--bg-glass);
-            backdrop-filter: blur(40px);
-            -webkit-backdrop-filter: blur(40px);
-            border: 1px solid var(--border-glass);
+             background: var(--bg-glass, rgba(30, 30, 30, 0.85));
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
             border-radius: 8px;
-            box-shadow: var(--shadow-lg);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
             min-width: 180px;
             padding: 4px;
             z-index: 10001;
@@ -298,9 +386,48 @@ export class DesktopLayoutComponent implements OnInit {
     windowService = inject(WindowService);
     authService = inject(AuthService);
     router = inject(Router);
+    dialog = inject(MatDialog); // Inject MatDialog
 
     isStartMenuOpen = false;
     filteredModules = signal<any[]>([]);
+
+    // Grouped modules for display
+    groupedModules = computed(() => {
+        const modules = this.filteredModules();
+        const grouped: { [key: string]: any[] } = {};
+
+        // Define preferred order
+        const order = ['Administration', 'Academics', 'Financial', 'Fleet', 'IT & Settings'];
+        const otherKey = 'Other';
+
+        modules.forEach(mod => {
+            const cat = mod.category || otherKey;
+            if (!grouped[cat]) {
+                grouped[cat] = [];
+            }
+            grouped[cat].push(mod);
+        });
+
+        return grouped;
+    });
+
+    // Keys for the template loop
+    categoryKeys = computed(() => {
+        const groups = this.groupedModules();
+        const order = ['Administration', 'Academics', 'Financial', 'Fleet', 'IT & Settings', 'Other'];
+        return Object.keys(groups).sort((a, b) => {
+            const idxA = order.indexOf(a);
+            const idxB = order.indexOf(b);
+            // If both are known, sort by index
+            if (idxA !== -1 && idxB !== -1) return idxA - idxB;
+            // If only A is known, it comes first
+            if (idxA !== -1) return -1;
+            // If only B is known, it comes first
+            if (idxB !== -1) return 1;
+            // Otherwise alphabetical
+            return a.localeCompare(b);
+        });
+    });
 
     // Submenu state
     activeSubmenu: 'view' | 'sort' | null = null;
@@ -320,6 +447,34 @@ export class DesktopLayoutComponent implements OnInit {
     ngOnInit() {
         // Initialize filtered modules
         this.filteredModules.set(this.getModulesBoundByRole());
+
+        // Check Onboarding status
+        this.checkOnboarding();
+    }
+
+    checkOnboarding() {
+        const user = this.authService.user(); // Access signal value
+        if (user && user.username) {
+            const hasViewed = localStorage.getItem(`hasViewedOnboarding_${user.username}`);
+            if (!hasViewed) {
+                this.showSystemOverview();
+            }
+        }
+    }
+
+    showSystemOverview() {
+        this.closeContextMenu();
+        const dialogRef = this.dialog.open(SystemOverviewDialogComponent, {
+            width: '600px',
+            disableClose: false
+        });
+
+        dialogRef.afterClosed().subscribe(() => {
+            const user = this.authService.user();
+            if (user && user.username) {
+                localStorage.setItem(`hasViewedOnboarding_${user.username}`, 'true');
+            }
+        });
     }
 
     @HostListener('window:keydown', ['$event'])
@@ -331,11 +486,11 @@ export class DesktopLayoutComponent implements OnInit {
         }
 
         // Ctrl+Shift+T - Toggle Theme
-        if (event.ctrlKey && event.shiftKey && event.key === 'T') {
-            event.preventDefault();
-            const themeToggle = document.querySelector('.theme-toggle') as HTMLElement;
-            themeToggle?.click();
-        }
+        // if (event.ctrlKey && event.shiftKey && event.key === 'T') {
+        //     event.preventDefault();
+        //     const themeToggle = document.querySelector('.theme-toggle') as HTMLElement;
+        //     themeToggle?.click();
+        // }
 
         // Alt+Tab - Cycle through windows
         if (event.altKey && event.key === 'Tab') {
@@ -426,58 +581,26 @@ export class DesktopLayoutComponent implements OnInit {
     changeView(size: 'small' | 'medium' | 'large') {
         this.iconSize = size;
         this.closeContextMenu();
-
-        // Update icon sizes dynamically
-        const iconElements = document.querySelectorAll('.desktop-icon');
-        iconElements.forEach((el: any) => {
-            const iconImg = el.querySelector('.icon-img');
-            if (iconImg) {
-                switch (size) {
-                    case 'small':
-                        el.style.width = '70px';
-                        el.style.height = 'auto';
-                        el.style.minHeight = '70px';
-                        iconImg.style.fontSize = '32px';
-                        break;
-                    case 'medium':
-                        el.style.width = '90px';
-                        el.style.height = 'auto';
-                        el.style.minHeight = '90px';
-                        iconImg.style.fontSize = '48px';
-                        break;
-                    case 'large':
-                        el.style.width = '110px';
-                        el.style.height = 'auto';
-                        el.style.minHeight = '110px';
-                        iconImg.style.fontSize = '64px';
-                        break;
-                }
-            }
-        });
+        // Note: Styles for size updates would need to be reactive in the new layout
+        // For simplicity, we stick to CSS classes or style bindings in template if needed
     }
 
     sortIcons(sortBy: 'name' | 'category' | 'type') {
         this.sortBy = sortBy;
         this.closeContextMenu();
+        // With grouping, sorting is mostly about sorting WITHIN the group
 
+        // Re-trigger computed? or just update filteredModules sort order
         const modules = [...this.filteredModules()];
 
         switch (sortBy) {
             case 'name':
                 modules.sort((a, b) => a.displayName.localeCompare(b.displayName));
                 break;
-            case 'category':
-                modules.sort((a, b) => {
-                    const catCompare = (a.category || '').localeCompare(b.category || '');
-                    return catCompare !== 0 ? catCompare : a.displayName.localeCompare(b.displayName);
-                });
-                break;
             case 'type':
-                modules.sort((a, b) => {
-                    const routeCompare = a.route.localeCompare(b.route);
-                    return routeCompare;
-                });
+                modules.sort((a, b) => a.route.localeCompare(b.route));
                 break;
+            // Category sort is implicit in grouping
         }
 
         this.filteredModules.set(modules);
@@ -491,14 +614,6 @@ export class DesktopLayoutComponent implements OnInit {
             case 'refresh':
                 // Refresh desktop icons
                 this.filteredModules.set(this.getModulesBoundByRole());
-                break;
-            case 'view':
-                // Toggle view mode (grid/list)
-                console.log('View options');
-                break;
-            case 'sort':
-                // Sort icons
-                console.log('Sort options');
                 break;
         }
     }
@@ -520,9 +635,8 @@ export class DesktopLayoutComponent implements OnInit {
     launch(mod: any) {
         this.closeContextMenu();
 
-        const existingWindow = this.windowService.windows().find(w =>
-            w.id === `module-${mod.route}`
-        );
+        const windowId = `module-${mod.route}`;
+        const existingWindow = this.windowService.windows().find(w => w.id === windowId);
 
         if (existingWindow) {
             if (existingWindow.state === 'minimized') {
@@ -534,41 +648,22 @@ export class DesktopLayoutComponent implements OnInit {
         }
 
         const moduleFolderName = mod.route.replace(/^\//, '');
-        
-        // Import module configuration
-        import('./module-config').then(configModule => {
-            const config = configModule.getModuleConfig(moduleFolderName);
-            
-            import('../window/module-window/module-window.component').then(c => {
-                this.windowService.open(ModuleWindowComponent, {
-                    id: `module-${mod.route}`,
-                    title: mod.displayName,
-                    icon: mod.iconName,
-                    width: 1200,
-                    height: 800,
-                    inputs: {
-                        baseRoute: mod.route,
-                        moduleName: mod.displayName,
-                        moduleConfig: mod,
-                        menuItems: config.menu || [],
-                        moduleList: config.moduleList || [],
-                        subModuleMenus: config.subModuleMenus || {}
-                    }
-                });
-            });
-        }).catch(error => {
-            console.error('Failed to load module window:', error);
-            import('../window/content-placeholder/content-placeholder.component').then(c => {
-                this.windowService.open(c.ContentPlaceholderComponent, {
-                    id: `module-${mod.route}`,
-                    title: mod.displayName,
-                    icon: mod.iconName,
-                    inputs: {
-                        route: mod.route,
-                        moduleName: mod.displayName
-                    }
-                });
-            });
+        const config = getModuleConfig(moduleFolderName);
+
+        this.windowService.open(ModuleWindowComponent, {
+            id: windowId,
+            title: mod.displayName,
+            icon: mod.iconName,
+            width: 1200,
+            height: 800,
+            inputs: {
+                baseRoute: mod.route,
+                moduleName: mod.displayName,
+                moduleConfig: mod,
+                menuItems: config.menu || [],
+                moduleList: config.moduleList || [],
+                subModuleMenus: config.subModuleMenus || {}
+            }
         });
     }
 

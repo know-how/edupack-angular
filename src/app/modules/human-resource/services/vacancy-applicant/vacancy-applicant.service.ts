@@ -1,11 +1,11 @@
-import {inject, Injectable, signal, WritableSignal} from '@angular/core';
-import {HttpClient, HttpErrorResponse} from "@angular/common/http";
-import {Router} from "@angular/router";
-import {JobVacantInterface} from "../../recruitment/interfaces";
-import {ApplicantDetailsInterface} from "../../recruitment/interfaces/applicant-details-interface";
-import {Observable, of, tap} from "rxjs";
-import {environment} from "../../../../../environments/environment.development";
-import {catchError} from "rxjs/operators";
+import { inject, Injectable, signal, WritableSignal } from '@angular/core';
+import { HttpClient, HttpErrorResponse } from "@angular/common/http";
+import { Router } from "@angular/router";
+import { JobVacantInterface } from "../../recruitment/interfaces";
+import { ApplicantDetailsInterface } from "../../recruitment/interfaces/applicant-details-interface";
+import { Observable, of, tap } from "rxjs";
+import { environment } from "../../../../../environments/environment.development";
+import { catchError } from "rxjs/operators";
 
 @Injectable({
   providedIn: 'root'
@@ -23,7 +23,7 @@ export class VacancyApplicantService {
   }
 
   loadAllApplicants(): Observable<ApplicantDetailsInterface[] | null> {
-    return this.http.get<ApplicantDetailsInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/all-applicant`)
+    return this.http.get<ApplicantDetailsInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/all-applicants`)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error fetching all vacancy applicant', error);
@@ -45,7 +45,7 @@ export class VacancyApplicantService {
         }),
         tap(() => {
           const currentApplicants = this._applicants();
-          if(currentApplicants){
+          if (currentApplicants) {
             this._applicants.set(currentApplicants.filter((applicant) => applicant.id !== id))
           }
         })

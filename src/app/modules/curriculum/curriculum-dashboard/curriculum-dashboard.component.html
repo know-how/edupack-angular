@@ -1,0 +1,84 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Curriculum Dashboard'"></app-breadcrumb>
+
+    <div class="dashboard-container">
+        <!-- Stats Row -->
+        <div class="stats-row">
+            <div class="stat-card blue">
+                <div class="icon-wrapper"><i class="ti-book"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">Active Programs</span>
+                    <span class="stat-value">{{ metrics.activePrograms }}</span>
+                </div>
+            </div>
+            <div class="stat-card green">
+                <div class="icon-wrapper"><i class="ti-layers-alt"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Courses</span>
+                    <span class="stat-value">{{ metrics.totalCourses }}</span>
+                </div>
+            </div>
+            <div class="stat-card orange">
+                <div class="icon-wrapper"><i class="ti-user"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">Staff Utilization</span>
+                    <span class="stat-value">{{ metrics.staffUtilization }}%</span>
+                </div>
+            </div>
+            <div class="stat-card purple">
+                <div class="icon-wrapper"><i class="ti-home"></i></div>
+                <div class="stat-content">
+                    <span class="stat-label">Rooms Occupied</span>
+                    <span class="stat-value">{{ metrics.roomsOccupied }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Grid -->
+        <div class="charts-grid">
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Courses by Department</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="deptPieChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <div class="card-header">
+                    <h3>Class Density (Weekly)</h3>
+                </div>
+                <div class="card-body">
+                    <canvas id="densityChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Schedule Widget -->
+        <div class="schedule-widget">
+            <div class="widget-header">
+                <h3>Upcoming Classes (Live)</h3>
+                <button mat-button color="primary">View Full Timetable</button>
+            </div>
+            <div class="class-list">
+                @for (cls of upcomingClasses; track cls.code) {
+                <div class="class-item">
+                    <div class="time-block">
+                        <span class="time">{{ cls.time }}</span>
+                    </div>
+                    <div class="info-block">
+                        <span class="code">{{ cls.code }}</span>
+                        <span class="name">{{ cls.name }}</span>
+                    </div>
+                    <div class="meta-block">
+                        <span class="lecturer"><i class="ti-user"></i> {{ cls.lecturer }}</span>
+                        <span class="room"><i class="ti-location-pin"></i> {{ cls.room }}</span>
+                    </div>
+                    <div class="status-indicator active"></div>
+                </div>
+                }
+            </div>
+        </div>
+
+    </div>
+</main>

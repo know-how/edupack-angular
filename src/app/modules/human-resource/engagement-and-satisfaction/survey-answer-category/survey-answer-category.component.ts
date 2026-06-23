@@ -1,4 +1,13 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit, ViewChild, TemplateRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
 import {
   ConfirmationDialogComponent,
   CreateButtonInterface,
@@ -7,26 +16,39 @@ import {
   TableColumnHeader,
   TableDataItemInterface
 } from "../../../../utilities";
-import {FormGroup, Validators} from "@angular/forms";
+import { FormGroup, Validators } from "@angular/forms";
 import {
   SurveyAnswerCategoryService
 } from "../../services/engagement-and-satisfaction/survey-answer-category/survey-answer-category.service";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {HumanResourceEngagementAnswerCategoryInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { HumanResourceEngagementAnswerCategoryInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
+import { WindowInteractionService } from '../../../../core/layout/services/window-interaction.service';
 
 @Component({
   selector: 'app-survey-answer-category',
-   standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ],
   templateUrl: './survey-answer-category.component.html',
   styleUrl: './survey-answer-category.component.scss'
 })
-export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort implements OnInit{
+export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort implements OnInit {
 
   private readonly answerCategoryService = inject(SurveyAnswerCategoryService);
+  private readonly windowInteractionService = inject(WindowInteractionService);
   answerCategoryForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -85,7 +107,7 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
   ) {
     super();
     this.answerCategoryForm = this.formBuilder.group({
-      category: ['',[Validators.required]],
+      category: ['', [Validators.required]],
       options: [[]]
     })
   }
@@ -105,7 +127,7 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
     });
   }
 
-  loadData() {
+  override loadData() {
     this.answerCategoryService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -113,15 +135,25 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
       this.currentSort
     )
       .pipe(
-        map((pageData) => {
+        map((pageData: any) => {
           console.log(pageData)
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
             // Map content to TableDataItemInterface if necessary, or ensure your entity implements it
             return pageData.content.map((item: HumanResourceEngagementAnswerCategoryInterface) => ({
+              id: item.id,
+              category: item.category,
+              active: item.active,
+            }));
+          } else if (Array.isArray(pageData)) {
+            // Handle array response
+            this.totalElements = pageData.length;
+            this.pageSize = pageData.length;
+            this.pageIndex = 0;
+            return pageData.map((item: HumanResourceEngagementAnswerCategoryInterface) => ({
               id: item.id,
               category: item.category,
               active: item.active,
@@ -159,8 +191,8 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
     this.answerCategoryService.create(this.answerCategoryForm.value)
       .subscribe({
         next: (survey) => {
-          if(survey) {
-            this.toastr.success(this.translateService.instant("Survey successfully created"), undefined,{
+          if (survey) {
+            this.toastr.success(this.translateService.instant("Survey successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -170,10 +202,10 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -192,7 +224,7 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteAnswerCategory(id);
       }
     })
@@ -201,7 +233,7 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
   deleteAnswerCategory(id: number) {
     this.answerCategoryService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("Survey successfully deleted"), undefined, {
+        this.toastr.success(this.translateService.instant("Answer Category successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -210,11 +242,11 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
   }
 
   deactivateAnswerCategory(id: number, status: boolean) {
-    this.answerCategoryService.activateOrDeactivate(id,status)
+    this.answerCategoryService.activateOrDeactivate(id, status)
       .subscribe({
         next: (survey) => {
-          if(survey){
-            this.toastr.success(this.translateService.instant("Leave Type successfully " + (survey.active ? "activated": "deactivated")), undefined,{
+          if (survey) {
+            this.toastr.success(this.translateService.instant("Leave Type successfully " + (survey.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -222,13 +254,13 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating leave type: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating leave type`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -237,19 +269,25 @@ export class SurveyAnswerCategoryComponent extends PaginationSearchAndSort imple
 
   }
 
+  @ViewChild('createAnswerCategoryTemplate') createAnswerCategoryTemplate!: TemplateRef<any>;
+
   openModal(data?: TableDataItemInterface) {
-    this.modalOpen = true;
     this.answerCategoryForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.answerCategoryForm.patchValue(data);
     } else {
       this.modalMode = 'create';
     }
+
+    this.windowInteractionService.openModal({
+      title: this.modalMode === 'create' ? 'Create Answer Category' : 'Edit Answer Category',
+      template: this.createAnswerCategoryTemplate
+    });
   }
 
-  closeModal(){
-    this.modalOpen = false;
+  closeModal() {
+    this.windowInteractionService.closeModal();
   }
 }

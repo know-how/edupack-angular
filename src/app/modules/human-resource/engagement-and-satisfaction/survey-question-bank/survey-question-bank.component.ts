@@ -1,5 +1,15 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormGroup, Validators} from "@angular/forms";
+import { Component, inject, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
+import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
+import { FormGroup, Validators } from "@angular/forms";
 import {
   ConfirmationDialogComponent,
   CreateButtonInterface,
@@ -10,26 +20,40 @@ import {
 import {
   SurveyQuestionService
 } from "../../services";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {HumanResourceEngagementQuestionInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { HumanResourceEngagementQuestionInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: 'app-survey-question-bank',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatInputModule,
+    MatButtonModule,
+    MatSelectModule
+  ],
   templateUrl: './survey-question-bank.component.html',
   styleUrl: './survey-question-bank.component.scss'
 })
-export class SurveyQuestionBankComponent extends PaginationSearchAndSort implements OnInit{
+export class SurveyQuestionBankComponent extends PaginationSearchAndSort implements OnInit {
 
   private readonly questionService = inject(SurveyQuestionService);
   questionForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
-    { header: 'Question Type', value: 'quetsionType' },
+    { header: 'Question', value: 'question' },
+    { header: 'Type', value: 'type' },
     { header: 'Section', value: 'section' },
     { header: 'Status', value: 'active' }
   ];
@@ -85,9 +109,9 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
   ) {
     super();
     this.questionForm = this.formBuilder.group({
-      type: ['',[Validators.required]],
-      question: ['',[Validators.required]],
-      section: ['',[Validators.required]],
+      type: ['', [Validators.required]],
+      question: ['', [Validators.required]],
+      section: ['', [Validators.required]],
       answerCategory: [[]]
     })
   }
@@ -107,7 +131,7 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
     });
   }
 
-  loadData() {
+  override loadData() {
     this.questionService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -117,7 +141,7 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
       .pipe(
         map((pageData) => {
           console.log(pageData)
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -163,8 +187,8 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
     this.questionService.create(this.questionForm.value)
       .subscribe({
         next: (leaveType) => {
-          if(leaveType) {
-            this.toastr.success(this.translateService.instant("Leave type successfully created"), undefined,{
+          if (leaveType) {
+            this.toastr.success(this.translateService.instant("Question successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -174,10 +198,10 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -196,7 +220,7 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteQuestion(id);
       }
     })
@@ -214,11 +238,11 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
   }
 
   deactivateQuestion(id: number, status: boolean) {
-    this.questionService.activateOrDeactivate(id,status)
+    this.questionService.activateOrDeactivate(id, status)
       .subscribe({
         next: (leaveType) => {
-          if(leaveType){
-            this.toastr.success(this.translateService.instant("Leave Type successfully " + (leaveType.active ? "activated": "deactivated")), undefined,{
+          if (leaveType) {
+            this.toastr.success(this.translateService.instant("Question successfully " + (leaveType.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -226,13 +250,13 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
-            errorMessage = `Error deactivating leave type: ${error.error.message}`;
+          let errorMessage = this.translateService.instant("question.updateFailed");
+          if (error.error && error.error.message) {
+            errorMessage = `Error deactivating question: ${error.error.message}`;
           } else {
-            errorMessage = `Error deactivating leave type`;
+            errorMessage = `Error deactivating question`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -245,7 +269,7 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
     this.modalOpen = true;
     this.questionForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.questionForm.patchValue(data);
     } else {
@@ -253,7 +277,7 @@ export class SurveyQuestionBankComponent extends PaginationSearchAndSort impleme
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

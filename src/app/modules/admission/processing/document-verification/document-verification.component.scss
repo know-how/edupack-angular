@@ -1,0 +1,24 @@
+@import '../../../../../assets/scss/variables';
+
+.pageWrapper {
+    position: relative;
+    padding: 24px;
+}
+
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0.5);
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    ::ng-deep app-window-modal {
+        max-width: 600px;
+        width: 100%;
+    }
+}

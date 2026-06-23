@@ -1,0 +1,79 @@
+<div class="p-6 bg-slate-50 min-h-screen">
+
+    <!-- Header -->
+    <div class="flex justify-between items-center mb-6">
+        <div>
+            <h1 class="text-2xl font-bold text-slate-800">Admissions Operations Center</h1>
+            <p class="text-slate-500">Real-time insight into the current intake session.</p>
+        </div>
+        <div class="flex gap-2">
+            <button
+                class="px-4 py-2 bg-white border border-slate-300 rounded shadow-sm text-slate-600 hover:bg-slate-50">
+                <mat-icon class="align-middle text-sm mr-1">calendar_today</mat-icon> Fall 2024
+            </button>
+            <button class="px-4 py-2 bg-indigo-600 text-white rounded shadow hover:bg-indigo-700">
+                <mat-icon class="align-middle text-sm mr-1">add</mat-icon> New Application
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <div *ngFor="let m of metrics"
+            class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-l-indigo-500 flex items-center justify-between">
+            <div>
+                <p class="text-slate-500 text-sm font-medium uppercase tracking-wide">{{m.label}}</p>
+                <span class="text-3xl font-bold text-slate-800">{{m.value}}</span>
+            </div>
+            <div class="h-10 w-10 rounded-full bg-slate-100 flex items-center justify-center">
+                <mat-icon [class]="m.color">{{m.icon}}</mat-icon>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Funnel Chart (Main Panel) -->
+        <div class="bg-white rounded-lg shadow-sm p-6 col-span-2">
+            <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                <mat-icon class="mr-2 text-indigo-600">filter_list</mat-icon> Conversion Funnel
+            </h2>
+            <div class="space-y-6">
+                <div *ngFor="let stage of funnelData" class="relative">
+                    <div class="flex justify-between mb-1">
+                        <span class="text-sm font-medium text-slate-700 w-24">{{stage.stage}}</span>
+                        <span class="text-sm font-medium text-slate-700">{{stage.count}} Applicants
+                            ({{stage.percent}}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-4">
+                        <div class="bg-indigo-600 h-4 rounded-full transition-all duration-1000"
+                            [style.width.%]="stage.percent"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity (Side Panel) -->
+        <div class="bg-white rounded-lg shadow-sm p-6">
+            <h2 class="text-lg font-semibold text-slate-800 mb-4 flex items-center">
+                <mat-icon class="mr-2 text-indigo-600">notifications_active</mat-icon> Recent Activity
+            </h2>
+            <div class="space-y-4">
+                <div *ngFor="let act of recentActivity"
+                    class="flex gap-3 border-b border-indigo-50 pb-3 last:border-0 hover:bg-slate-50 p-2 rounded transition">
+                    <div
+                        class="h-10 w-10 rounded-full bg-indigo-100 flex-shrink-0 flex items-center justify-center text-indigo-600 font-bold">
+                        {{act.applicantName.charAt(0)}}
+                    </div>
+                    <div>
+                        <p class="text-sm font-semibold text-slate-800">{{act.applicantName}}</p>
+                        <p class="text-xs text-slate-500">{{act.action}}</p>
+                    </div>
+                    <span class="text-xs text-slate-400 ml-auto whitespace-nowrap">{{act.timeAgo}}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

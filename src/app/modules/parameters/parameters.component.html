@@ -1,1 +1,13 @@
-<p>parameters works!</p>
+<div class="dashboard-container">
+    <div class="header-section">
+        <h1>System Parameters</h1>
+        <p>Manage system-wide configurations and reference data</p>
+    </div>
+
+    <div class="quick-actions-grid">
+        <div class="action-card" *ngFor="let module of moduleList" (click)="navigateTo(module.route)">
+            <i class="material-icons">{{module.iconName}}</i>
+            <span>{{module.displayName}}</span>
+        </div>
+    </div>
+</div>

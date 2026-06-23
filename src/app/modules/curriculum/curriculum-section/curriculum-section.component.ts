@@ -1,32 +1,32 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {CourseSectionService} from "../services/curriculum-section/course-section.service";
-import {CurriculumOutcomeInterface, CurriculumProgramInterface} from "../interfaces";
-import {ProgramService} from "../services/curriculum-program/program.service";
-import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
+import { CurriculumCourseSectionService } from "../services/curriculum-section/curriculum-course-section.service";
+import { CurriculumOutcomeInterface, CurriculumProgramInterface } from "../interfaces";
+import { CurriculumProgramService } from "../services/curriculum-program/curriculum-program.service";
+import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-curriculum-section',
-    templateUrl: './curriculum-section.component.html',
-    styleUrl: './curriculum-section.component.scss',
-    standalone: false
+  selector: 'app-curriculum-section',
+  templateUrl: './curriculum-section.component.html',
+  styleUrl: './curriculum-section.component.scss',
+  standalone: false
 })
-export class CurriculumSectionComponent extends PaginationSearchAndSort implements OnInit{
-  private readonly sectionService = inject(CourseSectionService);
-  private readonly programService = inject(ProgramService);
-  private readonly outcomeService = inject(OutcomeService);
+export class CurriculumSectionComponent extends PaginationSearchAndSort implements OnInit {
+  private readonly sectionService = inject(CurriculumCourseSectionService);
+  private readonly programService = inject(CurriculumProgramService);
+  private readonly outcomeService = inject(CurriculumOutcomeService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -71,7 +71,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   createButton: CreateButtonInterface[] = [{
     label: "Add Section",
     icon: "add_circle",
-    modalId:"CREATECATEGORY",
+    modalId: "CREATECATEGORY",
     function: () => {
       this.openModal();
     }
@@ -99,7 +99,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     this.loadPrograms();
   }
 
-  loadData() {
+  override loadData() {
     this.sectionService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -108,7 +108,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((sections) => {
-          if(sections && sections.content) {
+          if (sections && sections.content) {
             this.totalElements = sections.totalElements;
             this.pageSize = sections.size;
             this.pageIndex = sections.number;
@@ -144,7 +144,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((programs) => {
-          if(programs && programs.content) {
+          if (programs && programs.content) {
             this.totalElements = programs.totalElements;
             this.pageSize = programs.size;
             this.pageIndex = programs.number;
@@ -175,7 +175,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       });
   }
 
-  loadOutcomes(){
+  loadOutcomes() {
     this.outcomeService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -184,7 +184,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((outcomes) => {
-          if(outcomes && outcomes.content) {
+          if (outcomes && outcomes.content) {
             this.totalElements = outcomes.totalElements;
             this.pageSize = outcomes.size;
             this.pageIndex = outcomes.number;
@@ -212,7 +212,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       });
   }
 
-  createSection(){
+  createSection() {
     if (!this.sectionForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum section data"));
       return;
@@ -220,8 +220,8 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     this.sectionService.create(this.sectionForm.value)
       .subscribe({
         next: (section) => {
-          if(section) {
-            this.toastr.success(this.translateService.instant("Section successfully created"), undefined,{
+          if (section) {
+            this.toastr.success(this.translateService.instant("Section successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -230,10 +230,10 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -252,7 +252,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteSection(id);
       }
     })
@@ -261,7 +261,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   deleteSection(id: number) {
     this.sectionService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -270,11 +270,11 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   }
 
   deactivateSection(id: number, status: boolean) {
-    this.sectionService.activateOrDeactivate(id,status)
+    this.sectionService.activateOrDeactivate(id, status)
       .subscribe({
         next: (section) => {
-          if(section){
-            this.toastr.success(this.translateService.instant("Section successfully activated " + (section.active ? "activated": "deactivated")), undefined,{
+          if (section) {
+            this.toastr.success(this.translateService.instant("Section successfully activated " + (section.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -282,13 +282,13 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("section.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("section.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating section: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating section`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -301,7 +301,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     this.modalOpen = true;
     this.sectionForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.sectionForm.patchValue(data);
     } else {
@@ -309,7 +309,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

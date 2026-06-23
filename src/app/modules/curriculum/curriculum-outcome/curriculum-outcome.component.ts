@@ -1,33 +1,33 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {GradeInterface} from "../../human-resource/hr/interfaces";
-import {CurriculumCategoryInterface, CurriculumGradingCriteriaInterface} from "../interfaces";
-import {CategoryService} from "../services/curriculum-category/category.service";
-import {GradingCriteriaService} from "../services/curriculum-grading-criteria/grading-criteria.service";
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
+import { GradeInterface } from "../../human-resource/hr/interfaces";
+import { CurriculumCategoryInterface, CurriculumGradingCriteriaInterface } from "../interfaces";
+import { CurriculumCategoryService } from "../services/curriculum-category/curriculum-category.service";
+import { CurriculumGradingCriteriaService } from "../services/curriculum-grading-criteria/grading-criteria.service";
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-curriculum-outcome',
-    templateUrl: './curriculum-outcome.component.html',
-    styleUrl: './curriculum-outcome.component.scss',
-    standalone: false
+  selector: 'app-curriculum-outcome',
+  templateUrl: './curriculum-outcome.component.html',
+  styleUrl: './curriculum-outcome.component.scss',
+  standalone: false
 })
-export class CurriculumOutcomeComponent extends PaginationSearchAndSort implements OnInit{
-  private readonly outcomeService = inject(OutcomeService);
-  private readonly categoryService = inject(CategoryService);
-  private readonly gradingCriteriaService = inject(GradingCriteriaService);
+export class CurriculumOutcomeComponent extends PaginationSearchAndSort implements OnInit {
+  private readonly outcomeService = inject(CurriculumOutcomeService);
+  private readonly categoryService = inject(CurriculumCategoryService);
+  private readonly gradingCriteriaService = inject(CurriculumGradingCriteriaService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -76,7 +76,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
   createButton: CreateButtonInterface[] = [{
     label: "Add Outcome",
     icon: "add_circle",
-    modalId:"CREATECATEGORY",
+    modalId: "CREATECATEGORY",
     function: () => {
       this.openModal();
     }
@@ -105,7 +105,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     this.loadGradingCriterias();
   }
 
-  loadData() {
+  override loadData() {
     this.outcomeService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -114,7 +114,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((outcomes) => {
-          if(outcomes && outcomes.content) {
+          if (outcomes && outcomes.content) {
             this.totalElements = outcomes.totalElements;
             this.pageSize = outcomes.size;
             this.pageIndex = outcomes.number;
@@ -149,18 +149,18 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((categories) => {
-          if(categories && categories.content) {
+          if (categories && categories.content) {
             this.totalElements = categories.totalElements;
             this.pageSize = categories.size;
             this.pageIndex = categories.number;
             return categories.content
               .filter((category) => category.active)
               .map((category) => ({
-              id: category.id,
-              category: category.category,
-              description: category.description,
-              active: category.active
-            }));
+                id: category.id,
+                category: category.category,
+                description: category.description,
+                active: category.active
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -183,20 +183,20 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((gradingCriterias) => {
-          if(gradingCriterias && gradingCriterias.content) {
+          if (gradingCriterias && gradingCriterias.content) {
             this.totalElements = gradingCriterias.totalElements;
             this.pageSize = gradingCriterias.size;
             this.pageIndex = gradingCriterias.number;
             return gradingCriterias.content
               .filter((gradingCriteria) => gradingCriteria.active)
               .map((gradingCriteria) => ({
-              id: gradingCriteria.id,
-              title: gradingCriteria.title,
-              description: gradingCriteria.description,
-              weight: gradingCriteria.weight,
-              rubics: gradingCriteria.rubics,
-              active: gradingCriteria.active
-            }));
+                id: gradingCriteria.id,
+                title: gradingCriteria.title,
+                description: gradingCriteria.description,
+                weight: gradingCriteria.weight,
+                rubrics: gradingCriteria.rubrics,
+                active: gradingCriteria.active
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -210,7 +210,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
       });
   }
 
-  createOutcome(){
+  createOutcome() {
     if (!this.outcomeForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum outcome data"));
       return;
@@ -218,8 +218,8 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     this.outcomeService.create(this.outcomeForm.value)
       .subscribe({
         next: (outcome) => {
-          if(outcome) {
-            this.toastr.success(this.translateService.instant("Outcome successfully created"), undefined,{
+          if (outcome) {
+            this.toastr.success(this.translateService.instant("Outcome successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -228,10 +228,10 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -250,7 +250,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteOutcome(id);
       }
     })
@@ -259,7 +259,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
   deleteOutcome(id: number) {
     this.outcomeService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("Outcome successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Outcome successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -268,11 +268,11 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
   }
 
   deactivateOutcome(id: number, status: boolean) {
-    this.outcomeService.activateOrDeactivate(id,status)
+    this.outcomeService.activateOrDeactivate(id, status)
       .subscribe({
         next: (outcome) => {
-          if(outcome){
-            this.toastr.success(this.translateService.instant("Outcome successfully activated " + (outcome.active ? "activated": "deactivated")), undefined,{
+          if (outcome) {
+            this.toastr.success(this.translateService.instant("Outcome successfully activated " + (outcome.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -280,13 +280,13 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("outcome.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("outcome.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating outcome: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating outcome`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -299,7 +299,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     this.modalOpen = true;
     this.outcomeForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.outcomeForm.patchValue(data);
     } else {
@@ -307,7 +307,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

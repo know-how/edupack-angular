@@ -12,6 +12,11 @@ import { admissionMenu } from "./modules/admission/admission.menu";
 import { curriculumMenu } from "./modules/curriculum/curriculum.menu";
 import { hostelManagementMenu } from "./modules/hostel-management/hostel-management.menu";
 import { financialsMenu } from "./modules/financials/financials.menu";
+import { AdmissionInfoComponent } from "./core/homefiles/admission-info/admission-info.component";
+import { systemSettingsMenu } from "./modules/system-admin/system-settings.menu";
+import { userManagementMenu } from "./modules/system-admin/user-management/user-management.menu";
+import { procurementMenu } from "./modules/procurement/procurement.menu";
+
 
 export const routes: Routes = [
 
@@ -48,6 +53,7 @@ export const routes: Routes = [
       },
       {
         path: 'system-settings',
+        data: { menu: systemSettingsMenu },
         loadChildren: () => import('./modules/system-admin/system-settings.module').then(m => m.SystemSettingsModule)
       },
       {
@@ -76,6 +82,24 @@ export const routes: Routes = [
         path: 'file-management',
         loadChildren: () => import('./modules/file-management/file-management.module').then(m => m.FileManagementModule)
       },
+      {
+        path: 'parameters',
+        loadChildren: () => import('./modules/parameters/parameter.routes').then(m => m.parametersRoutes)
+      },
+      {
+        path: 'user-management',
+        data: { menu: userManagementMenu },
+        loadChildren: () => import('./modules/system-admin/user-management/user-management.module').then(m => m.UserManagementModule)
+      },
+      {
+        path: 'student-portal',
+        loadChildren: () => import('./modules/student-portal/student-portal.module').then(m => m.StudentPortalModule)
+      },
+      {
+        path: 'procurement',
+        data: { menu: procurementMenu },
+        loadChildren: () => import('./modules/procurement/procurement.module').then(m => m.ProcurementModule)
+      },
     ]
   },
   {
@@ -92,6 +116,15 @@ export const routes: Routes = [
     path: 'job-list',
     component: JobListComponent,
     canActivate: [accountGuard]
+  },
+  {
+    path: 'admission-info',
+    component: AdmissionInfoComponent, // Consider loadComponent if lazy loading preferred
+    canActivate: [accountGuard]
+  },
+  {
+    path: 'student-application',
+    loadComponent: () => import('./core/homefiles/student-application/student-application.component').then(mod => mod.StudentApplicationComponent)
   },
   {
     path: '**',

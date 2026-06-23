@@ -1,39 +1,39 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {RecruitmentApprovalStageService} from "../../services/recruitment-approval/recruitment-approval-stage.service";
-import {EmployeeService} from "../../services/employee/employee.service";
-import {RecruitmentApplicantApproverInterface} from "../interfaces/RecruitmentApplicantApproverInterface";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { RecruitmentApprovalStageService } from "../../services/recruitment-approval/recruitment-approval-stage.service";
+import { EmployeeService } from "../../services/employee/employee.service";
+import { RecruitmentApplicantApproverInterface } from "../interfaces/RecruitmentApplicantApproverInterface";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-approval-stage',
-    templateUrl: './approval-stage.component.html',
-    styleUrl: './approval-stage.component.scss',
-    standalone: false
+  selector: 'app-approval-stage',
+  templateUrl: './approval-stage.component.html',
+  styleUrl: './approval-stage.component.scss',
+  standalone: false
 })
-export class ApprovalStageComponent extends PaginationSearchAndSort implements OnInit{
+export class ApprovalStageComponent extends PaginationSearchAndSort implements OnInit {
 
   private readonly recruitmentApprovalStageService = inject(RecruitmentApprovalStageService);
   private readonly employeeService = inject(EmployeeService);
   employeeList: TableDataItemInterface[] = [];
-  selecteApprovers: RecruitmentApplicantApproverInterface[] =[];
-  stageApprovers: TableDataItemInterface[] =[];
+  selecteApprovers: RecruitmentApplicantApproverInterface[] = [];
+  stageApprovers: TableDataItemInterface[] = [];
   appoverModalOpen: boolean = false;
   priorityModal: boolean = false;
   stageId!: number;
 
-  displayedColumns: string[] = ['approver','action'];
+  displayedColumns: string[] = ['approver', 'action'];
 
   approvalForm!: FormGroup;
   approversForm!: FormGroup;
@@ -118,19 +118,32 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     this.loadEmployeeData();
   }
 
-  loadData() {
-    this.recruitmentApprovalStageService.findAll()
+  override onSearch(query: string) {
+    this.searchQuery = query;
+    this.pageIndex = 0;
+    this.loadData();
+  }
+
+  override loadData() {
+    this.recruitmentApprovalStageService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((approvalStages) => {
-          if(approvalStages) {
-            return approvalStages.map((approvalStage) => ({
+        map((pageData) => {
+          if (pageData && pageData.content) {
+            this.totalElements = pageData.totalElements;
+            return pageData.content.map((approvalStage) => ({
               id: approvalStage.id,
               name: approvalStage.name,
               priority: approvalStage.priority,
               active: approvalStage.active,
-              approvers: approvalStage.approvers
+              approvers: approvalStage.approvers || []
             }));
           } else {
+            this.totalElements = 0;
             return [];
           }
         })
@@ -149,13 +162,13 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
             return pageData.content.map((employee) => ({
               id: employee.id,
-              name: employee.firstname + ' '+ employee.lastname,
+              name: employee.firstname + ' ' + employee.lastname,
             }));
           } else {
             this.totalElements = 0;
@@ -170,7 +183,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       });
   }
 
-  createRecruitmentApprovalStage(){
+  createRecruitmentApprovalStage() {
     if (!this.approvalForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
@@ -178,8 +191,8 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     this.recruitmentApprovalStageService.create(this.approvalForm.value)
       .subscribe({
         next: (recruitmentApprovalStage) => {
-          if(recruitmentApprovalStage) {
-            this.toastr.success(this.translateService.instant(`Recruitment approval stage successfully created `), undefined,{
+          if (recruitmentApprovalStage) {
+            this.toastr.success(this.translateService.instant(`Recruitment approval stage successfully created `), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -188,10 +201,10 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -199,7 +212,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       });
   }
 
-  addApprovers(){
+  addApprovers() {
     this.selecteApprovers = [];
     if (!this.approversForm.valid) {
       this.toastr.error(this.translateService.instant("Please Select an approver"));
@@ -209,22 +222,22 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       if (approver && Array.isArray(approver)) {
         approver.forEach((singleApprover: any) => {
           this.selecteApprovers.push({
-            approver : singleApprover,
-            stage : this.stageId
+            approver: singleApprover,
+            stage: this.stageId
           });
         })
-      }else if(approver){
+      } else if (approver) {
         this.selecteApprovers.push({
-          approver : approver,
-          stage : this.stageId
+          approver: approver,
+          stage: this.stageId
         });
       }
     });
     this.recruitmentApprovalStageService.addStageApprovers(this.selecteApprovers)
       .subscribe({
         next: (jobCategory) => {
-          if(jobCategory) {
-            this.toastr.success(this.translateService.instant("Approvers successfully added to stage"), undefined,{
+          if (jobCategory) {
+            this.toastr.success(this.translateService.instant("Approvers successfully added to stage"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -234,10 +247,10 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -245,12 +258,12 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       });
   }
 
-  removeApprover(approver:any){
-    this.recruitmentApprovalStageService.removeStageApprover({approver : approver.approver.id, stageId: this.stageId})
+  removeApprover(approver: any) {
+    this.recruitmentApprovalStageService.removeStageApprover({ approver: approver.approver.id, stageId: this.stageId })
       .subscribe({
         next: (jobCategory) => {
-          if(jobCategory) {
-            this.toastr.success(this.translateService.instant("Recruitment approver successfully removed"), undefined,{
+          if (jobCategory) {
+            this.toastr.success(this.translateService.instant("Recruitment approver successfully removed"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -259,10 +272,10 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -270,16 +283,16 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       });
   }
 
-  updateJobCategory(){
+  updateJobCategory() {
     if (!this.approvalForm.valid) {
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.recruitmentApprovalStageService.update(this.approvalForm.value.id,this.approvalForm.value)
+    this.recruitmentApprovalStageService.update(this.approvalForm.value.id, this.approvalForm.value)
       .subscribe({
         next: (approvalStage) => {
-          if(approvalStage) {
-            this.toastr.success(this.translateService.instant("Successfully updated recruitment approval stage"), undefined,{
+          if (approvalStage) {
+            this.toastr.success(this.translateService.instant("Successfully updated recruitment approval stage"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -288,10 +301,10 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant("Failed to update recruitment approval stage.");
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -310,7 +323,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteRecruitmentApprovalStage(id);
       }
     })
@@ -328,11 +341,11 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
   }
 
   deactivateRecruitmentApprovalStage(id: number, status: boolean) {
-    this.recruitmentApprovalStageService.activateOrDeactivate(id,status)
+    this.recruitmentApprovalStageService.activateOrDeactivate(id, status)
       .subscribe({
         next: (approvalStage) => {
-          if(approvalStage){
-            this.toastr.success(this.translateService.instant("Recruiement approval stage successfully " + (approvalStage.active ? "activated": "deactivated")), undefined,{
+          if (approvalStage) {
+            this.toastr.success(this.translateService.instant("Recruiement approval stage successfully " + (approvalStage.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -340,13 +353,13 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating approval stage: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating approval stage`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -359,7 +372,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     this.modalOpen = true;
     this.approvalForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.approvalForm.patchValue(data);
     } else {
@@ -374,8 +387,8 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     if (data) {
       this.stageApprovers = data["approvers"]
       this.stageId = data["id"];
-    }else {
-      this.toastr.error(this.translateService.instant("Failed to load stage")), undefined,{
+    } else {
+      this.toastr.error(this.translateService.instant("Failed to load stage")), undefined, {
         progressBar: true,
         positionClass: 'toast-bottom-right'
       }
@@ -395,15 +408,15 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     // }
   }
 
-  handleOpenModal(modalId: string){
-    if(modalId === "CREATEAPPROVALSTAGE"){
+  handleOpenModal(modalId: string) {
+    if (modalId === "CREATEAPPROVALSTAGE") {
       this.openModal()
     } else if (modalId === "ADDPRIORITY") {
       this.openPriorityModal();
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
     this.priorityModal = false;
     this.appoverModalOpen = false;

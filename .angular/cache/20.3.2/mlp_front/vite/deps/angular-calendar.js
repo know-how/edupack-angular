@@ -1,13 +1,13 @@
 import {
-  DragAndDropModule,
-  DraggableDirective,
-  DroppableDirective
-} from "./chunk-CDZ6ZD4M.js";
-import {
   ResizableDirective,
   ResizableModule,
   ResizeHandleDirective
 } from "./chunk-62ECXQQS.js";
+import {
+  DragAndDropModule,
+  DraggableDirective,
+  DroppableDirective
+} from "./chunk-CDZ6ZD4M.js";
 import {
   AsyncPipe,
   NgClass,
@@ -88,8 +88,8 @@ import {
   ɵɵresetView,
   ɵɵrestoreView
 } from "./chunk-CTXEKBJK.js";
-import "./chunk-JRFR6BLO.js";
 import "./chunk-HWYXSU2G.js";
+import "./chunk-JRFR6BLO.js";
 import {
   BehaviorSubject,
   Observable,

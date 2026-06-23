@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   CalculationType, ConfirmationDialogComponent,
   CreateButtonInterface, maxGreaterThanMinValidator,
@@ -7,21 +7,21 @@ import {
   TableColumnHeader,
   TableDataItemInterface
 } from "../../../../utilities";
-import {GradeService, PayrollComponentService, PayrollPayGradeService} from "../../services";
-import {FormGroup, Validators} from "@angular/forms";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollPayGradeInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
-import {GradeInterface} from "../../hr/interfaces";
+import { GradeService, PayrollComponentService, PayrollPayGradeService } from "../../services";
+import { FormGroup, Validators } from "@angular/forms";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollPayGradeInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
+import { GradeInterface } from "../../hr/interfaces";
 
 @Component({
-    selector: 'app-payroll-pay-grade',
-    templateUrl: './payroll-pay-grade.component.html',
-    styleUrl: './payroll-pay-grade.component.scss',
-    standalone: false
+  selector: 'app-payroll-pay-grade',
+  templateUrl: './payroll-pay-grade.component.html',
+  styleUrl: './payroll-pay-grade.component.scss',
+  standalone: false
 })
 export class PayrollPayGradeComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayGradeService = inject(PayrollPayGradeService);
@@ -83,9 +83,9 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
     super();
     this.payrollPayGradeForm = this.formBuilder.group({
       payGradeName: ['', [Validators.required]],
-      minimumSalary: ['', [Validators.required,Validators.min(0.00)]],
-      maximumSalary: ['', [Validators.required,Validators.min(0.00)]],
-    },{
+      minimumSalary: ['', [Validators.required, Validators.min(0.00)]],
+      maximumSalary: ['', [Validators.required, Validators.min(0.00)]],
+    }, {
       validators: maxGreaterThanMinValidator('minimumSalary', 'maximumSalary')
     });
   }
@@ -106,7 +106,7 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollPayGradeService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -115,7 +115,7 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -162,7 +162,7 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
       .pipe(
         // takeUntil(this.destroyRef),
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -193,8 +193,8 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
     this.payrollPayGradeService.create(this.payrollPayGradeForm.value)
       .subscribe({
         next: (payrollPayGrade) => {
-          if(payrollPayGrade) {
-            this.toastr.success(this.translateService.instant("Payroll pay grade successfully created"), undefined,{
+          if (payrollPayGrade) {
+            this.toastr.success(this.translateService.instant("Payroll pay grade successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -204,10 +204,10 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -226,7 +226,7 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollPayGrade(id);
       }
     })
@@ -244,11 +244,11 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
   }
 
   deactivatePayrollPayGrade(id: number, status: boolean) {
-    this.payrollPayGradeService.activateOrDeactivate(id,status)
+    this.payrollPayGradeService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollPayGrade) => {
-          if(payrollPayGrade){
-            this.toastr.success(this.translateService.instant("Payroll PayGrade successfully " + (payrollPayGrade.active ? "activated": "deactivated")), undefined,{
+          if (payrollPayGrade) {
+            this.toastr.success(this.translateService.instant("Payroll PayGrade successfully " + (payrollPayGrade.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -256,13 +256,13 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll pay grade type: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll pay grade type: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -275,7 +275,7 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
     this.modalOpen = true;
     this.payrollPayGradeForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollPayGradeForm.patchValue(data);
     } else {
@@ -283,7 +283,7 @@ export class PayrollPayGradeComponent extends PaginationSearchAndSort implements
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

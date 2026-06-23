@@ -1,27 +1,27 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {GradingCriteriaService} from "../services/curriculum-grading-criteria/grading-criteria.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { CurriculumGradingCriteriaService } from "../services/curriculum-grading-criteria/grading-criteria.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-curriculum-grading-criteria',
-    templateUrl: './curriculum-grading-criteria.component.html',
-    styleUrl: './curriculum-grading-criteria.component.scss',
-    standalone: false
+  selector: 'app-curriculum-grading-criteria',
+  templateUrl: './curriculum-grading-criteria.component.html',
+  styleUrl: './curriculum-grading-criteria.component.scss',
+  standalone: false
 })
-export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort implements OnInit{
-  private readonly gradingCriteriaService = inject(GradingCriteriaService);
+export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort implements OnInit {
+  private readonly gradingCriteriaService = inject(CurriculumGradingCriteriaService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -63,7 +63,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
   createButton: CreateButtonInterface[] = [{
     label: "Add GradingCriteria",
     icon: "add_circle",
-    modalId:"CREATEGRADINGCRITERIA",
+    modalId: "CREATEGRADINGCRITERIA",
     function: () => {
       this.openModal();
     }
@@ -87,7 +87,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
     this.loadData();
   }
 
-  loadData() {
+  override loadData() {
     this.gradingCriteriaService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -96,7 +96,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
     )
       .pipe(
         map((gradingCriterias) => {
-          if(gradingCriterias && gradingCriterias.content) {
+          if (gradingCriterias && gradingCriterias.content) {
             this.totalElements = gradingCriterias.totalElements;
             this.pageSize = gradingCriterias.size;
             this.pageIndex = gradingCriterias.number;
@@ -105,7 +105,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
               title: gradingCriteria.title,
               description: gradingCriteria.description,
               weight: gradingCriteria.weight,
-              rubics: gradingCriteria.rubics,
+              rubrics: gradingCriteria.rubrics,
               active: gradingCriteria.active
             }));
           } else {
@@ -121,33 +121,46 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
       });
   }
 
-  createGradingCriteria(){
+  createGradingCriteria() {
     if (!this.gradingCriteriaForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum grading-criteria data"));
       return;
     }
-    this.gradingCriteriaService.create(this.gradingCriteriaForm.value)
-      .subscribe({
-        next: (gradingCriteria) => {
-          if(gradingCriteria) {
-            this.toastr.success(this.translateService.instant("GradingCriteria successfully created"), undefined,{
-              progressBar: true,
-              positionClass: 'toast-top-right',
-            });
-          }
-          this.loadData();
-        },
-        error: (error: HttpErrorResponse) => {
-          let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
-          }
-          this.toastr.error(errorMessage, undefined,{
-            progressBar: true,
-            positionClass: 'toast-bottom-right',
-          });
-        }
+    const payload = this.gradingCriteriaForm.value;
+    if (this.modalMode === 'edit' && payload.id) {
+      this.gradingCriteriaService.update(payload.id, payload).subscribe({
+        next: (gradingCriteria) => this.handleSuccess(gradingCriteria, "updated"),
+        error: (err) => this.handleError(err)
       });
+    } else {
+      this.gradingCriteriaService.create(payload).subscribe({
+        next: (gradingCriteria) => this.handleSuccess(gradingCriteria, "created"),
+        error: (err) => this.handleError(err)
+      });
+    }
+  }
+
+  handleSuccess(gradingCriteria: any, action: string) {
+    if (gradingCriteria) {
+      this.toastr.success(this.translateService.instant(`GradingCriteria successfully ${action}`), undefined, {
+        progressBar: true,
+        positionClass: 'toast-top-right',
+      });
+      this.gradingCriteriaForm.reset();
+      this.closeModal();
+    }
+    this.loadData();
+  }
+
+  handleError(error: HttpErrorResponse) {
+    let errorMessage = this.translateService.instant(error.message);
+    if (error.error && error.error.message) {
+      errorMessage += `. ${error.error.message}`;
+    }
+    this.toastr.error(errorMessage, undefined, {
+      progressBar: true,
+      positionClass: 'toast-bottom-right',
+    });
   }
 
   openDeleteConfirmationDialog(id: number, title: string): void {
@@ -161,7 +174,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteGradingCriteria(id);
       }
     })
@@ -170,7 +183,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
   deleteGradingCriteria(id: number) {
     this.gradingCriteriaService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("GradingCriteria successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("GradingCriteria successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -179,11 +192,11 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
   }
 
   deactivateGradingCriteria(id: number, status: boolean) {
-    this.gradingCriteriaService.activateOrDeactivate(id,status)
+    this.gradingCriteriaService.activateOrDeactivate(id, status)
       .subscribe({
         next: (gradingCriteria) => {
-          if(gradingCriteria){
-            this.toastr.success(this.translateService.instant("GradingCriteria successfully activated " + (gradingCriteria.active ? "activated": "deactivated")), undefined,{
+          if (gradingCriteria) {
+            this.toastr.success(this.translateService.instant("GradingCriteria successfully activated " + (gradingCriteria.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -191,13 +204,13 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("gradingCriteria.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("gradingCriteria.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating grading-criteria: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating grading-criteria`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -210,7 +223,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
     this.modalOpen = true;
     this.gradingCriteriaForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.gradingCriteriaForm.patchValue(data);
     } else {
@@ -218,7 +231,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

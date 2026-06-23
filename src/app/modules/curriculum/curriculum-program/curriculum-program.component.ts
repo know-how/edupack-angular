@@ -1,39 +1,40 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {ProgramService} from "../services/curriculum-program/program.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { CurriculumProgramService } from "../services/curriculum-program/curriculum-program.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { Router } from '@angular/router'; // Added Router import
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {CurriculumOutcomeInterface} from "../interfaces";
-import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
-import {SubDepartmentService} from "../../human-resource/services/sub-department/sub-department.service";
-import {SubDepartmentInterface} from "../../human-resource/hr/interfaces";
-import {StudyMode} from "../../../utilities/enums/Enums";
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
+import { CurriculumOutcomeInterface } from "../interfaces";
+import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
+import { SubDepartmentService } from "../../human-resource/services/sub-department/sub-department.service";
+import { SubDepartmentInterface } from "../../human-resource/hr/interfaces";
+import { StudyMode } from "../../../utilities/enums/Enums";
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-curriculum-program',
-    templateUrl: './curriculum-program.component.html',
-    styleUrl: './curriculum-program.component.scss',
-    standalone: false
+  selector: 'app-curriculum-program',
+  templateUrl: './curriculum-program.component.html',
+  styleUrl: './curriculum-program.component.scss',
+  standalone: false
 })
-export class CurriculumProgramComponent extends PaginationSearchAndSort implements OnInit{
-  private readonly programService = inject(ProgramService);
-  private readonly outcomeService = inject(OutcomeService);
+export class CurriculumProgramComponent extends PaginationSearchAndSort implements OnInit {
+  private readonly programService = inject(CurriculumProgramService);
+  private readonly outcomeService = inject(CurriculumOutcomeService);
   private readonly subDepartmentService = inject(SubDepartmentService);
   private readonly destroyRef = inject(DestroyRef);
 
   outcomes: CurriculumOutcomeInterface[] = [];
-  subDepartments : SubDepartmentInterface[] = [];
-  studyMode : any [] = [];
+  subDepartments: SubDepartmentInterface[] = [];
+  studyMode: any[] = [];
 
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -48,6 +49,14 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   ];
 
   tableActions: TableActionInterface[] = [
+    {
+      label: "Manage Structure",
+      icon: "account_tree",
+      color: "primary",
+      function: (data: TableDataItemInterface) => {
+        this.router.navigate(['/curriculum/programs/detail', data['id']]);
+      },
+    },
     {
       label: "Edit",
       icon: "edit_note",
@@ -77,7 +86,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   createButton: CreateButtonInterface[] = [{
     label: "Add Program",
     icon: "add_circle",
-    modalId:"CREATEPROGRAM",
+    modalId: "CREATEPROGRAM",
     function: () => {
       this.openModal();
     }
@@ -87,7 +96,8 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   constructor(
     private translateService: TranslateService,
     private toastr: ToastrService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private router: Router // Injected Router
   ) {
     super();
     this.programForm = this.formBuilder.group({
@@ -110,7 +120,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     this.studyMode.push(StudyMode[2])
   }
 
-  loadData() {
+  override loadData() {
     this.programService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -119,7 +129,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((programs) => {
-          if(programs && programs.content) {
+          if (programs && programs.content) {
             this.totalElements = programs.totalElements;
             this.pageSize = programs.size;
             this.pageIndex = programs.number;
@@ -156,7 +166,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((outcomes) => {
-          if(outcomes && outcomes.content) {
+          if (outcomes && outcomes.content) {
             this.totalElements = outcomes.totalElements;
             this.pageSize = outcomes.size;
             this.pageIndex = outcomes.number;
@@ -193,7 +203,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((subDepartments) => {
-          if(subDepartments && subDepartments.content) {
+          if (subDepartments && subDepartments.content) {
             this.totalElements = subDepartments.totalElements;
             this.pageSize = subDepartments.size;
             this.pageIndex = subDepartments.number;
@@ -220,7 +230,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
       });
   }
 
-  createProgram(){
+  createProgram() {
     if (!this.programForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum program data"));
       return;
@@ -228,20 +238,22 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     this.programService.create(this.programForm.value)
       .subscribe({
         next: (program) => {
-          if(program) {
-            this.toastr.success(this.translateService.instant("Program successfully created"), undefined,{
+          if (program) {
+            this.toastr.success(this.translateService.instant("Program successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
+            this.programForm.reset();
+            this.closeModal();
           }
           this.loadData();
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -260,7 +272,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteProgram(id);
       }
     })
@@ -269,7 +281,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   deleteProgram(id: number) {
     this.programService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("Program successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Program successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -278,11 +290,11 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   }
 
   deactivateProgram(id: number, status: boolean) {
-    this.programService.activateOrDeactivate(id,status)
+    this.programService.activateOrDeactivate(id, status)
       .subscribe({
         next: (program) => {
-          if(program){
-            this.toastr.success(this.translateService.instant("Program successfully activated " + (program.active ? "activated": "deactivated")), undefined,{
+          if (program) {
+            this.toastr.success(this.translateService.instant("Program successfully activated " + (program.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -290,13 +302,13 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("program.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("program.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating program: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating program`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -309,7 +321,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     this.modalOpen = true;
     this.programForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.programForm.patchValue(data);
     } else {
@@ -317,7 +329,11 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
+  }
+
+  closeWindow() {
+    this.router.navigate(['/curriculum']);
   }
 }

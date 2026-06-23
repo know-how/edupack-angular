@@ -1,7 +1,7 @@
 
-export interface CreateButtonInterface{
+export interface CreateButtonInterface {
   label: string;
   icon: string;
-  modalId: string;
+  modalId?: string;
   function: () => void;
 }

@@ -1,41 +1,33 @@
-<mat-sidenav-container
-  class="mainWrapper"
-  autosize
-  autoFocus
-  dir="ltr"
-  >
+<mat-sidenav-container class="mainWrapper" autosize autoFocus dir="ltr">
   <mat-sidenav-content class="contentWrapper">
-    <app-navbar
-      [showToggle]="!isOver"
-      (toggleCollapsed)="toggleCollapsed()"
-      (toggleMobileNav)="sidenav.toggle()"
-    ></app-navbar>
+    <app-navbar [showToggle]="!isOver" (toggleCollapsed)="toggleCollapsed()"
+      (toggleMobileNav)="sidenav.toggle()"></app-navbar>
 
     <main class="pageWrapper">
       <app-breadcrumb [name]="'Home'"></app-breadcrumb>
 
       <div class="modules-container">
-        <!-- Loop through each CATEGORY (e.g., 'Administration', 'Academics') -->
-        @for (category of objectKeys(groupedModules); track category) {
-          <section class="module-category">
-            <!-- Category Header -->
-            <div class="module-category__header">
-              <!-- A little logic to format the category name nicely -->
-              <h4 class="page-title">
-                {{category | titlecase}}
-                <!--                {{ category === 'SystemSettings' ? 'System Settings' : category }}-->
-              </h4>
+        <!-- Loop through each CATEGORY in defined order -->
+        @for (category of sortedCategories; track category) {
+        <section class="module-category">
+          <!-- Category Header -->
+          <div class="module-category__header">
+            <!-- A little logic to format the category name nicely -->
+            <h4 class="page-title">
+              {{category | titlecase}}
+              <!--                {{ category === 'SystemSettings' ? 'System Settings' : category }}-->
+            </h4>
+          </div>
+          <!-- Grid of Cards for this Category -->
+          <div class="module-grid">
+            <!-- Loop through each MODULE ITEM within the current category -->
+            @for (item of groupedModules[category]; track item) {
+            <div>
+              <app-card-list [module]="item"></app-card-list>
             </div>
-            <!-- Grid of Cards for this Category -->
-            <div class="module-grid">
-              <!-- Loop through each MODULE ITEM within the current category -->
-              @for (item of groupedModules[category]; track item) {
-                <div>
-                  <app-card-list [module]="item"></app-card-list>
-                </div>
-              }
-            </div>
-          </section>
+            }
+          </div>
+        </section>
         }
       </div>
     </main>

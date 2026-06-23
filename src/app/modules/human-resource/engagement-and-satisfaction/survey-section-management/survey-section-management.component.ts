@@ -1,4 +1,13 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit, ViewChild, TemplateRef } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
 import {
   ConfirmationDialogComponent,
   CreateButtonInterface,
@@ -7,28 +16,42 @@ import {
   TableColumnHeader,
   TableDataItemInterface
 } from "../../../../utilities";
-import {SurveySectionService} from "../../services";
-import {FormGroup, Validators} from "@angular/forms";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {HumanResourceEngagementSectionInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
-import {Sort} from "@angular/material/sort";
-import {PageEvent} from "@angular/material/paginator";
+import { SurveySectionService } from "../../services";
+import { FormGroup, Validators } from "@angular/forms";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { HumanResourceEngagementSectionInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
+import { Sort } from "@angular/material/sort";
+import { PageEvent } from "@angular/material/paginator";
 import {
   SectionQuestionManagementModalComponent
 } from "./section-question-management-modal/section-question-management-modal.component";
+import { WindowInteractionService } from '../../../../core/layout/services/window-interaction.service';
 
 @Component({
   selector: 'app-survey-section-management',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    SectionQuestionManagementModalComponent
+  ],
   templateUrl: './survey-section-management.component.html',
   styleUrl: './survey-section-management.component.scss'
 })
-export class SurveySectionManagementComponent extends PaginationSearchAndSort implements OnInit{
+export class SurveySectionManagementComponent extends PaginationSearchAndSort implements OnInit {
   private readonly sectionService = inject(SurveySectionService);
+  private readonly windowInteractionService = inject(WindowInteractionService);
   sectionForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -87,7 +110,7 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
   ) {
     super();
     this.sectionForm = this.formBuilder.group({
-      name: ['',[Validators.required]],
+      name: ['', [Validators.required]],
     })
   }
 
@@ -106,7 +129,7 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
     });
   }
 
-  loadData() {
+  override loadData() {
     this.sectionService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -114,15 +137,25 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
       this.currentSort
     )
       .pipe(
-        map((pageData) => {
+        map((pageData: any) => {
           console.log(pageData)
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
-            // Map content to TableDataItemInterface if necessary, or ensure your entity implements it
+            // Map content to TableDataItemInterface
             return pageData.content.map((item: HumanResourceEngagementSectionInterface) => ({
+              id: item.id,
+              name: item.name,
+              active: item.active,
+            }));
+          } else if (Array.isArray(pageData)) {
+            // Handle array response (if backend returns list instead of page)
+            this.totalElements = pageData.length;
+            this.pageSize = pageData.length; // Show all or default
+            this.pageIndex = 0;
+            return pageData.map((item: HumanResourceEngagementSectionInterface) => ({
               id: item.id,
               name: item.name,
               active: item.active,
@@ -159,8 +192,8 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
     this.sectionService.create(this.sectionForm.value)
       .subscribe({
         next: (section) => {
-          if(section) {
-            this.toastr.success(this.translateService.instant("Survey section successfully created"), undefined,{
+          if (section) {
+            this.toastr.success(this.translateService.instant("Survey section successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -170,10 +203,10 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -192,7 +225,7 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteSection(id);
       }
     })
@@ -210,11 +243,11 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
   }
 
   deactivateSection(id: number, status: boolean) {
-    this.sectionService.activateOrDeactivate(id,status)
+    this.sectionService.activateOrDeactivate(id, status)
       .subscribe({
         next: (section) => {
-          if(section){
-            this.toastr.success(this.translateService.instant("Leave Type successfully " + (section.active ? "activated": "deactivated")), undefined,{
+          if (section) {
+            this.toastr.success(this.translateService.instant("Section successfully " + (section.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -222,13 +255,13 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
-            errorMessage = `Error deactivating leave type: ${error.error.message}`;
+          let errorMessage = this.translateService.instant("section.updateFailed");
+          if (error.error && error.error.message) {
+            errorMessage = `Error deactivating section: ${error.error.message}`;
           } else {
-            errorMessage = `Error deactivating leave type`;
+            errorMessage = `Error deactivating section`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -237,38 +270,46 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
 
   }
 
+  @ViewChild('createSectionTemplate') createSectionTemplate!: TemplateRef<any>;
+
   openModal(data?: TableDataItemInterface) {
-    this.modalOpen = true;
     this.sectionForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.sectionForm.patchValue(data);
     } else {
       this.modalMode = 'create';
     }
+
+    this.windowInteractionService.openModal({
+      title: this.modalMode === 'create' ? 'Create Section' : 'Edit Section',
+      template: this.createSectionTemplate
+    });
   }
 
-  openQuestionManagementModal(section: HumanResourceEngagementSectionInterface): void {
-    const dialogRef = this.dialog.open(SectionQuestionManagementModalComponent, {
-      width: '90vw',
-      maxWidth: '1200px',
-      height: '90vh',
-      data: { section: section },
-      disableClose: true, // Prevent closing on outside click
-    });
+  @ViewChild('questionManagementTemplate') questionManagementTemplate!: TemplateRef<any>;
+  selectedSectionForQuestions?: HumanResourceEngagementSectionInterface;
 
-    dialogRef.afterClosed().subscribe(result => {
-      console.log('Question management modal closed.');
-      // Optionally, you can refresh data here if needed, but changes are self-contained.
+  openQuestionManagementModal(section: HumanResourceEngagementSectionInterface): void {
+    this.selectedSectionForQuestions = section;
+    this.windowInteractionService.openModal({
+      title: `Manage Questions for: ${section.name}`,
+      template: this.questionManagementTemplate,
+      width: '900px'
     });
+  }
+
+  closeQuestionModal() {
+    this.windowInteractionService.closeModal();
+    this.selectedSectionForQuestions = undefined;
   }
 
   /**
    * Handles the page change event from the MatPaginator.
    * @param event The page event containing the new page index and page size.
    */
-  onPageChange(event: PageEvent): void {
+  override onPageChange(event: PageEvent): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;
     this.loadData();
@@ -279,7 +320,7 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
    * It uses the RxJS subject to debounce the input.
    * @param query The search string from the input field.
    */
-  onSearch(query: string): void {
+  override onSearch(query: string): void {
     this.searchSubject.next(query);
   }
 
@@ -287,7 +328,7 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
    * Handles the sort change event from the MatSort header.
    * @param sort The sort event containing the active column and direction.
    */
-  onSortChange(sort: Sort): void {
+  override onSortChange(sort: Sort): void {
     // If no direction, default back to the initial sort
     if (!sort.direction) {
       this.currentSort = ['id', 'asc'];
@@ -299,7 +340,7 @@ export class SurveySectionManagementComponent extends PaginationSearchAndSort im
     this.loadData();
   }
 
-  closeModal(){
-    this.modalOpen = false;
+  closeModal() {
+    this.windowInteractionService.closeModal();
   }
 }

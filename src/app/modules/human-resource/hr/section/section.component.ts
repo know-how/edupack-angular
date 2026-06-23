@@ -1,29 +1,52 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {SectionService} from "../../services/section/section.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {DepartmentInterface, SectionInterface, SubDepartmentInterface} from "../interfaces";
-import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { SectionService } from "../../services/section/section.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { DepartmentInterface, SectionInterface, SubDepartmentInterface } from "../interfaces";
+import { SubDepartmentService } from "../../services/sub-department/sub-department.service";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {MatDialog} from "@angular/material/dialog";
-import {SelectDisplayInterface} from "../../../../utilities/interfaces/SelectDisplayInterface";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { MatDialog } from "@angular/material/dialog";
+import { SelectDisplayInterface } from "../../../../utilities/interfaces/SelectDisplayInterface";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
+import { FiltableSelectInputComponent } from '../../../../utilities/components/filtable-select-input/filtable-select-input.component';
+
 
 @Component({
-    selector: 'app-section',
-    templateUrl: './section.component.html',
-    styleUrl: './section.component.scss',
-    standalone: false
+  selector: 'app-section',
+  templateUrl: './section.component.html',
+  styleUrl: './section.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    FiltableSelectInputComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ]
 })
-export class SectionComponent extends PaginationSearchAndSort implements OnInit{
+export class SectionComponent extends PaginationSearchAndSort implements OnInit {
   private readonly sectionService = inject(SectionService);
   private readonly subDepartmentService = inject(SubDepartmentService);
   private readonly destroyRef = inject(DestroyRef);
@@ -92,7 +115,7 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
 
   }
 
-  loadData() {
+  override loadData() {
     this.sectionService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -101,7 +124,7 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
     )
       .pipe(
         map((sections) => {
-          if(sections && sections.content) {
+          if (sections && sections.content) {
             this.totalElements = sections.totalElements;
             this.pageSize = sections.size;
             this.pageIndex = sections.number;
@@ -134,20 +157,20 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
     )
       .pipe(
         map((subDepartments) => {
-          if(subDepartments && subDepartments.content) {
+          if (subDepartments && subDepartments.content) {
             this.totalElements = subDepartments.totalElements;
             this.pageSize = subDepartments.size;
             this.pageIndex = subDepartments.number;
             return subDepartments.content
               .filter(item => item.active)
               .map((subDepartment) => ({
-              id: subDepartment.id,
-              name: subDepartment.name,
-              code: subDepartment.code,
-              description: subDepartment.description,
-              department: subDepartment.department,
-              active: subDepartment.active
-            }));
+                id: subDepartment.id,
+                name: subDepartment.name,
+                code: subDepartment.code,
+                description: subDepartment.description,
+                department: subDepartment.department,
+                active: subDepartment.active
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -161,17 +184,17 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
       });
   }
 
-  createSection(){
+  createSection() {
     if (!this.sectionForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    if(this.modalMode === 'create'){
+    if (this.modalMode === 'create') {
       this.sectionService.create(this.sectionForm.value)
         .subscribe({
           next: (section) => {
-            if(section) {
-              this.toastr.success(this.translateService.instant("Section successfully created."), undefined,{
+            if (section) {
+              this.toastr.success(this.translateService.instant("Section successfully created."), undefined, {
                 progressBar: true,
                 positionClass: 'toast-top-right',
               })
@@ -181,22 +204,22 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
           },
           error: (error: HttpErrorResponse) => {
             let errorMessage = this.translateService.instant(error.message);
-            if(error.error && error.error.message) {
-              errorMessage +=  `. ${error.error.message}`;
+            if (error.error && error.error.message) {
+              errorMessage += `. ${error.error.message}`;
             }
-            this.toastr.error(errorMessage, undefined,{
+            this.toastr.error(errorMessage, undefined, {
               progressBar: true,
               positionClass: 'toast-bottom-right',
             });
           }
         });
     } else {
-      if(this.selectedSectionId){
+      if (this.selectedSectionId) {
         this.sectionService.update(this.selectedSectionId, this.sectionForm.value)
           .subscribe({
             next: (section) => {
-              if(section) {
-                this.toastr.success(this.translateService.instant("Section successfully updated."), undefined,{
+              if (section) {
+                this.toastr.success(this.translateService.instant("Section successfully updated."), undefined, {
                   progressBar: true,
                   positionClass: 'toast-top-right',
                 })
@@ -206,10 +229,10 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
             },
             error: (error: HttpErrorResponse) => {
               let errorMessage = this.translateService.instant(error.message);
-              if(error.error && error.error.message) {
-                errorMessage +=  `. ${error.error.message}`;
+              if (error.error && error.error.message) {
+                errorMessage += `. ${error.error.message}`;
               }
-              this.toastr.error(errorMessage, undefined,{
+              this.toastr.error(errorMessage, undefined, {
                 progressBar: true,
                 positionClass: 'toast-bottom-right',
               });
@@ -230,7 +253,7 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteSection(id);
       }
     })
@@ -239,7 +262,7 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
   deleteSection(id: number) {
     this.sectionService.softDelete(id)
       .subscribe(() => {
-        this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Section successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -248,11 +271,11 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
   }
 
   deactivateSection(id: number, status: boolean) {
-    this.sectionService.activateOrDeactivate(id,status)
+    this.sectionService.activateOrDeactivate(id, status)
       .subscribe({
         next: (section) => {
-          if(section){
-            this.toastr.success(this.translateService.instant("Section successfully " + (section.active ? "activated": "deactivated")), undefined,{
+          if (section) {
+            this.toastr.success(this.translateService.instant("Section successfully " + (section.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -260,13 +283,13 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("section.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("section.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating section: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating section`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -279,7 +302,7 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
     this.modalOpen = true;
     this.sectionForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.selectedSectionId = data['id'];
       this.sectionForm.patchValue(data);
@@ -289,7 +312,7 @@ export class SectionComponent extends PaginationSearchAndSort implements OnInit{
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

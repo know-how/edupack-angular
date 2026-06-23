@@ -1,1 +1,81 @@
-<p>curriculum works!</p>
+<div class="dashboard-container">
+    <div class="header-section">
+        <h1>Curriculum Management</h1>
+        <p>Manage courses, classes, and academic programs</p>
+    </div>
+
+    <div class="analytics-grid" *ngIf="!isLoading && analytics">
+        <div class="stat-card">
+            <div class="icon-wrapper">
+                <i class="ti-user"></i>
+            </div>
+            <div class="stat-value">{{ analytics.totalEnrolledStudents }}</div>
+            <div class="stat-label">Enrolled Students</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon-wrapper orange">
+                <i class="ti-book"></i>
+            </div>
+            <div class="stat-value">{{ analytics.activeCourses }}</div>
+            <div class="stat-label">Active Courses</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon-wrapper green">
+                <i class="ti-blackboard"></i>
+            </div>
+            <div class="stat-value">{{ analytics.totalClasses }}</div>
+            <div class="stat-label">Total Classes</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon-wrapper purple">
+                <i class="ti-id-badge"></i>
+            </div>
+            <div class="stat-value">{{ analytics.totalInstructors }}</div>
+            <div class="stat-label">Instructors</div>
+        </div>
+    </div>
+
+    <!-- Skeleton Loading State -->
+    <div class="analytics-grid" *ngIf="isLoading">
+        <div class="stat-card" *ngFor="let i of [1,2,3,4]">
+            <div class="icon-wrapper" style="background: #eee;"></div>
+            <div class="stat-value" style="background: #eee; color: transparent; width: 50px;">00</div>
+            <div class="stat-label" style="background: #eee; color: transparent; width: 100px;">Loading...</div>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 16px; color: #2c3e50; margin-top: 32px;">Quick Actions</h2>
+    <div class="quick-actions-grid">
+        <div class="action-card" (click)="openWindow('curriculum-program')">
+            <i class="ti-agenda"></i>
+            <span>Programs</span>
+        </div>
+        <div class="action-card" (click)="openWindow('curriculum-course')">
+            <i class="ti-book"></i>
+            <span>Courses</span>
+        </div>
+        <div class="action-card" (click)="openWindow('curriculum-category')">
+            <i class="ti-folder"></i>
+            <span>Categories</span>
+        </div>
+        <div class="action-card" (click)="openWindow('curriculum-sections')">
+            <i class="ti-layers-alt"></i>
+            <span>Sections</span>
+        </div>
+        <div class="action-card" (click)="openWindow('curriculum-grading-criteria')">
+            <i class="ti-ruler-pencil"></i>
+            <span>Grading Criteria</span>
+        </div>
+        <div class="action-card" (click)="openWindow('curriculum-rubrics')">
+            <i class="ti-list"></i>
+            <span>Rubrics</span>
+        </div>
+        <div class="action-card" (click)="openWindow('curriculum-outcome')">
+            <i class="ti-target"></i>
+            <span>Outcomes</span>
+        </div>
+    </div>
+</div>

@@ -1,104 +1,140 @@
-import {Component, EventEmitter, forwardRef, Input, OnChanges, OnInit, Output, SimpleChanges} from '@angular/core';
-import {TableDataItemInterface} from "../../interfaces/TableDataItemInterface";
-import {MatError, MatFormField, MatLabel} from "@angular/material/form-field";
-import {MatOption, MatSelect, MatSelectChange} from "@angular/material/select";
-import {ControlValueAccessor, FormControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule} from "@angular/forms";
-import {MatInput} from "@angular/material/input";
-
-import {SelectDisplayInterface} from "../../interfaces/SelectDisplayInterface";
+import {
+  Component,
+  EventEmitter,
+  forwardRef,
+  Input,
+  OnChanges,
+  OnInit,
+  Output,
+  SimpleChanges,
+  OnDestroy,
+  ViewChild
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatSelect, MatSelectModule } from "@angular/material/select";
+import { ControlValueAccessor, FormControl, FormsModule, NG_VALUE_ACCESSOR, ReactiveFormsModule } from "@angular/forms";
+import { MatInputModule } from "@angular/material/input";
+import { MatIconModule } from '@angular/material/icon';
+import { MatButtonModule } from '@angular/material/button';
+import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 
 @Component({
-    selector: 'app-filtable-select-input',
-    imports: [
-    MatFormField,
-    MatSelect,
-    MatOption,
-    MatLabel,
+  selector: 'app-filtable-select-input',
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatFormFieldModule,
+    MatSelectModule,
     FormsModule,
-    MatInput,
-    ReactiveFormsModule
-],
-    templateUrl: './filtable-select-input.component.html',
-    styleUrl: './filtable-select-input.component.scss',
-    providers: [
-        {
-            provide: NG_VALUE_ACCESSOR,
-            useExisting: forwardRef(() => FiltableSelectInputComponent),
-            multi: true
-        }
-    ]
-})
-export class FiltableSelectInputComponent implements ControlValueAccessor, OnChanges, OnInit  {
-  @Input() data: TableDataItemInterface[] = [];
-  @Input() dataDisplay: string ='';
-  @Input() selectLabel: string ='';
-  @Input() multiple: boolean = false; // Default to single select
-
-  @Input() set value(val: any){
-    this._value = val;
-    this.writeValue(val);
-  }
-  _value: any;
-
-  filteredData: TableDataItemInterface[] = [];
-  dataSearchTerm: string ='';
-  selectedValues: any[] = [];
-
-  onChange: any = (_: any) => {};
-  onTouched: any = () => {};
-  formControl: FormControl = new FormControl('');
-
-  filterData() {
-    if (!this.dataSearchTerm) {
-      this.filteredData = [...this.data];
-    } else {
-      this.filteredData = this.data.filter(item =>
-        item[this.dataDisplay].toLowerCase().includes(this.dataSearchTerm.toLowerCase())
-      );
+    MatInputModule,
+    ReactiveFormsModule,
+    MatIconModule,
+    MatButtonModule
+  ],
+  templateUrl: './filtable-select-input.component.html',
+  styleUrl: './filtable-select-input.component.scss',
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => FiltableSelectInputComponent),
+      multi: true
     }
-    if(this.multiple){
-      this.retainSelectedValues();
+  ]
+})
+export class FiltableSelectInputComponent implements ControlValueAccessor, OnInit, OnChanges, OnDestroy {
+  @Input() options: any[] = [];
+  @Input() label: string = '';
+  @Input() displayKey: string = 'name';
+  @Input() valueKey: string = 'id';
+  @Input() multiple: boolean = false;
+  @Input() loading: boolean = false;
+  @Input() placeholder: string = 'Search...';
+
+  // Legacy Inputs (Backward Compatibility)
+  @Input() data: any[] = [];
+  @Input() dataDisplay: string = '';
+  @Input() selectLabel: string = '';
+  @Input() value: any;
+
+  // Internal storage for client-side filtering
+  private _allData: any[] = [];
+
+
+
+  @Output() search = new EventEmitter<string>();
+  @Output() selectionChange = new EventEmitter<any>();
+
+  selectControl = new FormControl();
+  searchControl = new FormControl('');
+
+  private destroy$ = new Subject<void>();
+
+  @ViewChild('select') select!: MatSelect;
+
+  onChange: any = (_: any) => { };
+  onTouched: any = () => { };
+
+  ngOnInit() {
+    this.searchControl.valueChanges
+      .pipe(
+        takeUntil(this.destroy$),
+        debounceTime(300),
+        distinctUntilChanged()
+      )
+      .subscribe(searchTerm => {
+        // Always emit search for server-side listeners
+        this.search.emit(searchTerm || '');
+
+        // If we have local data (legacy mode), filter it client-side
+        if (this._allData && this._allData.length > 0) {
+          this.filterLocalData(searchTerm);
+        }
+      });
+
+    this.selectControl.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(value => {
+        this.onChange(value);
+        this.selectionChange.emit(value);
+      });
+  }
+
+  private filterLocalData(term: string | null) {
+    if (!term) {
+      this.options = [...this._allData];
+    } else {
+      const lowerTerm = term.toLowerCase();
+      this.options = this._allData.filter(item =>
+        item[this.displayKey] && item[this.displayKey].toString().toLowerCase().includes(lowerTerm)
+      );
     }
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if(changes['data']){
-      this.filteredData = [...this.data];
-      if (this.multiple) {
-        this.retainSelectedValues();
-      }
+    if (changes['data']) {
+      this._allData = this.data || [];
+      this.options = [...this._allData];
     }
-    if(changes['multiple']){
-      this.selectedValues = [];
-      this.writeValue(null);
+    if (changes['dataDisplay']) {
+      this.displayKey = this.dataDisplay;
     }
-  }
-
-  private retainSelectedValues() {
-    if (this.selectedValues && this.selectedValues.length > 0) {
-      this.filteredData.forEach(item => {
-        if(this.selectedValues.includes(item['id'])){
-          item['selected'] = true;
-        } else {
-          item['selected'] = false;
-        }
-      })
-      this.formControl.setValue(this.selectedValues); // Set the formcontrol to trigger change detection
+    if (changes['selectLabel']) {
+      this.label = this.selectLabel;
+    }
+    if (changes['value'] && this.value !== undefined && this.value !== null) {
+      this.selectControl.setValue(this.value, { emitEvent: false });
     }
   }
 
-
-  ngOnInit() {
-    if (this._value){
-      this.writeValue(this._value)
-    }
+  ngOnDestroy() {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   writeValue(value: any): void {
-    this.selectedValues = value ? (Array.isArray(value) ? value : [value]) : [];
-    this.formControl.setValue(this.selectedValues);
-    if(this.multiple) {
-      this.retainSelectedValues();
+    if (value !== undefined) {
+      this.selectControl.setValue(value, { emitEvent: false });
     }
   }
 
@@ -111,19 +147,13 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnCha
   }
 
   setDisabledState(isDisabled: boolean): void {
-    if(isDisabled){
-      this.formControl.disable()
-    } else {
-      this.formControl.enable()
-    }
-
+    isDisabled ? this.selectControl.disable() : this.selectControl.enable();
   }
 
-  onSelectionChange(event: MatSelectChange) {
-    this.selectedValues = event.value || [];
-    this.onChange(this.selectedValues);
-    if (this.multiple) {
-      this.retainSelectedValues();
+  onOpenedChange(opened: boolean) {
+    if (opened) {
+      this.searchControl.setValue(''); // Reset search when opening
+      // Focus search input? Needs ViewChild logic
     }
   }
 }

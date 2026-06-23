@@ -1,28 +1,57 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {LeaveTypeService} from "../../services/leave-type/leave-type.service";
-import {PaginationSearchAndSort, TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map, Subject} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
+import { CommonModule } from "@angular/common";
+import { LeaveTypeService } from "../../services/leave-type/leave-type.service";
+import { PaginationSearchAndSort, TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { TranslateModule } from "@ngx-translate/core";
+import { NotificationService } from "../../../../core/services/notification.service";
+import { MatDialog, MatDialogModule } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map, Subject } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {LeaveAttachmentTypeInterface} from "../interfaces/LeaveAttachmentTypeInterface";
-import {LeaveTypeAttachmentService} from "../../services/leave-type/leave-type-attachment.service";
-import {LeaveTypeInterface} from "../interfaces/LeaveTypeInterface";
+import { LeaveAttachmentTypeInterface } from "../interfaces/LeaveAttachmentTypeInterface";
+import { LeaveTypeAttachmentService } from "../../services/leave-type/leave-type-attachment.service";
+import { LeaveTypeInterface } from "../interfaces/LeaveTypeInterface";
+import { MatCardModule } from "@angular/material/card";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatSelectModule } from "@angular/material/select";
+import { MatCheckboxModule } from "@angular/material/checkbox";
+import { MatButtonModule } from "@angular/material/button";
+import { MatIconModule } from "@angular/material/icon";
+import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
+import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { FiltableSelectInputComponent } from "../../../../utilities/components/filtable-select-input/filtable-select-input.component";
 
 @Component({
-    selector: 'app-leave-type',
-    templateUrl: './leave-type.component.html',
-    styleUrl: './leave-type.component.scss',
-    standalone: false
+  selector: 'app-leave-type',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatCheckboxModule,
+    MatButtonModule,
+    MatIconModule,
+    MatDialogModule,
+    TranslateModule,
+    BreadcrumbComponent,
+    SearchableTableComponent,
+    FiltableSelectInputComponent,
+    ConfirmationDialogComponent
+  ],
+  templateUrl: './leave-type.component.html',
+  styleUrl: './leave-type.component.scss'
 })
-export class LeaveTypeComponent extends PaginationSearchAndSort implements OnInit{
+export class LeaveTypeComponent extends PaginationSearchAndSort implements OnInit {
   private readonly leaveTypeService = inject(LeaveTypeService);
   private readonly leaveAttachmentTypeService = inject(LeaveTypeAttachmentService);
 
@@ -78,7 +107,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
 
   constructor(
     private translateService: TranslateService,
-    private toastr: ToastrService,
+    private notificationService: NotificationService,
     private dialog: MatDialog
   ) {
     super();
@@ -111,7 +140,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
     });
   }
 
-  loadData() {
+  override loadData() {
     this.leaveTypeService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -120,7 +149,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -149,10 +178,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
         },
         error: (error) => {
           console.error('Error loading data:', error);
-          this.toastr.error(this.translateService.instant('Error loading data'), undefined, {
-            progressBar: true,
-            positionClass: 'toast-bottom-right',
-          });
+          this.notificationService.error(this.translateService.instant('Error loading data'));
           this.tableData = []; // Clear data on error
           this.totalElements = 0;
         }
@@ -168,13 +194,13 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
     )
       .pipe(
         map((attachmentTypes) => {
-          if(attachmentTypes && attachmentTypes.content ) {
+          if (attachmentTypes && attachmentTypes.content) {
             this.totalElements = attachmentTypes.totalElements;
             this.pageSize = attachmentTypes.size;
             this.pageIndex = attachmentTypes.number;
             return attachmentTypes.content
               .filter(item => item.active)
-              .map((attachmentType)=>({
+              .map((attachmentType) => ({
                 id: attachmentType.id,
                 documentName: attachmentType.documentName,
                 required: attachmentType.required,
@@ -194,10 +220,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
         },
         error: (error) => {
           console.error('Error loading data:', error);
-          this.toastr.error(this.translateService.instant('Error loading data'), undefined, {
-            progressBar: true,
-            positionClass: 'toast-bottom-right',
-          });
+          this.notificationService.error(this.translateService.instant('Error loading data'));
           this.tableData = []; // Clear data on error
           this.totalElements = 0;
         }
@@ -207,30 +230,24 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
   createLeaveType() {
     console.log(this.leaveTypeForm.value)
     if (!this.leaveTypeForm.valid) {
-      this.toastr.error(this.translateService.instant("Failed to validate form data"));
+      this.notificationService.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
     this.leaveTypeService.create(this.leaveTypeForm.value)
       .subscribe({
         next: (leaveType) => {
-          if(leaveType) {
-            this.toastr.success(this.translateService.instant("Leave type successfully created"), undefined,{
-              progressBar: true,
-              positionClass: 'toast-top-right',
-            });
+          if (leaveType) {
+            this.notificationService.success(this.translateService.instant("Leave type successfully created"));
           }
           this.loadData();
           this.closeModal()
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `.${error.error.message} `;
           }
-          this.toastr.error(errorMessage, undefined,{
-            progressBar: true,
-            positionClass: 'toast-bottom-right',
-          });
+          this.notificationService.error(errorMessage);
         }
       });
   }
@@ -240,13 +257,13 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
       width: '400px',
       data: {
         title: this.translateService.instant("Are you sure?"),
-        message: this.translateService.instant(`Delete ${title}`),
+        message: this.translateService.instant(`Delete ${title} `),
         confirmButtonText: this.translateService.instant("Delete"),
         cancelButtonText: this.translateService.instant("Cancel")
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteLeaveType(id);
       }
     })
@@ -255,37 +272,28 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
   deleteLeaveType(id: number) {
     this.leaveTypeService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("Leave type successfully deleted"), undefined, {
-          progressBar: true,
-          positionClass: 'toast-top-right',
-        });
+        this.notificationService.success(this.translateService.instant("Leave type successfully deleted"));
         this.loadData();
       });
   }
 
   deactivateLeaveType(id: number, status: boolean) {
-    this.leaveTypeService.activateOrDeactivate(id,status)
+    this.leaveTypeService.activateOrDeactivate(id, status)
       .subscribe({
         next: (leaveType) => {
-          if(leaveType){
-            this.toastr.success(this.translateService.instant("Leave Type successfully " + (leaveType.active ? "activated": "deactivated")), undefined,{
-              progressBar: true,
-              positionClass: 'toast-top-right',
-            });
+          if (leaveType) {
+            this.notificationService.success(this.translateService.instant("Leave Type successfully " + (leaveType.active ? "activated" : "deactivated")));
             this.loadData();
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
-            errorMessage = `Error deactivating leave type: ${error.error.message}`;
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
+            errorMessage = `Error deactivating leave type: ${error.error.message} `;
           } else {
             errorMessage = `Error deactivating leave type`;
           }
-          this.toastr.error(errorMessage, undefined,{
-            progressBar: true,
-            positionClass: 'toast-bottom-right',
-          });
+          this.notificationService.error(errorMessage);
         }
       });
 
@@ -295,7 +303,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
     this.modalOpen = true;
     this.leaveTypeForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.leaveTypeForm.patchValue(data);
     } else {
@@ -303,7 +311,7 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

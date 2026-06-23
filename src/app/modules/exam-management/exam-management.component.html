@@ -1,1 +1,97 @@
-<p>exam-management works!</p>
+<div class="dashboard-container">
+    <div class="header-section">
+        <h1>Exam & Board Management</h1>
+        <p>Manage exams, assessments, and examination board processes</p>
+    </div>
+
+    <div class="analytics-grid" *ngIf="!isLoading && analytics">
+        <div class="stat-card">
+            <div class="icon-wrapper">
+                <i class="ti-clipboard"></i>
+            </div>
+            <div class="stat-value">{{ analytics.totalExams }}</div>
+            <div class="stat-label">Total Exams</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon-wrapper orange">
+                <i class="ti-calendar"></i>
+            </div>
+            <div class="stat-value">{{ analytics.scheduledExams }}</div>
+            <div class="stat-label">Scheduled</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon-wrapper green">
+                <i class="ti-pulse"></i>
+            </div>
+            <div class="stat-value">{{ analytics.ongoingExams }}</div>
+            <div class="stat-label">Ongoing</div>
+        </div>
+
+        <div class="stat-card">
+            <div class="icon-wrapper purple">
+                <i class="ti-check"></i>
+            </div>
+            <div class="stat-value">{{ analytics.completedExams }}</div>
+            <div class="stat-label">Completed</div>
+        </div>
+    </div>
+
+    <!-- Skeleton Loading State -->
+    <div class="analytics-grid" *ngIf="isLoading">
+        <div class="stat-card" *ngFor="let i of [1,2,3,4]">
+            <div class="icon-wrapper" style="background: #eee;"></div>
+            <div class="stat-value" style="background: #eee; color: transparent; width: 50px;">00</div>
+            <div class="stat-label" style="background: #eee; color: transparent; width: 100px;">Loading...</div>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 16px; color: #2c3e50; margin-top: 32px;">Exam Management</h2>
+    <div class="quick-actions-grid">
+        <div class="action-card" (click)="openWindow('exams')">
+            <i class="ti-clipboard"></i>
+            <span>Exams</span>
+        </div>
+        <div class="action-card" (click)="openWindow('questions')">
+            <i class="ti-help"></i>
+            <span>Questions</span>
+        </div>
+        <div class="action-card" (click)="openWindow('invigilation')">
+            <i class="ti-eye"></i>
+            <span>Invigilation</span>
+        </div>
+        <div class="action-card" (click)="openWindow('results')">
+            <i class="ti-star"></i>
+            <span>Results</span>
+        </div>
+    </div>
+
+    <h2 style="margin-bottom: 16px; color: #2c3e50; margin-top: 32px;">Board Management</h2>
+    <div class="quick-actions-grid">
+        <div class="action-card" (click)="openWindow('submissions')">
+            <i class="ti-upload"></i>
+            <span>Mark Submissions</span>
+        </div>
+        <div class="action-card" (click)="openWindow('moderation')">
+            <i class="ti-check"></i>
+            <span>Moderation</span>
+        </div>
+        <div class="action-card" (click)="openWindow('meetings')">
+            <i class="ti-users"></i>
+            <span>Board Meetings</span>
+        </div>
+        <div class="action-card" (click)="openWindow('decisions')">
+            <i class="ti-clipboard-check"></i>
+            <span>Decisions</span>
+        </div>
+        <div class="action-card" (click)="openWindow('misconduct')">
+            <i class="ti-alert-triangle"></i>
+            <span>Misconduct</span>
+        </div>
+        <div class="action-card" (click)="openWindow('appeals')">
+            <i class="ti-message-circle"></i>
+            <span>Appeals</span>
+        </div>
+    </div>
+</div>

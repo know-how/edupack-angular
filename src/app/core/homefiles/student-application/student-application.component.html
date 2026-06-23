@@ -1,0 +1,101 @@
+<div class="application-page-wrapper">
+
+    <!-- Shared Header -->
+    <header class="landing-header glass-container">
+        <nav class="container">
+            <a href="#" class="logo">
+                <img src="assets/images/logos/edupack-logo-no-bg.png" alt="EDUPACK" height="30">
+            </a>
+            <ul class="nav-links">
+                <li><a [routerLink]="['/landing-page']">Home</a></li>
+                <li><a [routerLink]="['/landing-page']" fragment="about">About Us</a></li>
+                <li><a [routerLink]="['/job-list']">Careers</a></li>
+                <li><a [routerLink]="['/landing-page']" fragment="gallery">Gallery</a></li>
+                <li><a [routerLink]="['/landing-page']" fragment="news">News</a></li>
+                <li><a [routerLink]="['/landing-page']" fragment="contact">Contact Us</a></li>
+                <li><a [routerLink]="['/student-application']" class="active">Student Application</a></li>
+            </ul>
+            <a routerLink="/login" class="login-btn mdc-button">
+                <span class="mdc-button__label">Login</span>
+            </a>
+        </nav>
+    </header>
+
+    <div class="application-content">
+        <div class="glass-card">
+            <div class="header">
+                <h1>Student Application</h1>
+                <p>Start your journey with us today.</p>
+            </div>
+
+            <form [formGroup]="applicationForm" (ngSubmit)="onSubmit()">
+
+                <!-- Section 1: Program Selection -->
+                <div class="form-section">
+                    <h2>Choose Your Program</h2>
+                    <mat-form-field appearance="outline" class="full-width">
+                        <mat-label>Select Program</mat-label>
+                        <mat-select formControlName="programId">
+                            <mat-option *ngFor="let prog of programs" [value]="prog.admissionProgramId">
+                                {{ prog.name }}
+                            </mat-option>
+                        </mat-select>
+                        <mat-error *ngIf="applicationForm.get('programId')?.hasError('required')">Program is
+                            required</mat-error>
+                    </mat-form-field>
+                    <p class="hint" *ngIf="applicationForm.get('programId')?.value">
+                        {{ getProgramDescription(applicationForm.get('programId')?.value) }}
+                    </p>
+                </div>
+
+                <!-- Section 2: Personal Details -->
+                <div class="form-section">
+                    <h2>Personal Details</h2>
+                    <div class="row">
+                        <mat-form-field appearance="outline">
+                            <mat-label>First Name</mat-label>
+                            <input matInput formControlName="firstName" placeholder="John">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Last Name</mat-label>
+                            <input matInput formControlName="lastName" placeholder="Doe">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="row">
+                        <mat-form-field appearance="outline" class="full-width">
+                            <mat-label>Email Address</mat-label>
+                            <input matInput formControlName="email" type="email" placeholder="john.doe@example.com">
+                            <mat-error *ngIf="applicationForm.get('email')?.hasError('email')">Invalid email
+                                address</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="row">
+                        <mat-form-field appearance="outline">
+                            <mat-label>National ID</mat-label>
+                            <input matInput formControlName="nationalId" placeholder="XX-123456-X-12">
+                        </mat-form-field>
+
+                        <mat-form-field appearance="outline">
+                            <mat-label>Gender</mat-label>
+                            <mat-select formControlName="gender">
+                                <mat-option value="MALE">Male</mat-option>
+                                <mat-option value="FEMALE">Female</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button mat-raised-button color="primary" type="submit"
+                        [disabled]="!applicationForm.valid || isSubmitting">
+                        {{ isSubmitting ? 'Submitting...' : 'Submit Application' }}
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>

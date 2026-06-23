@@ -1,0 +1,26 @@
+{
+    "COMMON": {
+        "SAVE": "保存",
+        "CANCEL": "取消",
+        "EDIT": "编辑",
+        "DELETE": "删除",
+        "ADD": "添加",
+        "SEARCH": "搜索",
+        "ACTIONS": "操作"
+    },
+    "NOTIFICATIONS": {
+        "SUCCESS": "成功",
+        "ERROR": "错误",
+        "WARNING": "警告",
+        "INFO": "信息",
+        "SAVED_SUCCESSFULLY": "保存成功",
+        "UPDATED_SUCCESSFULLY": "更新成功",
+        "DELETED_SUCCESSFULLY": "删除成功",
+        "ERROR_OCCURRED": "发生错误"
+    },
+    "INSTITUTE": {
+        "PROFILE": "学院概况",
+        "CHANGE_LOGO": "更改徽标",
+        "DETAILS": "详情"
+    }
+}

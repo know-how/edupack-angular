@@ -1,159 +1,162 @@
 <main class="pageWrapper">
   <app-breadcrumb [name]="'Recruitment Approval Management'"></app-breadcrumb>
-  <app-searchable-table
-    [columnHeaders]="tableColumnHeaders"
-    [data]="tableData"
-    [actions]="tableActions"
-    [createButton]="createButton"
-    (openCreateModal)="handleOpenModal($event)"
-    >
+  <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+    [createButton]="createButton" (openCreateModal)="handleOpenModal($event)">
   </app-searchable-table>
 
   @if (modalOpen) {
-    <div class="modal">
-      @if (modalOpen) {
-        <mat-card class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
-          <mat-card-header class="mat-mdc-card-header">
-            <div class="mat-mdc-card-header-text">
-              <mat-card-title class="mat-mdc-card-title m-b-0">{{modalMode === 'create' ? 'Create Approval Stage' : 'Edit Approval Stage '}}</mat-card-title>
-            </div>
-          </mat-card-header>
-          <form [formGroup]="approvalForm" (ngSubmit)="createLeaveApprovalStage()">
-            <mat-card-content class="mat-mdc-card-content b-t-1">
-              <div class="row">
-                <div class="col-sm-12">
-                  <mat-form-field appearance="outline" class="w-100" color="primary">
-                    <mat-label>Approval Stage Name</mat-label>
-                    <input type="text" matInput placeholder="Approval stage name" formControlName="name"/>
-                  </mat-form-field>
-                </div>
-              </div>
-            </mat-card-content>
-            <hr>
-              <mat-card-footer>
-                <div class="row justify-content-end">
-                  <div class="col-sm-12">
-                    <button type="submit" [disabled]="approvalForm.invalid" color="primary" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
-                      <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
-                    </button>
-                    <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
-                      <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
-                    </button>
-                  </div>
-                </div>
-              </mat-card-footer>
-            </form>
-          </mat-card>
-        }
-      </div>
-    }
-
-    @if (priorityModal) {
-      <div class="modal">
-        @if (priorityModal) {
-          <mat-card style="width: 749px" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
-            <mat-card-header class="mat-mdc-card-header">
-              <div class="mat-mdc-card-header-text">
-                <mat-card-title class="mat-mdc-card-title m-b-0">Set Approval Stage Order</mat-card-title>
-              </div>
-            </mat-card-header>
-            <form [formGroup]="approvalForm" (ngSubmit)="createLeaveApprovalStage()">
-              <mat-card-content class="mat-mdc-card-content b-t-1">
-                <div class="row">
-                  <div class="col-md-12">
-                    <app-row-reorder-table>
-                    </app-row-reorder-table>
-                  </div>
-                </div>
-              </mat-card-content>
-              <hr>
-                <mat-card-footer>
-                  <div class="row justify-content-end">
-                    <div class="col-sm-12">
-                      <button type="submit" [disabled]="approvalForm.invalid" color="primary" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
-                        <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
-                      </button>
-                      <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
-                        <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
-                      </button>
-                    </div>
-                  </div>
-                </mat-card-footer>
-              </form>
-            </mat-card>
-          }
+  <div class="modal">
+    @if (modalOpen) {
+    <mat-card class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
+      <mat-card-header class="mat-mdc-card-header">
+        <div class="mat-mdc-card-header-text">
+          <mat-card-title class="mat-mdc-card-title m-b-0">{{modalMode === 'create' ? 'Create Approval Stage' : 'Edit
+            Approval Stage '}}</mat-card-title>
         </div>
-      }
-
-      @if (appoverModalOpen) {
-        <div class="modal">
-          @if (appoverModalOpen) {
-            <mat-card class="modal-lg mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
-              <mat-card-header class="mat-mdc-card-header">
-                <div class="mat-mdc-card-header-text">
-                  <mat-card-title class="mat-mdc-card-title m-b-0">Add Approvers</mat-card-title>
-                </div>
-              </mat-card-header>
-              <mat-card-content class="mat-mdc-card-content b-t-1">
-                <div class="row">
-                  <div class="col-sm-12">
-                    <form [formGroup]="approversForm" (ngSubmit)="addApprovers()">
-                      <div class="row">
-                        <div class="col-md-8">
-                          <app-filtable-select-input
-                            [data]="employeeList"
-                            [dataDisplay]="'name'"
-                            [value]="approversForm.get('approvers')?.value"
-                            [multiple] = true
-                            selectLabel ="Select Approvers"
-                            formControlName="approvers"
-                          ></app-filtable-select-input>
-                        </div>
-                        <div class="4">
-                          <button type="submit" [disabled]="approversForm.invalid" color="primary" mat-ripple-loader-class-name="mat-mdc-button-ripple" class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
-                            <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-                  </div>
-                  <div class="col-sm-12 ">
-                    <div class="table-responsive m-t-16">
-                      <h4>Approvers</h4>
-                      <table mat-table [dataSource]="stageApprovers" class="mat-elevation-z8 styled-table">
-                        <ng-container matColumnDef="approver">
-                          <th mat-header-cell *matHeaderCellDef> Approver </th>
-                          <td mat-cell *matCellDef="let approver">
-                            {{ approver.approver.firstname + ' ' + approver.approver.lastname }}
-                          </td>
-                        </ng-container>
-                        <ng-container matColumnDef="action">
-                          <th mat-header-cell *matHeaderCellDef> Action </th>
-                          <td mat-cell *matCellDef="let approver">
-                            <button mat-raised-button (click)="removeApprover(approver)" color="warn">
-                              <i class="delete"></i> Remove
-                            </button>
-                          </td>
-                        </ng-container>
-                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-                      </table>
-                    </div>
-                  </div>
-                </div>
-              </mat-card-content>
-              <hr>
-                <mat-card-footer>
-                  <div class="row justify-content-end">
-                    <div class="col-sm-12">
-                      <button (click)="closeModal()" color="warn" class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base" mat-ripple-loader-class-name="mat-mdc-button-ripple">
-                        <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
-                      </button>
-                    </div>
-                  </div>
-                </mat-card-footer>
-              </mat-card>
-            }
+      </mat-card-header>
+      <form [formGroup]="approvalForm" (ngSubmit)="createLeaveApprovalStage()">
+        <mat-card-content class="mat-mdc-card-content b-t-1">
+          <div class="row">
+            <div class="col-sm-12">
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <mat-label>Approval Stage Name</mat-label>
+                <input type="text" matInput placeholder="Approval stage name" formControlName="name" />
+              </mat-form-field>
+            </div>
           </div>
-        }
-      </main>
+        </mat-card-content>
+        <hr>
+        <mat-card-footer>
+          <div class="row m-t-16">
+            <div class="col-sm-12" style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="submit" [disabled]="approvalForm.invalid" color="primary"
+                mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
+                <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
+              </button>
+              <button (click)="closeModal()" color="warn"
+                class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base"
+                mat-ripple-loader-class-name="mat-mdc-button-ripple">
+                <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
+              </button>
+            </div>
+          </div>
+        </mat-card-footer>
+      </form>
+    </mat-card>
+    }
+  </div>
+  }
+
+  @if (priorityModal) {
+  <div class="modal">
+    @if (priorityModal) {
+    <mat-card style="width: 749px" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
+      <mat-card-header class="mat-mdc-card-header">
+        <div class="mat-mdc-card-header-text">
+          <mat-card-title class="mat-mdc-card-title m-b-0">Set Approval Stage Order</mat-card-title>
+        </div>
+      </mat-card-header>
+      <form [formGroup]="approvalForm" (ngSubmit)="createLeaveApprovalStage()">
+        <mat-card-content class="mat-mdc-card-content b-t-1">
+          <div class="row">
+            <div class="col-md-12">
+              <app-row-reorder-table>
+              </app-row-reorder-table>
+            </div>
+          </div>
+        </mat-card-content>
+        <hr>
+        <mat-card-footer>
+          <div class="row m-t-16">
+            <div class="col-sm-12" style="display: flex; justify-content: flex-end; gap: 10px;">
+              <button type="submit" [disabled]="approvalForm.invalid" color="primary"
+                mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
+                <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
+              </button>
+              <button (click)="closeModal()" color="warn"
+                class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base"
+                mat-ripple-loader-class-name="mat-mdc-button-ripple">
+                <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
+              </button>
+            </div>
+          </div>
+        </mat-card-footer>
+      </form>
+    </mat-card>
+    }
+  </div>
+  }
+
+  @if (appoverModalOpen) {
+  <div class="modal">
+    @if (appoverModalOpen) {
+    <mat-card class="modal-lg mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
+      <mat-card-header class="mat-mdc-card-header">
+        <div class="mat-mdc-card-header-text">
+          <mat-card-title class="mat-mdc-card-title m-b-0">Add Approvers</mat-card-title>
+        </div>
+      </mat-card-header>
+      <mat-card-content class="mat-mdc-card-content b-t-1">
+        <div class="row">
+          <div class="col-sm-12">
+            <form [formGroup]="approversForm" (ngSubmit)="addApprovers()">
+              <div class="row">
+                <div class="col-md-8">
+                  <app-filtable-select-input [data]="employeeList" [dataDisplay]="'name'"
+                    [value]="approversForm.get('approvers')?.value" [multiple]=true selectLabel="Select Approvers"
+                    formControlName="approvers"></app-filtable-select-input>
+                </div>
+                <div class="4">
+                  <button type="submit" [disabled]="approversForm.invalid" color="primary"
+                    mat-ripple-loader-class-name="mat-mdc-button-ripple"
+                    class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
+                    <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+          <div class="col-sm-12 ">
+            <div class="table-responsive m-t-16">
+              <h4>Approvers</h4>
+              <table mat-table [dataSource]="stageApprovers" class="mat-elevation-z8 styled-table">
+                <ng-container matColumnDef="approver">
+                  <th mat-header-cell *matHeaderCellDef> Approver </th>
+                  <td mat-cell *matCellDef="let approver">
+                    {{ approver.approver.firstname + ' ' + approver.approver.lastname }}
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="action">
+                  <th mat-header-cell *matHeaderCellDef> Action </th>
+                  <td mat-cell *matCellDef="let approver">
+                    <button mat-raised-button (click)="removeApprover(approver)" color="warn">
+                      <i class="delete"></i> Remove
+                    </button>
+                  </td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+              </table>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+      <hr>
+      <mat-card-footer>
+        <div class="row m-t-16">
+          <div class="col-sm-12" style="display: flex; justify-content: flex-end; gap: 10px;">
+            <button (click)="closeModal()" color="warn"
+              class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base"
+              mat-ripple-loader-class-name="mat-mdc-button-ripple">
+              <span class="mdc-button__label"><i class="ti-close"></i> Cancel</span>
+            </button>
+          </div>
+        </div>
+      </mat-card-footer>
+    </mat-card>
+    }
+  </div>
+  }
+</main>

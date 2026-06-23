@@ -101,12 +101,4 @@ export const payrollManagementMenu: NavItem[] = [
       },
     ]
   },
-  {
-    navCap: 'Return HR Dashboard',
-  },
-  {
-    displayName: 'Return',
-    iconName: 'arrow_back', // The standard "back" navigation icon
-    route: '/human-resource',
-  },
 ];

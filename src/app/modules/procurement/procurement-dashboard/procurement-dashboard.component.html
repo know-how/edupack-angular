@@ -1,0 +1,49 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Procurement Dashboard'"></app-breadcrumb>
+
+    <div class="container-fluid">
+        <!-- Metrics Row -->
+        <div class="row">
+            @for (metric of metrics; track metric.title) {
+            <div class="col-md-3 col-sm-6 mb-4">
+                <mat-card class="stats-card h-100">
+                    <mat-card-content class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <div class="stats-value" [ngClass]="'text-' + metric.color">{{ metric.value }}</div>
+                            <div class="stats-title">{{ metric.title }}</div>
+                            <div class="stats-trend text-muted small">
+                                <i class="ti-stats-up" style="margin-right: 4px;"></i> {{ metric.trend }}
+                            </div>
+                        </div>
+                        <div class="icon-circle" [ngClass]="'bg-light-' + metric.color">
+                            <i [class]="metric.icon" [ngClass]="'text-' + metric.color"></i>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+            }
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="row mb-4">
+            <div class="col-12">
+                <mat-card>
+                    <mat-card-header>
+                        <mat-card-title>Quick Actions</mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content class="p-3">
+                        <button mat-raised-button color="primary" class="me-2">
+                            <mat-icon>add</mat-icon> New Requisition
+                        </button>
+                        <button mat-stroked-button class="me-2">
+                            <mat-icon>inventory</mat-icon> Check Stock
+                        </button>
+                        <button mat-stroked-button>
+                            <mat-icon>local_shipping</mat-icon> Supplier Portal
+                        </button>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    </div>
+</main>

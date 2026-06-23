@@ -1,27 +1,27 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
-import {FormGroup, Validators} from "@angular/forms";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollPayPeriodInterface, PayrollPayRateInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { FormGroup, Validators } from "@angular/forms";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollPayPeriodInterface, PayrollPayRateInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PayrollPayPeriodService} from "../../services/payroll-pay-period/payroll-pay-period.service";
-import {ApprovalStatus, Cycle} from "../../../../utilities/enums/Enums";
-import {endDateGreaterThanStartDateValidator} from "../../../../utilities/validator/Validators";
+import { PayrollPayPeriodService } from "../../services/payroll-pay-period/payroll-pay-period.service";
+import { ApprovalStatus, Cycle } from "../../../../utilities/enums/Enums";
+import { endDateGreaterThanStartDateValidator } from "../../../../utilities/validator/Validators";
 
 @Component({
-    selector: 'app-payroll-pay-period',
-    templateUrl: './payroll-pay-period.component.html',
-    styleUrl: './payroll-pay-period.component.scss',
-    standalone: false
+  selector: 'app-payroll-pay-period',
+  templateUrl: './payroll-pay-period.component.html',
+  styleUrl: './payroll-pay-period.component.scss',
+  standalone: false
 })
 export class PayrollPayPeriodComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayPeriodService = inject(PayrollPayPeriodService);
@@ -112,7 +112,7 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollPayPeriodService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -121,7 +121,7 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -168,8 +168,8 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
     this.payrollPayPeriodService.create(this.payrollPayPeriodForm.value)
       .subscribe({
         next: (payrollPayPeriod) => {
-          if(payrollPayPeriod) {
-            this.toastr.success(this.translateService.instant("Payroll period successfully created"), undefined,{
+          if (payrollPayPeriod) {
+            this.toastr.success(this.translateService.instant("Payroll period successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -179,10 +179,10 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -201,7 +201,7 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollPayPeriod(id);
       }
     })
@@ -219,11 +219,11 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
   }
 
   deactivatePayrollPayPeriod(id: number, status: boolean) {
-    this.payrollPayPeriodService.activateOrDeactivate(id,status)
+    this.payrollPayPeriodService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollPayPeriod) => {
-          if(payrollPayPeriod){
-            this.toastr.success(this.translateService.instant("Payroll Pay Perion successfully " + (payrollPayPeriod.active ? "activated": "deactivated")), undefined,{
+          if (payrollPayPeriod) {
+            this.toastr.success(this.translateService.instant("Payroll Pay Perion successfully " + (payrollPayPeriod.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -231,13 +231,13 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll pay period: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll pay period: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -250,7 +250,7 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
     this.modalOpen = true;
     this.payrollPayPeriodForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollPayPeriodForm.patchValue(data);
     } else {
@@ -258,7 +258,7 @@ export class PayrollPayPeriodComponent extends PaginationSearchAndSort implement
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

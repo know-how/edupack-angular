@@ -1,0 +1,46 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Document Verification'"></app-breadcrumb>
+
+    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions">
+    </app-searchable-table>
+
+    <!-- Verification Modal -->
+    @if (modalOpen && selectedDoc) {
+    <div class="modal-overlay">
+        <app-window-modal [title]="'Verify Document: ' + selectedDoc!.documentType" [icon]="'ti-check-box'"
+            (closeEvent)="closeModal()">
+
+            <div class="p-3">
+                <p><strong>Applicant:</strong> {{ selectedDoc!.applicantName }}</p>
+                <p><strong>Uploaded:</strong> {{ selectedDoc!.uploadedDate }}</p>
+
+                <div class="alert alert-info" role="alert">
+                    <i class="ti-info-alt"></i> Document preview would generally be an iframe or image here using: {{
+                    selectedDoc!.link }}
+                </div>
+
+                <!-- Mock Preview Area -->
+                <div
+                    style="height: 200px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 1px dashed #ccc;">
+                    <span>Document Preview Placeholder</span>
+                </div>
+            </div>
+
+            <div footer>
+                <div class="row justify-content-end">
+                    <div class="col-sm-12 text-right">
+                        <button mat-raised-button color="primary" (click)="verifyDocument('VERIFIED')"
+                            style="margin-right: 8px;">
+                            <i class="ti-check"></i> Approve
+                        </button>
+                        <button mat-stroked-button color="warn" (click)="verifyDocument('REJECTED')">
+                            <i class="ti-close"></i> Reject
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </app-window-modal>
+    </div>
+    }
+</main>

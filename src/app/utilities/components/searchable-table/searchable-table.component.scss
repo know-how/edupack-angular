@@ -33,23 +33,28 @@
 
 // --- Search Input Styling ---
 .search-input-container ::ng-deep {
+
   // We use ::ng-deep here because mat-form-field styles are encapsulated
   .mat-mdc-form-field-flex {
-    background-color: rgba(0,0,0,0.2) !important;
+    background-color: rgba(0, 0, 0, 0.2) !important;
     border-radius: 50px !important; // Pill shape
     padding: 0 1rem !important;
   }
+
   .mat-mdc-form-field-icon-prefix {
     margin-right: 0.5rem;
     color: var(--muted-text-color);
   }
+
   input.mat-mdc-input-element {
     color: var(--light-text-color);
   }
+
   // Remove the bottom border from the global styles for this specific input
   .mat-mdc-form-field-flex {
     border-bottom: none !important;
   }
+
   // Add an outline on focus
   &.mat-focused .mat-mdc-form-field-flex {
     outline: 2px solid var(--primary-color);
@@ -70,6 +75,7 @@
     border-color: var(--primary-color) !important;
   }
 }
+
 // The main "Create" button uses the global primary button style, which is perfect.
 
 // --- Main Table Styling ---
@@ -103,6 +109,7 @@
     height: 60px;
     transition: background-color 0.2s ease;
     border-bottom: 1px solid var(--glass-border-color) !important;
+
     &:hover {
       background-color: rgba(255, 255, 255, 0.04);
     }
@@ -136,9 +143,45 @@
     background-color: rgba(20, 222, 185, 0.1); // Success color with low opacity
     color: #13deb9;
   }
-  &.inactive {
+
+  &.inactive,
+  &.rejected,
+  &.declined,
+  &.cancelled {
     background-color: rgba(216, 26, 33, 0.1); // Error color with low opacity
     color: var(--error-color);
+  }
+
+  &.pending,
+  &.under-review,
+  &.processing {
+    background-color: rgba(255, 159, 28, 0.1); // Orange/Warning
+    color: #ff9f1c;
+  }
+
+  &.verified,
+  &.completed,
+  &.approved,
+  &.submitted {
+    background-color: rgba(20, 222, 185, 0.1); // Success
+    color: #13deb9;
+  }
+
+  &.draft {
+    background-color: rgba(149, 165, 166, 0.1); // Grey
+    color: #95a5a6;
+  }
+}
+
+.read-more-link {
+  color: var(--primary-color) !important;
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-left: 5px;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }
 
@@ -155,11 +198,85 @@
   }
 }
 
-.createButton{
+.createButton {
   float: right;
 }
 
-.search-table-container{
-  width: 1196px;
-  margin-left: -63px;
+.filter-card {
+  border-radius: 8px;
+  background-color: rgba(255, 255, 255, 0.05); // Glass effect base
+  border: 1px solid var(--glass-border-color);
+  margin-bottom: 24px;
+
+  mat-card-content {
+    padding: 20px !important;
+  }
+
+  .border-top {
+    border-top: 1px solid var(--glass-border-color) !important;
+  }
+}
+
+.dense-form-field {
+  margin-bottom: 4px;
+
+  ::ng-deep .mat-mdc-form-field-wrapper {
+    padding-bottom: 0;
+  }
+
+  ::ng-deep .mat-mdc-form-field-flex {
+    height: 52px !important; // Increased from 44px
+    align-items: center !important;
+  }
+
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    height: 52px !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    background-color: transparent !important;
+    border-radius: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+    box-shadow: none !important;
+
+    transition: all 0.2s ease;
+
+    &:hover {
+      background-color: transparent !important;
+      border-bottom-color: var(--primary-color) !important;
+    }
+  }
+
+  ::ng-deep .mat-mdc-form-field-infix {
+    padding: 12px 0 !important;
+    min-height: unset !important;
+    height: 52px !important;
+  }
+
+  ::ng-deep .mat-mdc-floating-label {
+    top: 26px !important;
+    font-size: 0.95rem;
+    color: var(--muted-text-color) !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field-label-wrapper {
+    top: -8px;
+  }
+
+  // Handle shrunk label position
+  ::ng-deep .mdc-floating-label--float-above {
+    transform: translateY(-24px) scale(0.85) !important;
+    color: var(--primary-color) !important;
+  }
+
+  // Hide the MDC notch/outline
+  ::ng-deep .mdc-notched-outline__leading,
+  ::ng-deep .mdc-notched-outline__notch,
+  ::ng-deep .mdc-notched-outline__trailing {
+    border: none !important;
+  }
+}
+
+.search-table-container {
+  width: 100%;
 }

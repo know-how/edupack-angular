@@ -1,0 +1,11 @@
+mat-card {
+    background-color: var(--bg-glass, rgba(30, 30, 30, 0.75)) !important;
+    color: var(--text-primary, #ffffff) !important;
+    border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.15));
+    border-radius: 12px;
+    backdrop-filter: blur(20px) saturate(180%);
+}
+
+.card-no-shadow {
+    box-shadow: none !important;
+}

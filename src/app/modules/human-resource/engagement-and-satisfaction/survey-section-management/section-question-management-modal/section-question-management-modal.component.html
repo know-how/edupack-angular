@@ -1,14 +1,6 @@
 <div class="question-management-modal animate-scale-in">
   <!-- Modal Header -->
-  <div class="modal-header-enhanced">
-    <div class="header-content">
-      <span class="material-icons header-icon">quiz</span>
-      <h2 class="modal-title-enhanced">Manage Questions for: {{ section.name }}</h2>
-    </div>
-    <button mat-icon-button class="modal-close-enhanced" [mat-dialog-close]="true">
-      <mat-icon>close</mat-icon>
-    </button>
-  </div>
+
 
   <!-- Modal Body -->
   <mat-dialog-content class="modal-body-enhanced">
@@ -207,7 +199,7 @@
 
   <!-- Modal Footer -->
   <mat-dialog-actions class="modal-footer-enhanced">
-    <button class="btn-modern btn-ghost" [mat-dialog-close]="true">
+    <button class="btn-modern btn-ghost" (click)="close.emit()">
       <mat-icon>close</mat-icon>
       <span>Close</span>
     </button>

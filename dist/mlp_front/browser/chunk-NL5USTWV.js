@@ -1,0 +1,1 @@
+import{a}from"./chunk-AA6EAYGP.js";import"./chunk-KZZJUM4F.js";import"./chunk-PUGHDCK3.js";import"./chunk-TFWMFMD4.js";import"./chunk-XFJZOJSR.js";import"./chunk-LQCRKILJ.js";import"./chunk-7AIUFKCV.js";import"./chunk-AM5BOCAP.js";import"./chunk-4ISJVJKD.js";import"./chunk-JHTIAPMY.js";import"./chunk-EQDQRRRY.js";export{a as HostelDashboardComponent};

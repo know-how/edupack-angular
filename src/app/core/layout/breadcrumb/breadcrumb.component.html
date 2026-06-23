@@ -1,23 +1,21 @@
 <div class="page-header">
-  <!-- Left Side: Title and Breadcrumb Trail -->
   <div class="page-header-info">
-    <h2 class="page-header-title">{{ name }}</h2>
+    <h2 class="page-header-title">{{ title }}</h2>
 
     <nav aria-label="breadcrumb">
       <ol class="breadcrumb-trail">
         <li class="breadcrumb-item">
-          <a routerLink="/home">Dashboard</a>
+          <a routerLink="/home">Home</a>
         </li>
-        <li class="breadcrumb-item active" aria-current="page">
-          {{ name }}
+        <li class="breadcrumb-item" *ngFor="let item of breadcrumb; let last = last" [class.active]="last">
+          <span *ngIf="last">{{ item }}</span>
+          <a *ngIf="!last">{{ item }}</a>
         </li>
       </ol>
     </nav>
   </div>
 
-  <!-- Right Side: Slot for Optional Action Buttons -->
   <div class="page-header-actions">
-    <!-- Any content placed inside <app-breadcrumb> in the parent will appear here -->
     <ng-content></ng-content>
   </div>
 </div>

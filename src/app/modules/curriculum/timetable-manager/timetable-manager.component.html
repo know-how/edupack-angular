@@ -1,0 +1,32 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Timetable Management'"></app-breadcrumb>
+
+    <div class="calendar-container">
+        <div class="calendar-header">
+            <div class="time-header">Time</div>
+            @for (day of days; track day) {
+            <div class="day-header">{{ day }}</div>
+            }
+        </div>
+
+        <div class="calendar-body">
+            @for (hour of hours; track hour) {
+            <div class="time-row">
+                <div class="time-label">{{ hour }}:00</div>
+                @for (day of days; track day) {
+                <div class="time-cell">
+                    <!-- Check for entry starting at this hour -->
+                    @if (getEntryforSlot(day, hour); as entry) {
+                    <div class="class-card" [style.height.px]="entry.duration * 60"
+                        [style.background-color]="entry.color">
+                        <div class="class-code">{{ entry.courseCode }}</div>
+                        <div class="class-room">{{ entry.room }}</div>
+                    </div>
+                    }
+                </div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+</main>

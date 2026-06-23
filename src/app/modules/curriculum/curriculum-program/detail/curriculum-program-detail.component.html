@@ -1,0 +1,45 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Program Structure: ' + (program?.name || 'Loading...')"></app-breadcrumb>
+
+    <div class="header-actions">
+        <button mat-stroked-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon> Back to List
+        </button>
+        <button mat-raised-button color="primary" style="margin-left: auto;">
+            <mat-icon>add</mat-icon> Add Course
+        </button>
+    </div>
+
+    <div class="structure-container">
+        <mat-tree [dataSource]="dataSource" [treeControl]="treeControl">
+            <!-- This is the tree node template for leaf nodes -->
+            <mat-tree-node *matTreeNodeDef="let node" matTreeNodePadding>
+                <!-- use a disabled button to provide padding for tree node -->
+                <button mat-icon-button disabled></button>
+                <div class="node-content leaf">
+                    <mat-icon class="node-icon">book</mat-icon>
+                    {{node.name}}
+                </div>
+                <!-- Actions for existing course -->
+                <button mat-icon-button color="warn" class="action-btn">
+                    <mat-icon>delete_outline</mat-icon>
+                </button>
+            </mat-tree-node>
+
+            <!-- This is the tree node template for expandable nodes -->
+            <mat-tree-node *matTreeNodeDef="let node; when: hasChild" matTreeNodePadding>
+                <button mat-icon-button matTreeNodeToggle [attr.aria-label]="'Toggle ' + node.name">
+                    <mat-icon class="mat-icon-rtl-mirror">
+                        {{treeControl.isExpanded(node) ? 'expand_more' : 'chevron_right'}}
+                    </mat-icon>
+                </button>
+                <div class="node-content group">
+                    <span class="group-label" [class.year]="node.type === 'Year'"
+                        [class.semester]="node.type === 'Semester'">
+                        {{node.name}}
+                    </span>
+                </div>
+            </mat-tree-node>
+        </mat-tree>
+    </div>
+</main>

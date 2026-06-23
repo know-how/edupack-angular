@@ -1,0 +1,127 @@
+// Windows 11 Desktop Style
+
+.mainWrapper {
+    background: url('/assets/images/backgrounds/windows-11-wall.jpg') no-repeat center center fixed; // Assuming you have a wallpaper or use a gradient
+    background-size: cover;
+    min-height: 100vh;
+}
+
+.pageWrapper {
+    // Use a glassmorphism backdrop if no image is available, or just transparency
+    background: transparent !important;
+    padding: 20px 40px;
+}
+
+// Module Categories Container
+.modules-container {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+// Section Categories
+.module-category {
+    &__header {
+        margin-bottom: 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2); // Subtle divider
+        padding-bottom: 8px;
+
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: #333; // Dark text for readability on light backgrounds, or white if dark mode
+            margin: 0;
+            display: flex;
+            align-items: center;
+
+            // Optional: Add an icon or indicator
+            &::before {
+                content: '';
+                display: block;
+                width: 4px;
+                height: 18px;
+                background: #0078d4; // Windows Blue
+                margin-right: 12px;
+                border-radius: 2px;
+            }
+        }
+    }
+}
+
+// Grid Layout for Cards
+.module-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); // Responsive grid
+    gap: 24px;
+}
+
+// Override or Style app-card-list content if possible from here, 
+// OR assume app-card-list needs its own styling.
+// We'll style the container assuming app-card-list is a block.
+
+app-card-list {
+    display: block;
+    height: 100%;
+
+    // The card itself (assuming there's a wrapper div inside app-card-list, or we style the host)
+    // Check card-list.component.scss for internal details, but we can enforce styles here if encapsulation is None
+
+    .card {
+        // Target the inner card div if we can guess the class, or use generic
+        background: rgba(255, 255, 255, 0.6) !important; // Glass effect
+        backdrop-filter: blur(12px) !important;
+        -webkit-backdrop-filter: blur(12px) !important;
+        border: 1px solid rgba(255, 255, 255, 0.4) !important;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05), 0 1px 3px rgba(0, 0, 0, 0.1) !important;
+        border-radius: 12px !important; // Windows 11 rounded corners
+        transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
+        cursor: pointer;
+        text-align: center;
+        padding: 24px 16px;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+
+        &:hover {
+            transform: translateY(-4px) scale(1.02);
+            background: rgba(255, 255, 255, 0.8) !important;
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1), 0 4px 8px rgba(0, 0, 0, 0.05) !important;
+            border-color: rgba(255, 255, 255, 0.8) !important;
+        }
+
+        // Icon Styling
+        mat-icon,
+        .mat-icon {
+            font-size: 48px;
+            height: 48px;
+            width: 48px;
+            margin-bottom: 16px;
+            color: #005a9e; // Windows Blue or dynamic colors
+            background: linear-gradient(135deg, #0078d4 0%, #005a9e 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            transition: transform 0.3s ease;
+        }
+
+        &:hover mat-icon {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        // Text Styling
+        .card-title,
+        h3,
+        h4,
+        span {
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: #24292f;
+            margin: 0;
+            line-height: 1.4;
+        }
+    }
+}

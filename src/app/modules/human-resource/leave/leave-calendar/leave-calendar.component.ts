@@ -1,17 +1,38 @@
 import { Component, OnInit, inject } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { CommonModule } from '@angular/common';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { HolidayService } from "../../../parameters/services/holiday/holiday.service";
 import { CalendarAppEvent } from "../interfaces/CalendarAppEvent";
 import { CalendarView } from 'angular-calendar';
 import { Subject, forkJoin, map } from "rxjs";
 import { isSameDay, isSameMonth } from "date-fns";
 import { LeaveCalendarAddEditEventModalComponent } from "../leave-calendar-add-edit-event-modal/leave-calendar-add-edit-event-modal.component";
+import {
+  CalendarMonthViewComponent,
+  CalendarWeekViewComponent,
+  CalendarDayViewComponent,
+  CalendarPreviousViewDirective,
+  CalendarNextViewDirective,
+  CalendarTodayDirective,
+  CalendarDatePipe,
+} from 'angular-calendar';
 
 @Component({
   selector: 'app-leave-calendar',
   templateUrl: './leave-calendar.component.html',
   styleUrls: ['./leave-calendar.component.scss'],
-  standalone: false // <-- FIX: Set to false to make it an NgModule component
+  standalone: true,
+  imports: [
+    CommonModule,
+    MatDialogModule,
+    CalendarMonthViewComponent,
+    CalendarWeekViewComponent,
+    CalendarDayViewComponent,
+    CalendarPreviousViewDirective,
+    CalendarNextViewDirective,
+    CalendarTodayDirective,
+    CalendarDatePipe,
+  ]
 })
 export class LeaveCalendarComponent implements OnInit {
   private dialog = inject(MatDialog);

@@ -1,29 +1,29 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {PayrollPayRateService} from "../../services/payroll-pay-rate/payroll-pay-rate.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollPayPeriodInterface, PayrollPayRateInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { PayrollPayRateService } from "../../services/payroll-pay-rate/payroll-pay-rate.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollPayPeriodInterface, PayrollPayRateInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
-import {FinancialCurrencyService} from "../../../financials/services/financial-currency/financial-currency.service";
-import {FinancialCurrencyInterface} from "../../../financials/interfaces/FinancialCurrencyInterface";
-import {PayRateType, PayRateTypeDisplay} from "../../../../utilities/enums/Enums";
-import {PayrollPayPeriodService} from "../../services/payroll-pay-period/payroll-pay-period.service";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { FinancialCurrencyService } from "../../../financials/services/financial-currency/financial-currency.service";
+import { FinancialCurrencyInterface } from "../../../financials/interfaces/FinancialCurrencyInterface";
+import { PayRateType, PayRateTypeDisplay } from "../../../../utilities/enums/Enums";
+import { PayrollPayPeriodService } from "../../services/payroll-pay-period/payroll-pay-period.service";
 
 @Component({
-    selector: 'app-payroll-pay-rate',
-    templateUrl: './payroll-pay-rate.component.html',
-    styleUrl: './payroll-pay-rate.component.scss',
-    standalone: false
+  selector: 'app-payroll-pay-rate',
+  templateUrl: './payroll-pay-rate.component.html',
+  styleUrl: './payroll-pay-rate.component.scss',
+  standalone: false
 })
 export class PayrollPayRateComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayRateService = inject(PayrollPayRateService);
@@ -95,7 +95,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
       effectiveDate: ['', [Validators.required]],
       payType: ['', [Validators.required]],
       currency: ['', [Validators.required]],
-      payRate: ['', [Validators.required,Validators.min(0)]]
+      payRate: ['', [Validators.required, Validators.min(0)]]
     });
   }
 
@@ -122,7 +122,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollPayRateService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -131,7 +131,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -179,7 +179,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -225,7 +225,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -306,7 +306,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollPayRate(id);
       }
     })
@@ -324,11 +324,11 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
   }
 
   deactivatePayrollPayRate(id: number, status: boolean) {
-    this.payrollPayRateService.activateOrDeactivate(id,status)
+    this.payrollPayRateService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollPayRate) => {
-          if(payrollPayRate){
-            this.toastr.success(this.translateService.instant("Payroll Pay Tax successfully " + (payrollPayRate.active ? "activated": "deactivated")), undefined,{
+          if (payrollPayRate) {
+            this.toastr.success(this.translateService.instant("Payroll Pay Tax successfully " + (payrollPayRate.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -336,13 +336,13 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll pay rate: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll pay rate: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -355,7 +355,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
     this.modalOpen = true;
     this.payrollPayRateForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollPayRateForm.patchValue(data);
     } else {
@@ -363,7 +363,7 @@ export class PayrollPayRateComponent extends PaginationSearchAndSort implements 
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 

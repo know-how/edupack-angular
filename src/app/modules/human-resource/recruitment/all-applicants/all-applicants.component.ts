@@ -1,7 +1,7 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, inject, OnInit, TemplateRef, ViewChild } from '@angular/core';
 import { Router } from '@angular/router'; // Import Router
 import { VacancyApplicantService } from "../../services/vacancy-applicant/vacancy-applicant.service";
-import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { PaginationSearchAndSort, TableActionInterface, TableDataItemInterface } from "../../../../utilities";
 import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
 import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
 import { TranslateService } from "@ngx-translate/core";
@@ -11,19 +11,22 @@ import { map } from "rxjs";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
+import { WindowInteractionService } from "../../../../core/layout/services/window-interaction.service";
 
 @Component({
-    selector: 'app-all-applicants',
-    templateUrl: './all-applicants.component.html',
-    styleUrl: './all-applicants.component.scss',
-    standalone: false
+  selector: 'app-all-applicants',
+  templateUrl: './all-applicants.component.html',
+  styleUrl: './all-applicants.component.scss',
+  standalone: false
 })
-export class AllApplicantsComponent implements OnInit {
+export class AllApplicantsComponent extends PaginationSearchAndSort implements OnInit {
   private readonly vacancyApplicantService = inject(VacancyApplicantService);
   private readonly router = inject(Router); // Inject Router
+  private readonly windowInteractionService = inject(WindowInteractionService);
 
-  tableData: TableDataItemInterface[] = [];
-  modalOpen: boolean = false;
+  @ViewChild('createGradeTemplate') createGradeTemplate!: TemplateRef<any>;
+
+
   approveModalOpen: boolean = false;
   historyModalOpen: boolean = false;
 
@@ -61,13 +64,15 @@ export class AllApplicantsComponent implements OnInit {
     private translateService: TranslateService,
     private toastr: ToastrService,
     private dialog: MatDialog
-  ) {}
+  ) {
+    super();
+  }
 
   ngOnInit(): void {
     this.loadData();
   }
 
-  loadData() {
+  override loadData() {
     this.vacancyApplicantService.loadAllApplicants()
       .pipe(
         map((applicants) => {
@@ -160,6 +165,7 @@ export class AllApplicantsComponent implements OnInit {
     this.modalOpen = false;
     this.approveModalOpen = false;
     this.historyModalOpen = false;
+    this.windowInteractionService.closeModal();
   }
 
   // Navigate to details component

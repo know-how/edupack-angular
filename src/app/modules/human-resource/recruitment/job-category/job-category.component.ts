@@ -1,26 +1,26 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {JobCategoryService} from "../../services/job-category/job-category.service";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { JobCategoryService } from "../../services/job-category/job-category.service";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-job-category',
-    templateUrl: './job-category.component.html',
-    styleUrl: './job-category.component.scss',
-    standalone: false
+  selector: 'app-job-category',
+  templateUrl: './job-category.component.html',
+  styleUrl: './job-category.component.scss',
+  standalone: false
 })
-export class JobCategoryComponent extends PaginationSearchAndSort implements OnInit{
+export class JobCategoryComponent extends PaginationSearchAndSort implements OnInit {
   private readonly jobCategoryService = inject(JobCategoryService);
 
   jobCategoryForm!: FormGroup;
@@ -82,7 +82,7 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
     this.loadData();
   }
 
-  loadData() {
+  override loadData() {
     this.jobCategoryService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -91,7 +91,7 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -114,7 +114,7 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
       });
   }
 
-  createJobCategory(){
+  createJobCategory() {
     if (!this.jobCategoryForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
@@ -122,8 +122,8 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
     this.jobCategoryService.create(this.jobCategoryForm.value)
       .subscribe({
         next: (jobCategory) => {
-          if(jobCategory) {
-            this.toastr.success(this.translateService.instant("JobCategory successfully created"), undefined,{
+          if (jobCategory) {
+            this.toastr.success(this.translateService.instant("JobCategory successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -133,10 +133,10 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -144,16 +144,16 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
       });
   }
 
-  updateJobCategory(){
+  updateJobCategory() {
     if (!this.jobCategoryForm.valid) {
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.jobCategoryService.update(this.jobCategoryForm.value.id,this.jobCategoryForm.value)
+    this.jobCategoryService.update(this.jobCategoryForm.value.id, this.jobCategoryForm.value)
       .subscribe({
         next: (jobCategory) => {
-          if(jobCategory) {
-            this.toastr.success(this.translateService.instant("Successfully updated job category"), undefined,{
+          if (jobCategory) {
+            this.toastr.success(this.translateService.instant("Successfully updated job category"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -163,10 +163,10 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant("Failed to update category.");
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -185,7 +185,7 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteJobCategory(id);
       }
     })
@@ -203,11 +203,11 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
   }
 
   deactivateJobCategory(id: number, status: boolean) {
-    this.jobCategoryService.activateOrDeactivate(id,status)
+    this.jobCategoryService.activateOrDeactivate(id, status)
       .subscribe({
         next: (jobCategory) => {
-          if(jobCategory){
-            this.toastr.success(this.translateService.instant("Job Category successfully " + (jobCategory.active ? "activated": "deactivated")), undefined,{
+          if (jobCategory) {
+            this.toastr.success(this.translateService.instant("Job Category successfully " + (jobCategory.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -215,13 +215,13 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating jobCategory: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating jobCategory`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -234,7 +234,7 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
     this.modalOpen = true;
     this.jobCategoryForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.jobCategoryForm.patchValue(data);
     } else {
@@ -242,7 +242,7 @@ export class JobCategoryComponent extends PaginationSearchAndSort implements OnI
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 

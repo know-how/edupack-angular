@@ -1,14 +1,17 @@
 import { Component } from '@angular/core';
-import {RouterLink} from "@angular/router";
+import { RouterModule } from "@angular/router";
+import { CommonModule } from "@angular/common";
 
 
 @Component({
-    selector: 'app-landingpage',
-    imports: [
-    RouterLink
-],
-    templateUrl: './landingpage.component.html',
-    styleUrl: './landingpage.component.scss'
+  selector: 'app-landingpage',
+  standalone: true,
+  imports: [
+    CommonModule,
+    RouterModule
+  ],
+  templateUrl: './landingpage.component.html',
+  styleUrls: ['./landingpage.component.scss']
 })
 export class LandingpageComponent {
   currentYear = new Date().getFullYear();

@@ -1,29 +1,52 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {DepartmentInterface, GradeInterface} from "../interfaces";
-import {DepartmentService} from "../../services/department/department.service";
-import {SelectDisplayInterface} from "../../../../utilities/interfaces/SelectDisplayInterface";
-import {MatDialog} from "@angular/material/dialog";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { SubDepartmentService } from "../../services/sub-department/sub-department.service";
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { DepartmentInterface, GradeInterface } from "../interfaces";
+import { DepartmentService } from "../../services/department/department.service";
+import { SelectDisplayInterface } from "../../../../utilities/interfaces/SelectDisplayInterface";
+import { MatDialog } from "@angular/material/dialog";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
+import { FiltableSelectInputComponent } from '../../../../utilities/components/filtable-select-input/filtable-select-input.component';
+
 
 @Component({
-    selector: 'app-sub-department',
-    templateUrl: './sub-department.component.html',
-    styleUrl: './sub-department.component.scss',
-    standalone: false
+  selector: 'app-sub-department',
+  templateUrl: './sub-department.component.html',
+  styleUrl: './sub-department.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    FiltableSelectInputComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ]
 })
-export class SubDepartmentComponent extends PaginationSearchAndSort implements OnInit{
+export class SubDepartmentComponent extends PaginationSearchAndSort implements OnInit {
   private readonly subDepartmentService = inject(SubDepartmentService);
   private readonly departmentService = inject(DepartmentService);
   private readonly destroyRef = inject(DestroyRef);
@@ -93,7 +116,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
 
   }
 
-  loadData() {
+  override loadData() {
     this.subDepartmentService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -102,7 +125,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -136,19 +159,19 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
     )
       .pipe(
         map((departments) => {
-          if(departments && departments.content) {
+          if (departments && departments.content) {
             this.totalElements = departments.totalElements;
             this.pageSize = departments.size;
             this.pageIndex = departments.number;
             return departments.content
               .filter(department => department.active)
               .map((department) => ({
-              id: department.id,
-              code: department.code,
-              name: department.name,
-              description: department.description,
-              active: department.active,
-            }));
+                id: department.id,
+                code: department.code,
+                name: department.name,
+                description: department.description,
+                active: department.active,
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -163,7 +186,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
       });
   }
 
-  createSubDepartment(){
+  createSubDepartment() {
     if (!this.subDepartmentForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
@@ -171,9 +194,9 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
     this.subDepartmentService.create(this.subDepartmentForm.value)
       .subscribe({
         next: (subDepartment) => {
-          if(subDepartment) {
+          if (subDepartment) {
             console.log("SubDepartment created", subDepartment);
-            this.toastr.success(this.translateService.instant("Successfully created sub department"), undefined,{
+            this.toastr.success(this.translateService.instant("Successfully created sub department"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -183,10 +206,10 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -205,7 +228,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteSubDepartment(id);
       }
     })
@@ -216,7 +239,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
     console.log(id)
     this.subDepartmentService.softDelete(id)
       .subscribe(() => {
-        this.toastr.success(this.translateService.instant("Sub department successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Sub department successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -225,11 +248,11 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
   }
 
   deactivateSubDepartment(id: number, status: boolean) {
-    this.subDepartmentService.activateOrDeactivate(id,status)
+    this.subDepartmentService.activateOrDeactivate(id, status)
       .subscribe({
         next: (subDepartment) => {
-          if(subDepartment){
-            this.toastr.success(this.translateService.instant("Sub department successfully " + (subDepartment.active ? "activated": "deactivated")), undefined,{
+          if (subDepartment) {
+            this.toastr.success(this.translateService.instant("Sub department successfully " + (subDepartment.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -237,13 +260,13 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("subDepartment.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("subDepartment.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating subDepartment: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating subDepartment`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -256,7 +279,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
     this.modalOpen = true;
     this.subDepartmentForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.selectedOptionId = data['id'];
       this.subDepartmentForm.patchValue(data);
@@ -266,7 +289,7 @@ export class SubDepartmentComponent extends PaginationSearchAndSort implements O
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 

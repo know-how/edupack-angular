@@ -1,0 +1,200 @@
+/* --- Page Wrapper --- */
+.application-page-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+    display: flex;
+    flex-direction: column;
+}
+
+/* --- Header & Navigation (Copied from Landing) --- */
+$accent-color: var(--corp-yellow, #ffc107); // Fallback
+
+.landing-header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1rem 2rem;
+        max-width: 1400px;
+        margin: 0 auto;
+    }
+
+    .logo img {
+        height: 40px;
+        width: auto;
+    }
+
+    .nav-links {
+        display: flex;
+        list-style: none;
+        gap: 2rem;
+        margin: 0;
+        padding: 0;
+
+        a {
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.7);
+            font-weight: 500;
+            transition: color 0.2s;
+
+            &:hover,
+            &.active {
+                color: #fff;
+                border-bottom: 2px solid $accent-color;
+            }
+        }
+    }
+
+    .login-btn {
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        background: $accent-color;
+        color: #0f172a;
+        font-weight: 600;
+        text-decoration: none;
+    }
+}
+
+/* --- Content Area --- */
+.application-content {
+    flex-grow: 1;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    /* Align top so it flows naturally */
+    padding: 100px 2rem 2rem;
+    /* Top padding for fixed header */
+}
+
+/* --- Glass Card --- */
+.glass-card {
+    background: rgba(255, 255, 255, 0.1);
+    /* More transparent */
+    backdrop-filter: blur(16px);
+    border-radius: 16px;
+    padding: 3rem;
+    width: 100%;
+    max-width: 700px;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #fff;
+    /* White text default */
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 2rem;
+
+    h1 {
+        font-size: 2.5rem;
+        color: #fff;
+        /* White title */
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+
+    p {
+        color: rgba(255, 255, 255, 0.8);
+        font-size: 1.1rem;
+    }
+}
+
+.form-section {
+    margin-bottom: 2rem;
+
+    h2 {
+        font-size: 1.25rem;
+        color: #fff;
+        /* White section headers */
+        margin-bottom: 1rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        padding-bottom: 0.5rem;
+    }
+}
+
+/* --- Material Overrides for Dark Background --- */
+::ng-deep {
+    .mat-mdc-text-field-wrapper {
+        background: rgba(255, 255, 255, 0.1) !important;
+    }
+
+    .mat-mdc-input-element {
+        color: #fff !important;
+        /* White input text */
+        caret-color: $accent-color;
+    }
+
+    .mat-mdc-form-field {
+        width: 100%;
+    }
+
+    .mdc-floating-label {
+        color: rgba(255, 255, 255, 0.7) !important;
+    }
+
+    .mat-mdc-select-value {
+        color: #fff !important;
+    }
+
+    .mat-mdc-select-arrow {
+        color: rgba(255, 255, 255, 0.7);
+    }
+
+    .mat-mdc-form-field-subscript-wrapper {
+        color: #ff8a80;
+        /* Error color */
+    }
+
+    .mat-mdc-form-field-wrapper {
+        padding-bottom: 0;
+    }
+}
+
+.row {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+
+    mat-form-field {
+        flex: 1 1 200px;
+    }
+}
+
+.full-width {
+    width: 100%;
+}
+
+.actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 2rem;
+
+    button {
+        font-size: 1.2rem;
+        padding: 0.5rem 3rem;
+        border-radius: 8px;
+        height: 50px;
+    }
+}

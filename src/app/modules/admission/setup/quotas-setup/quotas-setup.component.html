@@ -1,0 +1,86 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Quotas Management'"></app-breadcrumb>
+
+    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+        [createButton]="createButton" (openCreateModal)="openModal()" [filterFields]="filterFields" [selectable]="true"
+        (batchAction)="handleBatchAction($event)">
+    </app-searchable-table>
+
+    @if (modalOpen) {
+    <div class="modal-overlay">
+        <app-window-modal [title]="modalMode === 'create' ? 'Create Quota' : 'Edit Quota'" [icon]="'ti-pie-chart'"
+            (closeEvent)="closeModal()">
+
+            <form [formGroup]="quotaForm" id="quotaForm" (ngSubmit)="saveQuota()" class="p-4">
+                <div class="row g-3">
+
+                    <!-- Program Selection -->
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Admission Program</mat-label>
+                            <mat-select formControlName="programId">
+                                <mat-option *ngFor="let prog of admissionPrograms" [value]="prog.id">
+                                    {{ prog.program.name }} ({{ prog.program.code }})
+                                </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="quotaForm.get('programId')?.hasError('required')">Program is
+                                required</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Session Selection -->
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Academic Session</mat-label>
+                            <mat-select formControlName="sessionId">
+                                <mat-option *ngFor="let sess of sessions" [value]="sess.id">
+                                    {{ sess.name }}
+                                </mat-option>
+                            </mat-select>
+                            <mat-error *ngIf="quotaForm.get('sessionId')?.hasError('required')">Session is
+                                required</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Total Seats</mat-label>
+                            <input matInput type="number" formControlName="totalSeats">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Reserved</mat-label>
+                            <input matInput type="number" formControlName="reservedSeats">
+                        </mat-form-field>
+                    </div>
+
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Waitlist Limit</mat-label>
+                            <input matInput type="number" formControlName="waitlistLimit">
+                        </mat-form-field>
+                    </div>
+
+                </div>
+            </form>
+
+            <div footer>
+                <div class="row justify-content-end">
+                    <div class="col-sm-12 text-right">
+                        <button mat-raised-button color="primary" type="submit" form="quotaForm"
+                            [disabled]="quotaForm.invalid" style="margin-right: 8px;">
+                            <mat-icon>save</mat-icon> Save
+                        </button>
+                        <button mat-stroked-button color="warn" type="button" (click)="closeModal()">
+                            <mat-icon>close</mat-icon> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </app-window-modal>
+    </div>
+    }
+</main>

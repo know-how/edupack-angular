@@ -1,35 +1,35 @@
-import {inject, OnInit, Component} from '@angular/core';
+import { inject, OnInit, Component } from '@angular/core';
 import {
   ConfirmationDialogComponent, CreateButtonInterface,
   PaginationSearchAndSort, TableActionInterface, TableColumnHeader,
   TableDataItemInterface
 } from "../../../../utilities";
-import {EmployeeService, PayrollComponentService, PayrollItemService} from "../../services";
-import {FormGroup, Validators} from "@angular/forms";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollInterface, PayrollItemInterface, PayrollPayComponentInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {EmployeeInterface, GradeInterface} from "../../hr/interfaces";
-import {PayrollService} from "../../services/payroll/payroll.service";
+import { EmployeeService, PayrollComponentService, PayrollItemService } from "../../services";
+import { FormGroup, Validators } from "@angular/forms";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollInterface, PayrollItemInterface, PayrollPayComponentInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { EmployeeInterface, GradeInterface } from "../../hr/interfaces";
+import { PayrollService } from "../../services/payroll/payroll.service";
 
 @Component({
-    selector: 'app-payroll-item',
-    templateUrl: './payroll-item.component.html',
-    styleUrl: './payroll-item.component.scss',
-    standalone: false
+  selector: 'app-payroll-item',
+  templateUrl: './payroll-item.component.html',
+  styleUrl: './payroll-item.component.scss',
+  standalone: false
 })
-export class PayrollItemComponent extends PaginationSearchAndSort implements OnInit{
+export class PayrollItemComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollItemService = inject(PayrollItemService);
   private readonly payrollPayrollService = inject(PayrollService);
   private readonly employeeService = inject(EmployeeService);
   private readonly componentService = inject(PayrollComponentService);
 
-  payroll: { id:  number | null | undefined; payroll: string }[] = [];
-  employees: { id:  number | null | undefined; name: string }[] = [];
-  payComponents: { id:  number | null | undefined; payComponent: string }[] = [];
+  payroll: { id: number | null | undefined; payroll: string }[] = [];
+  employees: { id: number | null | undefined; name: string }[] = [];
+  payComponents: { id: number | null | undefined; payComponent: string }[] = [];
 
   payrollItemForm!: FormGroup;
 
@@ -110,7 +110,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollItemService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -119,7 +119,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -171,7 +171,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
       .pipe(
         // takeUntil(this.destroyRef),
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -179,7 +179,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
               .filter((payroll) => payroll.active)
               .map((payroll) => ({
                 id: payroll.id,
-                payroll: payroll.createdDate+"|"+payroll.payrollDate+"|"+payroll.payPeriod?.payDate
+                payroll: payroll.createdDate + "|" + payroll.payrollDate + "|" + payroll.payPeriod?.payDate
               }));
           } else {
             this.totalElements = 0;
@@ -204,7 +204,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
       .pipe(
         // takeUntil(this.destroyRef),
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -212,7 +212,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
               .filter((employee) => employee.active)
               .map((employee) => ({
                 id: employee.id,
-                name:employee.ecnumber+ '|'+ employee.firstname + ' ' + employee.lastname,
+                name: employee.ecnumber + '|' + employee.firstname + ' ' + employee.lastname,
               }));
           } else {
             this.totalElements = 0;
@@ -237,7 +237,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
       .pipe(
         // takeUntil(this.destroyRef),
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -245,7 +245,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
               .filter((payComponent) => payComponent.active)
               .map((payComponent) => ({
                 id: payComponent.id,
-                payComponent: payComponent.name+'|'+ payComponent.componentType+'|'+payComponent.calculationType
+                payComponent: payComponent.name + '|' + payComponent.componentType + '|' + payComponent.calculationType
               }));
           } else {
             this.totalElements = 0;
@@ -268,8 +268,8 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
     this.payrollItemService.create(this.payrollItemForm.value)
       .subscribe({
         next: (payrollItem) => {
-          if(payrollItem) {
-            this.toastr.success(this.translateService.instant("Payroll deduction successfully created"), undefined,{
+          if (payrollItem) {
+            this.toastr.success(this.translateService.instant("Payroll deduction successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -279,10 +279,10 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -301,7 +301,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollItem(id);
       }
     })
@@ -319,11 +319,11 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
   }
 
   deactivatePayrollItem(id: number, status: boolean) {
-    this.payrollItemService.activateOrDeactivate(id,status)
+    this.payrollItemService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollItem) => {
-          if(payrollItem){
-            this.toastr.success(this.translateService.instant("Payroll Item successfully " + (payrollItem.active ? "activated": "deactivated")), undefined,{
+          if (payrollItem) {
+            this.toastr.success(this.translateService.instant("Payroll Item successfully " + (payrollItem.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -331,13 +331,13 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll deduction type: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll deduction type: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -350,7 +350,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
     this.modalOpen = true;
     this.payrollItemForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollItemForm.patchValue(data);
     } else {
@@ -358,7 +358,7 @@ export class PayrollItemComponent extends PaginationSearchAndSort implements OnI
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

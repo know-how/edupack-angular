@@ -69,10 +69,12 @@ export class AuthService {
       `${environment.apiUrl}/auth/token/refresh`, refreshToken, { ...this.CONTEXT, headers: { 'Content-Type': 'text/plain' } })
       .pipe(
         catchError((error) => {
+          console.error('RefreshToken failed', error);
           this.logout(false);
           return of(null)
         }),
         tap(data => {
+          console.log('RefreshToken success', data);
           if (data) {
             const loginSuccessData = data as LoginSuccess;
             this.storeTokens(loginSuccessData);

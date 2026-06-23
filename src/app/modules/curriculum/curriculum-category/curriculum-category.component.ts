@@ -1,27 +1,27 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {CategoryService} from "../services/curriculum-category/category.service";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { CurriculumCategoryService } from "../services/curriculum-category/curriculum-category.service";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-curriculum-category',
-    templateUrl: './curriculum-category.component.html',
-    styleUrl: './curriculum-category.component.scss',
-    standalone: false
+  selector: 'app-curriculum-category',
+  templateUrl: './curriculum-category.component.html',
+  styleUrl: './curriculum-category.component.scss',
+  standalone: false
 })
-export class CurriculumCategoryComponent extends PaginationSearchAndSort implements OnInit{
-  private readonly categoryService = inject(CategoryService);
+export class CurriculumCategoryComponent extends PaginationSearchAndSort implements OnInit {
+  private readonly categoryService = inject(CurriculumCategoryService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -61,7 +61,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
   createButton: CreateButtonInterface[] = [{
     label: "Add Category",
     icon: "add_circle",
-    modalId:"CREATECATEGORY",
+    modalId: "CREATECATEGORY",
     function: () => {
       this.openModal();
     }
@@ -84,7 +84,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
     this.loadData();
   }
 
-  loadData() {
+  override loadData() {
     this.categoryService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -93,7 +93,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
     )
       .pipe(
         map((categories) => {
-          if(categories && categories.content) {
+          if (categories && categories.content) {
             this.totalElements = categories.totalElements;
             this.pageSize = categories.size;
             this.pageIndex = categories.number;
@@ -116,7 +116,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
       });
   }
 
-  createCategory(){
+  createCategory() {
     if (!this.categoryForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum category data"));
       return;
@@ -124,8 +124,8 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
     this.categoryService.create(this.categoryForm.value)
       .subscribe({
         next: (category) => {
-          if(category) {
-            this.toastr.success(this.translateService.instant("Category successfully created"), undefined,{
+          if (category) {
+            this.toastr.success(this.translateService.instant("Category successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -134,10 +134,10 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -156,7 +156,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteCategory(id);
       }
     })
@@ -165,7 +165,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
   deleteCategory(id: number) {
     this.categoryService.softDelete(id)
       .subscribe(() => {
-        this.toastr.success(this.translateService.instant("Category successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Category successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -174,11 +174,11 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
   }
 
   deactivateCategory(id: number, status: boolean) {
-    this.categoryService.activateOrDeactivate(id,status)
+    this.categoryService.activateOrDeactivate(id, status)
       .subscribe({
         next: (category) => {
-          if(category){
-            this.toastr.success(this.translateService.instant("Category successfully "+ (category.active ? "activated": "deactivated")), undefined,{
+          if (category) {
+            this.toastr.success(this.translateService.instant("Category successfully " + (category.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -186,13 +186,13 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("category.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("category.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating category: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating category`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -205,7 +205,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
     this.modalOpen = true;
     this.categoryForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.categoryForm.patchValue(data);
     } else {
@@ -213,7 +213,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

@@ -1,0 +1,265 @@
+<!-- Loading State -->
+<div class="flex items-center justify-center h-full min-h-[400px]" *ngIf="isLoading">
+    <div class="animate-spin rounded-full h-12 w-12 border-b-2" [style.borderColor]="'#6d213c'"></div>
+</div>
+
+<div class="profile-container" *ngIf="!isLoading && selectedInstitute">
+    <div class="main-grid">
+        <!-- Left Column -->
+        <div class="left-column">
+            <!-- Profile Card -->
+            <div class="card profile-card">
+                <div class="avatar">
+                    <img *ngIf="selectedInstitute.logoUrl" [src]="selectedInstitute.logoUrl" alt="Logo">
+                    <span *ngIf="!selectedInstitute.logoUrl" class="material-icons">business</span>
+                </div>
+                <h4>{{ selectedInstitute.name }}</h4>
+                <p class="subtitle">{{ selectedInstitute.type | titlecase }}</p>
+                <p class="location">{{ selectedInstitute.address || 'Bay Area, San Francisco, CA' }}</p>
+                <div class="btn-group">
+                    <button class="btn-change-logo" (click)="triggerLogoUpload()">
+                        <span class="material-icons">photo_camera</span> Change Logo
+                    </button>
+                    <input type="file" #logoInput hidden (change)="onLogoSelected($event)" accept="image/*">
+                </div>
+            </div>
+
+            <!-- Social Card -->
+            <div class="card social-card">
+                <!-- Website -->
+                <div class="social-item">
+                    <div class="icon-box"><span class="material-icons">language</span></div>
+                    <div class="social-info">
+                        <span class="label">Website</span>
+                        <span class="value" [title]="selectedInstitute.website || 'https://edupack.com'">
+                            {{ selectedInstitute.website || 'https://edupack.com' }}
+                        </span>
+                    </div>
+                    <button class="edit-icon-btn" (click)="editSocialLink('website')" title="Edit Website">
+                        <span class="material-icons">edit</span>
+                    </button>
+                </div>
+
+                <!-- Github -->
+                <div class="social-item">
+                    <div class="icon-box"><span class="material-icons">code</span></div>
+                    <div class="social-info">
+                        <span class="label">Github</span>
+                        <span class="value" title="edupack-repo">
+                            {{ 'edupack-repo' }}
+                        </span>
+                    </div>
+                    <button class="edit-icon-btn" (click)="editSocialLink('github')" title="Edit Github">
+                        <span class="material-icons">edit</span>
+                    </button>
+                </div>
+
+                <!-- Twitter -->
+                <div class="social-item">
+                    <div class="icon-box"><span class="material-icons">alternate_email</span></div>
+                    <div class="social-info">
+                        <span class="label">Twitter</span>
+                        <span class="value" [title]="'@' + (selectedInstitute.twitter || 'edupack')">
+                            @{{ selectedInstitute.twitter || 'edupack' }}
+                        </span>
+                    </div>
+                    <button class="edit-icon-btn" (click)="editSocialLink('twitter')" title="Edit Twitter">
+                        <span class="material-icons">edit</span>
+                    </button>
+                </div>
+
+                <!-- Instagram -->
+                <div class="social-item">
+                    <div class="icon-box"><span class="material-icons">camera_alt</span></div>
+                    <div class="social-info">
+                        <span class="label">Instagram</span>
+                        <span class="value" [title]="selectedInstitute.instagram || 'edupack_inst'">
+                            {{ selectedInstitute.instagram || 'edupack_inst' }}
+                        </span>
+                    </div>
+                    <button class="edit-icon-btn" (click)="editSocialLink('instagram')" title="Edit Instagram">
+                        <span class="material-icons">edit</span>
+                    </button>
+                </div>
+
+                <!-- Facebook -->
+                <div class="social-item">
+                    <div class="icon-box"><span class="material-icons">public</span></div>
+                    <div class="social-info">
+                        <span class="label">Facebook</span>
+                        <span class="value" [title]="selectedInstitute.facebook || 'edupack_official'">
+                            {{ selectedInstitute.facebook || 'edupack_official' }}
+                        </span>
+                    </div>
+                    <button class="edit-icon-btn" (click)="editSocialLink('facebook')" title="Edit Facebook">
+                        <span class="material-icons">edit</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+            <!-- Details Card -->
+            <div class="card details-card">
+                <div class="info-row">
+                    <span class="label">Full Name</span>
+                    <span class="value">{{ selectedInstitute.name }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Email</span>
+                    <span class="value">{{ selectedInstitute.email || 'fip@jukmuh.al' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Phone</span>
+                    <span class="value">{{ selectedInstitute.telephone || '(239) 816-9029' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Mobile</span>
+                    <span class="value">{{ selectedInstitute.telephone || '(320) 380-4539' }}</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Address</span>
+                    <span class="value">{{ selectedInstitute.address || 'Bay Area, San Francisco, CA' }}</span>
+                </div>
+                <button class="edit-btn" (click)="openEditModal(selectedInstitute)">Edit</button>
+            </div>
+
+            <!-- Status Grid -->
+            <div class="status-grid">
+                <div class="card status-card">
+                    <div class="status-header">
+                        <span class="material-icons">assignment</span>
+                        <span>Educational Status</span>
+                    </div>
+                    <div class="progress-item" *ngFor="let m of metrics | slice:0:3">
+                        <div class="progress-label">{{ m.name }}</div>
+                        <div class="progress-track">
+                            <div class="progress-fill" [style.width.%]="m.progress"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card status-card">
+                    <div class="status-header">
+                        <span class="material-icons">assignment</span>
+                        <span>Performance Metrics</span>
+                    </div>
+                    <div class="progress-item" *ngFor="let m of metrics | slice:3:5">
+                        <div class="progress-label">{{ m.name }}</div>
+                        <div class="progress-track">
+                            <div class="progress-fill" [style.width.%]="m.progress"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="welcome-screen" *ngIf="!isLoading && !selectedInstitute">
+    <div class="welcome-card shadow-2xl">
+        <div class="icon-wrapper">
+            <span class="material-icons">business</span>
+        </div>
+        <h2>Welcome to Edupack</h2>
+        <p>Let's get started by setting up your Institution's profile. This will serve as the heart of your management
+            system.</p>
+
+        <button (click)="openCreateModal()" class="create-btn">
+            <span class="material-icons">add_business</span>
+            Create Institution Profile
+        </button>
+    </div>
+</div>
+
+<!-- Modal -->
+<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Institution Profile' : 'Setup Your Institution'"
+    [width]="'900px'" (closeEvent)="closeModal()">
+    <form [formGroup]="form" (ngSubmit)="save()" class="modal-form flex flex-col gap-6 p-6">
+
+        <!-- Section: Identity -->
+        <div class="form-section">
+            <div class="section-header">
+                <span class="material-icons">verified_user</span>
+                <span>Institutional Identity</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="input-group">
+                    <label>Institute Name</label>
+                    <input type="text" formControlName="name" placeholder="Official Registered Name">
+                </div>
+                <div class="input-group">
+                    <label>Type of Institution</label>
+                    <select formControlName="type">
+                        <option value="" disabled selected>Select Level...</option>
+                        <option value="PRIMARY_LEVEL">Primary Level</option>
+                        <option value="SECONDARY_LEVEL">Secondary Level</option>
+                        <option value="TERTIARY_LEVEL">Tertiary Level</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section: Contact -->
+        <div class="form-section">
+            <div class="section-header">
+                <span class="material-icons">contact_mail</span>
+                <span>Communication Details</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                <div class="input-group">
+                    <label>Official Email</label>
+                    <input type="email" formControlName="email" placeholder="contact@institute.edu">
+                </div>
+                <div class="input-group">
+                    <label>Reception Phone</label>
+                    <input type="tel" formControlName="telephone" placeholder="+1 (234) 567-890">
+                </div>
+            </div>
+            <div class="input-group mt-2">
+                <label>Physical Address</label>
+                <textarea formControlName="address" rows="2" placeholder="Full street address, City, Country"
+                    class="resize-none"></textarea>
+            </div>
+        </div>
+
+        <!-- Section: Philosophy -->
+        <div class="form-section">
+            <div class="section-header">
+                <span class="material-icons">auto_awesome</span>
+                <span>Institutional Philosophy</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
+                <div class="input-group">
+                    <label>Motto</label>
+                    <input type="text" formControlName="moto" placeholder="e.g. Excellence in Education">
+                </div>
+                <div class="input-group">
+                    <label>Vision</label>
+                    <input type="text" formControlName="vision" placeholder="Future aspiration of the institute">
+                </div>
+            </div>
+            <div class="input-group">
+                <label>Mission Statement</label>
+                <textarea formControlName="mission" rows="3" placeholder="Core purpose and focus of the institute"
+                    class="resize-none"></textarea>
+            </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="flex justify-end items-center gap-4 mt-6 pt-5 border-t border-gray-100 dark:border-slate-700/50">
+            <button type="button" (click)="closeModal()"
+                class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-100/80 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-slate-800/80 transition-all">
+                <span class="material-icons text-lg">close</span>
+                Discard
+            </button>
+            <button type="submit" [disabled]="form.invalid"
+                class="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:shadow-none disabled:transform-none"
+                [style.background]="'#6d213c'">
+                <span class="material-icons text-lg">check_circle</span>
+                {{ isEditing ? 'Save Changes' : 'Complete Setup' }}
+            </button>
+        </div>
+    </form>
+</app-window-modal>

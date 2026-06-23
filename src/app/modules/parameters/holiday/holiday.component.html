@@ -1,1 +1,66 @@
-<p>holiday works!</p>
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Holiday Definitions'"></app-breadcrumb>
+    <app-searchable-table [data]="holidays" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (search)="loadHolidays()" [createButton]="createButtonConfig">
+    </app-searchable-table>
+</main>
+
+<app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Holiday' : 'Add Holiday'"
+    width="500px">
+
+    <form [formGroup]="holidayForm" class="flex flex-col gap-4 p-6">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Holiday Name</mat-label>
+            <input matInput formControlName="name" placeholder="Name">
+        </mat-form-field>
+
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Country Code</mat-label>
+                <input matInput formControlName="countryCode" placeholder="ISO Code" maxlength="2">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Type</mat-label>
+                <mat-select formControlName="type">
+                    <mat-option value="NATIONAL">National</mat-option>
+                    <mat-option value="RELIGIOUS">Religious</mat-option>
+                    <mat-option value="INSTITUTIONAL">Institutional</mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Day (1-31)</mat-label>
+                <input matInput type="number" formControlName="recurrenceDayOfMonth" min="1" max="31">
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Month (1-12)</mat-label>
+                <input matInput type="number" formControlName="recurrenceMonth" min="1" max="12">
+            </mat-form-field>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Applies To</mat-label>
+                <mat-select formControlName="appliesTo">
+                    <mat-option value="ALL">Everyone</mat-option>
+                    <mat-option value="STUDENTS_ONLY">Students Only</mat-option>
+                    <mat-option value="STAFF_ONLY">Staff Only</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <div class="flex flex-col justify-center gap-2">
+                <mat-checkbox formControlName="isRecurring">Recurring Annually</mat-checkbox>
+                <mat-checkbox formControlName="isPaid">Paid Holiday</mat-checkbox>
+            </div>
+        </div>
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" (click)="saveHoliday()" [disabled]="holidayForm.invalid || isLoading">
+            <span *ngIf="!isLoading">Save</span>
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        </button>
+    </div>
+</app-window-modal>

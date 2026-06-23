@@ -1,0 +1,77 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Payment Methods'"></app-breadcrumb>
+    <app-searchable-table [data]="paymentMethods" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (search)="loadPaymentMethods()" [createButton]="createButtonConfig">
+    </app-searchable-table>
+</main>
+
+<app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Method' : 'Add Method'"
+    width="500px">
+    <form [formGroup]="paymentMethodForm" class="flex flex-col gap-4 p-6">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Method Name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. Visa Card">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="2"></textarea>
+        </mat-form-field>
+
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Type</mat-label>
+                <mat-select formControlName="type">
+                    <mat-option value="OFFLINE">Offline (Cash/Cheque)</mat-option>
+                    <mat-option value="ONLINE">Online Gateway</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Ledger Code</mat-label>
+                <input matInput formControlName="ledgerCode" placeholder="e.g. GL-1002">
+            </mat-form-field>
+        </div>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Currency</mat-label>
+            <mat-select formControlName="currency">
+                <mat-option [value]="null">Select Currency</mat-option>
+                <mat-option *ngFor="let curr of currencies" [value]="curr.id">
+                    {{ curr.name }} ({{ curr.code }})
+                </mat-option>
+            </mat-select>
+        </mat-form-field>
+
+        <div class="flex flex-col gap-2">
+            <mat-checkbox formControlName="requiresReference">Requires Referral/Reference No.</mat-checkbox>
+            <mat-checkbox formControlName="requiresUpload">Requires Proof of Payment Upload</mat-checkbox>
+        </div>
+
+        <mat-divider></mat-divider>
+        <h3 class="text-sm font-semibold text-gray-500">Transaction Fees</h3>
+
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Fee Type</mat-label>
+                <mat-select formControlName="transactionFeeType">
+                    <mat-option value="NONE">None</mat-option>
+                    <mat-option value="FIXED">Fixed Amount</mat-option>
+                    <mat-option value="PERCENTAGE">Percentage (%)</mat-option>
+                </mat-select>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Fee Value</mat-label>
+                <input matInput type="number" formControlName="transactionFeeValue" min="0">
+            </mat-form-field>
+        </div>
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" (click)="savePaymentMethod()"
+            [disabled]="paymentMethodForm.invalid || isLoading">
+            <span *ngIf="!isLoading">Save</span>
+            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+        </button>
+    </div>
+</app-window-modal>

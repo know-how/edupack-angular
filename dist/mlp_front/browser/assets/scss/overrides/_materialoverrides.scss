@@ -1,0 +1,19 @@
+@use '../variables';
+@use './buttons';
+@use './drawer';
+@use './form';
+@use './card';
+@use './typography';
+@use './borderColor';
+@use './table';
+@use './list';
+@use './checkbox';
+
+// Global styles applied to the body
+body {
+  // All the imported styles are now available at the top level
+}
+
+.topbar {
+  background-color: variables.$toolbar;
+}

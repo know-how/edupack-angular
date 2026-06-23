@@ -1,33 +1,33 @@
-import {Component, OnInit, ViewChild, ViewEncapsulation} from '@angular/core';
-import {RouterLink} from '@angular/router';
-import {NavbarComponent} from "../../core/layout/navbar/navbar.component";
-import {MatSidenav, MatSidenavContainer, MatSidenavModule} from "@angular/material/sidenav";
-import {CardListComponent} from "./card-list/card-list.component";
-import {Subscription} from "rxjs";
+import { Component, OnInit, ViewChild, ViewEncapsulation } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { NavbarComponent } from "../../core/layout/navbar/navbar.component";
+import { MatSidenav, MatSidenavContainer, MatSidenavModule } from "@angular/material/sidenav";
+import { CardListComponent } from "./card-list/card-list.component";
+import { Subscription } from "rxjs";
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { TitleCasePipe } from "@angular/common";
-import {moduleList} from "./module-list";
-import {BreadcrumbComponent} from "../../core/layout/breadcrumb/breadcrumb.component";
+import { moduleList } from "./module-list";
+import { BreadcrumbComponent } from "../../core/layout/breadcrumb/breadcrumb.component";
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';
 const TABLET_VIEW = 'screen and (min-width: 769px) and (max-width: 1024px)';
 const MONITOR_VIEW = 'screen and (min-width: 1024px)';
 
 @Component({
-    selector: 'app-home',
-    imports: [
+  selector: 'app-home',
+  imports: [
     NavbarComponent,
     CardListComponent,
     MatSidenavContainer,
     MatSidenavModule,
     BreadcrumbComponent,
     TitleCasePipe
-],
-    templateUrl: './home.component.html',
-    styleUrl: './home.component.scss',
-    // IMPORTANT: This allows the .pageWrapper styles to apply correctly from this component's SCSS.
-    // Alternatively, move the .pageWrapper styles to your global styles.scss file.
-    encapsulation: ViewEncapsulation.None
+  ],
+  templateUrl: './home.component.html',
+  styleUrl: './home.component.scss',
+  // IMPORTANT: This allows the .pageWrapper styles to apply correctly from this component's SCSS.
+  // Alternatively, move the .pageWrapper styles to your global styles.scss file.
+  encapsulation: ViewEncapsulation.None
 })
 export class HomeComponent implements OnInit {
   @ViewChild('leftsidenav')
@@ -58,6 +58,9 @@ export class HomeComponent implements OnInit {
 
   ngOnInit(): void {
     // NEW: Add the grouping logic here.
+    // Define the desired order
+    const categoryOrder = ['Administration', 'Academics', 'Financial', 'Fleet', 'IT & Settings'];
+
     this.groupedModules = this.modules.reduce((acc, module) => {
       const category = module.category;
       if (category) {
@@ -66,11 +69,22 @@ export class HomeComponent implements OnInit {
         }
         acc[category].push(module);
       }
-
       return acc;
     }, {} as { [key: string]: any[] });
 
+    // Sort the keys for display
+    const sortedKeys = Object.keys(this.groupedModules).sort((a, b) => {
+      return categoryOrder.indexOf(a) - categoryOrder.indexOf(b);
+    });
+
+    // Re-assign to a new object with sorted keys if needed, OR just use a getter for keys in the template.
+    // However, since we iterate objectKeys(groupedModules), we can just replace the objectKeys helper or the object itself.
+    // A better approach is to have a separate property for the sorted keys.
+    this.sortedCategories = sortedKeys;
   }
+
+  // New property for template
+  sortedCategories: string[] = [];
 
   // --- Your existing methods ---
   get isOver(): boolean { return this.isMobileScreen; }

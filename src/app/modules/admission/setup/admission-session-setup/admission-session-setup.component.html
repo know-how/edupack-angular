@@ -1,0 +1,106 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Intake Sessions'"></app-breadcrumb>
+
+    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+        [createButton]="createButton" (openCreateModal)="openModal()" [filterFields]="filterFields" [selectable]="true"
+        (batchAction)="handleBatchAction($event)">
+    </app-searchable-table>
+
+    @if (modalOpen) {
+    <div class="modal-overlay">
+        <app-window-modal [title]="modalMode === 'create' ? 'Create Session' : 'Edit Session'" [icon]="'ti-time'"
+            (closeEvent)="closeModal()">
+
+            <form [formGroup]="sessionForm" id="sessionForm" (ngSubmit)="saveSession()" style="padding: 16px;">
+                <div class="row g-3">
+                    <!-- Session Name -->
+                    <div class="col-md-8">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Session Name</mat-label>
+                            <input matInput formControlName="name" placeholder="e.g. Fall 2024 Intake">
+                            <mat-error *ngIf="sessionForm.get('name')?.hasError('required')">Name is
+                                required</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Status -->
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Status</mat-label>
+                            <mat-select formControlName="status">
+                                <mat-option value="Open">Open</mat-option>
+                                <mat-option value="Closed">Closed</mat-option>
+                                <mat-option value="Archived">Archived</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Academic Year -->
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Academic Year</mat-label>
+                            <mat-select formControlName="academicYearId">
+                                @for(year of academicYears; track year.id) {
+                                <mat-option [value]="year.id">
+                                    {{ year.year }} ({{ year.semesterStart }} - {{ year.semesterEnd }})
+                                </mat-option>
+                                }
+                            </mat-select>
+                            <mat-error *ngIf="sessionForm.get('academicYearId')?.hasError('required')">Academic Year is
+                                required</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Application Fee -->
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Application Fee ($)</mat-label>
+                            <input matInput type="number" formControlName="applicationFeeAmount">
+                        </mat-form-field>
+                    </div>
+
+                    <!-- Start Date -->
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Start Date</mat-label>
+                            <input matInput [matDatepicker]="pickerStart" formControlName="startDate">
+                            <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
+                            <mat-datepicker #pickerStart></mat-datepicker>
+                            <mat-error *ngIf="sessionForm.get('startDate')?.hasError('required')">Start date is
+                                required</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                    <!-- End Date -->
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>End Date</mat-label>
+                            <input matInput [matDatepicker]="pickerEnd" formControlName="endDate">
+                            <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
+                            <mat-datepicker #pickerEnd></mat-datepicker>
+                            <mat-error *ngIf="sessionForm.get('endDate')?.hasError('required')">End date is
+                                required</mat-error>
+                        </mat-form-field>
+                    </div>
+
+                </div>
+            </form>
+
+            <div footer>
+                <div class="row justify-content-end">
+                    <div class="col-sm-12 text-right">
+                        <button mat-raised-button color="primary" type="submit" form="sessionForm"
+                            [disabled]="sessionForm.invalid" style="margin-right: 8px;">
+                            <mat-icon>save</mat-icon> Save
+                        </button>
+                        <button mat-stroked-button color="warn" type="button" (click)="closeModal()">
+                            <mat-icon>close</mat-icon> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </app-window-modal>
+    </div>
+    }
+</main>

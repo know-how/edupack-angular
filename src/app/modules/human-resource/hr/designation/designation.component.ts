@@ -1,31 +1,57 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {DesignationService} from "../../services/designation/designation.service";
-import {FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../utilities";
-import {DesignationInterface, GradeInterface} from "../interfaces";
-import {GradeService} from "../../services";
+import { Component, DestroyRef, inject, OnInit, ViewChild, TemplateRef } from '@angular/core';
+import { WindowInteractionService } from '../../../../core/layout/services/window-interaction.service';
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
+import { FiltableSelectInputComponent } from '../../../../utilities/components/filtable-select-input/filtable-select-input.component';
+import { DesignationService } from "../../services/designation/designation.service";
+import { FormGroup, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { TableColumnHeader } from "../../../../utilities";
+import { DesignationInterface, GradeInterface } from "../interfaces";
+import { GradeService } from "../../services";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities";
-import {MatDialog} from "@angular/material/dialog";
-import {PaginationSearchAndSort} from "../../../../utilities";
+import { MatDialog } from "@angular/material/dialog";
+import { PaginationSearchAndSort } from "../../../../utilities";
 
 @Component({
-    selector: 'app-designation',
-    templateUrl: './designation.component.html',
-    styleUrl: './designation.component.scss',
-    standalone: false
+  selector: 'app-designation',
+  templateUrl: './designation.component.html',
+  styleUrl: './designation.component.scss',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    FiltableSelectInputComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ]
 })
-export class DesignationComponent extends PaginationSearchAndSort implements OnInit{
+export class DesignationComponent extends PaginationSearchAndSort implements OnInit {
   private readonly designationService = inject(DesignationService);
   private readonly gradeService = inject(GradeService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly windowInteractionService = inject(WindowInteractionService);
+
+  @ViewChild('createDesignationTemplate') createDesignationTemplate!: TemplateRef<any>;
 
   grades: GradeInterface[] = [];
   selectedOptionId: number | null = null;
@@ -65,7 +91,7 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
   createButton: CreateButtonInterface[] = [{
     label: "Add Designation",
     icon: "add_circle",
-    modalId:"CREATEDESIGNATION",
+    modalId: "CREATEDESIGNATION",
     function: () => {
       this.openModal();
     }
@@ -90,7 +116,7 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
     this.loadGradesData();
   }
 
-  loadData() {
+  override loadData() {
     this.designationService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -99,7 +125,7 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -134,7 +160,7 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
       .pipe(
         // takeUntil(this.destroyRef),
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -157,7 +183,7 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
       });
   }
 
-  createDesignation(){
+  createDesignation() {
     if (!this.designationForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
@@ -165,8 +191,8 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
     this.designationService.create(this.designationForm.value)
       .subscribe({
         next: (designation) => {
-          if(designation) {
-            this.toastr.success(this.translateService.instant("Successfully saved designation"), undefined,{
+          if (designation) {
+            this.toastr.success(this.translateService.instant("Successfully saved designation"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -176,10 +202,10 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -198,7 +224,7 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteDesignation(id);
       }
     })
@@ -207,20 +233,20 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
   deleteDesignation(id: number) {
     this.designationService.softDelete(id)
       .subscribe((value) => {
-          this.toastr.success(this.translateService.instant("Designation successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
+        this.toastr.success(this.translateService.instant("Designation successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateDesignation(id: number, status: boolean) {
-    this.designationService.activateOrDeactivate(id,status)
+    this.designationService.activateOrDeactivate(id, status)
       .subscribe({
         next: (designation) => {
-          if(designation){
-            this.toastr.success(this.translateService.instant("Designation successfully " + (designation.active ? "activated": "deactivated")), undefined,{
+          if (designation) {
+            this.toastr.success(this.translateService.instant("Designation successfully " + (designation.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -228,13 +254,13 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("designation.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("designation.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating designation: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating designation`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -244,10 +270,9 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
   }
 
   openModal(data?: TableDataItemInterface) {
-    this.modalOpen = true;
     this.designationForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.selectedOptionId = data['id'];
       this.designationForm.patchValue(data);
@@ -255,9 +280,14 @@ export class DesignationComponent extends PaginationSearchAndSort implements OnI
       this.modalMode = 'create';
       this.selectedOptionId = null;
     }
+
+    this.windowInteractionService.openModal({
+      title: this.modalMode === 'create' ? 'Create Designation' : 'Edit Designation',
+      template: this.createDesignationTemplate
+    });
   }
 
-  closeModal(){
-    this.modalOpen = false;
+  closeModal() {
+    this.windowInteractionService.closeModal();
   }
 }

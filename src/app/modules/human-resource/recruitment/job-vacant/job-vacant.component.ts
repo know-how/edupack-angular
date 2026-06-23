@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { DatePipe } from "@angular/common";
 import {
   AbstractControl,
@@ -7,35 +7,35 @@ import {
   ValidationErrors,
   Validators
 } from "@angular/forms";
-import {JobVacantService} from "../../services/job-vacant/job-vacant.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { JobVacantService } from "../../services/job-vacant/job-vacant.service";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {DesignationInterface, SubDepartmentInterface} from "../../hr/interfaces";
-import {JobCategoryInterface} from "../interfaces";
-import {SubDepartmentService} from "../../services/sub-department/sub-department.service";
-import {DesignationService} from "../../services/designation/designation.service";
-import {JobCategoryService} from "../../services/job-category/job-category.service";
-import {Router} from "@angular/router";
-import {EmploymentType, Gender} from "../../../../utilities/enums/Enums";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { DesignationInterface, SubDepartmentInterface } from "../../hr/interfaces";
+import { JobCategoryInterface } from "../interfaces";
+import { SubDepartmentService } from "../../services/sub-department/sub-department.service";
+import { DesignationService } from "../../services/designation/designation.service";
+import { JobCategoryService } from "../../services/job-category/job-category.service";
+import { Router } from "@angular/router";
+import { EmploymentType, Gender } from "../../../../utilities/enums/Enums";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-job-vacant',
-    templateUrl: './job-vacant.component.html',
-    styleUrl: './job-vacant.component.scss',
-    providers: [DatePipe],
-    standalone: false
+  selector: 'app-job-vacant',
+  templateUrl: './job-vacant.component.html',
+  styleUrl: './job-vacant.component.scss',
+  providers: [DatePipe],
+  standalone: false
 })
-export class JobVacantComponent extends PaginationSearchAndSort implements OnInit{
+export class JobVacantComponent extends PaginationSearchAndSort implements OnInit {
   private readonly jobVacantService = inject(JobVacantService);
   private readonly jobCategoryService = inject(JobCategoryService);
   private readonly designationService = inject(DesignationService);
@@ -117,7 +117,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
       closingDate: ['', [Validators.required]],
       description: ['', [Validators.required]],
       jobType: ['', [Validators.required]]
-    },{ validators: [this.closingDateValidator.bind(this)]});
+    }, { validators: [this.closingDateValidator.bind(this)] });
   }
 
   ngOnInit(): void {
@@ -128,7 +128,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     this.loadDesignationData();
   }
 
-  loadData() {
+  override loadData() {
     this.jobVacantService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -137,7 +137,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -166,7 +166,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
       });
   }
 
-  loadDesignationData(){
+  loadDesignationData() {
     this.designationService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -175,19 +175,19 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
             return pageData.content
               .filter(designation => designation.active)
-              .map((designation)  => ({
-              id: designation.id,
-              title: designation.title,
-              description: designation.description,
-              grade: designation.grade,
-              active: designation.active
-            }));
+              .map((designation) => ({
+                id: designation.id,
+                title: designation.title,
+                description: designation.description,
+                grade: designation.grade,
+                active: designation.active
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -210,20 +210,20 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     )
       .pipe(
         map((subDepartments) => {
-          if(subDepartments && subDepartments.content) {
+          if (subDepartments && subDepartments.content) {
             this.totalElements = subDepartments.totalElements;
             this.pageSize = subDepartments.size;
             this.pageIndex = subDepartments.number;
             return subDepartments.content
               .filter(subDepartment => subDepartment.active)
               .map((subDepartment) => ({
-              id: subDepartment.id,
-              name: subDepartment.name,
-              code: subDepartment.code,
-              description: subDepartment.description,
-              department: subDepartment.department,
-              active: subDepartment.active
-            }));
+                id: subDepartment.id,
+                name: subDepartment.name,
+                code: subDepartment.code,
+                description: subDepartment.description,
+                department: subDepartment.department,
+                active: subDepartment.active
+              }));
           } else {
             this.totalElements = 0;
             this.pageSize = 10;
@@ -246,7 +246,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -269,7 +269,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
       });
   }
 
-  createJobVacant(){
+  createJobVacant() {
     if (!this.jobVacantForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
@@ -277,8 +277,8 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     this.jobVacantService.create(this.jobVacantForm.value)
       .subscribe({
         next: (jobVacant) => {
-          if(jobVacant) {
-            this.toastr.success(this.translateService.instant("JobVacant successfully created"), undefined,{
+          if (jobVacant) {
+            this.toastr.success(this.translateService.instant("JobVacant successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -288,10 +288,10 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -299,7 +299,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
       });
   }
 
-  updateJobVacant(){
+  updateJobVacant() {
     if (!this.jobVacantForm.valid) {
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
@@ -307,8 +307,8 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     this.jobVacantService.create(this.jobVacantForm.value)
       .subscribe({
         next: (jobVacant) => {
-          if(jobVacant) {
-            this.toastr.success(this.translateService.instant("Successfully updated job vacant"), undefined,{
+          if (jobVacant) {
+            this.toastr.success(this.translateService.instant("Successfully updated job vacant"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -318,10 +318,10 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant("Failed to update vacant.");
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -340,7 +340,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteJobVacant(id);
       }
     })
@@ -358,11 +358,11 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
   }
 
   deactivateJobVacant(id: number, status: boolean) {
-    this.jobVacantService.activateOrDeactivate(id,status)
+    this.jobVacantService.activateOrDeactivate(id, status)
       .subscribe({
         next: (jobVacant) => {
-          if(jobVacant){
-            this.toastr.success(this.translateService.instant("Job Vacant successfully " + (jobVacant.active ? "activated": "deactivated")), undefined,{
+          if (jobVacant) {
+            this.toastr.success(this.translateService.instant("Job Vacant successfully " + (jobVacant.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -370,13 +370,13 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobVacant.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobVacant.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating jobVacant: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating jobVacant`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -389,7 +389,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     this.modalOpen = true;
     this.jobVacantForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.jobVacantForm.patchValue(data);
     } else {
@@ -397,7 +397,7 @@ export class JobVacantComponent extends PaginationSearchAndSort implements OnIni
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 

@@ -7,7 +7,7 @@
   <header class="landing-header glass-container">
     <nav class="container">
       <a href="#" class="logo">
-        <img src="assets/images/logos/edupack-logo-no-bg.png" alt="EDUPACK" height="30" >
+        <img src="assets/images/logos/edupack-logo-no-bg.png" alt="EDUPACK" height="30">
       </a>
       <ul class="nav-links">
         <li><a [routerLink]="['/landing-page']">Home</a></li>
@@ -16,7 +16,7 @@
         <li><a href="#gallery">Gallery</a></li>
         <li><a href="#news">News</a></li>
         <li><a href="#contact">Contact Us</a></li>
-        <li><a [routerLink]="['/authentication/register']">Student Application</a></li>
+        <li><a [routerLink]="['/student-application']">Student Application</a></li>
       </ul>
       <a routerLink="/login" class="login-btn mdc-button">
         <span class="mdc-button__label">Login</span>
@@ -80,13 +80,13 @@
       </div>
       <div class="gallery-grid">
         @for (item of galleryItems; track item) {
-          <div class="gallery-item">
-            <img [src]="item.image" [alt]="item.title">
-            <div class="gallery-overlay">
-              <h3>{{ item.title }}</h3>
-              <i class="ti-search"></i>
-            </div>
+        <div class="gallery-item">
+          <img [src]="item.image" [alt]="item.title">
+          <div class="gallery-overlay">
+            <h3>{{ item.title }}</h3>
+            <i class="ti-search"></i>
           </div>
+        </div>
         }
       </div>
     </div>
@@ -104,14 +104,14 @@
       <div class="news-grid">
         <!-- News Card -->
         @for (post of newsItems; track post) {
-          <div class="news-card glass-container">
-            <img [src]="post.image" alt="News Image" class="news-card-img">
-            <div class="news-card-content">
-              <p class="news-card-meta">{{ post.category }} • {{ post.date }}</p>
-              <h3 class="news-card-title">{{ post.title }}</h3>
-              <a href="#" class="news-card-link">Read More <i class="ti-arrow-right"></i></a>
-            </div>
+        <div class="news-card glass-container">
+          <img [src]="post.image" alt="News Image" class="news-card-img">
+          <div class="news-card-content">
+            <p class="news-card-meta">{{ post.category }} • {{ post.date }}</p>
+            <h3 class="news-card-title">{{ post.title }}</h3>
+            <a href="#" class="news-card-link">Read More <i class="ti-arrow-right"></i></a>
           </div>
+        </div>
         }
       </div>
     </div>

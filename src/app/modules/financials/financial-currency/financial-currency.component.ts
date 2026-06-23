@@ -1,25 +1,25 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
-import {FormGroup, Validators} from "@angular/forms";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
+import { FormGroup, Validators } from "@angular/forms";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {FinancialCurrencyInterface} from "../interfaces/FinancialCurrencyInterface";
-import {FinancialCurrencyService} from "../services/financial-currency/financial-currency.service";
+import { FinancialCurrencyInterface } from "../interfaces/FinancialCurrencyInterface";
+import { FinancialCurrencyService } from "../services/financial-currency/financial-currency.service";
 
 @Component({
-    selector: 'app-financial-currency',
-    templateUrl: './financial-currency.component.html',
-    styleUrl: './financial-currency.component.scss',
-    standalone: false
+  selector: 'app-financial-currency',
+  templateUrl: './financial-currency.component.html',
+  styleUrl: './financial-currency.component.scss',
+  standalone: false
 })
 export class FinancialCurrencyComponent extends PaginationSearchAndSort implements OnInit {
   private readonly financialCurrencyService = inject(FinancialCurrencyService);
@@ -29,7 +29,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Code', value: 'code' },
     { header: 'Name', value: 'name' },
-    { header: 'Default Currency', value: 'defaultCurrency', dataType: 'boolean'},
+    { header: 'Default Currency', value: 'defaultCurrency', dataType: 'boolean' },
     { header: 'Status', value: 'active' },
   ];
 
@@ -103,7 +103,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
     });
   }
 
-  loadData() {
+  override loadData() {
     this.financialCurrencyService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -112,7 +112,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -157,8 +157,8 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
     this.financialCurrencyService.create(this.financialCurrencyForm.value)
       .subscribe({
         next: (financialCurrency) => {
-          if(financialCurrency) {
-            this.toastr.success(this.translateService.instant("Payroll pay rate successfully created"), undefined,{
+          if (financialCurrency) {
+            this.toastr.success(this.translateService.instant("Payroll pay rate successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -168,10 +168,10 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -190,7 +190,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteFinancialCurrency(id);
       }
     })
@@ -208,11 +208,11 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
   }
 
   deactivateFinancialCurrency(id: number, status: boolean) {
-    this.financialCurrencyService.activateOrDeactivate(id,status)
+    this.financialCurrencyService.activateOrDeactivate(id, status)
       .subscribe({
         next: (financialCurrency) => {
-          if(financialCurrency){
-            this.toastr.success(this.translateService.instant("Manage currency " + (financialCurrency.active ? "activated": "deactivated")), undefined,{
+          if (financialCurrency) {
+            this.toastr.success(this.translateService.instant("Manage currency " + (financialCurrency.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -220,13 +220,13 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll pay rate: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll pay rate: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -239,7 +239,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
     this.modalOpen = true;
     this.financialCurrencyForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.financialCurrencyForm.patchValue(data);
     } else {
@@ -247,7 +247,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

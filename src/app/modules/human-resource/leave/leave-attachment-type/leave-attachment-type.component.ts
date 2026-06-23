@@ -7,12 +7,14 @@ import {
   ValidationErrors,
   Validators
 } from "@angular/forms";
+import {CommonModule} from "@angular/common";
 import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
 import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
 import {TranslateService} from "@ngx-translate/core";
+import {TranslateModule} from "@ngx-translate/core";
 import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
+import {MatDialog, MatDialogModule} from "@angular/material/dialog";
 import {debounceTime, distinctUntilChanged, map, Subject} from "rxjs";
 import {HttpErrorResponse} from "@angular/common/http";
 import {
@@ -22,12 +24,35 @@ import {LeaveTypeAttachmentService} from "../../services/leave-type/leave-type-a
 import {LeaveAttachmentTypeInterface} from "../interfaces/LeaveAttachmentTypeInterface";
 import {Sort} from "@angular/material/sort";
 import {PageEvent} from "@angular/material/paginator";
+import {MatCardModule} from "@angular/material/card";
+import {MatFormFieldModule} from "@angular/material/form-field";
+import {MatInputModule} from "@angular/material/input";
+import {MatSelectModule} from "@angular/material/select";
+import {MatButtonModule} from "@angular/material/button";
+import {MatIconModule} from "@angular/material/icon";
+import {BreadcrumbComponent} from "../../../../core/layout/breadcrumb/breadcrumb.component";
+import {SearchableTableComponent} from "../../../../utilities/components/searchable-table/searchable-table.component";
 
 @Component({
     selector: 'app-leave-attachment-type',
+    standalone: true,
+    imports: [
+      CommonModule,
+      ReactiveFormsModule,
+      MatCardModule,
+      MatFormFieldModule,
+      MatInputModule,
+      MatSelectModule,
+      MatButtonModule,
+      MatIconModule,
+      MatDialogModule,
+      TranslateModule,
+      BreadcrumbComponent,
+      SearchableTableComponent,
+      ConfirmationDialogComponent
+    ],
     templateUrl: './leave-attachment-type.component.html',
-    styleUrl: './leave-attachment-type.component.scss',
-    standalone: false
+    styleUrl: './leave-attachment-type.component.scss'
 })
 export class LeaveAttachmentTypeComponent implements OnInit {
   private readonly leaveAttachmentTypeService = inject(LeaveTypeAttachmentService);

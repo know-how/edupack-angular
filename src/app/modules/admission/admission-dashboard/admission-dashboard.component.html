@@ -1,0 +1,104 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Admission Dashboard'"></app-breadcrumb>
+
+    <div class="dashboard-container">
+        <!-- Stats Cards Row -->
+        <div class="stats-row">
+            <div class="stat-card blue">
+                <div class="icon-wrapper">
+                    <i class="ti-user"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Total Applications</span>
+                    <span class="stat-value">{{ metrics.totalApplicants }}</span>
+                    <span class="stat-trend positive"><i class="ti-arrow-up"></i> Live Count</span>
+                </div>
+            </div>
+
+            <div class="stat-card orange">
+                <div class="icon-wrapper">
+                    <i class="ti-eye"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Under Review</span>
+                    <span class="stat-value">{{ metrics.underReview }}</span>
+                    <span class="stat-trend neutral"><i class="ti-minus"></i> In Progress</span>
+                </div>
+            </div>
+
+            <div class="stat-card purple">
+                <div class="icon-wrapper">
+                    <i class="ti-calendar"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Interviews</span>
+                    <span class="stat-value">{{ metrics.interviewsScheduled }}</span>
+                    <span class="stat-trend positive"><i class="ti-arrow-up"></i> Scheduled</span>
+                </div>
+            </div>
+
+            <div class="stat-card green">
+                <div class="icon-wrapper">
+                    <i class="ti-check"></i>
+                </div>
+                <div class="stat-content">
+                    <span class="stat-label">Offers Sent</span>
+                    <span class="stat-value">{{ metrics.offersSent }}</span>
+                    <span class="stat-trend positive"><i class="ti-check"></i> Action Required</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="charts-row">
+            <div class="chart-container main-chart">
+                <div class="chart-header">
+                    <h3>Application Trends</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="applicationsTrendChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container side-chart">
+                <div class="chart-header">
+                    <h3>Conversion Funnel</h3>
+                </div>
+                <div class="chart-body">
+                    <canvas id="programsDonutChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activities Table -->
+        <div class="recent-activity-container">
+            <div class="section-header">
+                <h3>Recent Activity</h3>
+            </div>
+            <div class="table-responsive">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Applicant</th>
+                            <th>Action</th>
+                            <th>Time</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (activity of activities; track activity) {
+                        <tr>
+                            <td>{{ activity.applicantName }}</td>
+                            <td>{{ activity.action }}</td>
+                            <td>{{ activity.timeAgo }}</td>
+                        </tr>
+                        }
+                        @if(activities.length === 0) {
+                        <tr>
+                            <td colspan="3" class="text-center">No recent activity</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</main>

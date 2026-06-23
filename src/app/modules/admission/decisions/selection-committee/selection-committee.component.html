@@ -1,0 +1,86 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Selection Committee'"></app-breadcrumb>
+
+    <div class="row">
+        <div class="col-12">
+            <mat-card class="data-table-card">
+                <!-- Bulk Actions Toolbar -->
+                <div class="d-flex justify-content-between align-items-center p-3" *ngIf="selection.hasValue()">
+                    <span>{{selection.selected.length}} candidates selected</span>
+                    <div>
+                        <button mat-raised-button color="primary" (click)="approveSelected()" class="mr-2">
+                            <mat-icon>check</mat-icon> Approve Selected
+                        </button>
+                        <button mat-stroked-button color="warn" (click)="rejectSelected()">
+                            <mat-icon>close</mat-icon> Reject Selected
+                        </button>
+                    </div>
+                </div>
+
+                <div class="table-container">
+                    <table mat-table [dataSource]="dataSource" matSort class="w-100">
+
+                        <!-- Checkbox Column -->
+                        <ng-container matColumnDef="select">
+                            <th mat-header-cell *matHeaderCellDef>
+                                <mat-checkbox (change)="$event ? toggleAllRows() : null"
+                                    [checked]="selection.hasValue() && isAllSelected()"
+                                    [indeterminate]="selection.hasValue() && !isAllSelected()"
+                                    [aria-label]="checkboxLabel()">
+                                </mat-checkbox>
+                            </th>
+                            <td mat-cell *matCellDef="let row">
+                                <mat-checkbox (click)="$event.stopPropagation()"
+                                    (change)="$event ? selection.toggle(row) : null"
+                                    [checked]="selection.isSelected(row)" [aria-label]="checkboxLabel(row)">
+                                </mat-checkbox>
+                            </td>
+                        </ng-container>
+
+                        <!-- Applicant Name -->
+                        <ng-container matColumnDef="applicantName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header> Applicant </th>
+                            <td mat-cell *matCellDef="let element"> {{element.applicantName}} </td>
+                        </ng-container>
+
+                        <!-- Program Name -->
+                        <ng-container matColumnDef="programName">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header> Program </th>
+                            <td mat-cell *matCellDef="let element"> {{element.programName}} </td>
+                        </ng-container>
+
+                        <!-- Interview Score -->
+                        <ng-container matColumnDef="interviewScore">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header> Interview Score </th>
+                            <td mat-cell *matCellDef="let element"> {{element.interviewScore}} </td>
+                        </ng-container>
+
+                        <!-- Aggregate Score -->
+                        <ng-container matColumnDef="aggregateScore">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header> Aggregate Score </th>
+                            <td mat-cell *matCellDef="let element"> {{element.aggregateScore}} </td>
+                        </ng-container>
+
+                        <!-- Status -->
+                        <ng-container matColumnDef="status">
+                            <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
+                            <td mat-cell *matCellDef="let element">
+                                <span class="badge" [class.badge-primary]="element.status === 'UNDER_REVIEW'"
+                                    [class.badge-success]="element.status === 'APPROVED'"
+                                    [class.badge-danger]="element.status === 'REJECTED'">
+                                    {{element.status}}
+                                </span>
+                            </td>
+                        </ng-container>
+
+                        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+                        <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="selection.toggle(row)">
+                        </tr>
+                    </table>
+
+                    <mat-paginator [pageSizeOptions]="[5, 10, 25, 100]" showFirstLastButtons></mat-paginator>
+                </div>
+            </mat-card>
+        </div>
+    </div>
+</main>

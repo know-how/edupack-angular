@@ -1,0 +1,83 @@
+<app-breadcrumb [name]="'Academic Year Setup'"></app-breadcrumb>
+
+<div class="row">
+    <div class="col-sm-12">
+        <mat-card class="card-no-shadow">
+            <mat-card-content>
+                <div class="row">
+                    <div class="col-sm-12">
+                        <app-searchable-table [data]="tableData" [columnHeaders]="tableColumnHeaders"
+                            [actions]="tableActions" [createButton]="createButton" [totalElements]="totalElements"
+                            [pageSize]="pageSize" [pageIndex]="pageIndex" (pageChange)="onPageChange($event)"
+                            (searchInput)="onSearch($event)" (openCreateModal)="openModal()"
+                            [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)">
+                        </app-searchable-table>
+                    </div>
+                </div>
+            </mat-card-content>
+        </mat-card>
+    </div>
+</div>
+
+<app-window-modal *ngIf="modalOpen" [title]="modalMode === 'create' ? 'Create Academic Year' : 'Edit Academic Year'"
+    (closeEvent)="closeModal()">
+
+    <form [formGroup]="yearForm" class="p-4">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Academic Year</mat-label>
+                    <input matInput [matDatepicker]="yearPicker" formControlName="year" [min]="minDate">
+                    <mat-datepicker-toggle matSuffix [for]="yearPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #yearPicker startView="multi-year"
+                        (yearSelected)="chosenYearHandler($event, yearPicker)"></mat-datepicker>
+                    <mat-hint>Select a future or current year</mat-hint>
+                    <mat-error *ngIf="yearForm.get('year')?.hasError('required')">
+                        Year is required
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <div class="col-md-6">
+                <app-filtable-select-input label="Semester" [options]="semesters" [loading]="loadingSemesters"
+                    displayKey="name" valueKey="id" formControlName="semester" (search)="onSemesterSearch($event)">
+                </app-filtable-select-input>
+                <mat-error *ngIf="yearForm.get('semester')?.hasError('required') && yearForm.get('semester')?.touched">
+                    Semester is required
+                </mat-error>
+            </div>
+
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Semester Start</mat-label>
+                    <input matInput [matDatepicker]="startPicker" formControlName="semesterStart">
+                    <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #startPicker></mat-datepicker>
+                    <mat-error *ngIf="yearForm.get('semesterStart')?.hasError('required')">
+                        Start date required
+                    </mat-error>
+                </mat-form-field>
+            </div>
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-100">
+                    <mat-label>Semester End</mat-label>
+                    <input matInput [matDatepicker]="endPicker" formControlName="semesterEnd">
+                    <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+                    <mat-datepicker #endPicker></mat-datepicker>
+                    <mat-error *ngIf="yearForm.get('semesterEnd')?.hasError('required')">
+                        End date required
+                    </mat-error>
+                </mat-form-field>
+            </div>
+        </div>
+    </form>
+
+    <div footer class="d-flex justify-content-end gap-2 w-100">
+        <button mat-stroked-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" type="button" (click)="saveAcademicYear()"
+            [disabled]="yearForm.invalid">
+            {{ modalMode === 'create' ? 'Create' : 'Update' }}
+        </button>
+    </div>
+
+</app-window-modal>

@@ -1,0 +1,88 @@
+@import '../../../../assets/scss/variables';
+
+.pageWrapper {
+    padding: 24px;
+}
+
+.calendar-container {
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    overflow: hidden;
+    margin-top: 16px;
+}
+
+.calendar-header {
+    display: grid;
+    grid-template-columns: 80px repeat(5, 1fr); // Time column + 5 days
+    background: #f8f9fa;
+    border-bottom: 1px solid #eee;
+
+    .time-header {
+        padding: 12px;
+        text-align: center;
+        font-weight: 600;
+        color: #64748b;
+        border-right: 1px solid #eee;
+    }
+
+    .day-header {
+        padding: 12px;
+        text-align: center;
+        font-weight: 600;
+        color: #334155;
+        border-right: 1px solid #eee;
+
+        &:last-child {
+            border-right: none;
+        }
+    }
+}
+
+.calendar-body {
+    .time-row {
+        display: grid;
+        grid-template-columns: 80px repeat(5, 1fr);
+        height: 60px; // Each hour row height
+        border-bottom: 1px solid #eee;
+
+        .time-label {
+            padding: 8px;
+            text-align: center;
+            color: #94a3b8;
+            font-size: 12px;
+            border-right: 1px solid #eee;
+        }
+
+        .time-cell {
+            border-right: 1px solid #eee;
+            position: relative; // For absolute positioning of cards if needed
+
+            &:last-child {
+                border-right: none;
+            }
+
+            padding: 2px;
+        }
+    }
+}
+
+.class-card {
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-size: 12px;
+    color: #334155;
+    border-left: 3px solid rgba(0, 0, 0, 0.1);
+    position: relative;
+    z-index: 1;
+    overflow: hidden;
+
+    .class-code {
+        font-weight: 700;
+    }
+
+    .class-room {
+        font-size: 10px;
+        color: #64748b;
+    }
+}

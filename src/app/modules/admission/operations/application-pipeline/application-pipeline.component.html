@@ -1,0 +1,128 @@
+<div class="pipeline-container">
+    <div class="pipeline-header">
+        <h1>Application Pipeline</h1>
+        <div class="actions">
+            <!-- Example Actions -->
+        </div>
+    </div>
+
+    <!-- Main Kanban Board -->
+    <div class="board" cdkDropListGroup>
+
+        <!-- Column: Submitted -->
+        <div class="column col-submitted">
+            <div class="column-header">
+                <h2>Submitted</h2>
+                <span class="count">{{submitted.length}}</span>
+            </div>
+            <div id="col-submitted" 
+                 cdkDropList 
+                 [cdkDropListData]="submitted" 
+                 (cdkDropListDropped)="drop($event)"
+                 class="card-list">
+                <div *ngFor="let item of submitted" cdkDrag class="card">
+                    <div class="card-header">
+                        <span class="applicant-name">{{item.applicantName}}</span>
+                        <mat-icon class="more-options text-sm">more_horiz</mat-icon>
+                    </div>
+                    <span class="program-badge">{{item.programName}}</span>
+                    <div class="card-metrics">
+                        <span>Has Docs</span>
+                        <!-- Placeholder for doc status -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Under Review -->
+        <div class="column col-review">
+            <div class="column-header">
+                <h2>Under Review</h2>
+                <span class="count">{{underReview.length}}</span>
+            </div>
+            <div id="col-review" 
+                 cdkDropList 
+                 [cdkDropListData]="underReview" 
+                 (cdkDropListDropped)="drop($event)"
+                 class="card-list">
+                 <div *ngFor="let item of underReview" cdkDrag class="card">
+                    <div class="card-header">
+                        <span class="applicant-name">{{item.applicantName}}</span>
+                    </div>
+                    <span class="program-badge">{{item.programName}}</span>
+                     <div class="card-metrics">
+                         <span class="score" [ngClass]="{'high': item.score > 70, 'med': item.score > 50, 'low': item.score <= 50}">
+                             <mat-icon class="text-xs">analytics</mat-icon> {{item.score || 'N/A'}}
+                         </span>
+                     </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Interview Scheduled -->
+        <div class="column col-interview">
+            <div class="column-header">
+                <h2>Interview</h2>
+                <span class="count">{{interviewScheduled.length}}</span>
+            </div>
+            <div id="col-interview" 
+                 cdkDropList 
+                 [cdkDropListData]="interviewScheduled" 
+                 (cdkDropListDropped)="drop($event)"
+                 class="card-list">
+                 <div *ngFor="let item of interviewScheduled" cdkDrag class="card">
+                    <div class="card-header">
+                        <span class="applicant-name">{{item.applicantName}}</span>
+                    </div>
+                    <span class="program-badge">{{item.programName}}</span>
+                    <button class="action-btn">View Schedule</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Offer Generated -->
+        <div class="column col-offer">
+            <div class="column-header">
+                <h2>Offered</h2>
+                <span class="count">{{offerGenerated.length}}</span>
+            </div>
+             <div id="col-offer" 
+                 cdkDropList 
+                 [cdkDropListData]="offerGenerated" 
+                 (cdkDropListDropped)="drop($event)"
+                 class="card-list">
+                 <div *ngFor="let item of offerGenerated" cdkDrag class="card">
+                    <div class="card-header">
+                        <span class="applicant-name">{{item.applicantName}}</span>
+                        <mat-icon class="text-green-600 text-sm">check_circle</mat-icon>
+                    </div>
+                    <span class="program-badge">{{item.programName}}</span>
+                    <div class="card-metrics">
+                        <span class="text-green-600">Offer Sent</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Column: Matriculated -->
+        <div class="column col-matriculated opacity-75">
+            <div class="column-header">
+                <h2>Matriculated</h2>
+                <span class="count">{{matriculated.length}}</span>
+            </div>
+            <div id="col-matriculated" 
+                 cdkDropList 
+                 [cdkDropListData]="matriculated" 
+                 (cdkDropListDropped)="drop($event)"
+                 class="card-list">
+                 <div *ngFor="let item of matriculated" cdkDrag class="card">
+                    <div class="card-header">
+                        <span class="applicant-name">{{item.applicantName}}</span>
+                    </div>
+                    <span class="program-badge">{{item.programName}}</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>

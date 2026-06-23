@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   ConfirmationDialogComponent,
   CreateButtonInterface,
@@ -7,27 +7,27 @@ import {
   TableColumnHeader,
   TableDataItemInterface
 } from "../../../../utilities";
-import {PayrollService} from "../../services/payroll/payroll.service";
-import {FormGroup, Validators} from "@angular/forms";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
-import {PayrollPayPeriodService} from "../../services";
+import { PayrollService } from "../../services/payroll/payroll.service";
+import { FormGroup, Validators } from "@angular/forms";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
+import { PayrollPayPeriodService } from "../../services";
 
 @Component({
-    selector: 'app-payroll-management',
-    templateUrl: './payroll-management.component.html',
-    styleUrl: './payroll-management.component.scss',
-    standalone: false
+  selector: 'app-payroll-management',
+  templateUrl: './payroll-management.component.html',
+  styleUrl: './payroll-management.component.scss',
+  standalone: false
 })
-export class PayrollManagementComponent extends PaginationSearchAndSort implements OnInit{
+export class PayrollManagementComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollService = inject(PayrollService);
   private readonly payrollPayPeriodService = inject(PayrollPayPeriodService);
 
-  payPeriods: { id: number | null | undefined; period: string }[]  = [];
+  payPeriods: { id: number | null | undefined; period: string }[] = [];
   payrollForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
@@ -100,7 +100,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -109,7 +109,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
     )
       .pipe(
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -157,7 +157,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
       .pipe(
         // takeUntil(this.destroyRef),
         map((pageData) => {
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
             this.pageIndex = pageData.number;
@@ -165,7 +165,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
               .filter((period) => period.active)
               .map((period) => ({
                 id: period.id,
-                period: "Start Date: "+period.startDate+"|"+"End Date: "+period.endDate+"|"+"Period Type: "+period.periodType
+                period: "Start Date: " + period.startDate + "|" + "End Date: " + period.endDate + "|" + "Period Type: " + period.periodType
               }));
           } else {
             this.totalElements = 0;
@@ -188,8 +188,8 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
     this.payrollService.create(this.payrollForm.value)
       .subscribe({
         next: (payroll) => {
-          if(payroll) {
-            this.toastr.success(this.translateService.instant("Payroll successfully created"), undefined,{
+          if (payroll) {
+            this.toastr.success(this.translateService.instant("Payroll successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -199,10 +199,10 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -221,7 +221,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayroll(id);
       }
     })
@@ -268,7 +268,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
     this.modalOpen = true;
     this.payrollForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollForm.patchValue(data);
     } else {
@@ -276,7 +276,7 @@ export class PayrollManagementComponent extends PaginationSearchAndSort implemen
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

@@ -1,4 +1,4 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import {
   ConfirmationDialogComponent,
   CreateButtonInterface,
@@ -7,22 +7,42 @@ import {
   TableColumnHeader,
   TableDataItemInterface
 } from "../../../../utilities";
-import {SurveyService} from "../../services";
-import {FormGroup, Validators} from "@angular/forms";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {HumanResourceEngagementSurveyInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { SurveyService } from "../../services";
+import { FormGroup, Validators } from "@angular/forms";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { HumanResourceEngagementSurveyInterface } from "../interfaces";
+import { CommonModule } from '@angular/common';
+import { ReactiveFormsModule } from '@angular/forms';
+import { TranslateModule } from '@ngx-translate/core';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatButtonModule } from '@angular/material/button';
+import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: 'app-survey-management',
-  standalone: false,
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    SearchableTableComponent,
+    BreadcrumbComponent,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule
+  ],
   templateUrl: './survey-management.component.html',
   styleUrl: './survey-management.component.scss'
 })
-export class SurveyManagementComponent extends PaginationSearchAndSort implements OnInit{
+export class SurveyManagementComponent extends PaginationSearchAndSort implements OnInit {
 
   private readonly surveyService = inject(SurveyService);
   surveyForm!: FormGroup;
@@ -84,9 +104,9 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
   ) {
     super();
     this.surveyForm = this.formBuilder.group({
-      type: ['',[Validators.required]],
-      survey: ['',[Validators.required]],
-      section: ['',[Validators.required]],
+      type: ['', [Validators.required]],
+      survey: ['', [Validators.required]],
+      section: ['', [Validators.required]],
       answerCategory: [[]]
     })
   }
@@ -106,7 +126,7 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
     });
   }
 
-  loadData() {
+  override loadData() {
     this.surveyService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -116,7 +136,7 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
       .pipe(
         map((pageData) => {
           console.log(pageData)
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -161,8 +181,8 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
     this.surveyService.create(this.surveyForm.value)
       .subscribe({
         next: (survey) => {
-          if(survey) {
-            this.toastr.success(this.translateService.instant("Leave type successfully created"), undefined,{
+          if (survey) {
+            this.toastr.success(this.translateService.instant("Survey successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -172,10 +192,10 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -194,7 +214,7 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteSurvey(id);
       }
     })
@@ -212,11 +232,11 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
   }
 
   deactivateSurvey(id: number, status: boolean) {
-    this.surveyService.activateOrDeactivate(id,status)
+    this.surveyService.activateOrDeactivate(id, status)
       .subscribe({
         next: (survey) => {
-          if(survey){
-            this.toastr.success(this.translateService.instant("Survey successfully " + (survey.active ? "activated": "deactivated")), undefined,{
+          if (survey) {
+            this.toastr.success(this.translateService.instant("Survey successfully " + (survey.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -224,13 +244,13 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("survey.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating survey: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating survey`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -243,7 +263,7 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
     this.modalOpen = true;
     this.surveyForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.surveyForm.patchValue(data);
     } else {
@@ -251,7 +271,7 @@ export class SurveyManagementComponent extends PaginationSearchAndSort implement
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

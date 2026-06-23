@@ -1,0 +1,115 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Course Detail: ' + (course?.title || 'Loading...')"></app-breadcrumb>
+
+    <div class="header-actions">
+        <button mat-stroked-button (click)="goBack()">
+            <mat-icon>arrow_back</mat-icon> Back to List
+        </button>
+    </div>
+
+    <div class="detail-container card shadow-sm mt-3">
+        <mat-tab-group color="primary">
+            <mat-tab label="Overview">
+                <div class="overview-content p-4">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="font-bold">Course Code:</label>
+                            <p>{{course?.code}}</p>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="font-bold">Course Title:</label>
+                            <p>{{course?.title}}</p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="font-bold">Description:</label>
+                            <p>{{course?.description}}</p>
+                        </div>
+                        <div class="col-12 mb-3">
+                            <label class="font-bold">Syllabus:</label>
+                            <div class="syllabus-box bg-light p-3 rounded" [innerHTML]="course?.syllabus"></div>
+                        </div>
+                    </div>
+                </div>
+            </mat-tab>
+            <mat-tab label="Resources">
+                <div class="resources-content p-4">
+                    <app-searchable-table [columnHeaders]="resourceTableColumnHeaders" [data]="resourceTableData"
+                        [actions]="resourceTableActions" [createButton]="resourceCreateButton"
+                        (openCreateModal)="openResourceModal()">
+                    </app-searchable-table>
+                </div>
+            </mat-tab>
+        </mat-tab-group>
+    </div>
+
+    @if (modalOpen) {
+    <div class="modal-overlay">
+        <app-window-modal [title]="modalMode === 'create' ? 'Add Resource' : 'Edit Resource'" [icon]="'ti-pencil-alt'"
+            (closeEvent)="closeModal()">
+            <form [formGroup]="resourceForm" id="resourceForm" (ngSubmit)="saveResource()" style="padding: 16px;">
+                <div class="row">
+                    <div class="col-sm-12">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Resource Name</mat-label>
+                            <input type="text" matInput placeholder="Please enter resource name"
+                                formControlName="name" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-sm-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Resource Type</mat-label>
+                            <mat-select formControlName="type">
+                                <mat-option value="PDF">PDF Document</mat-option>
+                                <mat-option value="VIDEO">Video Link</mat-option>
+                                <mat-option value="LINK">External Link</mat-option>
+                                <mat-option value="FILE">General File</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-sm-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>URL / Link</mat-label>
+                            <input type="text" matInput placeholder="Please enter URL" formControlName="url" />
+                        </mat-form-field>
+                    </div>
+                </div>
+            </form>
+            <div footer>
+                <div class="row justify-content-end">
+                    <div class="col-sm-12 text-right">
+                        <button mat-raised-button color="primary" type="submit" form="resourceForm"
+                            [disabled]="resourceForm.invalid" style="margin-right: 8px;">
+                            <i class="ti-save"></i> Save
+                        </button>
+                        <button mat-stroked-button color="warn" type="button" (click)="closeModal()">
+                            <i class="ti-close"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </app-window-modal>
+    </div>
+    }
+</main>
+
+<style>
+    .header-actions {
+        display: flex;
+        padding: 8px 0;
+    }
+
+    .font-bold {
+        font-weight: 600;
+        color: #555;
+    }
+
+    .syllabus-box {
+        border: 1px solid #eee;
+        min-height: 100px;
+    }
+
+    .detail-container {
+        background: white;
+        border-radius: 8px;
+    }
+</style>

@@ -40,12 +40,12 @@ export class WindowService {
             minimizable: options.minimizable ?? true,
             maximizable: options.maximizable ?? true,
             closable: options.closable ?? true,
-            width: options.width || 800,
-            height: options.height || 600,
+            width: Math.min(options.width || 800, window.innerWidth - 40),
+            height: Math.min(options.height || 600, window.innerHeight - 80),
             zIndex: this.getNextZIndex(),
             state: 'open',
             isActive: true,
-            position: options.position || this.calculateStaggeredPosition(),
+            position: options.position || this.calculateStaggeredPosition(options.width || 800, options.height || 600),
             parentId: options.parentId,
             isModal: options.isModal ?? false,
         };
@@ -99,6 +99,14 @@ export class WindowService {
         });
 
         return true;
+    }
+
+    updatePosition(id: string, position: { x: number; y: number }) {
+        const updated = this.windowsSigs().map(w =>
+            w.id === id ? { ...w, position } : w
+        );
+        this.windowsSigs.set(updated);
+        this.saveWindowState(updated);
     }
 
     minimize(id: string) {
@@ -155,10 +163,15 @@ export class WindowService {
         return currentMax + 1;
     }
 
-    private calculateStaggeredPosition(): { x: number, y: number } {
-        const windowCount = this.windowsSigs().length;
-        const offset = (windowCount % 10) * 30; // Stagger by 30px, reset every 10 windows
-        return { x: 50 + offset, y: 50 + offset };
+    private calculateStaggeredPosition(width: number, height: number): { x: number, y: number } {
+        // Center the window
+        const centerX = Math.max(0, (window.innerWidth - width) / 2);
+        const centerY = Math.max(0, (window.innerHeight - height) / 2);
+
+        // Add slight randomness or staggering if multiple windows are open, 
+        // but user asked for "center", so maybe strict center is better for the *active* one.
+        // Let's just strictly center it for now as requested.
+        return { x: centerX, y: centerY };
     }
 
     openModal(component: Type<any>, parentId: string, options: Partial<WindowInstance> = {}) {

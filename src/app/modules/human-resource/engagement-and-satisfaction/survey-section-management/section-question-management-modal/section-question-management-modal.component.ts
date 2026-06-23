@@ -1,12 +1,11 @@
-import {Component, inject, OnInit} from '@angular/core';
+import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import {
-  MAT_DIALOG_DATA,
-  MatDialog, MatDialogActions, MatDialogClose, MatDialogContent,
-  MatDialogRef, MatDialogTitle,
+  MatDialog, MatDialogActions, MatDialogContent,
+  MatDialogTitle,
 } from '@angular/material/dialog';
-import {FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators} from '@angular/forms';
-import {ToastrService} from 'ngx-toastr';
-import {HumanResourceEngagementAnswerCategoryInterface, HumanResourceEngagementQuestionInterface, HumanResourceEngagementSectionInterface} from '../../interfaces';
+import { FormArray, FormBuilder, FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { ToastrService } from 'ngx-toastr';
+import { HumanResourceEngagementAnswerCategoryInterface, HumanResourceEngagementQuestionInterface, HumanResourceEngagementSectionInterface } from '../../interfaces';
 import {
   MatCell, MatCellDef,
   MatColumnDef, MatHeaderCell, MatHeaderCellDef,
@@ -16,18 +15,18 @@ import {
 } from '@angular/material/table';
 import { AbstractControl } from '@angular/forms';
 import { SelectionModel } from '@angular/cdk/collections';
-import {forkJoin} from "rxjs";
-import {SurveyAnswerCategoryService, SurveyQuestionService} from "../../../services";
-import {QuestionType} from "../../interfaces/enums/EngagementEnums";
-import {ConfirmationDialogComponent} from "../../../../../utilities";
-import {MatButton, MatIconButton} from "@angular/material/button";
-import {MatIcon} from "@angular/material/icon";
-import {MatFormField, MatLabel} from "@angular/material/form-field";
-import {MatSlideToggle} from "@angular/material/slide-toggle";
-import {MatOption, MatSelect} from "@angular/material/select";
-import {MatProgressSpinner} from "@angular/material/progress-spinner";
-import {MatCheckbox} from "@angular/material/checkbox";
-import {MatInput} from "@angular/material/input";
+import { forkJoin } from "rxjs";
+import { SurveyAnswerCategoryService, SurveyQuestionService } from "../../../services";
+import { QuestionType } from "../../interfaces/enums/EngagementEnums";
+import { ConfirmationDialogComponent } from "../../../../../utilities";
+import { MatButton, MatIconButton } from "@angular/material/button";
+import { MatIcon } from "@angular/material/icon";
+import { MatFormField, MatLabel } from "@angular/material/form-field";
+import { MatSlideToggle } from "@angular/material/slide-toggle";
+import { MatOption, MatSelect } from "@angular/material/select";
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { MatCheckbox } from "@angular/material/checkbox";
+import { MatInput } from "@angular/material/input";
 
 @Component({
   selector: 'app-section-question-management-modal',
@@ -35,7 +34,7 @@ import {MatInput} from "@angular/material/input";
   templateUrl: './section-question-management-modal.component.html',
   styleUrls: ['./section-question-management-modal.component.scss'],
   imports: [
-    ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatDialogClose, MatButton, MatIcon,
+    ReactiveFormsModule, MatDialogContent, MatDialogActions, MatIcon,
     MatTable, MatColumnDef, MatHeaderCell, MatCell, MatHeaderRow, MatRow, MatCellDef, MatHeaderCellDef,
     MatHeaderRowDef, MatRowDef, MatCheckbox, MatFormField, MatLabel, MatInput, MatSelect, MatOption,
     MatSlideToggle, MatIconButton, MatProgressSpinner,
@@ -46,11 +45,11 @@ export class SectionQuestionManagementModalComponent implements OnInit {
   private readonly toastr = inject(ToastrService);
   private readonly questionService = inject(SurveyQuestionService);
   private readonly answerCategoryService = inject(SurveyAnswerCategoryService);
-  public dialogRef = inject(MatDialogRef<SectionQuestionManagementModalComponent>);
-  public data: { section: HumanResourceEngagementSectionInterface } = inject(MAT_DIALOG_DATA);
   private readonly dialog = inject(MatDialog);
 
-  section!: HumanResourceEngagementSectionInterface;
+  @Input() section!: HumanResourceEngagementSectionInterface;
+  @Output() close = new EventEmitter<void>();
+
   questionForm!: FormGroup;
   dataSource = new MatTableDataSource<AbstractControl>([]);
   selection = new SelectionModel<AbstractControl>(true, []);
@@ -62,7 +61,7 @@ export class SectionQuestionManagementModalComponent implements OnInit {
   QuestionType = QuestionType;
 
   ngOnInit(): void {
-    this.section = this.data.section;
+    // this.section is now set via Input
     this.questionForm = this.formBuilder.group({
       questions: this.formBuilder.array([])
     });
@@ -203,7 +202,6 @@ export class SectionQuestionManagementModalComponent implements OnInit {
   }
 
   private executeSave(controlsToSave: FormGroup[]): void {
-    console.log("Here I am");
     const payload = controlsToSave.map(control => {
       const formValue = control.value;
       return {
@@ -230,7 +228,7 @@ export class SectionQuestionManagementModalComponent implements OnInit {
           let controlToUpdate: AbstractControl | undefined;
           if (savedQuestion.id) {
             const originalControl = controlsToSave.find(c => c.value.id === savedQuestion.id);
-            if(originalControl) {
+            if (originalControl) {
               controlToUpdate = originalControl;
             } else {
               controlToUpdate = controlsToSave.find(c => c.value.id === null && c.value.questionText === savedQuestion.question);
@@ -286,7 +284,7 @@ export class SectionQuestionManagementModalComponent implements OnInit {
 
     newControls.forEach(control => {
       const index = this.questionsFormArray.controls.indexOf(control);
-      if(index > -1) this.questionsFormArray.removeAt(index);
+      if (index > -1) this.questionsFormArray.removeAt(index);
     });
 
     if (idsToDelete.length > 0) {

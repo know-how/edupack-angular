@@ -1,29 +1,47 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {EmployeeService} from "../../services/employee/employee.service";
-import {FormBuilder, FormGroup, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
+import { Component, inject, OnInit } from '@angular/core';
+import { EmployeeService } from "../../services/employee/employee.service";
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
+import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
+import { MatFormField, MatLabel } from "@angular/material/form-field";
+import { MatInput } from "@angular/material/input";
 
 @Component({
-    selector: 'app-employee-database',
-    templateUrl: './employee-database.component.html',
-    styleUrl: './employee-database.component.scss',
-    standalone: false
+  selector: 'app-employee-database',
+  templateUrl: './employee-database.component.html',
+  styleUrl: './employee-database.component.scss',
+  standalone: true,
+  imports: [
+    BreadcrumbComponent,
+    SearchableTableComponent,
+    ReactiveFormsModule,
+    MatCard,
+    MatCardContent,
+    MatCardFooter,
+    MatCardHeader,
+    MatCardTitle,
+    MatFormField,
+    MatInput,
+    MatLabel,
+  ]
 })
-export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implements OnInit{
+export class EmployeeDatabaseComponent extends PaginationSearchAndSort implements OnInit {
   private readonly employeeService = inject(EmployeeService);
 
 
   employeeForm!: FormGroup;
 
   tableColumnHeaders: TableColumnHeader[] = [
-    { header: 'Employee Number', value: 'ecnumber'},
+    { header: 'Employee Number', value: 'ecnumber' },
     { header: 'Firstname', value: 'firstname' },
     { header: 'Lastname', value: 'lastname' },
     { header: 'Gender', value: 'gender' },
@@ -59,7 +77,7 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
   createButton: CreateButtonInterface[] = [{
     label: "Add Employee",
     icon: "add_circle",
-    modalId:"CREATEEMPLOYEE",
+    modalId: "CREATEEMPLOYEE",
     function: () => {
       this.openModal();
     }
@@ -81,7 +99,7 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
     this.loadData();
   }
 
-  loadData() {
+  override loadData() {
     this.employeeService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -90,7 +108,7 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
     )
       .pipe(
         map((employees) => {
-          if(employees && employees.content) {
+          if (employees && employees.content) {
             return employees.content.map((employee) => ({
               id: employee.id,
               firstname: employee.firstname,
@@ -113,7 +131,7 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
       });
   }
 
-  createEmployee(){
+  createEmployee() {
     if (!this.employeeForm.valid) {
       this.toastr.error(this.translateService.instant("employee.formInvalid"));
       return;
@@ -121,9 +139,9 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
     this.employeeService.create(this.employeeForm.value)
       .subscribe({
         next: (employee) => {
-          if(employee) {
+          if (employee) {
             console.log("Employee created", employee);
-            this.toastr.success(this.translateService.instant("employee.createSuccessMessage"), undefined,{
+            this.toastr.success(this.translateService.instant("employee.createSuccessMessage"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -133,10 +151,10 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
         error: (error: HttpErrorResponse) => {
           console.error("API error", error);
           let errorMessage = this.translateService.instant("employee.createFailed");
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -147,7 +165,7 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
   deleteEmployee(id: number) {
     this.employeeService.softDelete(id)
       .subscribe((value) => {
-        this.toastr.success(this.translateService.instant("Employee successfully deleted"), undefined,{
+        this.toastr.success(this.translateService.instant("Employee successfully deleted"), undefined, {
           progressBar: true,
           positionClass: 'toast-top-right',
         });
@@ -156,11 +174,11 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
   }
 
   deactivateEmployee(id: number, status: boolean) {
-    this.employeeService.activateOrDeactivate(id,status)
+    this.employeeService.activateOrDeactivate(id, status)
       .subscribe({
         next: (employee) => {
-          if(employee){
-            this.toastr.success(this.translateService.instant("employee.updateSuccessMessage"), undefined,{
+          if (employee) {
+            this.toastr.success(this.translateService.instant("employee.updateSuccessMessage"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -168,13 +186,13 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("employee.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("employee.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating employee: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating employee`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -187,7 +205,7 @@ export class EmployeeDatabaseComponent extends  PaginationSearchAndSort implemen
     this.modalOpen = true;
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

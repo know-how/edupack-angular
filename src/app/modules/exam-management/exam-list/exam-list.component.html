@@ -1,0 +1,123 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Exam Management'"></app-breadcrumb>
+    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+        [createButton]="createButton" (openCreateModal)="openModal()"></app-searchable-table>
+
+    @if (modalOpen) {
+    <div class="modal-overlay">
+        <app-window-modal [title]="modalMode === 'create' ? 'Create Exam' : 'Edit Exam'" [icon]="'ti-clipboard'"
+            (closeEvent)="closeModal()">
+            <form [formGroup]="examForm" id="examForm" (ngSubmit)="createExam()" style="padding: 16px;">
+                <div class="row">
+                    <div class="col-md-12">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Exam Title</mat-label>
+                            <input type="text" matInput placeholder="Enter exam title" formControlName="title" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Exam Type</mat-label>
+                            <mat-select formControlName="examType">
+                                <mat-option value="FINAL">Final Exam</mat-option>
+                                <mat-option value="INCLASS">In-Class Test</mat-option>
+                                <mat-option value="MOCK">Mock Exam</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Status</mat-label>
+                            <mat-select formControlName="status">
+                                <mat-option value="SCHEDULED">Scheduled</mat-option>
+                                <mat-option value="ONGOING">Ongoing</mat-option>
+                                <mat-option value="COMPLETED">Completed</mat-option>
+                                <mat-option value="CANCELLED">Cancelled</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Start Time</mat-label>
+                            <input matInput type="datetime-local" formControlName="startTime" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>End Time</mat-label>
+                            <input matInput type="datetime-local" formControlName="endTime" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Duration (minutes)</mat-label>
+                            <input type="number" matInput placeholder="Enter duration"
+                                formControlName="durationMinutes" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Total Marks</mat-label>
+                            <input type="number" matInput placeholder="Enter total marks"
+                                formControlName="totalMarks" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Venue</mat-label>
+                            <input type="text" matInput placeholder="Enter venue" formControlName="venue" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Course ID</mat-label>
+                            <input type="number" matInput placeholder="Enter course ID" formControlName="courseId" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-12">
+                        <mat-form-field appearance="outline" class="w-100" color="primary">
+                            <mat-label>Description</mat-label>
+                            <textarea matInput placeholder="Enter description" formControlName="description"></textarea>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </form>
+            <div footer>
+                <div class="row justify-content-end">
+                    <div class="col-sm-12 text-right">
+                        <button mat-raised-button color="primary" type="submit" form="examForm"
+                            [disabled]="examForm.invalid" style="margin-right: 8px;">
+                            <i class="ti-save"></i> Save
+                        </button>
+                        <button mat-stroked-button color="warn" type="button" (click)="closeModal()">
+                            <i class="ti-close"></i> Cancel
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </app-window-modal>
+    </div>
+    }
+</main>
+
+<style>
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay app-window-modal {
+        width: 700px;
+        height: auto;
+        max-height: 90vh;
+        display: block;
+    }
+</style>

@@ -1,0 +1,224 @@
+<div class="admission-container">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-content">
+            <h1 class="fade-in">Begin Your Academic Journey</h1>
+            <p class="fade-in-delay">Discover a transformative educational experience where innovation meets tradition.
+                Our admissions process is designed to identify passionate learners ready to make their mark on the
+                world.</p>
+
+            <div class="stats-grid">
+                @for (stat of stats; track stat.label) {
+                <div class="stat-card">
+                    <span class="stat-value">{{ stat.value }}</span>
+                    <span class="stat-label">{{ stat.label }}</span>
+                </div>
+                }
+            </div>
+        </div>
+        <div class="hero-image-container">
+            <img src="C:/Users/ze9167523/.gemini/antigravity/brain/a700782d-a274-4107-8520-5aeb432b6986/admission_hero_classroom_1766461058276.png"
+                alt="Students in Classroom" class="hero-img">
+            <div class="floating-badge">
+                <span class="material-icons">groups</span>
+                <span>Join 12,000+ Alumni</span>
+            </div>
+        </div>
+    </section>
+
+    <!-- Application Process -->
+    <section class="process-section">
+        <h2 class="section-title">Application Process</h2>
+        <p class="section-subtitle">Four simple steps to start your journey with us</p>
+
+        <div class="process-timeline">
+            <div class="timeline-line"></div>
+            @for (step of processSteps; track step.title; let i = $index) {
+            <div class="process-step">
+                <div class="step-icon-wrapper">
+                    <span class="material-icons">{{ step.icon }}</span>
+                    <div class="step-number">{{ i + 1 }}</div>
+                </div>
+                <h3 class="step-title">{{ step.title }}</h3>
+                <p class="step-desc">{{ step.description }}</p>
+                <span class="step-time">{{ step.time }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <!-- Requirements & Investment -->
+    <section class="details-section">
+        <div class="details-grid">
+            <!-- Requirements -->
+            <div class="requirements-column">
+                <h2 class="column-title">Admission Requirements</h2>
+                <div class="requirement-list">
+                    @for (req of requirements; track req.title) {
+                    <div class="requirement-item">
+                        <span class="material-icons check-icon">check_circle</span>
+                        <div class="req-content">
+                            <strong>{{ req.title }}</strong>
+                            <span>{{ req.description }}</span>
+                        </div>
+                    </div>
+                    }
+                </div>
+                <div class="international-note">
+                    <span class="material-icons">public</span>
+                    <div class="note-text">
+                        <strong>International Students</strong>
+                        <p>Additional requirements include English proficiency scores (TOEFL/IELTS) and visa
+                            documentation.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tuition/Investment -->
+            <div class="investment-column">
+                <h2 class="column-title">Investment in Your Future</h2>
+
+                <div class="tuition-table-card">
+                    <h3>Domestic Students</h3>
+                    <span class="table-subtitle">Per Academic Year</span>
+                    <div class="table-row">
+                        <span>Undergraduate Tuition</span>
+                        <span class="price">$34,200</span>
+                    </div>
+                    <div class="table-row">
+                        <span>Graduate Programs</span>
+                        <span class="price">$41,800</span>
+                    </div>
+                    <div class="table-row">
+                        <span>Room & Board</span>
+                        <span class="price">$14,500</span>
+                    </div>
+                </div>
+
+                <div class="tuition-table-card">
+                    <h3>International Students</h3>
+                    <span class="table-subtitle">Per Academic Year</span>
+                    <div class="table-row">
+                        <span>Undergraduate Tuition</span>
+                        <span class="price">$44,700</span>
+                    </div>
+                    <div class="table-row">
+                        <span>Graduate Programs</span>
+                        <span class="price">$52,300</span>
+                    </div>
+                    <div class="table-row">
+                        <span>Room & Board</span>
+                        <span class="price">$14,500</span>
+                    </div>
+                </div>
+
+                <div class="financial-aid-card">
+                    <span class="material-icons">payments</span>
+                    <div class="aid-content">
+                        <h3>Financial Support Available</h3>
+                        <p>Over 92% of students receive financial assistance through scholarships, grants, and
+                            work-study programs. Merit scholarships range from $3,000 to full tuition coverage.</p>
+                        <a href="#" class="aid-link">Explore Financial Aid Options <span
+                                class="material-icons">arrow_forward</span></a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Key Dates -->
+    <section class="dates-section">
+        <h2 class="section-title">Key Dates & Deadlines</h2>
+        <p class="section-subtitle">Stay on track with these important milestones for the upcoming academic year</p>
+
+        <div class="deadlines-grid">
+            @for (date of deadlines; track date.date) {
+            <div class="deadline-card">
+                <div class="date-badge">{{ date.date }}</div>
+                <h3 class="deadline-title">{{ date.title }}</h3>
+                <p class="deadline-desc">{{ date.description }}</p>
+                <span class="deadline-status">{{ date.subtitle }}</span>
+            </div>
+            }
+        </div>
+    </section>
+
+    <!-- Connect Section -->
+    <section class="connect-section">
+        <div class="connect-grid">
+            <!-- Contact Form -->
+            <div class="form-container">
+                <h2>Connect with Our Admissions Team</h2>
+                <p>Have questions about your application or need personalized guidance? Our dedicated admissions
+                    counselors are here to help you navigate the process.</p>
+
+                <form [formGroup]="contactForm" (ngSubmit)="onSubmit()" class="contact-form">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="text" formControlName="fullName" placeholder="Full Name*" required>
+                        </div>
+                        <div class="form-group">
+                            <input type="email" formControlName="email" placeholder="Email Address*" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <input type="tel" formControlName="phone" placeholder="Phone Number*" required>
+                        </div>
+                        <div class="form-group">
+                            <select formControlName="program" required>
+                                <option value="" disabled selected>Program Interest*</option>
+                                <option value="undergrad">Undergraduate</option>
+                                <option value="grad">Graduate</option>
+                                <option value="phd">PhD</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <textarea formControlName="message" placeholder="Tell us about your interests and goals..."
+                            rows="4"></textarea>
+                    </div>
+                    <button type="submit" [disabled]="contactForm.invalid" class="submit-btn">Send Inquiry</button>
+                </form>
+            </div>
+
+            <!-- Campus Info -->
+            <div class="campus-info">
+                <div class="tour-video-card">
+                    <img src="C:/Users/ze9167523/.gemini/antigravity/brain/a700782d-a274-4107-8520-5aeb432b6986/campus_architecture_tour_1766461104324.png"
+                        alt="Campus Preview">
+                    <div class="play-overlay">
+                        <span class="material-icons">play_circle</span>
+                        <span>Virtual Campus Tour</span>
+                    </div>
+                </div>
+
+                <div class="campus-services">
+                    <h3>Experience Our Campus</h3>
+                    <div class="service-item">
+                        <span class="material-icons">event</span>
+                        <div class="service-text">
+                            <strong>In-Person Tours</strong>
+                            <span>Monday - Friday: 10 AM & 2 PM</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <span class="material-icons">vrpano</span>
+                        <div class="service-text">
+                            <strong>Virtual Experience</strong>
+                            <span>Interactive online campus tours available 24/7</span>
+                        </div>
+                    </div>
+                    <div class="service-item">
+                        <span class="material-icons">info</span>
+                        <div class="service-text">
+                            <strong>Information Sessions</strong>
+                            <span>Meet with admissions counselors and current students</span>
+                        </div>
+                    </div>
+                    <button class="schedule-btn">Schedule Your Visit</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>

@@ -1,28 +1,28 @@
-import {Component, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
-import {PayrollPayTaxService} from "../../services/payroll-pay-tax/payroll-pay-tax.service";
-import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {PaginationSearchAndSort} from "../../../../utilities/PaginationSearchAndSort";
-import {debounceTime, distinctUntilChanged, map} from "rxjs";
-import {PayrollPayTaxInterface} from "../interfaces";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
+import { PayrollPayTaxService } from "../../services/payroll-pay-tax/payroll-pay-tax.service";
+import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
+import { debounceTime, distinctUntilChanged, map } from "rxjs";
+import { PayrollPayTaxInterface } from "../interfaces";
+import { HttpErrorResponse } from "@angular/common/http";
 import {
   ConfirmationDialogComponent
 } from "../../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {greaterThanZeroValidator, maxGreaterThanMinValidator} from "../../../../utilities/validator/Validators";
+import { greaterThanZeroValidator, maxGreaterThanMinValidator } from "../../../../utilities/validator/Validators";
 
 @Component({
-    selector: 'app-payroll-pay-tax',
-    templateUrl: './payroll-pay-tax.component.html',
-    styleUrl: './payroll-pay-tax.component.scss',
-    standalone: false
+  selector: 'app-payroll-pay-tax',
+  templateUrl: './payroll-pay-tax.component.html',
+  styleUrl: './payroll-pay-tax.component.scss',
+  standalone: false
 })
-export class PayrollPayTaxComponent extends PaginationSearchAndSort implements OnInit{
+export class PayrollPayTaxComponent extends PaginationSearchAndSort implements OnInit {
   private readonly payrollPayTaxService = inject(PayrollPayTaxService);
 
   payrollPayTaxForm!: FormGroup;
@@ -110,7 +110,7 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
     });
   }
 
-  loadData() {
+  override loadData() {
     this.payrollPayTaxService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -120,7 +120,7 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
       .pipe(
         map((pageData) => {
           console.log(pageData)
-          if(pageData && pageData.content) {
+          if (pageData && pageData.content) {
             // Update pagination state
             this.totalElements = pageData.totalElements;
             this.pageSize = pageData.size;
@@ -167,8 +167,8 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
     this.payrollPayTaxService.create(this.payrollPayTaxForm.value)
       .subscribe({
         next: (payrollPayTax) => {
-          if(payrollPayTax) {
-            this.toastr.success(this.translateService.instant("Payroll pay tax successfully created"), undefined,{
+          if (payrollPayTax) {
+            this.toastr.success(this.translateService.instant("Payroll pay tax successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -178,10 +178,10 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
         },
         error: (error: HttpErrorResponse) => {
           let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
+          if (error.error && error.error.message) {
+            errorMessage += `. ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -200,7 +200,7 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deletePayrollPayTax(id);
       }
     })
@@ -218,11 +218,11 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
   }
 
   deactivatePayrollPayTax(id: number, status: boolean) {
-    this.payrollPayTaxService.activateOrDeactivate(id,status)
+    this.payrollPayTaxService.activateOrDeactivate(id, status)
       .subscribe({
         next: (payrollPayTax) => {
-          if(payrollPayTax){
-            this.toastr.success(this.translateService.instant("Payroll Pay Tax successfully " + (payrollPayTax.active ? "activated": "deactivated")), undefined,{
+          if (payrollPayTax) {
+            this.toastr.success(this.translateService.instant("Payroll Pay Tax successfully " + (payrollPayTax.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -230,13 +230,13 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("jobCategory.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("jobCategory.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating payroll pay tax: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating payroll pay tax: ${error.error.message}`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -249,7 +249,7 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
     this.modalOpen = true;
     this.payrollPayTaxForm.reset();
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.payrollPayTaxForm.patchValue(data);
     } else {
@@ -257,7 +257,7 @@ export class PayrollPayTaxComponent extends PaginationSearchAndSort implements O
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
   }
 }

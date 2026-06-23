@@ -1,4 +1,4 @@
-import { Component, Input, inject, ViewChild, ViewContainerRef, ComponentRef, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, inject, ViewChild, ViewContainerRef, ComponentRef, AfterViewInit, OnDestroy, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { WindowInstance } from '../../services/window.interface';
@@ -10,11 +10,12 @@ import { shakeAnimation } from '../../animations/shake-animation';
   standalone: true,
   imports: [CommonModule, DragDropModule],
   animations: [shakeAnimation],
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div 
       class="window-frame"
       cdkDrag
-      [cdkDragBoundary]="'.desktop-workspace'"
+      [cdkDragBoundary]="'.desktop-container'"
       (cdkDragEnded)="onDragEnd($event)"
       (mousedown)="onFocus()"
       [style.z-index]="window.zIndex"
@@ -57,11 +58,18 @@ import { shakeAnimation } from '../../animations/shake-animation';
         <ng-container *ngComponentOutlet="window.component; inputs: window.inputs"></ng-container>
       </div>
 
+      <!-- Resize Handles - Only if not maximized -->
+      @if (window.state !== 'maximized' && !window.blockedBy) {
+          <div class="resize-handle right" (mousedown)="onResizeStart($event, 'right')"></div>
+          <div class="resize-handle bottom" (mousedown)="onResizeStart($event, 'bottom')"></div>
+          <div class="resize-handle bottom-right" (mousedown)="onResizeStart($event, 'bottom-right')"></div>
+      }
+
     </div>
   `,
   styles: [`
     .window-frame {
-      position: absolute;
+      position: fixed;
       background: var(--bg-glass);
       backdrop-filter: blur(20px) saturate(180%);
       -webkit-backdrop-filter: blur(20px) saturate(180%);
@@ -74,7 +82,17 @@ import { shakeAnimation } from '../../animations/shake-animation';
       flex-direction: column;
       overflow: hidden;
       border: 1px solid var(--border-glass);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      animation: windowOpen 0.14s cubic-bezier(0.2, 0, 0.3, 1) both;
+    }
+
+    @keyframes windowOpen {
+      from { opacity: 0; transform: scale(0.94) translateY(6px); }
+      to   { opacity: 1; transform: scale(1)    translateY(0); }
+    }
+
+    /* Transition only when NOT resizing to avoid lag */
+    .window-frame:not(.resizing) {
+        transition: box-shadow 0.15s, transform 0.15s;
     }
 
     .window-frame.active {
@@ -99,21 +117,22 @@ import { shakeAnimation } from '../../animations/shake-animation';
     }
 
     .window-header {
-      height: 40px;
+      height: 48px; /* Slightly taller for ease of grab */
       background: var(--bg-secondary);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 8px;
+      padding: 0 12px;
       cursor: default;
       user-select: none;
       border-bottom: 1px solid var(--border-color);
+      flex-shrink: 0;
     }
     
     .window-frame.active .window-header {
-        background: #e2e8f0;
+        background: var(--bg-active, rgba(0,0,0,0.1));
     }
 
     .window-title {
@@ -122,12 +141,12 @@ import { shakeAnimation } from '../../animations/shake-animation';
       gap: 8px;
       font-weight: 500;
       font-size: 0.9rem;
-      color: #334155;
+      color: var(--text-primary);
     }
     
     .window-icon {
         font-size: 18px;
-        color: #64748b;
+        color: var(--text-secondary);
     }
 
     .window-controls {
@@ -138,18 +157,18 @@ import { shakeAnimation } from '../../animations/shake-animation';
     .control-btn {
       background: transparent;
       border: none;
-      width: 28px;
-      height: 28px;
+      width: 32px;
+      height: 32px;
       display: flex;
       align-items: center;
       justify-content: center;
       border-radius: 4px;
       cursor: pointer;
-      color: #475569;
+      color: var(--text-secondary);
     }
     
     .control-btn:hover {
-        background-color: rgba(0,0,0,0.05);
+        background-color: var(--bg-hover);
     }
 
     .control-btn.close:hover {
@@ -164,7 +183,7 @@ import { shakeAnimation } from '../../animations/shake-animation';
     .window-content {
       flex: 1;
       overflow: auto;
-      background: white;
+      background: var(--bg-primary);
       position: relative;
     }
 
@@ -189,12 +208,75 @@ import { shakeAnimation } from '../../animations/shake-animation';
       opacity: 0.5;
       cursor: not-allowed;
     }
+    
+    /* Resize Handles */
+    .resize-handle {
+        position: absolute;
+        z-index: 100;
+    }
+    
+    .resize-handle.right {
+        top: 0;
+        right: 0;
+        bottom: 10px; /* Leave space for corner */
+        width: 6px;
+        cursor: e-resize;
+    }
+    
+    .resize-handle.bottom {
+        left: 0;
+        bottom: 0;
+        right: 10px; /* Leave space for corner */
+        height: 6px;
+        cursor: n-resize;
+        /* Visible highlighted strip as requested */
+        background: rgba(0, 0, 0, 0.2); 
+        border-top: 1px solid rgba(255, 255, 255, 0.3);
+        transition: background 0.2s;
+    }
+
+    .resize-handle.bottom:hover {
+        background: var(--accent-primary);
+    }
+    
+    .resize-handle.bottom-right {
+        bottom: 0;
+        right: 0;
+        width: 12px;
+        height: 12px;
+        cursor: nwse-resize;
+        background: transparent; /* Corner triggers both */
+        z-index: 101;
+    }
   `]
 })
 export class WindowComponent {
   @Input({ required: true }) window!: WindowInstance;
   windowService = inject(WindowService);
   shakeState: 'idle' | 'shaking' = 'idle';
+
+  isResizing = false;
+  resizeDirection: 'right' | 'bottom' | 'bottom-right' | null = null;
+  startMouseX = 0;
+  startMouseY = 0;
+  startWidth = 0;
+  startHeight = 0;
+
+  @HostListener('window:mousemove', ['$event'])
+  onMouseMove(event: MouseEvent) {
+    if (!this.isResizing) return;
+    this.handleResize(event);
+  }
+
+  @HostListener('window:mouseup')
+  onMouseUp() {
+    if (this.isResizing) {
+      this.isResizing = false;
+      this.resizeDirection = null;
+      document.body.style.cursor = '';
+      document.body.style.userSelect = '';
+    }
+  }
 
   onFocus() {
     this.windowService.focus(this.window.id);
@@ -238,10 +320,66 @@ export class WindowComponent {
   }
 
   onDragEnd(event: any) {
-    // Ideally update position in service to persist via local storage if we wanted
-    const element = event.source.getRootElement();
-    const transform = element.style.transform;
-    // Parsing transform is complex, for now we let CDK handle visual position 
-    // but in a real app we'd want to sync this back to the service
+    const distance = event.source.getFreeDragPosition();
+    if (distance.x === 0 && distance.y === 0) return;
+
+    // Get current window position from the service
+    const currentPos = this.window.position || { x: 0, y: 0 };
+
+    // Calculate new position by adding the drag distance
+    const newPos = {
+      x: currentPos.x + distance.x,
+      y: currentPos.y + distance.y
+    };
+
+    // Clamp to viewport to prevent windows going off-screen
+    const frameEl = event.source.getRootElement();
+    const winWidth = this.window.width || 400;
+    const winHeight = this.window.height || 300;
+    const viewportWidth = window.innerWidth;
+    const viewportHeight = window.innerHeight;
+    const taskbarHeight = 60;
+
+    newPos.x = Math.max(0, Math.min(newPos.x, viewportWidth - winWidth - 10));
+    newPos.y = Math.max(0, Math.min(newPos.y, viewportHeight - winHeight - taskbarHeight));
+
+    // Update the window service with the new position
+    this.windowService.updatePosition(this.window.id, newPos);
+
+    // Reset the CDK drag transform since we've baked it into the position
+    setTimeout(() => {
+      event.source.setFreeDragPosition({ x: 0, y: 0 });
+    });
+  }
+
+  // Resizing Logic
+  onResizeStart(event: MouseEvent, direction: 'right' | 'bottom' | 'bottom-right') {
+    event.preventDefault();
+    event.stopPropagation();
+
+    this.isResizing = true;
+    this.resizeDirection = direction;
+    this.startMouseX = event.clientX;
+    this.startMouseY = event.clientY;
+    this.startWidth = this.window.width || 300;
+    this.startHeight = this.window.height || 200;
+
+    document.body.style.userSelect = 'none'; // Prevent text selection
+
+    this.onFocus(); // Focus window when starting resize
+  }
+
+  handleResize(event: MouseEvent) {
+    if (this.resizeDirection === 'right' || this.resizeDirection === 'bottom-right') {
+      const deltaX = event.clientX - this.startMouseX;
+      const newWidth = Math.max(300, this.startWidth + deltaX); // Min width 300
+      this.window.width = newWidth;
+    }
+
+    if (this.resizeDirection === 'bottom' || this.resizeDirection === 'bottom-right') {
+      const deltaY = event.clientY - this.startMouseY;
+      const newHeight = Math.max(200, this.startHeight + deltaY); // Min height 200
+      this.window.height = newHeight;
+    }
   }
 }

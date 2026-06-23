@@ -1,9 +1,9 @@
-import {BaseInterface} from "../../../utilities";
-import {CurriculumRubicInterface} from "./curriculum-rubic-interface";
+import { BaseInterface } from "../../../utilities";
+import { CurriculumRubricInterface } from "./curriculum-rubric-interface";
 
-export interface CurriculumGradingCriteriaInterface extends BaseInterface{
+export interface CurriculumGradingCriteriaInterface extends BaseInterface {
   title: string,
-  description : string,
-  weight : number,
-  rubics : CurriculumRubicInterface[]
+  description: string,
+  weight: number,
+  rubrics: CurriculumRubricInterface[]
 }

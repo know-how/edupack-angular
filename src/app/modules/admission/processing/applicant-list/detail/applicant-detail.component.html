@@ -1,0 +1,122 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Applicant Profile'"></app-breadcrumb>
+
+    <div class="profile-container" *ngIf="applicant">
+        <!-- Header Section -->
+        <mat-card class="profile-header-card">
+            <div class="header-content">
+                <div class="avatar-circle">
+                    {{ applicant.firstName[0] }}{{ applicant.lastName[0] }}
+                </div>
+                <div class="info-block">
+                    <h1>{{ applicant.firstName }} {{ applicant.lastName }}</h1>
+                    <p class="subtitle">{{ applicant.code }} • {{ applicant.programName }}</p>
+                    <mat-chip-set>
+                        <mat-chip [color]="getStatusColor(applicant.status)">{{ applicant.status }}</mat-chip>
+                        <mat-chip>{{ applicant.stage }}</mat-chip>
+                    </mat-chip-set>
+                </div>
+                <div class="actions-block">
+                    <button mat-stroked-button color="primary">
+                        <mat-icon>edit</mat-icon> Edit
+                    </button>
+                    <button mat-flat-button color="primary">
+                        <mat-icon>check_circle</mat-icon> Promote Stats
+                    </button>
+                </div>
+            </div>
+        </mat-card>
+
+        <div class="content-grid">
+            <!-- Left Column: Details -->
+            <div class="left-col">
+                <mat-card class="detail-card">
+                    <mat-card-header>
+                        <mat-card-title>Personal Details</mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="data-row">
+                            <span class="label">Email</span>
+                            <span class="value">{{ applicant.email }}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">Phone</span>
+                            <span class="value">{{ applicant.contact }}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">National ID</span>
+                            <span class="value">{{ applicant.nationalId }}</span>
+                        </div>
+                        <div class="data-row">
+                            <span class="label">Gender</span>
+                            <span class="value">{{ applicant.gender }}</span>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <mat-card class="detail-card">
+                    <mat-card-header>
+                        <mat-card-title>Uploaded Documents</mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="doc-list">
+                            <div class="doc-item" *ngFor="let doc of documents">
+                                <mat-icon class="doc-icon">description</mat-icon>
+                                <div class="doc-info">
+                                    <span class="doc-name">{{ doc.documentType }}</span>
+                                    <span class="doc-meta">{{ doc.uploadedDate }}</span>
+                                </div>
+                                <div class="doc-status" [ngClass]="doc.status.toLowerCase()">
+                                    {{ doc.status }}
+                                </div>
+                                <button mat-icon-button>
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+
+                <mat-card class="detail-card">
+                    <mat-card-header>
+                        <mat-card-title>Qualifications</mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="doc-list">
+                            <div class="doc-item" *ngFor="let qual of qualifications">
+                                <mat-icon class="doc-icon">school</mat-icon>
+                                <div class="doc-info">
+                                    <span class="doc-name">{{ qual.certificate }}</span>
+                                </div>
+                                <button mat-icon-button>
+                                    <mat-icon>visibility</mat-icon>
+                                </button>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+
+            <!-- Right Column: Timeline & Notes -->
+            <div class="right-col">
+                <mat-card class="timeline-card">
+                    <mat-card-header>
+                        <mat-card-title>Application Timeline</mat-card-title>
+                    </mat-card-header>
+                    <mat-card-content>
+                        <div class="timeline">
+                            <div class="timeline-item" *ngFor="let item of timeline"
+                                [class.completed]="item.status === 'completed'">
+                                <div class="timeline-marker"></div>
+                                <div class="timeline-content">
+                                    <div class="timeline-title">{{ item.title }}</div>
+                                    <div class="timeline-date">{{ item.date || 'Pending' }}</div>
+                                </div>
+                            </div>
+                        </div>
+                    </mat-card-content>
+                </mat-card>
+            </div>
+        </div>
+    </div>
+</main>

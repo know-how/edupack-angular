@@ -1,34 +1,35 @@
-import {Component, DestroyRef, inject, OnInit} from '@angular/core';
-import {FormBuilder, FormGroup, ReactiveFormsModule, Validators} from "@angular/forms";
-import {CourseService} from "../services/curriculum-course/course.service";
-import {TableActionInterface, TableDataItemInterface} from "../../../utilities";
-import {TableColumnHeader} from "../../../utilities/interfaces/TableColumnHeader";
-import {CreateButtonInterface} from "../../../utilities/interfaces/CreateButtonInterface";
-import {TranslateService} from "@ngx-translate/core";
-import {ToastrService} from "ngx-toastr";
-import {MatDialog} from "@angular/material/dialog";
-import {map} from "rxjs";
-import {HttpErrorResponse} from "@angular/common/http";
+import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { CurriculumCourseService } from "../services/curriculum-course/curriculum-course.service";
+import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
+import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
+import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
+import { TranslateService } from "@ngx-translate/core";
+import { ToastrService } from "ngx-toastr";
+import { MatDialog } from "@angular/material/dialog";
+import { map } from "rxjs";
+import { HttpErrorResponse } from "@angular/common/http";
+import { Router } from "@angular/router";
 import {
   ConfirmationDialogComponent
 } from "../../../utilities/components/confirmation-dialog/confirmation-dialog.component";
-import {CurriculumProgramComponent} from "../curriculum-program/curriculum-program.component";
-import {CurriculumOutcomeInterface, CurriculumProgramInterface} from "../interfaces";
-import {EmployeeInterface} from "../../human-resource/hr/interfaces";
-import {ProgramService} from "../services/curriculum-program/program.service";
-import {OutcomeService} from "../services/curriculum-outcome/outcome.service";
-import {PaginationSearchAndSort} from "../../../utilities/PaginationSearchAndSort";
+import { CurriculumProgramComponent } from "../curriculum-program/curriculum-program.component";
+import { CurriculumOutcomeInterface, CurriculumProgramInterface } from "../interfaces";
+import { EmployeeInterface } from "../../human-resource/hr/interfaces";
+import { CurriculumProgramService } from "../services/curriculum-program/curriculum-program.service";
+import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
+import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
-    selector: 'app-curriculum-course',
-    templateUrl: './curriculum-course.component.html',
-    styleUrl: './curriculum-course.component.scss',
-    standalone: false
+  selector: 'app-curriculum-course',
+  templateUrl: './curriculum-course.component.html',
+  styleUrl: './curriculum-course.component.scss',
+  standalone: false
 })
-export class CurriculumCourseComponent extends PaginationSearchAndSort implements OnInit{
-  private readonly courseService = inject(CourseService);
-  private readonly programService = inject(ProgramService);
-  private readonly outcomeService = inject(OutcomeService);
+export class CurriculumCourseComponent extends PaginationSearchAndSort implements OnInit {
+  private readonly courseService = inject(CurriculumCourseService);
+  private readonly programService = inject(CurriculumProgramService);
+  private readonly outcomeService = inject(CurriculumOutcomeService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -49,6 +50,14 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
   ];
 
   tableActions: TableActionInterface[] = [
+    {
+      label: "Manage Structure",
+      icon: "account_tree",
+      color: "primary",
+      function: (data: TableDataItemInterface) => {
+        this.router.navigate(['/curriculum/courses/detail', data['id']]);
+      },
+    },
     {
       label: "Edit",
       icon: "edit_note",
@@ -78,7 +87,7 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
   createButton: CreateButtonInterface[] = [{
     label: "Add Course",
     icon: "add_circle",
-    modalId:"CREATECOURSE",
+    modalId: "CREATECOURSE",
     function: () => {
       this.openModal();
     }
@@ -88,7 +97,8 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
   constructor(
     private translateService: TranslateService,
     private toastr: ToastrService,
-    private dialog: MatDialog
+    private dialog: MatDialog,
+    private router: Router
   ) {
     super();
     this.courseForm = this.formBuilder.group({
@@ -97,7 +107,9 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       syllabus: ['', [Validators.required]],
       curriculumProgram: ['', [Validators.required]],
       curriculumOutcome: ['', [Validators.required]],
-      description: ['', [Validators.required]]
+
+      description: ['', [Validators.required]],
+      prerequisites: [[]]
     });
   }
 
@@ -107,12 +119,20 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
     this.loadOutcomes();
   }
 
-  loadData() {
-    this.courseService.loadAllCourses()
+  override loadData() {
+    this.courseService.getPage(
+      this.pageIndex,
+      this.pageSize,
+      this.searchQuery,
+      this.currentSort
+    )
       .pipe(
-        map((categories) => {
-          if(categories) {
-            return categories.map((course) => ({
+        map((courses) => {
+          if (courses && courses.content) {
+            this.totalElements = courses.totalElements;
+            this.pageSize = courses.size;
+            this.pageIndex = courses.number;
+            return courses.content.map((course) => ({
               id: course.id,
               title: course.title,
               code: course.code,
@@ -141,38 +161,35 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       this.currentSort
     )
       .pipe(
-        map((programs) => {
-          if(programs && programs.content) {
+        map((programs: any) => {
+          if (programs && programs.content) {
             this.totalElements = programs.totalElements;
             this.pageSize = programs.size;
             this.pageIndex = programs.number;
             return programs.content
-              .filter(program => program.active)
-              .map((program) => ({
-              id: program.id,
-              code: program.code,
-              name: program.name,
-              duration: program.duration,
-              studyMode: program.studyMode,
-              curriculumOutcome: program.curriculumOutcome,
-              description: program.description,
-              subDepartment: program.subDepartment,
-              active: program.active
-            }));
+              .filter((program: any) => program.active)
+              .map((program: any) => ({
+                id: program.id,
+                code: program.code,
+                name: program.name,
+                duration: program.duration,
+                studyMode: program.studyMode,
+                curriculumOutcome: program.curriculumOutcome,
+                description: program.description,
+                subDepartment: program.subDepartment,
+                active: program.active
+              }));
           } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
             return [];
           }
         })
       )
-      .subscribe((data) => {
+      .subscribe((data: any[]) => {
         this.curriculumPrograms = data;
       });
   }
 
-  loadOutcomes(){
+  loadOutcomes() {
     this.outcomeService.getPage(
       this.pageIndex,
       this.pageSize,
@@ -180,62 +197,81 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       this.currentSort
     )
       .pipe(
-        map((outcomes) => {
-          if(outcomes) {
+        map((outcomes: any) => {
+          if (outcomes && outcomes.content) {
             this.totalElements = outcomes.totalElements;
             this.pageSize = outcomes.size;
             this.pageIndex = outcomes.number;
             return outcomes.content
-              .filter(outcome => outcome.active)
-              .map((outcome) => ({
-              id: outcome.id,
-              title: outcome.title,
-              level: outcome.level,
-              description: outcome.description,
-              assessmentMethod: outcome.assessmentMethod,
-              category: outcome.category,
-              active: outcome.active
-            }));
+              .filter((outcome: any) => outcome.active)
+              .map((outcome: any) => ({
+                id: outcome.id,
+                title: outcome.title,
+                level: outcome.level,
+                description: outcome.description,
+                assessmentMethod: outcome.assessmentMethod,
+                category: outcome.category,
+                active: outcome.active
+              }));
           } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
             return [];
           }
         })
       )
-      .subscribe((data) => {
+      .subscribe((data: any[]) => {
         this.curriculumOutcomes = data;
       });
   }
 
-  createCourse(){
+  saveCourse() {
     if (!this.courseForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum course data"));
       return;
     }
-    this.courseService.createCourse(this.courseForm.value)
-      .subscribe({
-        next: (course) => {
-          if(course) {
-            this.toastr.success(this.translateService.instant("Course successfully created"), undefined,{
-              progressBar: true,
-              positionClass: 'toast-top-right',
-            });
-          }
-          this.loadData();
-        },
-        error: (error: HttpErrorResponse) => {
-          let errorMessage = this.translateService.instant(error.message);
-          if(error.error && error.error.message) {
-            errorMessage +=  `. ${error.error.message}`;
-          }
-          this.toastr.error(errorMessage, undefined,{
-            progressBar: true,
-            positionClass: 'toast-bottom-right',
-          });
-        }
+
+    const formValue = this.courseForm.value;
+    const payload = {
+      ...formValue,
+      prerequisiteIds: formValue.prerequisites ? formValue.prerequisites.map((p: any) => p.id) : []
+    };
+
+    // Remove the original 'prerequisites' array if backend doesn't want it, though it will likely ignore it.
+    // Ensure we send 'id' for updates
+    if (this.modalMode === 'edit' && this.currentCourseId) {
+      payload.id = this.currentCourseId;
+      this.courseService.update(this.currentCourseId, payload).subscribe({
+        next: (course) => this.handleSuccess(course, "updated"),
+        error: (err) => this.handleError(err)
       });
+    } else {
+      this.courseService.create(payload).subscribe({
+        next: (course) => this.handleSuccess(course, "created"),
+        error: (err) => this.handleError(err)
+      });
+    }
+  }
+
+  handleSuccess(course: any, action: string) {
+    if (course) {
+      this.toastr.success(this.translateService.instant(`Course successfully ${action}`), undefined, {
+        progressBar: true,
+        positionClass: 'toast-top-right',
+      });
+      this.courseForm.reset();
+      this.closeModal();
+    }
+    this.loadData();
+  }
+
+  handleError(error: HttpErrorResponse) {
+    let errorMessage = this.translateService.instant(error.message);
+    if (error.error && error.error.message) {
+      errorMessage += `. ${error.error.message}`;
+    }
+    this.toastr.error(errorMessage, undefined, {
+      progressBar: true,
+      positionClass: 'toast-bottom-right',
+    });
   }
 
   openDeleteConfirmationDialog(id: number, title: string): void {
@@ -249,31 +285,29 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       }
     });
     dialogRef.afterClosed().subscribe(result => {
-      if(result) {
+      if (result) {
         this.deleteCourse(id);
       }
     })
   }
 
   deleteCourse(id: number) {
-    this.courseService.deleteCourse(id)
+    this.courseService.softDelete(id)
       .subscribe((value) => {
-        if (value) {
-          this.toastr.success(this.translateService.instant("Course successfully deleted"), undefined,{
-            progressBar: true,
-            positionClass: 'toast-top-right',
-          });
-        }
+        this.toastr.success(this.translateService.instant("Course successfully deleted"), undefined, {
+          progressBar: true,
+          positionClass: 'toast-top-right',
+        });
         this.loadData();
       });
   }
 
   deactivateCourse(id: number, status: boolean) {
-    this.courseService.deactivateCourse(id,status)
+    this.courseService.activateOrDeactivate(id, status)
       .subscribe({
         next: (course) => {
-          if(course){
-            this.toastr.success(this.translateService.instant("Course successfully activated " + (course.active ? "activated": "deactivated")), undefined,{
+          if (course) {
+            this.toastr.success(this.translateService.instant("Course successfully activated " + (course.active ? "activated" : "deactivated")), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -281,13 +315,13 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
           }
         },
         error: (error: HttpErrorResponse) => {
-          let errorMessage =  this.translateService.instant("course.updateFailed");
-          if(error.error && error.error.message) {
+          let errorMessage = this.translateService.instant("course.updateFailed");
+          if (error.error && error.error.message) {
             errorMessage = `Error deactivating course: ${error.error.message}`;
           } else {
             errorMessage = `Error deactivating course`;
           }
-          this.toastr.error(errorMessage, undefined,{
+          this.toastr.error(errorMessage, undefined, {
             progressBar: true,
             positionClass: 'toast-bottom-right',
           });
@@ -296,11 +330,24 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
 
   }
 
+  get availablePrerequisites() {
+    const currentId = this.courseForm.get('id')?.value; // Assuming 'id' is patched or I can get it from modalMode context if I stored the edit ID.
+    // Actually, 'id' is not in the form group usually.
+    // I should check 'this.modalMode' and the data passed to 'openModal'.
+    // But 'openModal' patches 'data' to 'programForm'. 'data' has 'id'.
+    // 'courseForm' doesn't have 'id' control defined in constructor.
+    // I should add 'id' control or store 'currentCourseId'.
+    return this.tableData.filter(c => c['id'] !== this.currentCourseId);
+  }
+
+  currentCourseId: number | null = null;
+
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
     this.courseForm.reset();
+    this.currentCourseId = data ? data['id'] : null;
 
-    if(data) {
+    if (data) {
       this.modalMode = 'edit';
       this.courseForm.patchValue(data);
     } else {
@@ -308,7 +355,11 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
     }
   }
 
-  closeModal(){
+  closeModal() {
     this.modalOpen = false;
+  }
+
+  closeWindow() {
+    this.router.navigate(['/curriculum']);
   }
 }
