@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/core/layout/sidenav/nav-items.token.ts"],
+  "sourcesContent": ["import {NavItem} from \"./nav-item/nav-item\";\r\nimport {InjectionToken} from \"@angular/core\";\r\n\r\nexport const NAV_ITEMS = new InjectionToken<NavItem[]>('Navigation Items');\r\n"],
+  "mappings": ";;;;;AAGO,IAAM,YAAY,IAAI,eAA0B,kBAAkB;",
+  "names": []
+}

@@ -1,13 +1,15 @@
 <main class="pageWrapper">
   <app-breadcrumb [name]="'Payroll Time Off Type'"></app-breadcrumb>
-  <app-searchable-table
+  <app-data-grid
     [columnHeaders]="tableColumnHeaders"
     [data]="tableData"
     [actions]="tableActions"
     [createButton]="createButton"
     (openCreateModal)="openModal()"
+    [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+    (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
     >
-  </app-searchable-table>
+  </app-data-grid>
 
   @if (modalOpen) {
     <div class="modal">

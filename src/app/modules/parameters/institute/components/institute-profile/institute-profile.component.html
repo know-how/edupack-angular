@@ -175,89 +175,103 @@
 
 <!-- Modal -->
 <app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Institution Profile' : 'Setup Your Institution'"
-    [width]="'900px'" (closeEvent)="closeModal()">
-    <form [formGroup]="form" (ngSubmit)="save()" class="modal-form flex flex-col gap-6 p-6">
+    subtitle="Institution setup" [width]="'960px'" (closeEvent)="closeModal()">
+    <form [formGroup]="form" (ngSubmit)="save()" class="institute-form">
 
         <!-- Section: Identity -->
-        <div class="form-section">
-            <div class="section-header">
-                <span class="material-icons">verified_user</span>
-                <span>Institutional Identity</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="input-group">
-                    <label>Institute Name</label>
-                    <input type="text" formControlName="name" placeholder="Official Registered Name">
-                </div>
-                <div class="input-group">
-                    <label>Type of Institution</label>
-                    <select formControlName="type">
-                        <option value="" disabled selected>Select Level...</option>
-                        <option value="PRIMARY_LEVEL">Primary Level</option>
-                        <option value="SECONDARY_LEVEL">Secondary Level</option>
-                        <option value="TERTIARY_LEVEL">Tertiary Level</option>
-                    </select>
+        <section class="form-section">
+            <div class="section-heading">
+                <span class="section-icon"><span class="material-icons">verified_user</span></span>
+                <div>
+                    <h3>Institutional Identity</h3>
+                    <p>Core details that identify your institution.</p>
                 </div>
             </div>
-        </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="institute-name">Institute Name</label>
+                    <input id="institute-name" type="text" formControlName="name"
+                        placeholder="Official registered name" />
+                </div>
+                <div class="field">
+                    <label for="institute-type">Type of Institution</label>
+                    <div class="select-wrap">
+                        <select id="institute-type" formControlName="type">
+                            <option value="" disabled>Select level…</option>
+                            <option value="PRIMARY_LEVEL">Primary Level</option>
+                            <option value="SECONDARY_LEVEL">Secondary Level</option>
+                            <option value="TERTIARY_LEVEL">Tertiary Level</option>
+                        </select>
+                        <span class="material-icons">expand_more</span>
+                    </div>
+                </div>
+            </div>
+        </section>
 
         <!-- Section: Contact -->
-        <div class="form-section">
-            <div class="section-header">
-                <span class="material-icons">contact_mail</span>
-                <span>Communication Details</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
-                <div class="input-group">
-                    <label>Official Email</label>
-                    <input type="email" formControlName="email" placeholder="contact@institute.edu">
+        <section class="form-section">
+            <div class="section-heading">
+                <span class="section-icon"><span class="material-icons">contact_mail</span></span>
+                <div>
+                    <h3>Communication Details</h3>
+                    <p>How students, parents and partners reach you.</p>
                 </div>
-                <div class="input-group">
+            </div>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="institute-email">Official Email</label>
+                    <input id="institute-email" type="email" formControlName="email"
+                        placeholder="contact@institute.edu" />
+                </div>
+                <div class="field">
                     <label>Reception Phone</label>
-                    <input type="tel" formControlName="telephone" placeholder="+1 (234) 567-890">
+                    <app-phone-number-input formControlName="telephone" [required]="true"
+                        label=""></app-phone-number-input>
+                </div>
+                <div class="field field--full">
+                    <label for="institute-address">Physical Address</label>
+                    <textarea id="institute-address" formControlName="address" rows="2"
+                        placeholder="Full street address, city, country"></textarea>
                 </div>
             </div>
-            <div class="input-group mt-2">
-                <label>Physical Address</label>
-                <textarea formControlName="address" rows="2" placeholder="Full street address, City, Country"
-                    class="resize-none"></textarea>
-            </div>
-        </div>
+        </section>
 
         <!-- Section: Philosophy -->
-        <div class="form-section">
-            <div class="section-header">
-                <span class="material-icons">auto_awesome</span>
-                <span>Institutional Philosophy</span>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-5 mb-4">
-                <div class="input-group">
-                    <label>Motto</label>
-                    <input type="text" formControlName="moto" placeholder="e.g. Excellence in Education">
-                </div>
-                <div class="input-group">
-                    <label>Vision</label>
-                    <input type="text" formControlName="vision" placeholder="Future aspiration of the institute">
+        <section class="form-section">
+            <div class="section-heading">
+                <span class="section-icon"><span class="material-icons">auto_awesome</span></span>
+                <div>
+                    <h3>Institutional Philosophy</h3>
+                    <p>What your institution stands for.</p>
                 </div>
             </div>
-            <div class="input-group">
-                <label>Mission Statement</label>
-                <textarea formControlName="mission" rows="3" placeholder="Core purpose and focus of the institute"
-                    class="resize-none"></textarea>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="institute-motto">Motto</label>
+                    <input id="institute-motto" type="text" formControlName="moto"
+                        placeholder="e.g. Excellence in Education" />
+                </div>
+                <div class="field">
+                    <label for="institute-vision">Vision</label>
+                    <input id="institute-vision" type="text" formControlName="vision"
+                        placeholder="Future aspiration of the institute" />
+                </div>
+                <div class="field field--full">
+                    <label for="institute-mission">Mission Statement</label>
+                    <textarea id="institute-mission" formControlName="mission" rows="3"
+                        placeholder="Core purpose and focus of the institute"></textarea>
+                </div>
             </div>
-        </div>
+        </section>
 
         <!-- Footer Actions -->
-        <div class="flex justify-end items-center gap-4 mt-6 pt-5 border-t border-gray-100 dark:border-slate-700/50">
-            <button type="button" (click)="closeModal()"
-                class="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium text-gray-500 hover:bg-gray-100/80 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-slate-800/80 transition-all">
-                <span class="material-icons text-lg">close</span>
+        <div class="form-footer">
+            <button type="button" class="btn btn--ghost" (click)="closeModal()">
+                <span class="material-icons">close</span>
                 Discard
             </button>
-            <button type="submit" [disabled]="form.invalid"
-                class="flex items-center gap-2 px-6 py-2.5 rounded-lg text-sm font-semibold text-white shadow-lg shadow-primary/20 hover:shadow-primary/40 hover:-translate-y-0.5 active:translate-y-0 transition-all disabled:opacity-60 disabled:shadow-none disabled:transform-none"
-                [style.background]="'#6d213c'">
-                <span class="material-icons text-lg">check_circle</span>
+            <button type="submit" class="btn btn--primary" [disabled]="form.invalid">
+                <span class="material-icons">check_circle</span>
                 {{ isEditing ? 'Save Changes' : 'Complete Setup' }}
             </button>
         </div>

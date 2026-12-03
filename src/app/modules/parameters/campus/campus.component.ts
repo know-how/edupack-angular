@@ -1,8 +1,14 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
-import { WindowModalComponent } from '../../../utilities/components/window-modal/window-modal.component';
+import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
+import { PageEvent } from '@angular/material/paginator';
+import { Sort } from '@angular/material/sort';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
+import { FormCardComponent } from '../../../shared/ui/form-card/form-card.component';
+import { FormSectionComponent } from '../../../shared/ui/form-section/form-section.component';
+import { FormActionsComponent } from '../../../shared/ui/form-actions/form-actions.component';
+import { DrawerComponent } from '../../../shared/ui/drawer/drawer.component';
 import { CampusService } from '../services/campus.service';
 import { Campus } from '../interfaces/campus.interface';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
@@ -11,10 +17,12 @@ import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
 import { TableFilterField } from '../../../utilities/interfaces/TableFilterField';
+import { WorkflowRegistryService } from '../../../core/workflows/workflow-registry.service';
 
 @Component({
   selector: 'app-campus',
@@ -23,12 +31,16 @@ import { TableFilterField } from '../../../utilities/interfaces/TableFilterField
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    SearchableTableComponent,
-    WindowModalComponent,
+    DataGridComponent,
+    FormCardComponent,
+    FormSectionComponent,
+    FormActionsComponent,
+    DrawerComponent,
     BreadcrumbComponent,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule,
+    MatIconModule,
     MatDividerModule,
     MatProgressSpinnerModule
   ],
@@ -36,12 +48,25 @@ import { TableFilterField } from '../../../utilities/interfaces/TableFilterField
   styleUrl: './campus.component.scss'
 })
 export class CampusComponent implements OnInit {
+  private readonly cdr = inject(ChangeDetectorRef);
+  private readonly workflows = inject(WorkflowRegistryService);
+
   isModalOpen = false;
+  drawerOpen = false;
+  selectedCampus: Campus | null = null;
 
   campuses: Campus[] = [];
   campusForm: FormGroup;
   isEditing = false;
   isLoading = false;
+
+  // Server-side pagination / search / sort state
+  totalElements = 0;
+  pageSize = 10;
+  pageIndex = 0;
+  searchQuery = '';
+  currentSort: string[] = ['id', 'asc'];
+  private readonly searchSubject = new Subject<string>();
 
   createButtonConfig: CreateButtonInterface[] = [
     { label: 'Add Campus', icon: 'add', modalId: 'create', function: () => { } }
@@ -62,6 +87,7 @@ export class CampusComponent implements OnInit {
   ];
 
   tableActions: TableActionInterface[] = [
+    { label: 'Details', icon: 'visibility', color: 'accent', function: (row: any) => this.openDetailsDrawer(row) },
     { label: 'Edit', icon: 'edit', color: 'primary', function: (row: any) => this.openEditModal(row) },
     { label: 'Delete', icon: 'delete', color: 'warn', function: (row: any) => this.deleteCampus(row) }
   ];
@@ -90,37 +116,117 @@ export class CampusComponent implements OnInit {
   }
 
   ngOnInit() {
-    this.loadCampuses();
+    this.registerWorkflows();
+    this.loadData();
+    // Debounced server-side search from the grid's search field
+    this.searchSubject.pipe(
+      debounceTime(300),
+      distinctUntilChanged()
+    ).subscribe(query => {
+      this.searchQuery = query;
+      this.pageIndex = 0;
+      this.loadData();
+    });
   }
 
-  loadCampuses() {
+  /**
+   * Registers campus-specific quick actions so the global Workflow FAB and
+   * drawer offer "Add Campus" while the Parameters module window is active
+   * (the window's baseRoute is '/parameters'). The create modal opens right
+   * here in this component.
+   */
+  private registerWorkflows(): void {
+    // Merge into the existing 'parameters' group (seeded by the FAB with
+    // generic actions) instead of replacing it, so "Open Parameters" etc.
+    // remain available alongside the campus actions.
+    this.workflows.addActions('parameters', [
+      {
+        id: 'campus-add',
+        label: 'Add Campus',
+        icon: 'location_city',
+        description: 'Create a new campus',
+        run: () => this.openCreateModal(),
+      },
+    ]);
+  }
+
+  /** Fetches one page of campuses from the backend (deleted=false + search). */
+  loadData() {
     this.isLoading = true;
-    this.campusService.findAll().subscribe({
-      next: (data: Campus[]) => {
-        this.campuses = data;
+    this.campusService.getPage(this.pageIndex, this.pageSize, this.searchQuery, this.currentSort).subscribe({
+      next: (page) => {
+        this.campuses = page.content;
+        this.totalElements = page.totalElements;
+        this.pageSize = page.size;
+        this.pageIndex = page.number;
         this.isLoading = false;
+        // Async assignment inside the OnPush module-window — mark the CD path
+        // dirty so the grid input propagates immediately.
+        this.cdr.markForCheck();
       },
       error: (err: unknown) => {
         console.error('Failed to load campuses', err);
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
+  }
+
+  /** Reloads the current page (kept for create/update/delete refreshes). */
+  loadCampuses() {
+    this.loadData();
+  }
+
+  onPageChange(event: PageEvent): void {
+    this.pageIndex = event.pageIndex;
+    this.pageSize = event.pageSize;
+    this.loadData();
+  }
+
+  onSortChange(event: Sort): void {
+    if (event.direction) {
+      this.currentSort = [event.active, event.direction];
+    } else {
+      this.currentSort = ['id', 'asc'];
+    }
+    this.pageIndex = 0;
+    this.loadData();
+  }
+
+  onSearchInput(query: string): void {
+    this.searchSubject.next(query);
   }
 
   openCreateModal() {
     this.isEditing = false;
     this.campusForm.reset();
     this.isModalOpen = true;
+    // The FAB/drawer can invoke this from outside the module window's OnPush
+    // tree, so mark the CD path dirty to guarantee the modal renders.
+    this.cdr.markForCheck();
   }
 
   openEditModal(campus: Campus) {
     this.isEditing = true;
     this.campusForm.patchValue(campus);
     this.isModalOpen = true;
+    this.cdr.markForCheck();
   }
 
   closeModal() {
     this.isModalOpen = false;
+    this.cdr.markForCheck();
+  }
+
+  openDetailsDrawer(campus: any) {
+    this.selectedCampus = campus as Campus;
+    this.drawerOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  closeDetailsDrawer() {
+    this.drawerOpen = false;
+    this.selectedCampus = null;
   }
 
   saveCampus() {

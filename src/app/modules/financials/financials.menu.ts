@@ -7,7 +7,8 @@ export const financialsMenu: NavItem[] = [
   {
     displayName: 'Dashboard',
     iconName: 'home',
-    route: '/financial-management'
+    route: '/financial-management',
+    componentLoader: () => import('./financials.component').then(m => m.FinancialsComponent)
   },
   {
     navCap: 'Settings',
@@ -15,6 +16,7 @@ export const financialsMenu: NavItem[] = [
   {
     displayName: 'System Currencies',
     iconName: 'currency_bitcoin',
-    route: '/financial-management/system-currencies'
+    route: '/financial-management/system-currencies',
+    componentLoader: () => import('./financial-currency/financial-currency.component').then(m => m.FinancialCurrencyComponent)
   },
 ]

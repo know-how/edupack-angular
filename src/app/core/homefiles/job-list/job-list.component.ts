@@ -23,6 +23,7 @@ import {ToastrService} from "ngx-toastr";
 import {MatDialog} from "@angular/material/dialog";
 import {TranslateService} from "@ngx-translate/core";
 import {MatCheckbox} from "@angular/material/checkbox";
+import {PhoneNumberInputComponent} from "../../phone/phone-number-input.component";
 
 @Component({
     selector: 'app-job-list',
@@ -48,7 +49,8 @@ import {MatCheckbox} from "@angular/material/checkbox";
     MatIconButton,
     MatButton,
     MatCheckbox,
-    MatCheckbox
+    MatCheckbox,
+    PhoneNumberInputComponent
 ],
     templateUrl: './job-list.component.html',
     styleUrl: './job-list.component.scss'

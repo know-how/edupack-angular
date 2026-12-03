@@ -1,8 +1,8 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Institute Values'"></app-breadcrumb>
-    <app-searchable-table [data]="values" [columnHeaders]="tableColumns" [actions]="tableActions"
+    <app-data-grid [data]="values" [columnHeaders]="tableColumns" [actions]="tableActions"
         [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
-        (pageChange)="loadData()"></app-searchable-table>
+        (pageChange)="loadData()" [totalElements]="values.length"></app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Value' : 'New Value'" (closeModal)="closeModal()">

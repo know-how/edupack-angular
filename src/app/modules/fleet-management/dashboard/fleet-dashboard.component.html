@@ -1,0 +1,77 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Fleet Dashboard'"></app-breadcrumb>
+
+    <div class="dashboard-container">
+        <div class="stats-row">
+            <app-stats-card label="Total Vehicles" [value]="stats?.totalVehicles ?? 0" icon="ti-car"
+                variant="blue" trendText="Fleet Registry" trendIcon="ti-truck" trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card label="Available" [value]="stats?.availableVehicles ?? 0" icon="ti-check"
+                variant="green" trendText="Ready for assignment" trendIcon="ti-check" trendTone="positive">
+            </app-stats-card>
+
+            <app-stats-card label="In Use" [value]="stats?.inUseVehicles ?? 0" icon="ti-truck"
+                variant="orange" trendText="On active trips" trendIcon="ti-direction" trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card label="Maintenance" [value]="stats?.maintenanceVehicles ?? 0" icon="ti-settings"
+                variant="purple" trendText="Out of service" trendIcon="ti-wrench" trendTone="neutral">
+            </app-stats-card>
+        </div>
+
+        <div class="stats-row">
+            <app-stats-card label="Pending Requests" [value]="stats?.pendingRequests ?? 0" icon="ti-notepad"
+                variant="gold" trendText="Awaiting approval" trendIcon="ti-alarm-clock" trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card label="Trips Logged (Month)" [value]="stats?.completedRequestsThisMonth ?? 0"
+                icon="ti-book" variant="blue" trendText="Daily log entries this month"
+                trendIcon="ti-calendar" trendTone="positive">
+            </app-stats-card>
+
+            <app-stats-card label="Total Mileage" [value]="formatNumber(stats?.totalMileage)" icon="ti-ruler"
+                variant="purple" trendText="Across all logged trips" trendIcon="ti-location-arrow" trendTone="neutral">
+            </app-stats-card>
+        </div>
+
+        <div class="charts-row">
+            <app-dashboard-card title="Fleet Composition" subtitle="Vehicles by type">
+                <div class="type-list">
+                    @if (typeBreakdown.length > 0) {
+                        @for (type of typeBreakdown; track type.type) {
+                        <div class="type-row">
+                            <span class="type-name">{{ type.type }}</span>
+                            <span class="type-count">{{ type.count }}</span>
+                        </div>
+                        }
+                    } @else {
+                        <app-empty-state icon="ti-car" title="No vehicles yet"
+                            message="Register your first vehicle to see the fleet composition.">
+                        </app-empty-state>
+                    }
+                </div>
+            </app-dashboard-card>
+
+            <app-dashboard-card title="Recent Vehicle Requests" subtitle="Latest requisitions">
+                <div class="request-list">
+                    @if (recentRequests.length > 0) {
+                        @for (req of recentRequests; track req.id) {
+                        <div class="request-row">
+                            <div class="request-info">
+                                <span class="request-ref">{{ req.requestReference }}</span>
+                                <span class="request-purpose">{{ req.purpose }}</span>
+                            </div>
+                            <span class="request-status" [class]="(req.status || '').toLowerCase()">{{ req.status }}</span>
+                        </div>
+                        }
+                    } @else {
+                        <app-empty-state icon="ti-notepad" title="No requests yet"
+                            message="Vehicle requests will appear here once created.">
+                        </app-empty-state>
+                    }
+                </div>
+            </app-dashboard-card>
+        </div>
+    </div>
+</main>

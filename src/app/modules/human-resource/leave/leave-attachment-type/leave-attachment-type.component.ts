@@ -31,7 +31,7 @@ import {MatSelectModule} from "@angular/material/select";
 import {MatButtonModule} from "@angular/material/button";
 import {MatIconModule} from "@angular/material/icon";
 import {BreadcrumbComponent} from "../../../../core/layout/breadcrumb/breadcrumb.component";
-import {SearchableTableComponent} from "../../../../utilities/components/searchable-table/searchable-table.component";
+import {DataGridComponent} from "../../../../shared/ui/data-grid/data-grid.component";
 
 @Component({
     selector: 'app-leave-attachment-type',
@@ -48,8 +48,7 @@ import {SearchableTableComponent} from "../../../../utilities/components/searcha
       MatDialogModule,
       TranslateModule,
       BreadcrumbComponent,
-      SearchableTableComponent,
-      ConfirmationDialogComponent
+      DataGridComponent
     ],
     templateUrl: './leave-attachment-type.component.html',
     styleUrl: './leave-attachment-type.component.scss'
@@ -333,7 +332,7 @@ export class LeaveAttachmentTypeComponent implements OnInit {
     this.modalOpen = false;
   }
 
-  // Event handlers for SearchableTableComponent outputs
+  // Event handlers for DataGridComponent outputs
   onPageChange(event: PageEvent): void {
     this.pageIndex = event.pageIndex;
     this.pageSize = event.pageSize;

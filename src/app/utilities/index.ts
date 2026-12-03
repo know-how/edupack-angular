@@ -5,8 +5,6 @@ export * from './components/aproval-modal/aproval-modal.component'
 export * from './components/aproval-stage-history-modal/aproval-stage-history-modal.component'
 export * from './components/filtable-select-input/filtable-select-input.component'
 export * from './components/row-reorder-table/row-reorder-table.component'
-export * from './components/searchable-table/searchable-table.component'
-export * from './components/searchable-table/searchable-table.component'
 // export * from './components/selection-modal/selection-modal.component'
 
 export * from './interfaces/BaseInterface'

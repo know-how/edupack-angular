@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SearchableTableComponent } from '../../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../../../utilities/components/window-modal/window-modal.component';
 import { InstituteValueService } from '../../services/institute-value.service';
 import { InstituteValue } from '../../interfaces/institute-value.interface';
@@ -25,7 +25,7 @@ import { BreadcrumbComponent } from '../../../../../core/layout/breadcrumb/bread
         CommonModule,
         FormsModule,
         ReactiveFormsModule,
-        SearchableTableComponent,
+        DataGridComponent,
         WindowModalComponent,
         MatFormFieldModule,
         MatInputModule,

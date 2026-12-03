@@ -2,77 +2,76 @@
     <app-breadcrumb [name]="'Programs & Quotas'"></app-breadcrumb>
 
     <!-- Passing (openCreateModal) to handle the Add button click -->
-    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+    <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
         [createButton]="createButton" (openCreateModal)="openModal()" [filterFields]="filterFields" [selectable]="true"
-        (batchAction)="handleBatchAction($event)">
-    </app-searchable-table>
+        (batchAction)="handleBatchAction($event)"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    </app-data-grid>
 
     <!-- Program Modal -->
     @if (modalOpen) {
     <div class="modal-overlay">
-        <app-window-modal [title]="modalMode === 'create' ? 'Link Program' : 'Edit Program'" [icon]="'ti-pie-chart'"
-            (closeEvent)="closeModal()">
+        <app-form-card [title]="modalMode === 'create' ? 'Link Program' : 'Edit Program'" icon="ti-pie-chart"
+            accent="blue">
 
-            <form [formGroup]="programForm" id="programForm" (ngSubmit)="saveProgram()" class="p-4">
-                <div class="row g-3">
-                    <!-- Curriculum Program Selection -->
-                    <div class="col-12">
-                        <mat-form-field appearance="outline" class="w-100" color="primary">
-                            <mat-label>Curriculum Program</mat-label>
-                            <mat-select formControlName="program">
-                                @for(prog of curriculumPrograms; track prog.id) {
-                                <mat-option [value]="prog.id">
-                                    {{ prog.name }} ({{ prog.code }})
-                                </mat-option>
-                                }
-                            </mat-select>
-                            <mat-error *ngIf="programForm.get('program')?.hasError('required')">Program is
-                                required</mat-error>
-                        </mat-form-field>
+            <form [formGroup]="programForm" (ngSubmit)="saveProgram()">
+                <app-form-section title="Admission Window" icon="ti-calendar"
+                    description="Program and application dates">
+                    <div class="row g-3">
+                        <!-- Curriculum Program Selection -->
+                        <div class="col-12">
+                            <mat-form-field appearance="outline" class="w-100" color="primary">
+                                <mat-label>Curriculum Program</mat-label>
+                                <mat-select formControlName="program">
+                                    @for(prog of curriculumPrograms; track prog.id) {
+                                    <mat-option [value]="prog.id">
+                                        {{ prog.name }} ({{ prog.code }})
+                                    </mat-option>
+                                    }
+                                </mat-select>
+                                <mat-error *ngIf="programForm.get('program')?.hasError('required')">Program is
+                                    required</mat-error>
+                            </mat-form-field>
+                        </div>
+
+                        <!-- Application Start Date -->
+                        <div class="col-md-6">
+                            <mat-form-field appearance="outline" class="w-100" color="primary">
+                                <mat-label>Application Opens</mat-label>
+                                <input matInput [matDatepicker]="pickerStart" formControlName="applicationStartDate">
+                                <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
+                                <mat-datepicker #pickerStart></mat-datepicker>
+                                <mat-error *ngIf="programForm.get('applicationStartDate')?.hasError('required')">Start
+                                    date is required</mat-error>
+                            </mat-form-field>
+                        </div>
+
+                        <!-- Application Closing Date -->
+                        <div class="col-md-6">
+                            <mat-form-field appearance="outline" class="w-100" color="primary">
+                                <mat-label>Application Closes</mat-label>
+                                <input matInput [matDatepicker]="pickerEnd" formControlName="applicationClosingDate">
+                                <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
+                                <mat-datepicker #pickerEnd></mat-datepicker>
+                                <mat-error *ngIf="programForm.get('applicationClosingDate')?.hasError('required')">Closing
+                                    date is required</mat-error>
+                            </mat-form-field>
+                        </div>
                     </div>
-
-                    <!-- Application Start Date -->
-                    <div class="col-md-6">
-                        <mat-form-field appearance="outline" class="w-100" color="primary">
-                            <mat-label>Application Opens</mat-label>
-                            <input matInput [matDatepicker]="pickerStart" formControlName="applicationStartDate">
-                            <mat-datepicker-toggle matSuffix [for]="pickerStart"></mat-datepicker-toggle>
-                            <mat-datepicker #pickerStart></mat-datepicker>
-                            <mat-error *ngIf="programForm.get('applicationStartDate')?.hasError('required')">Start date
-                                is required</mat-error>
-                        </mat-form-field>
-                    </div>
-
-                    <!-- Application Closing Date -->
-                    <div class="col-md-6">
-                        <mat-form-field appearance="outline" class="w-100" color="primary">
-                            <mat-label>Application Closes</mat-label>
-                            <input matInput [matDatepicker]="pickerEnd" formControlName="applicationClosingDate">
-                            <mat-datepicker-toggle matSuffix [for]="pickerEnd"></mat-datepicker-toggle>
-                            <mat-datepicker #pickerEnd></mat-datepicker>
-                            <mat-error *ngIf="programForm.get('applicationClosingDate')?.hasError('required')">Closing
-                                date is required</mat-error>
-                        </mat-form-field>
-                    </div>
-
-                </div>
+                </app-form-section>
             </form>
 
-            <div footer>
-                <div class="row justify-content-end">
-                    <div class="col-sm-12 text-right">
-                        <button mat-raised-button color="primary" type="submit" form="programForm"
-                            [disabled]="programForm.invalid" style="margin-right: 8px;">
-                            <mat-icon>save</mat-icon> Save
-                        </button>
-                        <button mat-stroked-button color="warn" type="button" (click)="closeModal()">
-                            <mat-icon>close</mat-icon> Cancel
-                        </button>
-                    </div>
-                </div>
+            <div actions>
+                <app-form-actions>
+                    <button mat-button type="button" (click)="closeModal()">Cancel</button>
+                    <button mat-flat-button color="primary" type="submit" [disabled]="programForm.invalid">
+                        <mat-icon>save</mat-icon> Save
+                    </button>
+                </app-form-actions>
             </div>
 
-        </app-window-modal>
+        </app-form-card>
     </div>
     }
 

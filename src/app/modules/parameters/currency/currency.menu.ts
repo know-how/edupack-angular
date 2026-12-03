@@ -1,5 +1,4 @@
 import { NavItem } from "../../../core/layout/sidenav/nav-item/nav-item";
-import { CurrencyComponent } from "./currency.component";
 
 export const currencyMenu: NavItem[] = [
     {
@@ -9,6 +8,6 @@ export const currencyMenu: NavItem[] = [
         displayName: 'Currencies',
         iconName: 'monetization_on',
         route: '/parameters/currency',
-        component: CurrencyComponent
+        componentLoader: () => import('./currency.component').then(m => m.CurrencyComponent)
     }
 ];

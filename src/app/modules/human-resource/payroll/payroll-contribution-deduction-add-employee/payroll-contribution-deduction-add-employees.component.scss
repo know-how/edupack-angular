@@ -1,6 +1,6 @@
 h2{
-  color: var(--light-text) !important;
-  background: var(--dark-card);
+  color: var(--text-primary, #333) !important;
+  background: transparent;
 }
 
 .footer-buttons{
@@ -9,37 +9,36 @@ h2{
 }
 
 .modal-content {
-  padding: 2rem; overflow-y: auto;
-  z-index: 1050; // On top of everything
-  background: rgba(10, 18, 30, 0.5); backdrop-filter: blur(8px);
-  background: var(--dark-card);
-  color: var(--light-text) !important;
+  padding: 0;
   overflow: auto;
+  background: transparent;
+  color: var(--text-primary, #333);
 
-  mat-card-content{
-    background: var(--dark-card);
-    color: var(--light-text) !important;
+
+  mat-card-content {
+    background: transparent;
+    color: var(--text-primary, #333);
   }
 
-  table{
-    color: var(--light-text) !important;
-    background: var(--dark-card);
+  table {
+    color: var(--text-primary, #333) !important;
+    background: transparent;
   }
-  mat-stepper{
-    color: var(--light-text) !important;
-    background: var(--dark-card);
+  mat-stepper {
+    color: var(--text-primary, #333) !important;
+    background: transparent;
   }
-  mat-paginator{
-    color: var(--light-text) !important;
+  mat-paginator {
+    color: var(--text-secondary, #555) !important;
   }
 }
 
 mat-dialog-actions{
-  color: var(--light-text) !important;
-  background: var(--dark-card);
+  color: var(--text-primary, #333) !important;
+  background: transparent;
 }
 
 .custom-dialog-backdrop-class{
-  color: var(--light-text) !important;
-  background: var(--dark-card);
+  color: var(--text-primary, #333) !important;
+  background: transparent;
 }

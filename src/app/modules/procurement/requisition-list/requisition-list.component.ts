@@ -2,13 +2,13 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ProcurementService } from '../services/procurement.service';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 
 @Component({
   selector: 'app-requisition-list',
   standalone: true,
-  imports: [CommonModule, BreadcrumbComponent, SearchableTableComponent],
+  imports: [CommonModule, BreadcrumbComponent, DataGridComponent],
   templateUrl: './requisition-list.component.html',
   styleUrl: './requisition-list.component.scss'
 })

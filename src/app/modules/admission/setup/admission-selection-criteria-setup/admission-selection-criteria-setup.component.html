@@ -6,12 +6,12 @@
             <mat-card-content>
                 <div class="row">
                     <div class="col-sm-12">
-                        <app-searchable-table [data]="tableData" [columnHeaders]="tableColumnHeaders"
+                        <app-data-grid [data]="tableData" [columnHeaders]="tableColumnHeaders"
                             [actions]="tableActions" [createButton]="createButton" [totalElements]="totalElements"
                             [pageSize]="pageSize" [pageIndex]="pageIndex" (pageChange)="onPageChange($event)"
                             (searchInput)="onSearch($event)" (openCreateModal)="openModal()"
                             [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)">
-                        </app-searchable-table>
+                        </app-data-grid>
                     </div>
                 </div>
             </mat-card-content>

@@ -163,7 +163,8 @@
                     </div>
                     <div class="form-row">
                         <div class="form-group">
-                            <input type="tel" formControlName="phone" placeholder="Phone Number*" required>
+                            <app-phone-number-input formControlName="phone" [required]="true" label=""
+                                placeholder="Phone Number*"></app-phone-number-input>
                         </div>
                         <div class="form-group">
                             <select formControlName="program" required>

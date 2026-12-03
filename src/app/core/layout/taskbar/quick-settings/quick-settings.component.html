@@ -1,0 +1,48 @@
+<div class="qs-panel" role="dialog" aria-label="Quick settings">
+    <div class="qs-header">
+        <span class="qs-title">Quick Settings</span>
+    </div>
+
+    <!-- Appearance -->
+    <div class="qs-section">
+        <div class="qs-section-title">Appearance</div>
+        <div class="qs-row">
+            <span class="material-icons qs-row-icon" aria-hidden="true">dark_mode</span>
+            <div class="qs-row-text">
+                <span class="qs-row-label">Theme</span>
+                <span class="qs-row-desc">Switch between dark and light desktop</span>
+            </div>
+            <div class="qs-segmented" role="radiogroup" aria-label="Theme">
+                <button type="button" class="qs-seg-btn" [class.active]="theme === 'dark'"
+                        (click)="setTheme('dark')" role="radio" [attr.aria-checked]="theme === 'dark'"
+                        title="Dark theme">
+                    <span class="material-icons" aria-hidden="true">dark_mode</span>
+                    <span>Dark</span>
+                </button>
+                <button type="button" class="qs-seg-btn" [class.active]="theme === 'light'"
+                        (click)="setTheme('light')" role="radio" [attr.aria-checked]="theme === 'light'"
+                        title="Light theme">
+                    <span class="material-icons" aria-hidden="true">light_mode</span>
+                    <span>Light</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Taskbar -->
+    <div class="qs-section">
+        <div class="qs-section-title">Taskbar</div>
+        <div class="qs-row">
+            <span class="material-icons qs-row-icon" aria-hidden="true">keyboard_arrow_up</span>
+            <div class="qs-row-text">
+                <span class="qs-row-label">Auto-hide taskbar</span>
+                <span class="qs-row-desc">Hover the bottom edge to reveal</span>
+            </div>
+            <button type="button" class="qs-switch" [class.on]="autoHide"
+                    (click)="setAutoHide(!autoHide)" role="switch"
+                    [attr.aria-checked]="autoHide" [attr.aria-label]="'Auto-hide taskbar'">
+                <span class="qs-knob"></span>
+            </button>
+        </div>
+    </div>
+</div>

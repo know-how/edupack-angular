@@ -1,5 +1,4 @@
 import { NavItem } from "../../../core/layout/sidenav/nav-item/nav-item";
-import { BanksComponent } from "./banks.component";
 
 export const banksMenu: NavItem[] = [
     {
@@ -9,6 +8,6 @@ export const banksMenu: NavItem[] = [
         displayName: 'Banks',
         iconName: 'account_balance',
         route: '/parameters/banks',
-        component: BanksComponent
+        componentLoader: () => import('./banks.component').then(m => m.BanksComponent)
     }
 ];

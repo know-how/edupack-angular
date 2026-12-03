@@ -1,14 +1,16 @@
 
 <main class="pageWrapper">
   <app-breadcrumb [name]="'Pay Component: '+componentName"></app-breadcrumb>
-  <app-searchable-table
+  <app-data-grid
     [columnHeaders]="tableColumnHeaders"
     [data]="assignedEmployees"
     [actions]="tableActions"
     [createButton]="createButtons"
     (openCreateModal)="openModal($event)"
+    [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+    (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
     >
-  </app-searchable-table>
+  </app-data-grid>
 
   @if (editContributionDeductionModal) {
     <div class="modal">

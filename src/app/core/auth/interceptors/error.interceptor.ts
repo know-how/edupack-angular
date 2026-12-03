@@ -1,28 +1,33 @@
-import { HttpErrorResponse, HttpHandlerFn, HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { inject, Injector } from "@angular/core";
 import { Router } from "@angular/router";
-import { catchError, switchMap, take } from "rxjs/operators";
-import { BehaviorSubject, filter, throwError } from "rxjs";
+import { catchError, tap, throwError } from "rxjs";
 import { ToastrService } from "ngx-toastr";
 import { TranslateService } from "@ngx-translate/core";
-import { AuthService } from "../auth.service";
+import { isAuthEndpoint } from './refresh-retry.helper';
+import { BackendHealthService } from '../../connectivity/backend-health.service';
 
-// Token refresh logic (can be in the same file or imported)
-let isRefreshing = false;
-const refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
 export const errorInterceptor: HttpInterceptorFn = (req, next) => {
-  const authSvc = inject(AuthService);
   const router = inject(Router);
   const toastr = inject(ToastrService);
   const injector = inject(Injector);
+  // Optional: may not exist in unit tests without HttpClient providers.
+  let health: BackendHealthService | null = null;
+  try { health = injector.get(BackendHealthService); } catch { health = null; }
 
   return next(req).pipe(
+    tap(() => health?.reportRequestSuccess()),
     catchError((error: HttpErrorResponse) => {
+      // Feed network-level failures into the global floating banner immediately.
+      health?.reportRequestFailure(error);
       // --- Primary Error Handling ---
 
-      // Let `authInterceptor` handle 401 refresh logic so we don't trigger
-      // duplicate refresh requests and accidentally log the user out.
-      if (error.status === 401) {
+      // Auth endpoints (login, refresh, invalidate) manage their own session
+      // state: `authInterceptor` handles 401 refresh logic, and `AuthService`
+      // logs out when refresh/invalidate returns 401/403 (invalid/blacklisted).
+      // Re-throwing here avoids duplicate refresh requests, stray toasts, and
+      // bogus access-denied redirects for a mere expired session.
+      if (error.status === 401 || (error.status === 403 && isAuthEndpoint(req.url))) {
         return throwError(() => error);
       }
 
@@ -71,54 +76,4 @@ const handlePopupError = (error: HttpErrorResponse, toastr: ToastrService, injec
   }
 
   toastr.error(translate.instant(errorMessageKey), undefined, position);
-};
-
-
-// --- Specialized function ONLY for handling 401 errors ---
-const handle401Error = (req: HttpRequest<any>, next: HttpHandlerFn, authSvc: AuthService, router: Router) => {
-  if (!isRefreshing) {
-    isRefreshing = true;
-    refreshTokenSubject.next(null);
-
-    return authSvc.refreshToken().pipe(
-      switchMap((tokenResponse: any) => {
-        isRefreshing = false;
-
-        const newToken = tokenResponse?.jwtToken ?? tokenResponse?.accessToken;
-        if (!newToken) {
-          console.log("refresh token response is null")
-          authSvc.logout();
-          return throwError(() => new Error('Refresh token failed'));
-        }
-
-        refreshTokenSubject.next(newToken);
-
-        console.log("refreshing token")
-
-        // Retry the original request with the new token
-        return next(addAuthorizationHeader(req, newToken));
-      }),
-      catchError((err) => {
-        console.log("failed to refreshing token")
-        isRefreshing = false;
-        authSvc.logout(); // Logout and redirect ONLY if token refresh fails
-        router.navigate(['/login']);
-        return throwError(() => err);
-      })
-    );
-  } else {
-    // If a refresh is already in progress, wait for the new token.
-    return refreshTokenSubject.pipe(
-      filter(token => token != null),
-      take(1),
-      switchMap(jwt => {
-        return next(addAuthorizationHeader(req, jwt));
-      })
-    );
-  }
-};
-
-// Helper function to add the auth header
-const addAuthorizationHeader = (req: HttpRequest<any>, token: string) => {
-  return req.clone({ headers: req.headers.set('Authorization', `Bearer ${token}`) });
 };

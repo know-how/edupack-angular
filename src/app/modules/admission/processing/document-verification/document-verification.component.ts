@@ -9,13 +9,13 @@ import { MatTableModule } from '@angular/material/table'; // Using generic Mater
 import { TableColumnHeader } from '../../../../utilities/interfaces/TableColumnHeader';
 import { TableActionInterface } from '../../../../utilities/interfaces/TableActionInterface';
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../../utilities/components/window-modal/window-modal.component';
 
 @Component({
   selector: 'app-document-verification',
   standalone: true,
-  imports: [CommonModule, BreadcrumbComponent, SearchableTableComponent, WindowModalComponent],
+  imports: [CommonModule, BreadcrumbComponent, DataGridComponent, WindowModalComponent],
   templateUrl: './document-verification.component.html',
   styleUrl: './document-verification.component.scss'
 })

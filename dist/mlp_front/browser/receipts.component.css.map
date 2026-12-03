@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/receipting/receipts/receipts.component.scss"],
+  "sourcesContent": [".w-full {\n  width: 100%;\n}\n\n.details-section {\n  margin-bottom: 18px;\n}\n\n.details-title {\n  font-size: 12px;\n  font-weight: 700;\n  text-transform: uppercase;\n  letter-spacing: 0.4px;\n  opacity: 0.6;\n  margin-bottom: 10px;\n}\n\n.detail-row {\n  display: flex;\n  justify-content: space-between;\n  padding: 5px 0;\n  font-size: 13px;\n}\n\n.detail-label {\n  opacity: 0.6;\n}\n\n.detail-value {\n  font-weight: 500;\n}\n\n.detail-strong {\n  font-weight: 700;\n}\n\n.status-chip {\n  color: #14b8a6;\n}\n\n.line-row {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  padding: 6px 2px;\n  border-bottom: 1px solid rgba(127, 127, 127, 0.12);\n}\n\n.line-label {\n  font-size: 13px;\n  opacity: 0.85;\n}\n\n.line-amount {\n  font-weight: 600;\n  font-size: 13px;\n}\n"],
+  "mappings": ";AAAA,CAAA;AACE,SAAA;;AAGF,CAAA;AACE,iBAAA;;AAGF,CAAA;AACE,aAAA;AACA,eAAA;AACA,kBAAA;AACA,kBAAA;AACA,WAAA;AACA,iBAAA;;AAGF,CAAA;AACE,WAAA;AACA,mBAAA;AACA,WAAA,IAAA;AACA,aAAA;;AAGF,CAAA;AACE,WAAA;;AAGF,CAAA;AACE,eAAA;;AAGF,CAAA;AACE,eAAA;;AAGF,CAAA;AACE,SAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,mBAAA;AACA,WAAA,IAAA;AACA,iBAAA,IAAA,MAAA,KAAA,GAAA,EAAA,GAAA,EAAA,GAAA,EAAA;;AAGF,CAAA;AACE,aAAA;AACA,WAAA;;AAGF,CAAA;AACE,eAAA;AACA,aAAA;;",
+  "names": []
+}

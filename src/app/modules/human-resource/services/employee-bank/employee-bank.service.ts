@@ -9,10 +9,13 @@ export class EmployeeBankService extends BaseCrudService<any, any, any> {
 
     protected override endpoint = '/v1/hr';
     protected override actions = {
-        ...super.actions,
+        getPage: 'pageable',
+        findAll: 'all',
+        findById: 'get-by-id-employee-bank',
         create: 'employee-bank/create',
         update: 'update-employee-bank',
-        findById: 'get-by-id-employee-bank',
+        activate: 'activate',
+        softDelete: 'soft-delete',
         delete: 'delete-employee-bank',
     };
 

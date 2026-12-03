@@ -20,16 +20,6 @@ export const userManagementMenu: NavItem[] = [
                 displayName: 'User Groups',
                 route: '/system/user-management/user-groups',
                 iconName: 'groups'
-            },
-            {
-                displayName: 'Group Permissions',
-                route: '/system/user-management/group-matrix',
-                iconName: 'security'
-            },
-            {
-                displayName: 'Role Matrix',
-                route: '/system/user-management/role-matrix',
-                iconName: 'admin_panel_settings'
             }
         ]
     }

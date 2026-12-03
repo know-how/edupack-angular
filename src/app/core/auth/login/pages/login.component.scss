@@ -1,0 +1,241 @@
+/* ============================================================
+   Edupack — Sign In (login-specific pieces only)
+   The page shell, unified card, and form styles are shared via
+   ../auth-shell.scss. This file adds the campus ecosystem
+   background, particles, glow orbs, and the stats strip.
+   ============================================================ */
+
+/* ---------- Background layers inside the card ---------- */
+
+.particles-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+
+  canvas { width: 100% !important; height: 100% !important; }
+}
+
+.grid-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+  background-size: 52px 52px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 42%, black, transparent 78%);
+}
+
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  pointer-events: none;
+  z-index: 0;
+
+  &--blue {
+    width: 420px;
+    height: 420px;
+    top: -140px;
+    left: -100px;
+    background: rgba(15, 98, 254, 0.22);
+    animation: orbDrift 18s ease-in-out infinite alternate;
+  }
+
+  &--gold {
+    width: 380px;
+    height: 380px;
+    right: -120px;
+    bottom: -140px;
+    background: rgba(247, 201, 72, 0.13);
+    animation: orbDrift 22s ease-in-out infinite alternate-reverse;
+  }
+}
+
+@keyframes orbDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(50px, 34px, 0) scale(1.12); }
+}
+
+/* ---------- Educational ecosystem (campus constellation) ---------- */
+
+.ecosystem {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.ecosystem__links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.ecosystem__line {
+  stroke-width: 0.5;
+  stroke-dasharray: 1.6 2.4;
+  animation: linkFlow 6s linear infinite;
+  opacity: 0.7;
+}
+
+@keyframes linkFlow {
+  to { stroke-dashoffset: -16; }
+}
+
+.ecosystem__node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  animation: nodeFloat 7s ease-in-out infinite;
+}
+
+@keyframes nodeFloat {
+  0%, 100% { transform: translate(-50%, -53%); }
+  50%      { transform: translate(-50%, -45%); }
+}
+
+.ecosystem__ring {
+  position: absolute;
+  inset: -10px;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(15, 98, 254, 0.35), transparent 70%);
+  filter: blur(6px);
+  animation: ringPulse 3.4s ease-in-out infinite;
+}
+
+@keyframes ringPulse {
+  0%, 100% { opacity: 0.45; transform: scale(0.92); }
+  50%      { opacity: 1;    transform: scale(1.08); }
+}
+
+.ecosystem__icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 14px;
+  color: #fff;
+  background: linear-gradient(135deg, #0f62fe, #4589ff);
+  box-shadow:
+    0 10px 24px rgba(15, 98, 254, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(8px);
+
+  .mat-icon {
+    font-size: 24px;
+    width: 24px;
+    height: 24px;
+  }
+
+  &--gold {
+    background: linear-gradient(135deg, #c79a1f, var(--edupack-gold-500));
+    box-shadow:
+      0 10px 24px rgba(247, 201, 72, 0.38),
+      inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  }
+}
+
+.ecosystem__label {
+  position: relative;
+  z-index: 1;
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  color: var(--edupack-text-secondary);
+  text-shadow: var(--edupack-label-shadow);
+  white-space: nowrap;
+}
+
+/* ---------- Stats strip ---------- */
+
+.stats-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 20px 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  background: linear-gradient(180deg, rgba(4, 12, 26, 0.1), rgba(4, 12, 26, 0.5));
+}
+
+.stats-card {
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 9px 14px;
+  backdrop-filter: blur(6px);
+  min-width: 0;
+
+  .stats-label {
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    color: var(--edupack-text-muted);
+  }
+
+  .stats-value {
+    margin-top: 3px;
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--edupack-gold-500);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 0 14px rgba(247, 201, 72, 0.3);
+  }
+}
+
+body.light-theme .stats-bar {
+  border-top: 1px solid rgba(7, 27, 52, 0.08);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.55));
+}
+
+body.light-theme .stats-card {
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px solid rgba(7, 27, 52, 0.08);
+}
+
+/* ---------- Responsive (login-specific) ---------- */
+
+@media (max-width: 1024px) {
+  .ecosystem__label { display: none; }
+}
+
+@media (max-width: 820px) {
+  .ecosystem { opacity: 0.4; }
+  .stats-bar { padding: 10px 14px 14px; }
+}
+
+@media (max-width: 600px) {
+  .ecosystem { opacity: 0.3; }
+  .stats-bar { padding: 10px 12px 14px; gap: 8px; }
+  .stats-card .stats-value { font-size: 16px; }
+}
+
+@media (max-height: 700px) {
+  .stats-card .stats-value { font-size: 16px; }
+  .orb { filter: blur(60px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .ecosystem__node,
+  .ecosystem__ring,
+  .ecosystem__line {
+    animation: none !important;
+  }
+}

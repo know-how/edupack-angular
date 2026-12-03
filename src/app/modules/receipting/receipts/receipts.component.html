@@ -1,0 +1,138 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Receipts'"></app-breadcrumb>
+    <app-data-grid [data]="receipts" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCaptureModal()" (complexSearch)="loadData()" [createButton]="createButtonConfig"
+        [filterFields]="filterFields" [selectable]="true" [contextMenuOnly]="true"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort"
+        [loading]="isLoading" (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+        (searchInput)="onSearchInput($event)" (rowClick)="openDetailsDrawer($event)">
+    </app-data-grid>
+</main>
+
+@if (isModalOpen) {
+<div class="modal-overlay">
+    <app-form-card title="Capture Receipt" icon="ti-receipt" accent="green">
+        <form [formGroup]="receiptForm" (ngSubmit)="captureReceipt()">
+            <app-form-section title="Payment" icon="ti-wallet" description="Payment details and allocation target">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Student Account ID</mat-label>
+                            <input matInput type="number" formControlName="studentAccountId" placeholder="Account id">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Invoice ID</mat-label>
+                            <input matInput type="number" formControlName="invoiceId" placeholder="Optional — waterfalls if blank">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Amount</mat-label>
+                            <input matInput type="number" formControlName="totalAmount" placeholder="0.00">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Payment Method</mat-label>
+                            <mat-select formControlName="paymentMethod">
+                                <mat-option value="CASH">Cash</mat-option>
+                                <mat-option value="BANK_TRANSFER">Bank Transfer</mat-option>
+                                <mat-option value="POS">POS</mat-option>
+                                <mat-option value="CARD">Card</mat-option>
+                                <mat-option value="ECOCASH">EcoCash</mat-option>
+                                <mat-option value="ONEMONEY">OneMoney</mat-option>
+                                <mat-option value="ZIPIT">ZipIt</mat-option>
+                                <mat-option value="PAYNOW">PayNow</mat-option>
+                                <mat-option value="MUKURU">Mukuru</mat-option>
+                                <mat-option value="OTHER">Other</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Receipt Date</mat-label>
+                            <input matInput type="date" formControlName="receiptDate">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Currency</mat-label>
+                            <mat-select formControlName="currency">
+                                <mat-option value="USD">USD</mat-option>
+                                <mat-option value="ZWL">ZWL</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Payer Name</mat-label>
+                            <input matInput formControlName="payerName" placeholder="Optional">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Payment Reference</mat-label>
+                            <input matInput formControlName="paymentReference" placeholder="Cheque / transaction id">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Bank Deposit Account</mat-label>
+                            <input matInput formControlName="bankDepositAccount" placeholder="Optional">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Remarks</mat-label>
+                            <textarea matInput rows="2" formControlName="remarks"></textarea>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </app-form-section>
+        </form>
+        <div actions>
+            <app-form-actions>
+                <button mat-button type="button" (click)="closeModal()">Cancel</button>
+                <button mat-flat-button color="primary" (click)="captureReceipt()"
+                    [disabled]="receiptForm.invalid || isLoading">
+                    Capture &amp; Post
+                </button>
+            </app-form-actions>
+        </div>
+    </app-form-card>
+</div>
+}
+
+<app-drawer [open]="drawerOpen" title="Receipt Details" icon="ti-receipt"
+    [subtitle]="selectedReceipt?.receiptNumber ?? ''" (closed)="closeDetailsDrawer()" [width]="460">
+    @if (selectedReceipt) {
+    <div class="receipt-details">
+        <div class="details-section">
+            <h4 class="details-title"><i class="ti-id-badge"></i> Summary</h4>
+            <div class="detail-row"><span class="detail-label">Receipt No.</span><span class="detail-value">{{ selectedReceipt.receiptNumber }}</span></div>
+            <div class="detail-row"><span class="detail-label">Student Account</span><span class="detail-value">{{ selectedReceipt.studentAccountId }}</span></div>
+            <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value status-chip">{{ selectedReceipt.status }}</span></div>
+            <div class="detail-row"><span class="detail-label">Date</span><span class="detail-value">{{ selectedReceipt.receiptDate }}</span></div>
+            <div class="detail-row"><span class="detail-label">Method</span><span class="detail-value">{{ selectedReceipt.paymentMethod }}</span></div>
+            <div class="detail-row"><span class="detail-label">Total</span><span class="detail-value detail-strong">{{ selectedReceipt.currency }} {{ selectedReceipt.totalAmount | number:'1.2-2' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Journal</span><span class="detail-value">{{ selectedReceipt.journalEntryId ?? '—' }}</span></div>
+        </div>
+        <div class="details-section">
+            <h4 class="details-title"><i class="ti-list"></i> Allocations</h4>
+            <div class="line-row" *ngFor="let alloc of allocations">
+                <span class="line-label">Invoice {{ alloc.invoice?.invoiceNumber ?? '—' }}</span>
+                <span class="line-amount">{{ alloc.amount | number:'1.2-2' }}</span>
+            </div>
+            <div *ngIf="allocations.length === 0" class="text-muted">Loading allocations…</div>
+        </div>
+    </div>
+    }
+
+    @if (selectedReceipt) {
+    <div footer>
+        <button mat-button type="button" (click)="closeDetailsDrawer()">Close</button>
+    </div>
+    }
+</app-drawer>

@@ -1,0 +1,34 @@
+@if (open) {
+<div class="dr-backdrop" (click)="close()" (contextmenu)="$event.preventDefault(); close()"></div>
+
+<aside
+  class="dr-drawer"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="title"
+  [style.width.px]="width"
+>
+  <header class="dr-header">
+    <div class="dr-title">
+      @if (icon) {
+      <span class="dr-icon" aria-hidden="true"><i class="{{ icon }}"></i></span>
+      }
+      <div class="dr-titles">
+        <h3 class="dr-heading">{{ title }}</h3>
+        @if (subtitle) {
+        <p class="dr-subtitle">{{ subtitle }}</p>
+        }
+      </div>
+    </div>
+    <button class="dr-close" (click)="close()" aria-label="Close drawer">
+      <span class="material-icons">close</span>
+    </button>
+  </header>
+
+  <div class="dr-body"><ng-content></ng-content></div>
+
+  @if (footer) {
+  <footer class="dr-footer"><ng-content select="[footer]"></ng-content></footer>
+  }
+</aside>
+}

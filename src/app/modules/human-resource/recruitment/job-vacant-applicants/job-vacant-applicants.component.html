@@ -72,14 +72,15 @@
       </mat-card>
     </div>
     <div class="col-md-8">
-      <app-searchable-table
+      <app-data-grid
         [columnHeaders]="tableColumnHeaders"
         [data]="tableData"
         [actions]="tableActions"
         [createButton]="createButton"
+        [totalElements]="tableData.length"
         (openCreateModal)="openModal()"
       >
-      </app-searchable-table>
+      </app-data-grid>
     </div>
   </div>
 </main>

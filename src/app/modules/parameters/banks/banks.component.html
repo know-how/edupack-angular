@@ -1,8 +1,9 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Banks'"></app-breadcrumb>
-    <app-searchable-table [data]="banks" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (search)="loadBanks()" [createButton]="createButtonConfig">
-    </app-searchable-table>
+    <app-data-grid [data]="banks" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (search)="loadBanks()" [createButton]="createButtonConfig"
+        [totalElements]="banks.length">
+    </app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Bank' : 'Add Bank'"

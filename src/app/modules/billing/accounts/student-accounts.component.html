@@ -1,0 +1,59 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Student Accounts'"></app-breadcrumb>
+    <app-data-grid [data]="accounts" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (complexSearch)="loadData()" [createButton]="createButtonConfig"
+        [filterFields]="filterFields" [selectable]="true" [contextMenuOnly]="true"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort"
+        [loading]="isLoading" (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+        (searchInput)="onSearchInput($event)">
+    </app-data-grid>
+</main>
+
+@if (isModalOpen) {
+<div class="modal-overlay">
+    <app-form-card [title]="accountForm.value.id ? 'Edit Student Account' : 'Open Student Account'" icon="ti-id-badge" accent="blue">
+        <form [formGroup]="accountForm" (ngSubmit)="saveAccount()">
+            <app-form-section title="Account Information" icon="ti-id-badge" description="Student and account settings">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Student ID</mat-label>
+                            <input matInput type="number" formControlName="studentId" placeholder="Student id">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Campus ID</mat-label>
+                            <input matInput type="number" formControlName="campusId" placeholder="Campus id (optional)">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Currency</mat-label>
+                            <mat-select formControlName="currency">
+                                <mat-option value="USD">USD</mat-option>
+                                <mat-option value="ZWL">ZWL</mat-option>
+                                <mat-option value="ZAR">ZAR</mat-option>
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Credit Limit</mat-label>
+                            <input matInput type="number" formControlName="creditLimit" placeholder="Optional">
+                        </mat-form-field>
+                    </div>
+                </div>
+            </app-form-section>
+        </form>
+        <div actions>
+            <app-form-actions>
+                <button mat-button type="button" (click)="closeModal()">Cancel</button>
+                <button mat-flat-button color="primary" (click)="saveAccount()" [disabled]="accountForm.invalid || isLoading">
+                    Save
+                </button>
+            </app-form-actions>
+        </div>
+    </app-form-card>
+</div>
+}

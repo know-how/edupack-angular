@@ -1,20 +1,12 @@
 import { Routes } from '@angular/router';
-import { authGuard, accountGuard, adminGuard } from "./core/auth/guards";
-import { FullComponent } from "./core/layout/full.component";
+import { authGuard, accountGuard } from "./core/auth/guards";
 import { authRedirectResolver } from "./core/auth/auth-redirect.resolver";
-import { HomeComponent } from "./modules/home/home.component";
 import { AuthRedirectPlaceholderComponent } from "./core/auth/auth-redirect-placeholder.component";
-// import {navItemsResolver} from "./core/layout/sidenav/nav-item/nav-items.resolver";
-import { JobApplicationComponent } from "./core/homefiles/job-application/job-application.component";
-import { JobListComponent } from "./core/homefiles/job-list/job-list.component";
-import { HostelManagementModule } from "./modules/hostel-management/hostel-management.module";
 import { admissionMenu } from "./modules/admission/admission.menu";
 import { curriculumMenu } from "./modules/curriculum/curriculum.menu";
 import { hostelManagementMenu } from "./modules/hostel-management/hostel-management.menu";
 import { financialsMenu } from "./modules/financials/financials.menu";
-import { AdmissionInfoComponent } from "./core/homefiles/admission-info/admission-info.component";
 import { systemSettingsMenu } from "./modules/system-admin/system-settings.menu";
-import { userManagementMenu } from "./modules/system-admin/user-management/user-management.menu";
 import { procurementMenu } from "./modules/procurement/procurement.menu";
 
 
@@ -87,11 +79,6 @@ export const routes: Routes = [
         loadChildren: () => import('./modules/parameters/parameter.routes').then(m => m.parametersRoutes)
       },
       {
-        path: 'user-management',
-        data: { menu: userManagementMenu },
-        loadChildren: () => import('./modules/system-admin/user-management/user-management.module').then(m => m.UserManagementModule)
-      },
-      {
         path: 'student-portal',
         loadChildren: () => import('./modules/student-portal/student-portal.module').then(m => m.StudentPortalModule)
       },
@@ -104,22 +91,32 @@ export const routes: Routes = [
   },
   {
     path: 'login',
-    loadComponent: () => import('./core/auth/login/pages/login.page').then(mod => mod.LoginPage),
+    loadComponent: () => import('./core/auth/login/pages/login.component').then(mod => mod.LoginComponent),
+    canActivate: [accountGuard]
+  },
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./core/auth/forgot-password/forgot-password.component').then(mod => mod.ForgotPasswordComponent),
+    canActivate: [accountGuard]
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./core/auth/reset-password/reset-password.component').then(mod => mod.ResetPasswordComponent),
     canActivate: [accountGuard]
   },
   {
     path: 'job-application',
-    component: JobApplicationComponent,
+    loadComponent: () => import('./core/homefiles/job-application/job-application.component').then(m => m.JobApplicationComponent),
     canActivate: [accountGuard]
   },
   {
     path: 'job-list',
-    component: JobListComponent,
+    loadComponent: () => import('./core/homefiles/job-list/job-list.component').then(m => m.JobListComponent),
     canActivate: [accountGuard]
   },
   {
     path: 'admission-info',
-    component: AdmissionInfoComponent, // Consider loadComponent if lazy loading preferred
+    loadComponent: () => import('./core/homefiles/admission-info/admission-info.component').then(m => m.AdmissionInfoComponent),
     canActivate: [accountGuard]
   },
   {

@@ -1,14 +1,6 @@
-@import '../../../../assets/scss/variables';
-
-.dashboard-container {
+@use '../../../../assets/scss/variables' as *;.dashboard-container {
     padding: 24px;
-    background-color: #f8f9fa; // Light gray bg for contrast
     min-height: 100%;
-
-    // Dark mode support
-    :host-context(.dark) & {
-        background-color: transparent; // Let global background show
-    }
 }
 
 .stats-row {
@@ -136,40 +128,14 @@
     }
 }
 
-.chart-container {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(0, 0, 0, 0.05);
-
-    :host-context(.dark) & {
-        background: #1e293b;
-        border-color: rgba(255, 255, 255, 0.05);
-        color: #f1f5f9;
-    }
-
-    .chart-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-
-        h3 {
-            margin: 0;
-            font-size: 18px;
-            font-weight: 600;
-        }
-    }
-
-    .chart-body {
-        position: relative;
-        height: 300px;
-        width: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
+// Chart canvas sizing (header + chrome now live in the shared DashboardCardComponent)
+.chart-body {
+    position: relative;
+    height: 300px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .recent-activity-container {
@@ -209,7 +175,7 @@
         text-align: left;
         border-bottom: 1px solid #e2e8f0;
 
-        :host-context(.dark) & {
+        body.dark-theme & {
             border-bottom-color: rgba(255, 255, 255, 0.05);
         }
     }
@@ -221,7 +187,7 @@
         text-transform: uppercase;
         letter-spacing: 0.5px;
 
-        :host-context(.dark) & {
+        body.dark-theme & {
             color: #94a3b8;
         }
     }
@@ -230,7 +196,7 @@
         font-size: 14px;
         color: #334155;
 
-        :host-context(.dark) & {
+        body.dark-theme & {
             color: #e2e8f0;
         }
     }

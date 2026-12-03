@@ -1,0 +1,52 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Billing Dashboard'"></app-breadcrumb>
+
+    <div class="dashboard-container">
+        <div class="stats-row">
+            <app-stats-card label="Student Accounts" [value]="accountCount" icon="ti-id-badge" variant="blue"
+                trendText="Active" trendIcon="ti-arrow-up" trendTone="positive">
+            </app-stats-card>
+            <app-stats-card label="Invoices" [value]="invoiceCount" icon="ti-receipt" variant="green"
+                trendText="All Statuses" trendIcon="ti-minus" trendTone="neutral">
+            </app-stats-card>
+            <app-stats-card label="Billing Runs" [value]="runCount" icon="ti-loop" variant="orange"
+                trendText="Total" trendIcon="ti-minus" trendTone="neutral">
+            </app-stats-card>
+            <app-stats-card label="Payment Allocations" [value]="allocationCount" icon="ti-wallet" variant="purple"
+                trendText="Recorded" trendIcon="ti-arrow-up" trendTone="positive">
+            </app-stats-card>
+        </div>
+
+        <div class="charts-grid">
+            <app-dashboard-card title="Recent Invoices">
+                <div class="table-wrap" *ngIf="recentInvoices.length > 0; else noInvoices">
+                    <table class="dg-table">
+                        <thead>
+                            <tr>
+                                <th>Invoice No.</th>
+                                <th>Account</th>
+                                <th>Date</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let inv of recentInvoices">
+                                <td>{{ inv.invoiceNumber }}</td>
+                                <td>{{ inv.studentAccount.accountNumber }}</td>
+                                <td>{{ inv.invoiceDate }}</td>
+                                <td>{{ inv.totalAmount | number:'1.2-2' }}</td>
+                                <td><span class="status-chip">{{ inv.status }}</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <ng-template #noInvoices>
+                    <app-empty-state icon="ti-receipt" title="No invoices yet"
+                        message="Create an invoice or run a billing run to see it here.">
+                    </app-empty-state>
+                </ng-template>
+            </app-dashboard-card>
+        </div>
+    </div>
+</main>

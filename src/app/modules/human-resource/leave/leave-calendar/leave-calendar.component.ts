@@ -2,6 +2,7 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { HolidayService } from "../../../parameters/services/holiday/holiday.service";
+import { LeaveCalendarService } from "../../services/leave-calendar/leave-calendar.service";
 import { CalendarAppEvent } from "../interfaces/CalendarAppEvent";
 import { CalendarView } from 'angular-calendar';
 import { Subject, forkJoin, map } from "rxjs";
@@ -37,6 +38,7 @@ import {
 export class LeaveCalendarComponent implements OnInit {
   private dialog = inject(MatDialog);
   private holidayService = inject(HolidayService);
+  private leaveCalendarService = inject(LeaveCalendarService);
 
   // All properties remain the same
   view: CalendarView = CalendarView.Month;
@@ -57,16 +59,23 @@ export class LeaveCalendarComponent implements OnInit {
   fetchEvents(): void {
     const year = this.viewDate.getFullYear();
     forkJoin({
-      holidays: this.holidayService.getHolidays(year), // Using the current year
+      holidays: this.holidayService.getHolidays(year),
+      leaves: this.leaveCalendarService.findAll(),
     }).pipe(
-      map(({ holidays }) => {
+      map(({ holidays, leaves }) => {
         const holidayEvents: CalendarAppEvent[] = holidays.map(h => ({
           start: new Date(h.date),
           title: h.definition.name,
           color: this.colors.holiday,
           meta: { id: h.id!, type: 'holiday', source: h }
         }));
-        return holidayEvents;
+        const leaveEvents: CalendarAppEvent[] = leaves.map(l => ({
+          start: new Date(l.leaveDate),
+          title: l.leaveType?.name || 'Leave',
+          color: this.colors.leave,
+          meta: { id: l.id!, type: 'leave', source: l }
+        }));
+        return [...holidayEvents, ...leaveEvents];
       })
     ).subscribe(allEvents => {
       this.events = allEvents;

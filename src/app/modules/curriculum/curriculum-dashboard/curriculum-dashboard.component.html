@@ -2,62 +2,66 @@
     <app-breadcrumb [name]="'Curriculum Dashboard'"></app-breadcrumb>
 
     <div class="dashboard-container">
-        <!-- Stats Row -->
+        <!-- Stats Row (shared StatsCardComponent) -->
         <div class="stats-row">
-            <div class="stat-card blue">
-                <div class="icon-wrapper"><i class="ti-book"></i></div>
-                <div class="stat-content">
-                    <span class="stat-label">Active Programs</span>
-                    <span class="stat-value">{{ metrics.activePrograms }}</span>
-                </div>
-            </div>
-            <div class="stat-card green">
-                <div class="icon-wrapper"><i class="ti-layers-alt"></i></div>
-                <div class="stat-content">
-                    <span class="stat-label">Total Courses</span>
-                    <span class="stat-value">{{ metrics.totalCourses }}</span>
-                </div>
-            </div>
-            <div class="stat-card orange">
-                <div class="icon-wrapper"><i class="ti-user"></i></div>
-                <div class="stat-content">
-                    <span class="stat-label">Staff Utilization</span>
-                    <span class="stat-value">{{ metrics.staffUtilization }}%</span>
-                </div>
-            </div>
-            <div class="stat-card purple">
-                <div class="icon-wrapper"><i class="ti-home"></i></div>
-                <div class="stat-content">
-                    <span class="stat-label">Rooms Occupied</span>
-                    <span class="stat-value">{{ metrics.roomsOccupied }}</span>
-                </div>
-            </div>
+            <app-stats-card
+                label="Active Programs"
+                [value]="metrics.activePrograms"
+                icon="ti-book"
+                variant="blue"
+                trendText="Live Count"
+                trendIcon="ti-arrow-up"
+                trendTone="positive">
+            </app-stats-card>
+
+            <app-stats-card
+                label="Total Courses"
+                [value]="metrics.totalCourses"
+                icon="ti-layers-alt"
+                variant="green"
+                trendText="Offered"
+                trendIcon="ti-minus"
+                trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card
+                label="Staff Utilization"
+                [value]="metrics.staffUtilization + '%'"
+                icon="ti-user"
+                variant="orange"
+                trendText="Across Departments"
+                trendIcon="ti-minus"
+                trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card
+                label="Rooms Occupied"
+                [value]="metrics.roomsOccupied"
+                icon="ti-home"
+                variant="purple"
+                trendText="In Use"
+                trendIcon="ti-arrow-up"
+                trendTone="positive">
+            </app-stats-card>
         </div>
 
-        <!-- Charts Grid -->
+        <!-- Charts Grid (shared DashboardCardComponent) -->
         <div class="charts-grid">
-            <div class="chart-card">
-                <div class="card-header">
-                    <h3>Courses by Department</h3>
-                </div>
-                <div class="card-body">
+            <app-dashboard-card title="Courses by Department">
+                <div class="chart-body">
                     <canvas id="deptPieChart"></canvas>
                 </div>
-            </div>
-            <div class="chart-card">
-                <div class="card-header">
-                    <h3>Class Density (Weekly)</h3>
-                </div>
-                <div class="card-body">
+            </app-dashboard-card>
+            <app-dashboard-card title="Class Density (Weekly)">
+                <div class="chart-body">
                     <canvas id="densityChart"></canvas>
                 </div>
-            </div>
+            </app-dashboard-card>
         </div>
 
-        <!-- Live Schedule Widget -->
-        <div class="schedule-widget">
-            <div class="widget-header">
-                <h3>Upcoming Classes (Live)</h3>
+        <!-- Live Schedule Widget (shared DashboardCardComponent + EmptyStateComponent) -->
+        <app-dashboard-card title="Upcoming Classes (Live)">
+            <div cardActions>
                 <button mat-button color="primary">View Full Timetable</button>
             </div>
             <div class="class-list">
@@ -76,9 +80,15 @@
                     </div>
                     <div class="status-indicator active"></div>
                 </div>
+                } @empty {
+                <app-empty-state
+                    icon="ti-calendar"
+                    title="No upcoming classes"
+                    message="Scheduled classes will appear here as the timetable is populated.">
+                </app-empty-state>
                 }
             </div>
-        </div>
+        </app-dashboard-card>
 
     </div>
 </main>

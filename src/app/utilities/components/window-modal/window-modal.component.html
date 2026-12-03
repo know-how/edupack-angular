@@ -4,8 +4,15 @@
     [class.closing]="isClosing" cdkDrag [cdkDragDisabled]="isMaximized" cdkDragBoundary=".modal-backdrop">
     <div class="window-header" cdkDragHandle>
       <div class="window-title">
-        <i [class]="icon"></i>
-        <span>{{ title }}</span>
+        @if (icon) {
+        <span class="wm-icon" aria-hidden="true"><i [class]="icon"></i></span>
+        }
+        <div class="wm-titles">
+          <span class="wm-heading">{{ title }}</span>
+          @if (subtitle) {
+          <span class="wm-subtitle">{{ subtitle }}</span>
+          }
+        </div>
       </div>
       <div class="window-controls">
         <button type="button" mat-icon-button (click)="minimize()">

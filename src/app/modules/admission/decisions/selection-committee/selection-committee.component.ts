@@ -1,30 +1,23 @@
-import { Component, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { SelectionModel } from '@angular/cdk/collections';
-import { MatTableDataSource, MatTableModule } from '@angular/material/table';
-import { MatCardModule } from '@angular/material/card';
-import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
-import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatCardModule } from '@angular/material/card';
 import { AdmissionsService, SelectionCandidateDTO } from '../../services/admissions.service';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
-import { WindowInteractionService } from '../../../../core/layout/services/window-interaction.service';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
+import { TableColumnHeader } from '../../../../utilities/interfaces/TableColumnHeader';
 
 @Component({
   selector: 'app-selection-committee',
   standalone: true,
   imports: [
     CommonModule,
-    MatTableModule,
     MatButtonModule,
-    MatCheckboxModule,
     MatIconModule,
-    MatPaginatorModule,
-    MatSortModule,
     MatCardModule,
-    BreadcrumbComponent
+    BreadcrumbComponent,
+    DataGridComponent
   ],
   templateUrl: './selection-committee.component.html',
   styleUrl: './selection-committee.component.scss'
@@ -32,73 +25,59 @@ import { WindowInteractionService } from '../../../../core/layout/services/windo
 export class SelectionCommitteeComponent implements OnInit {
 
   private service = inject(AdmissionsService);
-  private windowInteraction = inject(WindowInteractionService);
 
-  displayedColumns: string[] = ['select', 'applicantName', 'programName', 'interviewScore', 'aggregateScore', 'status'];
-  dataSource = new MatTableDataSource<SelectionCandidateDTO>([]);
-  selection = new SelectionModel<SelectionCandidateDTO>(true, []);
+  candidates: SelectionCandidateDTO[] = [];
+  selected: SelectionCandidateDTO[] = [];
+  loading = false;
 
-  @ViewChild(MatPaginator) paginator!: MatPaginator;
-  @ViewChild(MatSort) sort!: MatSort;
+  tableColumns: TableColumnHeader[] = [
+    { value: 'applicantName', header: 'Applicant' },
+    { value: 'programName', header: 'Program' },
+    { value: 'interviewScore', header: 'Interview Score' },
+    { value: 'aggregateScore', header: 'Aggregate Score' },
+    { value: 'status', header: 'Status', dataType: 'status' }
+  ];
 
   ngOnInit(): void {
     this.loadData();
-
-    this.windowInteraction.updateConfig({
-      showSearch: true,
-      showRefresh: true,
-      primaryButtons: []
-    });
   }
 
   loadData() {
-    this.service.getSelectionCandidates().subscribe(data => {
-      this.dataSource.data = data;
-      this.dataSource.paginator = this.paginator;
-      this.dataSource.sort = this.sort;
+    this.loading = true;
+    this.service.getSelectionCandidates().subscribe({
+      next: data => {
+        this.candidates = data;
+        this.loading = false;
+      },
+      error: () => {
+        this.loading = false;
+      }
     });
   }
 
-  isAllSelected() {
-    const numSelected = this.selection.selected.length;
-    const numRows = this.dataSource.data.length;
-    return numSelected === numRows;
-  }
-
-  toggleAllRows() {
-    if (this.isAllSelected()) {
-      this.selection.clear();
-      return;
-    }
-    this.selection.select(...this.dataSource.data);
-  }
-
-  checkboxLabel(row?: SelectionCandidateDTO): string {
-    if (!row) {
-      return `${this.isAllSelected() ? 'deselect' : 'select'} all`;
-    }
-    return `${this.selection.isSelected(row) ? 'deselect' : 'select'} row ${row.id + 1}`;
+  onSelectionChange(rows: any[]) {
+    this.selected = rows as SelectionCandidateDTO[];
   }
 
   approveSelected() {
-    const ids = this.selection.selected.map(s => s.id);
+    const ids = this.selected.map(s => s.id);
     if (ids.length === 0) return;
 
     if (confirm(`Approve ${ids.length} candidates?`)) {
       this.service.approveCandidates(ids).subscribe(() => {
-        this.selection.clear();
+        this.selected = [];
         this.loadData();
       });
     }
   }
 
   rejectSelected() {
-    const ids = this.selection.selected.map(s => s.id);
+    const ids = this.selected.map(s => s.id);
     if (ids.length === 0) return;
 
     if (confirm(`Reject ${ids.length} candidates?`)) {
       this.service.rejectCandidates(ids).subscribe(() => {
-        this.selection.clear();
+        this.selected = [];
         this.loadData();
       });
     }

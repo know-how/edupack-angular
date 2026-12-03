@@ -33,10 +33,11 @@
             </mat-tab>
             <mat-tab label="Resources">
                 <div class="resources-content p-4">
-                    <app-searchable-table [columnHeaders]="resourceTableColumnHeaders" [data]="resourceTableData"
+                    <app-data-grid [columnHeaders]="resourceTableColumnHeaders" [data]="resourceTableData"
                         [actions]="resourceTableActions" [createButton]="resourceCreateButton"
+                        [totalElements]="resourceTableData.length"
                         (openCreateModal)="openResourceModal()">
-                    </app-searchable-table>
+                    </app-data-grid>
                 </div>
             </mat-tab>
         </mat-tab-group>

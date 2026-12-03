@@ -1,21 +1,27 @@
-import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Chart, registerables } from 'chart.js';
 import { AdmissionsService, DashboardMetricsDTO, ActivityLogDTO } from '../services/admissions.service';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
+import { WorkflowRegistryService } from '../../../core/workflows/workflow-registry.service';
+import { StatsCardComponent } from '../../../shared/ui/stats-card/stats-card.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
+import { DashboardCardComponent } from '../../../shared/ui/dashboard-card/dashboard-card.component';
 
 @Component({
     selector: 'app-admission-dashboard',
     standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule, BreadcrumbComponent],
+    imports: [CommonModule, MatButtonModule, MatIconModule, BreadcrumbComponent, StatsCardComponent, EmptyStateComponent, DashboardCardComponent],
     templateUrl: './admission-dashboard.component.html',
     styleUrls: ['./admission-dashboard.component.scss']
 })
 export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
 
     private service = inject(AdmissionsService);
+    private readonly workflows = inject(WorkflowRegistryService);
+    private readonly cdr = inject(ChangeDetectorRef);
 
     metrics: DashboardMetricsDTO = {
         totalApplicants: 0,
@@ -31,9 +37,58 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
     }
 
     ngOnInit(): void {
+        this.registerWorkflows();
         this.loadMetrics();
         this.loadActivity();
         this.loadFunnelData();
+    }
+
+    /** Admissions owns its workflow shortcuts — they navigate to the module's real screens. */
+    private registerWorkflows(): void {
+        this.workflows.register('admissions', [
+            {
+                id: 'adm-dashboard',
+                label: 'Admissions Funnel',
+                icon: 'query_stats',
+                run: () => this.workflows.openModule('/admissions', '/admissions/dashboard'),
+            },
+            {
+                id: 'adm-applications',
+                label: 'All Applications',
+                icon: 'recent_actors',
+                run: () => this.workflows.openModule('/admissions', '/admissions/applications/list'),
+            },
+            {
+                id: 'adm-documents',
+                label: 'Document Verification',
+                icon: 'fact_check',
+                run: () => this.workflows.openModule('/admissions', '/admissions/applications/documents'),
+            },
+            {
+                id: 'adm-interviews',
+                label: 'Interviews & Assessments',
+                icon: 'event_available',
+                run: () => this.workflows.openModule('/admissions', '/admissions/interviews'),
+            },
+            {
+                id: 'adm-offers',
+                label: 'Offer Management',
+                icon: 'mark_email_read',
+                run: () => this.workflows.openModule('/admissions', '/admissions/offers'),
+            },
+            {
+                id: 'adm-sessions',
+                label: 'Intake Sessions',
+                icon: 'date_range',
+                run: () => this.workflows.openModule('/admissions', '/admissions/setup/sessions'),
+            },
+            {
+                id: 'adm-programs',
+                label: 'Programs',
+                icon: 'school',
+                run: () => this.workflows.openModule('/admissions', '/admissions/setup/programs'),
+            },
+        ]);
     }
 
     ngAfterViewInit(): void {
@@ -42,14 +97,22 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
 
     loadMetrics() {
         this.service.getDashboardMetrics().subscribe({
-            next: (data) => this.metrics = data,
+            next: (data) => {
+                this.metrics = data;
+                // Async assignment inside the OnPush module-window — mark the CD
+                // path dirty so the stat cards re-render immediately.
+                this.cdr.markForCheck();
+            },
             error: () => console.warn('Could not load metrics')
         });
     }
 
     loadActivity() {
         this.service.getRecentActivity().subscribe({
-            next: (data) => this.activities = data,
+            next: (data) => {
+                this.activities = data;
+                this.cdr.markForCheck();
+            },
             error: () => console.warn('Could not load activity')
         });
     }
@@ -58,6 +121,7 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
         this.service.getFunnelData().subscribe({
             next: (data) => {
                 this.initFunnelChart(data);
+                this.cdr.markForCheck();
             },
             error: () => console.warn('Could not load funnel data')
         });

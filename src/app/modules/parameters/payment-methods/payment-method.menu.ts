@@ -1,5 +1,4 @@
 import { NavItem } from "../../../core/layout/sidenav/nav-item/nav-item";
-import { PaymentMethodsComponent } from "./payment-methods.component";
 
 export const paymentMethodMenu: NavItem[] = [
     {
@@ -9,6 +8,6 @@ export const paymentMethodMenu: NavItem[] = [
         displayName: 'Payment Methods',
         iconName: 'credit_card',
         route: '/parameters/payment-methods',
-        component: PaymentMethodsComponent
+        componentLoader: () => import('./payment-methods.component').then(m => m.PaymentMethodsComponent)
     }
 ];

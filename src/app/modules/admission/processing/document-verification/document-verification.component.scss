@@ -1,4 +1,4 @@
-@import '../../../../../assets/scss/variables';
+@use '../../../../../assets/scss/variables' as *;
 
 .pageWrapper {
     position: relative;
@@ -11,11 +11,14 @@
     left: 0;
     width: 100vw;
     height: 100vh;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     z-index: 1000;
     display: flex;
     align-items: center;
     justify-content: center;
+    animation: modalFadeIn 0.2s ease-out;
 
     ::ng-deep app-window-modal {
         max-width: 600px;

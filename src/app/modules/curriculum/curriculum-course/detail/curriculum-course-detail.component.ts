@@ -12,7 +12,7 @@ import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcru
 import { CurriculumCourseService } from '../../services/curriculum-course/curriculum-course.service';
 import { CurriculumCourseResourceService } from '../../services/curriculum-course/curriculum-course-resource.service';
 import { CurriculumCourseInterface, CurriculumCourseResourcesInterface } from '../../interfaces';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { TableColumnHeader, TableActionInterface, CreateButtonInterface, TableDataItemInterface } from '../../../../utilities';
 import { WindowModalComponent } from '../../../../utilities/components/window-modal/window-modal.component';
 
@@ -29,7 +29,7 @@ import { WindowModalComponent } from '../../../../utilities/components/window-mo
         MatInputModule,
         MatSelectModule,
         BreadcrumbComponent,
-        SearchableTableComponent,
+        DataGridComponent,
         WindowModalComponent
     ],
     templateUrl: './curriculum-course-detail.component.html',

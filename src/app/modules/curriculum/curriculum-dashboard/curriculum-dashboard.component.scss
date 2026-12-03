@@ -1,4 +1,4 @@
-@import '../../../../assets/scss/variables';
+@use '../../../../assets/scss/variables' as *;
 
 .dashboard-container {
     padding: 24px;
@@ -6,8 +6,8 @@
     min-height: 100vh;
 }
 
-// Reuse stat-card styles from Admissions if possible, or define shared mixin later.
-// For now duplication for speed, refactor later.
+// Card shells (headers, frosted panels) now live in the shared
+// StatsCardComponent / DashboardCardComponent — these styles are layout-only.
 .stats-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -23,63 +23,6 @@
     }
 }
 
-.stat-card {
-    background: white;
-    border-radius: 12px;
-    padding: 20px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-
-    .icon-wrapper {
-        width: 48px;
-        height: 48px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 20px;
-
-        // Colors
-    }
-
-    &.blue .icon-wrapper {
-        background: rgba(59, 130, 246, 0.1);
-        color: #3b82f6;
-    }
-
-    &.green .icon-wrapper {
-        background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
-    }
-
-    &.orange .icon-wrapper {
-        background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
-    }
-
-    &.purple .icon-wrapper {
-        background: rgba(139, 92, 246, 0.1);
-        color: #8b5cf6;
-    }
-
-    .stat-content {
-        display: flex;
-        flex-direction: column;
-
-        .stat-label {
-            color: #64748b;
-            font-size: 14px;
-        }
-
-        .stat-value {
-            font-size: 24px;
-            font-weight: 700;
-            color: #1e293b;
-        }
-    }
-}
 
 .charts-grid {
     display: grid;
@@ -87,45 +30,18 @@
     gap: 24px;
     margin-bottom: 24px;
 
-    .chart-card {
-        background: white;
-        border-radius: 12px;
-        padding: 24px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-
-        .card-header h3 {
-            font-size: 18px;
-            font-weight: 600;
-            margin: 0 0 20px 0;
-        }
-
-        .card-body {
-            height: 300px;
-            position: relative;
-        }
+    @media (max-width: 992px) {
+        grid-template-columns: 1fr;
     }
 }
 
-.schedule-widget {
-    background: white;
-    border-radius: 12px;
-    padding: 24px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+// Chart canvas sizing (header + chrome now live in the shared DashboardCardComponent)
+.chart-body {
+    height: 300px;
+    position: relative;
+}
 
-    .widget-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 20px;
-
-        h3 {
-            font-size: 18px;
-            font-weight: 600;
-            margin: 0;
-        }
-    }
-
-    .class-list {
+.class-list {
         display: flex;
         flex-direction: column;
         gap: 12px;
@@ -186,5 +102,4 @@
                 }
             }
         }
-    }
 }

@@ -11,6 +11,8 @@ import {
 import { RouterOutlet } from '@angular/router';
 import { environment } from "../environments/environment.development";
 import { AuthService } from "./core/auth/auth.service";
+import { BackendHealthService } from "./core/connectivity/backend-health.service";
+import { BackendStatusBannerComponent } from "./core/connectivity/backend-status-banner.component";
 import { MatProgressBar } from "@angular/material/progress-bar";
 import { AsyncPipe } from "@angular/common";
 import { LoadingService } from "./core/auth/loading.service";
@@ -25,6 +27,7 @@ import { TabContainerComponent } from './core/tab-container-component/tab-contai
   imports: [
     RouterOutlet,
     MatProgressBar,
+    BackendStatusBannerComponent,
   ],
   templateUrl: './app.component.html',
   //   template: `
@@ -63,6 +66,7 @@ import { TabContainerComponent } from './core/tab-container-component/tab-contai
 })
 export class AppComponent implements OnInit, OnDestroy {
   authSvc = inject(AuthService);
+  private backendHealth = inject(BackendHealthService);
   isExpanded = signal(true);
   isShowing = signal(false);
   sidenavBgImageUrl = `${environment.publicUrl}/images/sidebar-2.jpg`;
@@ -112,6 +116,7 @@ export class AppComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.backendHealth.start();
     this.renderer.appendChild(document.head, this.styleTag);
     this.renderer.addClass(document.body, 'body-bg');
     this.updateBackgrounds(true);

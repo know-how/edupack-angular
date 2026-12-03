@@ -1,13 +1,4 @@
 import { NavItem } from "../../core/layout/sidenav/nav-item/nav-item";
-import { GroupManagementComponent } from "./group-management/group-management.component";
-import { ActiveUsersComponent } from "./user-management/components/active-users/active-users.component";
-import { ProvisionUsersComponent } from "./user-management/components/provision-users/provision-users.component";
-import { UserSessionsComponent } from "./user-management/components/user-sessions/user-sessions.component";
-import { RoleMatrixComponent } from "./user-management/components/role-matrix/role-matrix.component";
-import { PermissionMatrixComponent } from "./user-management/components/permission-matrix/permission-matrix.component";
-import { UserGroupsComponent } from "./user-management/components/user-groups/user-groups.component";
-import { GroupMatrixComponent } from "./user-management/components/group-matrix/group-matrix.component";
-import { UserManagementDashboardComponent } from "./user-management/components/dashboard/user-management-dashboard.component";
 
 
 export const systemSettingsMenu: NavItem[] = [
@@ -18,7 +9,25 @@ export const systemSettingsMenu: NavItem[] = [
     displayName: 'Dashboard',
     iconName: 'dashboard',
     route: '/system-settings/dashboard',
-    component: UserManagementDashboardComponent
+    componentLoader: () => import('./user-management/components/dashboard/user-management-dashboard.component').then(m => m.UserManagementDashboardComponent)
+  },
+  {
+    displayName: 'AI Settings',
+    iconName: 'psychology',
+    route: '/system-settings/ai',
+    componentLoader: () => import('./ai-settings/ai-settings.component').then(m => m.AiSettingsComponent)
+  },
+  {
+    displayName: 'AI Providers',
+    iconName: 'hub',
+    route: '/system-settings/ai/providers',
+    componentLoader: () => import('./ai-providers/ai-providers.component').then(m => m.AiProvidersComponent)
+  },
+  {
+    displayName: 'AI Model Catalog',
+    iconName: 'view_list',
+    route: '/system-settings/ai/models',
+    componentLoader: () => import('./ai-models/ai-models.component').then(m => m.AiModelsComponent)
   },
   {
     navCap: 'User Directory',
@@ -27,34 +36,28 @@ export const systemSettingsMenu: NavItem[] = [
     displayName: 'Active Users',
     iconName: 'manage_accounts',
     route: '/system-settings/directory/active',
-    component: ActiveUsersComponent
+    componentLoader: () => import('./user-management/components/active-users/active-users.component').then(m => m.ActiveUsersComponent)
   },
   {
     displayName: 'Provision Users',
     iconName: 'person_add_alt',
     route: '/system-settings/directory/provision',
-    component: ProvisionUsersComponent
+    componentLoader: () => import('./user-management/components/provision-users/provision-users.component').then(m => m.ProvisionUsersComponent)
   },
   {
-    displayName: 'User Sessions',
+    displayName: 'Account Status',
     iconName: 'history_toggle_off',
     route: '/system-settings/directory/sessions',
-    component: UserSessionsComponent
+    componentLoader: () => import('./user-management/components/user-sessions/user-sessions.component').then(m => m.UserSessionsComponent)
   },
   {
     navCap: 'Access Control',
   },
   {
-    displayName: 'Roles Registry',
-    iconName: 'badge',
-    route: '/system-settings/access/roles',
-    component: RoleMatrixComponent
-  },
-  {
     displayName: 'Permission Matrix',
     iconName: 'grid_on',
     route: '/system-settings/access/permission-matrix',
-    component: PermissionMatrixComponent
+    componentLoader: () => import('./user-management/components/permission-matrix/permission-matrix.component').then(m => m.PermissionMatrixComponent)
   },
   {
     navCap: 'Group Policies',
@@ -63,13 +66,6 @@ export const systemSettingsMenu: NavItem[] = [
     displayName: 'User Groups',
     iconName: 'groups',
     route: '/system-settings/groups/manage',
-    component: UserGroupsComponent
-  },
-  {
-    displayName: 'Group Matrix',
-    iconName: 'hub',
-    route: '/system-settings/groups/matrix',
-    component: GroupMatrixComponent
+    componentLoader: () => import('./user-management/components/user-groups/user-groups.component').then(m => m.UserGroupsComponent)
   },
 ];
-

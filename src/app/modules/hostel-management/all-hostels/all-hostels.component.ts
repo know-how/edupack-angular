@@ -3,12 +3,12 @@ import { CommonModule } from '@angular/common';
 import { HostelService } from '../services/hostel.service';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 
 @Component({
     selector: 'app-all-hostels',
     standalone: true,
-    imports: [CommonModule, BreadcrumbComponent, SearchableTableComponent],
+    imports: [CommonModule, BreadcrumbComponent, DataGridComponent],
     templateUrl: './all-hostels.component.html',
     styleUrl: './all-hostels.component.scss'
 })

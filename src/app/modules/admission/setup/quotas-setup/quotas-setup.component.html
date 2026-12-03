@@ -1,10 +1,12 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Quotas Management'"></app-breadcrumb>
 
-    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+    <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
         [createButton]="createButton" (openCreateModal)="openModal()" [filterFields]="filterFields" [selectable]="true"
-        (batchAction)="handleBatchAction($event)">
-    </app-searchable-table>
+        (batchAction)="handleBatchAction($event)"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    </app-data-grid>
 
     @if (modalOpen) {
     <div class="modal-overlay">

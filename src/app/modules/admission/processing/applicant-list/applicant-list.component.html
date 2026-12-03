@@ -1,8 +1,8 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'All Applications'"></app-breadcrumb>
 
-    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+    <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
         [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" (searchInput)="onSearch($event)"
         (pageChange)="onPageChange($event)">
-    </app-searchable-table>
+    </app-data-grid>
 </main>

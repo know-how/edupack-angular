@@ -10,7 +10,7 @@ export class CampusService extends BaseCrudService<Campus, Campus, Campus> {
 
     protected override actions: CrudActions = {
         ...this.actions,
-        findAll: '', // GET /
+        findAll: 'all', // GET /all
         create: '', // POST /
         findById: '', // GET /{id}
         update: '', // PUT /{id}

@@ -1,28 +1,29 @@
 import { Injectable } from '@angular/core';
-import { BaseCrudService } from '../../../shared/services/base-crud.service';
-import { HttpClient } from '@angular/common/http';
+import { BaseCrudService } from '../../../utilities/services/base-crud.service';
 import { Observable } from 'rxjs';
 import { UnifiedMessage, UnifiedThread } from '../interfaces/unified-message.interface';
 
 @Injectable({
     providedIn: 'root'
 })
-export class OmniChannelService extends BaseCrudService {
+export class OmniChannelService extends BaseCrudService<UnifiedMessage, {}, {}> {
 
-    constructor(http: HttpClient) {
-        super(http, "omnichannel");
+    protected override endpoint = '/api/v1/omnichannel';
+
+    constructor() {
+        super();
     }
 
     getThreads(): Observable<UnifiedThread[]> {
-        return this.http.get<UnifiedThread[]>(`${this.apiUrl}/threads`);
+        return this.http.get<UnifiedThread[]>(this.getUrl('threads'));
     }
 
     getMessages(threadId: number): Observable<UnifiedMessage[]> {
-        return this.http.get<UnifiedMessage[]>(`${this.apiUrl}/threads/${threadId}/messages`);
+        return this.http.get<UnifiedMessage[]>(this.getUrl(`threads/${threadId}/messages`));
     }
 
     sendMessage(threadId: number, content: string): Observable<UnifiedMessage> {
-        return this.http.post<UnifiedMessage>(`${this.apiUrl}/threads/${threadId}/messages`, {
+        return this.http.post<UnifiedMessage>(this.getUrl(`threads/${threadId}/messages`), {
             contentBody: content
         });
     }

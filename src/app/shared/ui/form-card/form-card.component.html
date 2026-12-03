@@ -1,0 +1,26 @@
+<div class="fc-card" [ngClass]="[accentClass, paddingClass]">
+  @if (title || icon) {
+  <header class="fc-header">
+    <div class="fc-heading">
+      @if (icon) {
+      <span class="fc-icon" aria-hidden="true"><i class="{{ icon }}"></i></span>
+      }
+      <div class="fc-titles">
+        <h3 class="fc-title">{{ title }}</h3>
+        @if (description) {
+        <p class="fc-desc">{{ description }}</p>
+        }
+      </div>
+    </div>
+    @if (headerActions) {
+    <div class="fc-header-actions"><ng-content select="[headerActions]"></ng-content></div>
+    }
+  </header>
+  }
+
+  <div class="fc-body"><ng-content></ng-content></div>
+
+  @if (actions) {
+  <footer class="fc-actions"><ng-content select="[actions]"></ng-content></footer>
+  }
+</div>

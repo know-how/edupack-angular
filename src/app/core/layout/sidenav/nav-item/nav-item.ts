@@ -12,5 +12,8 @@ export interface NavItem {
     route?: string;
     children?: NavItem[];
     ddType?: string;
+    /** Static component reference (eager). Prefer componentLoader for lazy loading. */
     component?: any;
+    /** Lazily resolves the component for this nav item. */
+    componentLoader?: () => Promise<any>;
 }

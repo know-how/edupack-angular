@@ -1,11 +1,12 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
+import { PhoneNumberInputComponent } from '../../phone/phone-number-input.component';
 
 @Component({
     selector: 'app-admission-info',
     standalone: true,
-    imports: [CommonModule, ReactiveFormsModule],
+    imports: [CommonModule, ReactiveFormsModule, PhoneNumberInputComponent],
     templateUrl: './admission-info.component.html',
     styleUrl: './admission-info.component.scss'
 })

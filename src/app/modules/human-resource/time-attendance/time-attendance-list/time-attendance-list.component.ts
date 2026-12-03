@@ -2,7 +2,7 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TimeAttendanceService } from '../../services/time-attendance/time-attendance.service';
 import { MatCardModule } from '@angular/material/card';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { TableColumnHeader, CreateButtonInterface } from '../../../../utilities';
 import { MatDialog } from '@angular/material/dialog';
 import { TimeAttendanceFormComponent } from '../time-attendance-form/time-attendance-form.component';
@@ -13,7 +13,7 @@ import { TimeAttendanceFormComponent } from '../time-attendance-form/time-attend
     imports: [
         CommonModule,
         MatCardModule,
-        SearchableTableComponent
+        DataGridComponent
     ],
     template: `
     <div class="row">
@@ -23,12 +23,12 @@ import { TimeAttendanceFormComponent } from '../time-attendance-form/time-attend
                 <mat-card-title>Time & Attendance</mat-card-title>
             </mat-card-header>
             <mat-card-content>
-              <app-searchable-table
+              <app-data-grid
                 [columnHeaders]="columns"
                 [data]="data"
                 [createButton]="createButtons"
                 (openCreateModal)="openCreateModal()">
-              </app-searchable-table>
+              </app-data-grid>
             </mat-card-content>
         </mat-card>
       </div>

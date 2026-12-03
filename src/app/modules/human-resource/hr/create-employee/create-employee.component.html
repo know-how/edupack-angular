@@ -1,15 +1,15 @@
-<div class="container-fluid p-4">
-    <mat-card>
-        <mat-card-header>
-            <mat-card-title>Onboard New Employee</mat-card-title>
-            <mat-card-subtitle>Step-by-step wizard</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content class="pt-3">
-            <mat-stepper [linear]="isLinear" #stepper>
-                <!-- Step 1: Personal Info -->
-                <mat-step [stepControl]="personalInfoForm">
-                    <form [formGroup]="personalInfoForm">
-                        <ng-template matStepLabel>Personal Info</ng-template>
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Onboard New Employee'"></app-breadcrumb>
+
+    <app-form-card title="Onboard New Employee" icon="ti-user" accent="blue" padding="lg"
+        description="Step-by-step wizard for creating and completing an employee record">
+        <mat-stepper [linear]="isLinear" #stepper>
+            <!-- Step 1: Personal Info -->
+            <mat-step [stepControl]="personalInfoForm">
+                <form [formGroup]="personalInfoForm">
+                    <ng-template matStepLabel>Personal Info</ng-template>
+                    <app-form-section title="Personal Information" icon="ti-id-badge"
+                        description="Identity, demographics and title">
                         <div class="row">
                             <mat-form-field class="col-md-4">
                                 <mat-label>Title</mat-label>
@@ -68,25 +68,30 @@
                                 <input matInput formControlName="religion">
                             </mat-form-field>
                         </div>
-                        <div class="d-flex justify-content-end mt-3">
-                            <button mat-button matStepperNext>Next</button>
-                        </div>
-                    </form>
-                </mat-step>
+                    </app-form-section>
+                    <app-form-actions>
+                        <button mat-flat-button color="primary" matStepperNext>
+                            <mat-icon>arrow_forward</mat-icon> Next
+                        </button>
+                    </app-form-actions>
+                </form>
+            </mat-step>
 
-                <!-- Step 2: Contact Info -->
-                <mat-step [stepControl]="contactInfoForm">
-                    <form [formGroup]="contactInfoForm">
-                        <ng-template matStepLabel>Contact Info</ng-template>
+            <!-- Step 2: Contact Info -->
+            <mat-step [stepControl]="contactInfoForm">
+                <form [formGroup]="contactInfoForm">
+                    <ng-template matStepLabel>Contact Info</ng-template>
+                    <app-form-section title="Contact Details" icon="ti-email"
+                        description="How to reach the employee">
                         <div class="row">
                             <mat-form-field class="col-md-6">
                                 <mat-label>Email</mat-label>
                                 <input matInput formControlName="email" type="email" required>
                             </mat-form-field>
-                            <mat-form-field class="col-md-6">
-                                <mat-label>Phone Number</mat-label>
-                                <input matInput formControlName="phoneNumber" required>
-                            </mat-form-field>
+                            <div class="col-md-6">
+                                <app-phone-number-input formControlName="phoneNumber" [required]="true"
+                                    label="Phone Number"></app-phone-number-input>
+                            </div>
                         </div>
                         <div class="row">
                             <mat-form-field class="col-md-12">
@@ -100,17 +105,22 @@
                                 <input matInput formControlName="driverLicenseNumber">
                             </mat-form-field>
                         </div>
-                        <div class="d-flex justify-content-end mt-3">
-                            <button mat-button matStepperPrevious>Back</button>
-                            <button mat-button matStepperNext>Next</button>
-                        </div>
-                    </form>
-                </mat-step>
+                    </app-form-section>
+                    <app-form-actions>
+                        <button mat-button matStepperPrevious>Back</button>
+                        <button mat-flat-button color="primary" matStepperNext>
+                            <mat-icon>arrow_forward</mat-icon> Next
+                        </button>
+                    </app-form-actions>
+                </form>
+            </mat-step>
 
-                <!-- Step 3: Job Details -->
-                <mat-step [stepControl]="jobDetailsForm">
-                    <form [formGroup]="jobDetailsForm">
-                        <ng-template matStepLabel>Job Details</ng-template>
+            <!-- Step 3: Job Details -->
+            <mat-step [stepControl]="jobDetailsForm">
+                <form [formGroup]="jobDetailsForm">
+                    <ng-template matStepLabel>Job Details</ng-template>
+                    <app-form-section title="Employment Information" icon="ti-briefcase"
+                        description="Position, hierarchy and employment terms">
                         <div class="row">
                             <mat-form-field class="col-md-4">
                                 <mat-label>EC Number (Employee Code)</mat-label>
@@ -142,7 +152,6 @@
                             <mat-form-field class="col-md-4">
                                 <mat-label>Section (Optional)</mat-label>
                                 <input matInput formControlName="section">
-                                <!-- Swap with Select if Section Service available -->
                             </mat-form-field>
                         </div>
                         <div class="row">
@@ -172,25 +181,28 @@
                                 </mat-select>
                             </mat-form-field>
                         </div>
+                    </app-form-section>
+                    <app-form-actions>
+                        <button mat-button matStepperPrevious>Back</button>
+                        <button mat-flat-button color="primary" (click)="createEmployeeProfile(stepper)">
+                            Create Profile & Continue <mat-icon>arrow_forward</mat-icon>
+                        </button>
+                    </app-form-actions>
+                </form>
+            </mat-step>
 
-                        <div class="d-flex justify-content-end mt-3">
-                            <button mat-button matStepperPrevious>Back</button>
-                            <button mat-raised-button color="primary" (click)="createEmployeeProfile(stepper)">Create
-                                Profile & Continue</button>
-                        </div>
-                    </form>
-                </mat-step>
-
-                <!-- Step 4: Next of Kin -->
-                <mat-step>
-                    <ng-template matStepLabel>Next of Kin</ng-template>
-                    <div *ngIf="!createdEmployeeId" class="alert alert-warning">
-                        Please create the employee profile first.
-                    </div>
-                    <div *ngIf="createdEmployeeId">
+            <!-- Step 4: Next of Kin -->
+            <mat-step>
+                <ng-template matStepLabel>Next of Kin</ng-template>
+                <div *ngIf="!createdEmployeeId" class="alert alert-warning">
+                    Please create the employee profile first.
+                </div>
+                <div *ngIf="createdEmployeeId">
+                    <app-form-section title="Next of Kin Details" icon="ti-heart"
+                        description="Emergency contacts and dependants">
                         <div class="d-flex justify-content-between mb-3 align-items-center">
-                            <h4>Next of Kin Details</h4>
-                            <button mat-raised-button color="accent" (click)="openNextOfKinModal()">
+                            <h4 class="fs-subtitle">Registered Contacts</h4>
+                            <button mat-flat-button color="primary" (click)="openNextOfKinModal()">
                                 <mat-icon>add</mat-icon> Add Next of Kin
                             </button>
                         </div>
@@ -228,42 +240,52 @@
                                 No records found.
                             </div>
                         </div>
-                    </div>
-                    <div class="d-flex justify-content-end mt-3">
-                        <button mat-button matStepperPrevious>Back</button>
-                        <button mat-button matStepperNext>Next</button>
-                    </div>
-                </mat-step>
+                    </app-form-section>
+                </div>
+                <app-form-actions>
+                    <button mat-button matStepperPrevious>Back</button>
+                    <button mat-flat-button color="primary" matStepperNext>
+                        <mat-icon>arrow_forward</mat-icon> Next
+                    </button>
+                </app-form-actions>
+            </mat-step>
 
-                <!-- Step 5: Qualifications -->
-                <mat-step>
-                    <ng-template matStepLabel>Qualifications</ng-template>
-                    <div *ngIf="!createdEmployeeId" class="alert alert-warning">
-                        Please create the employee profile first.
-                    </div>
-                    <div *ngIf="createdEmployeeId">
+            <!-- Step 5: Qualifications -->
+            <mat-step>
+                <ng-template matStepLabel>Qualifications</ng-template>
+                <div *ngIf="!createdEmployeeId" class="alert alert-warning">
+                    Please create the employee profile first.
+                </div>
+                <div *ngIf="createdEmployeeId">
+                    <app-form-section title="Educational Qualifications" icon="ti-medall"
+                        description="Certificates, degrees and training">
                         <div class="d-flex justify-content-between mb-3 align-items-center">
-                            <h4>Educational Qualifications</h4>
-                            <button mat-raised-button color="accent" (click)="openQualificationModal()">
+                            <h4 class="fs-subtitle">Registered Qualifications</h4>
+                            <button mat-flat-button color="primary" (click)="openQualificationModal()">
                                 <mat-icon>add</mat-icon> Add Qualification
                             </button>
                         </div>
                         <!-- Add Table Here similar to NoK -->
-                    </div>
-                    <div class="d-flex justify-content-end mt-3">
-                        <button mat-button matStepperPrevious>Back</button>
-                        <button mat-button matStepperNext>Next</button>
-                    </div>
-                </mat-step>
+                    </app-form-section>
+                </div>
+                <app-form-actions>
+                    <button mat-button matStepperPrevious>Back</button>
+                    <button mat-flat-button color="primary" matStepperNext>
+                        <mat-icon>arrow_forward</mat-icon> Next
+                    </button>
+                </app-form-actions>
+            </mat-step>
 
-                <!-- Step 6: Bank Details -->
-                <mat-step [stepControl]="bankDetailsForm">
-                    <ng-template matStepLabel>Bank Details</ng-template>
-                    <div *ngIf="!createdEmployeeId" class="alert alert-warning">
-                        Please create the employee profile first.
-                    </div>
-                    <div *ngIf="createdEmployeeId">
-                        <form [formGroup]="bankDetailsForm">
+            <!-- Step 6: Bank Details -->
+            <mat-step [stepControl]="bankDetailsForm">
+                <ng-template matStepLabel>Bank Details</ng-template>
+                <div *ngIf="!createdEmployeeId" class="alert alert-warning">
+                    Please create the employee profile first.
+                </div>
+                <div *ngIf="createdEmployeeId">
+                    <form [formGroup]="bankDetailsForm">
+                        <app-form-section title="Salary Banking" icon="ti-money"
+                            description="Bank account for payroll disbursement">
                             <div class="row">
                                 <mat-form-field class="col-md-6">
                                     <mat-label>Bank</mat-label>
@@ -300,15 +322,17 @@
                                     <input matInput formControlName="branchCode">
                                 </mat-form-field>
                             </div>
-                        </form>
-                    </div>
-                    <div class="d-flex justify-content-end mt-3">
-                        <button mat-button matStepperPrevious>Back</button>
-                        <button mat-raised-button color="primary" (click)="finishOnboarding()">Finish & Save</button>
-                    </div>
-                </mat-step>
+                        </app-form-section>
+                    </form>
+                </div>
+                <app-form-actions>
+                    <button mat-button matStepperPrevious>Back</button>
+                    <button mat-flat-button color="primary" (click)="finishOnboarding()">
+                        <mat-icon>check</mat-icon> Finish & Save
+                    </button>
+                </app-form-actions>
+            </mat-step>
 
-            </mat-stepper>
-        </mat-card-content>
-    </mat-card>
-</div>
+        </mat-stepper>
+    </app-form-card>
+</main>

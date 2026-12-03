@@ -7,6 +7,7 @@ import { environment } from "../../../environments/environment.development";
 import { Login } from "./login/interfaces";
 import { User } from "./user.interface";
 import { LoginResponse } from "./login/types/login-response.type";
+import { PasswordResetResponse } from "./login/types/password-reset-response.type";
 import { LoginSuccess } from "./login/interfaces";
 import { IS_PUBLIC } from "./interceptors/auth.interceptor";
 import { catchError } from "rxjs/operators";
@@ -41,6 +42,21 @@ export class AuthService {
 
   isAdmin(): boolean {
     return this.user()?.roles?.includes('ROLE_ADMIN') ?? false;
+  }
+
+  /**
+   * Requests a password reset link for an email address.
+   * Returns the reset token only in dev builds where SMTP is not wired up.
+   */
+  requestPasswordReset(email: string): Observable<PasswordResetResponse> {
+    return this.http.post<PasswordResetResponse>(
+      `${environment.apiUrl}/auth/password-reset/request`, { email }, this.CONTEXT);
+  }
+
+  /** Completes a password reset with the emailed token and a new password. */
+  confirmPasswordReset(token: string, newPassword: string): Observable<PasswordResetResponse> {
+    return this.http.post<PasswordResetResponse>(
+      `${environment.apiUrl}/auth/password-reset/confirm`, { token, newPassword }, this.CONTEXT);
   }
 
   login(body: Login): Observable<LoginResponse> {

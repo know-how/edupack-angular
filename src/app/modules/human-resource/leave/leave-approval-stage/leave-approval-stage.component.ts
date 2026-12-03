@@ -25,7 +25,7 @@ import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { MatTableModule } from "@angular/material/table";
 import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
-import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { DataGridComponent } from "../../../../shared/ui/data-grid/data-grid.component";
 import { FiltableSelectInputComponent } from "../../../../utilities/components/filtable-select-input/filtable-select-input.component";
 import { RowReorderTableComponent } from "../../../../utilities/components/row-reorder-table/row-reorder-table.component";
 
@@ -44,10 +44,9 @@ import { RowReorderTableComponent } from "../../../../utilities/components/row-r
     MatTableModule,
     TranslateModule,
     BreadcrumbComponent,
-    SearchableTableComponent,
+    DataGridComponent,
     FiltableSelectInputComponent,
-    RowReorderTableComponent,
-    ConfirmationDialogComponent
+    RowReorderTableComponent
   ],
   templateUrl: './leave-approval-stage.component.html',
   styleUrl: './leave-approval-stage.component.scss'

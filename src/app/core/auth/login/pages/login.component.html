@@ -1,0 +1,182 @@
+<main class="login-page" aria-label="Edupack sign in">
+
+  <!-- Theme toggle (page level) -->
+  <button
+    type="button"
+    class="theme-toggle"
+    [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+    [attr.aria-pressed]="theme() === 'dark'"
+    (click)="toggleTheme()"
+  >
+    <mat-icon>{{ theme() === 'dark' ? 'light_mode' : 'dark_mode' }}</mat-icon>
+  </button>
+
+  <!-- ═══════════ ONE UNIFIED GLASS CARD ═══════════ -->
+  <div class="unified-card">
+
+    <!-- ── Campus ecosystem: background layer inside the card ── -->
+    <div #particlesHost class="particles-canvas" aria-hidden="true"></div>
+    <div class="grid-overlay" aria-hidden="true"></div>
+    <div class="orb orb--blue" aria-hidden="true"></div>
+    <div class="orb orb--gold" aria-hidden="true"></div>
+
+    <div class="ecosystem" aria-hidden="true">
+      <svg class="ecosystem__links" viewBox="0 0 100 100" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="link-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#0f62fe" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#f7c948" stop-opacity="0.85" />
+          </linearGradient>
+          <filter id="link-glow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="0.4" result="blur" />
+            <feMerge>
+              <feMergeNode in="blur" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        @for (link of links; track $index) {
+          <line
+            class="ecosystem__line"
+            [attr.x1]="link[0]" [attr.y1]="link[1]"
+            [attr.x2]="link[2]" [attr.y2]="link[3]"
+            stroke="url(#link-grad)" filter="url(#link-glow)"
+          />
+        }
+      </svg>
+
+      @for (node of ecosystem; track node.label; let i = $index) {
+        <div
+          class="ecosystem__node"
+          [style.left.%]="node.x"
+          [style.top.%]="node.y"
+          [style.animation-delay]="node.delay + 's'"
+        >
+          <div class="ecosystem__ring"></div>
+          <div class="ecosystem__icon" [class.ecosystem__icon--gold]="i % 3 === 2">
+            <mat-icon>{{ node.icon }}</mat-icon>
+          </div>
+          <span class="ecosystem__label">{{ node.label }}</span>
+        </div>
+      }
+    </div>
+
+    <!-- ── Brand header ── -->
+    <header class="card-brand">
+      <a class="brand" routerLink="/" aria-label="Edupack home">
+        <span class="brand__mark" aria-hidden="true">
+          <mat-icon>school</mat-icon>
+        </span>
+        <span class="brand__name">EDU<span class="brand__accent">PACK</span></span>
+      </a>
+    </header>
+
+    <!-- ── Sign-in form (centered over the ecosystem) ── -->
+    <section class="login-panel" aria-label="Sign in form">
+      <div class="login-panel__inner">
+
+        <div class="login-brand">
+          <h1 class="login-brand__title">Welcome back</h1>
+          <p class="login-brand__subtitle">Sign in to continue to your Edupack workspace.</p>
+        </div>
+
+        @if (errorMessage) {
+          <div class="login-alert" role="alert">
+            <mat-icon aria-hidden="true">error_outline</mat-icon>
+            <span>{{ errorMessage }}</span>
+          </div>
+        }
+
+        <form [formGroup]="loginForm" (ngSubmit)="onLoginFormSubmitted()" class="login-form" novalidate>
+
+          <div class="form-group">
+            <label for="login-username">Username</label>
+            <div class="input-wrap">
+              <mat-icon class="input-icon" aria-hidden="true">person_outline</mat-icon>
+              <input
+                id="login-username"
+                type="text"
+                formControlName="username"
+                autocomplete="username"
+                placeholder="Enter your username"
+                required
+              />
+            </div>
+            @if (loginForm.get('username')?.invalid && loginForm.get('username')?.touched) {
+              <span class="field-error">Username is required</span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-wrap">
+              <mat-icon class="input-icon" aria-hidden="true">lock_outline</mat-icon>
+              <input
+                id="login-password"
+                [type]="passwordVisible ? 'text' : 'password'"
+                formControlName="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+              <button
+                type="button"
+                class="password-toggle"
+                [attr.aria-label]="passwordVisible ? 'Hide password' : 'Show password'"
+                (click)="togglePasswordVisibility()"
+              >
+                <mat-icon>{{ passwordVisible ? 'visibility_off' : 'visibility' }}</mat-icon>
+              </button>
+            </div>
+            @if (loginForm.get('password')?.invalid && loginForm.get('password')?.touched) {
+              <span class="field-error">Password is required</span>
+            }
+          </div>
+
+          <div class="form-options">
+            <label class="remember-me">
+              <input type="checkbox" formControlName="rememberMe" />
+              <span>Remember me</span>
+            </label>
+            <a class="forgot-link" routerLink="/forgot-password">Forgot password?</a>
+          </div>
+
+          <button
+            type="submit"
+            class="login-btn"
+            [class.loading]="isSubmitting"
+            [disabled]="loginForm.invalid || isSubmitting"
+          >
+            <span class="btn-text">{{ isSubmitting ? 'Signing in…' : 'Sign In' }}</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+
+          <div class="system-status">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span>All systems operational</span>
+          </div>
+
+          <div class="login-footer">
+            <span>© 2026 Edupack</span>
+            <span class="separator" aria-hidden="true">·</span>
+            <span>Protected by enterprise security</span>
+          </div>
+
+        </form>
+      </div>
+    </section>
+
+    <!-- ── Live campus stats strip ── -->
+    <div class="stats-bar" aria-label="Campus statistics">
+      @for (stat of stats; track stat.label) {
+        <div class="stats-card">
+          <div class="stats-label">{{ stat.label }}</div>
+          <div class="stats-value">
+            <span data-stat-count [attr.data-stat-count]="stat.value">0</span>{{ stat.suffix }}
+          </div>
+        </div>
+      }
+    </div>
+
+  </div>
+</main>

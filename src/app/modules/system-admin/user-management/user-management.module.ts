@@ -3,14 +3,13 @@ import { CommonModule } from '@angular/common';
 import { UserManagementRoutingModule } from './user-management-routing.module';
 import { ActiveUsersComponent } from './components/active-users/active-users.component';
 import { ProvisionUsersComponent } from './components/provision-users/provision-users.component';
-import { RoleMatrixComponent } from './components/role-matrix/role-matrix.component';
 import { UserSessionsComponent } from './components/user-sessions/user-sessions.component';
 import { UserGroupsComponent } from './components/user-groups/user-groups.component';
-import { GroupMatrixComponent } from './components/group-matrix/group-matrix.component';
 import { UserManagementDashboardComponent } from './components/dashboard/user-management-dashboard.component';
 import { PermissionMatrixComponent } from './components/permission-matrix/permission-matrix.component';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
+import { AssignGroupsDialogComponent } from './components/active-users/assign-groups-dialog.component';
 
 // Material Imports
 import { MatCardModule } from '@angular/material/card';
@@ -28,21 +27,19 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSortModule } from '@angular/material/sort';
 import { MatRippleModule } from '@angular/material/core';
+import { MatDialogModule } from '@angular/material/dialog';
 import { ReactiveFormsModule, FormsModule } from '@angular/forms';
 
 @NgModule({
-    declarations: [
-        ActiveUsersComponent,
-        ProvisionUsersComponent,
-        RoleMatrixComponent,
-        UserSessionsComponent,
-        UserGroupsComponent,
-        GroupMatrixComponent,
-        UserManagementDashboardComponent,
-        PermissionMatrixComponent
-    ],
+    declarations: [],
     imports: [
         CommonModule,
+        PermissionMatrixComponent,
+        UserGroupsComponent,
+        ActiveUsersComponent,
+        ProvisionUsersComponent,
+        UserSessionsComponent,
+        UserManagementDashboardComponent,
         UserManagementRoutingModule,
         MatCardModule,
         MatButtonModule,
@@ -59,18 +56,18 @@ import { ReactiveFormsModule, FormsModule } from '@angular/forms';
         MatTooltipModule,
         MatSortModule,
         MatRippleModule,
+        MatDialogModule,
         ReactiveFormsModule,
         FormsModule,
-        SearchableTableComponent,
-        BreadcrumbComponent
+        DataGridComponent,
+        BreadcrumbComponent,
+        AssignGroupsDialogComponent
     ],
     exports: [
         ActiveUsersComponent,
         ProvisionUsersComponent,
-        RoleMatrixComponent,
         UserSessionsComponent,
         UserGroupsComponent,
-        GroupMatrixComponent,
         UserManagementDashboardComponent,
         PermissionMatrixComponent
     ]

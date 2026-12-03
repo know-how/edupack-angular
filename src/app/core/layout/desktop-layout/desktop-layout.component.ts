@@ -1,30 +1,46 @@
-import { Component, inject, OnInit, HostListener, signal, computed } from '@angular/core';
+import { Component, inject, OnInit, HostListener, signal, computed, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { WindowService } from '../../services/window.service';
 import { AuthService } from '../../auth/auth.service';
+import { PermissionsService } from '../../auth/permissions.service';
 import { TaskbarComponent } from '../taskbar/taskbar.component';
 import { StartMenuComponent } from '../start-menu/start-menu.component';
 import { DesktopCalendarWidgetComponent } from '../desktop-calendar-widget/desktop-calendar-widget.component';
 import { ModuleWindowComponent } from '../window/module-window/module-window.component';
 import { WindowComponent } from '../window/window.component';
+import { WorkflowFabComponent } from '../../workflows/workflow-fab.component';
+import { DesktopIntroTourComponent } from '../desktop-intro-tour/desktop-intro-tour.component';
+import { WorkflowDrawerComponent } from '../../../shared/ui/workflow-drawer/workflow-drawer.component';
 import { moduleList } from '../../../modules/home/module-list';
 import { MatDialog } from '@angular/material/dialog';
 import { SystemOverviewDialogComponent } from '../../components/system-overview-dialog/system-overview-dialog.component';
-import { getModuleConfig } from './module-config';
+import { getModuleConfig, filterImplementedModules } from './module-config';
 
 @Component({
     selector: 'app-desktop-layout',
     standalone: true,
+    changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
         CommonModule,
         TaskbarComponent,
         StartMenuComponent,
         DesktopCalendarWidgetComponent,
-        WindowComponent
+        WindowComponent,
+        WorkflowFabComponent,
+        DesktopIntroTourComponent,
+        WorkflowDrawerComponent
     ],
     template: `
         <div class="desktop-container" (click)="closeStartMenu(); closeContextMenu()" (contextmenu)="onDesktopRightClick($event)">
+            <!-- Animated background: gradient + orbs + grid + particles -->
+            <div class="desktop-bg" aria-hidden="true">
+                <div class="bg-orb bg-orb-cyan"></div>
+                <div class="bg-orb bg-orb-purple"></div>
+                <div class="bg-orb bg-orb-green"></div>
+                <div class="bg-grid"></div>
+                <canvas id="desktop-particle-canvas"></canvas>
+            </div>
             <!-- Desktop Workspace Area - Windows + Icons -->
             <div class="desktop-workspace">
 
@@ -41,11 +57,13 @@ import { getModuleConfig } from './module-config';
                                     <div class="desktop-icon"
                                          (click)="launch(mod)"
                                          (contextmenu)="onIconRightClick($event, mod)"
-                                         [title]="mod.description || mod.displayName">
+                                         [title]="mod.description || mod.displayName"
+                                         [style.--tile-accent]="'#0078d4'">
                                         <div class="icon-tile" [style.background]="mod.color || 'linear-gradient(135deg,#3b82f6,#1d4ed8)'">
                                             <span class="material-icons">{{mod.iconName}}</span>
                                         </div>
                                         <div class="icon-label">{{mod.displayName}}</div>
+                                        <div class="icon-desc">{{mod.description}}</div>
                                     </div>
                                 }
                             </div>
@@ -143,8 +161,17 @@ import { getModuleConfig } from './module-config';
 
             <!-- Taskbar - Bottom -->
             <app-taskbar
-                (click)="toggleStartMenu()">
+                (toggleStart)="toggleStartMenu()">
             </app-taskbar>
+
+            <!-- Global Workflow FAB -->
+            <app-workflow-fab></app-workflow-fab>
+
+            <!-- One-time desktop shell tour (Start menu + notifications) -->
+            <app-desktop-intro-tour></app-desktop-intro-tour>
+
+            <!-- Global workflow drawer -->
+            <app-workflow-drawer></app-workflow-drawer>
         </div>
     `,
     styles: [`
@@ -154,13 +181,76 @@ import { getModuleConfig } from './module-config';
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            background: url('/assets/images/backgrounds/mountain.jpg') no-repeat center center fixed;
-            background-size: cover;
+            background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 25%, #0b1e3a 45%, #0f2847 65%, #1a1a3e 85%, #0d1f3c 100%);
             user-select: none;
+        }
+
+        /* ── Animated background layers (Net Metering style) ── */
+        .desktop-bg {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .bg-orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(80px);
+            opacity: 0.12;
+            animation: eosOrbFloat 20s ease-in-out infinite;
+        }
+        .bg-orb-cyan {
+            width: 600px;
+            height: 600px;
+            top: -10%;
+            left: -5%;
+            background: radial-gradient(circle, #00AEEF 0%, transparent 70%);
+        }
+        .bg-orb-purple {
+            width: 500px;
+            height: 500px;
+            bottom: -5%;
+            right: 20%;
+            background: radial-gradient(circle, #8B5CF6 0%, transparent 70%);
+            animation-delay: -7s;
+        }
+        .bg-orb-green {
+            width: 400px;
+            height: 400px;
+            top: 40%;
+            left: 50%;
+            background: radial-gradient(circle, #00C853 0%, transparent 70%);
+            animation-delay: -14s;
+        }
+
+        .bg-grid {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(0, 174, 239, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 174, 239, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+            mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 70%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 70%);
+        }
+
+        #desktop-particle-canvas {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        @keyframes eosOrbFloat {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(40px, -30px) scale(1.06); }
+            66% { transform: translate(-30px, 25px) scale(0.95); }
         }
 
         .desktop-workspace {
             position: relative;
+            z-index: 1;
             flex: 1;
             overflow: auto; /* Allow scrolling if many groups */
             padding: 20px 40px;
@@ -208,28 +298,52 @@ import { getModuleConfig } from './module-config';
             display: flex;
             flex-direction: row;
             flex-wrap: wrap;
-            gap: 14px;
+            gap: 16px;
         }
 
         /* ── Icon tile container ── */
         .desktop-icon {
+            --tile-accent: #0078d4;
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
             cursor: pointer;
-            padding: 8px 6px;
-            border-radius: 10px;
-            background: transparent;
-            border: 1px solid transparent;
-            transition: background 0.18s ease, transform 0.18s ease, border-color 0.18s ease;
-            width: 96px;
+            padding: 12px 10px 10px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.055);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+                        background 0.28s ease, border-color 0.28s ease;
+            width: 132px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .desktop-icon::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(120% 90% at 20% 0%, rgba(255, 255, 255, 0.05) 0%, transparent 55%);
+            pointer-events: none;
         }
 
         .desktop-icon:hover {
-            background: rgba(255, 255, 255, 0.12);
-            border-color: rgba(255, 255, 255, 0.18);
-            transform: translateY(-3px);
+            transform: translateY(-4px) scale(1.03);
+            background: rgba(255, 255, 255, 0.10);
+            border-color: rgba(255, 255, 255, 0.16);
+            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22),
+                        0 0 0 1px var(--tile-accent),
+                        0 0 26px -4px var(--tile-accent);
+        }
+
+        .desktop-icon:active {
+            transform: translateY(0) scale(0.98);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
         }
 
         .desktop-icon:active {
@@ -238,20 +352,36 @@ import { getModuleConfig } from './module-config';
 
         /* ── Coloured tile (the "app icon" square) ── */
         .icon-tile {
-            width: 60px;
-            height: 60px;
-            border-radius: 14px;
+            width: 40px;
+            height: 40px;
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-            transition: box-shadow 0.18s ease, transform 0.18s ease;
+            margin-bottom: 8px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+            transition: box-shadow 0.18s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
             flex-shrink: 0;
         }
 
         .desktop-icon:hover .icon-tile {
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-            transform: scale(1.05);
+            transform: scale(1.14) rotate(-3deg);
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.25), 0 0 18px -2px var(--tile-accent);
+        }
+
+        .icon-desc {
+            font-size: 10px;
+            font-weight: 400;
+            color: rgba(255, 255, 255, 0.42);
+            line-height: 1.25;
+            text-align: center;
+            width: 100%;
+            max-height: 24px;
+            overflow: hidden;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            margin-top: 2px;
         }
 
         .icon-tile .material-icons {
@@ -261,17 +391,18 @@ import { getModuleConfig } from './module-config';
         }
 
         /* ── Size variants ── */
-        .size-large .desktop-icon { width: 110px; }
-        .size-large .icon-tile    { width: 72px; height: 72px; border-radius: 16px; }
-        .size-large .icon-tile .material-icons { font-size: 36px; }
+        .size-large .desktop-icon { width: 148px; }
+        .size-large .icon-tile    { width: 52px; height: 52px; border-radius: 14px; }
+        .size-large .icon-tile .material-icons { font-size: 30px; }
         .size-large .icon-label   { font-size: 0.8rem; }
 
-        .size-medium .desktop-icon { width: 96px; }   /* default */
+        .size-medium .desktop-icon { width: 132px; }   /* default */
 
-        .size-small .desktop-icon { width: 80px; }
-        .size-small .icon-tile    { width: 46px; height: 46px; border-radius: 10px; }
-        .size-small .icon-tile .material-icons { font-size: 22px; }
+        .size-small .desktop-icon { width: 108px; }
+        .size-small .icon-tile    { width: 34px; height: 34px; border-radius: 10px; }
+        .size-small .icon-tile .material-icons { font-size: 20px; }
         .size-small .icon-label   { font-size: 0.7rem; }
+        .size-small .icon-desc    { display: none; }
 
         /* ── Label ── */
         .icon-label {
@@ -385,6 +516,7 @@ import { getModuleConfig } from './module-config';
 export class DesktopLayoutComponent implements OnInit {
     windowService = inject(WindowService);
     authService = inject(AuthService);
+    private readonly permissions = inject(PermissionsService);
     router = inject(Router);
     dialog = inject(MatDialog); // Inject MatDialog
 
@@ -445,11 +577,77 @@ export class DesktopLayoutComponent implements OnInit {
     };
 
     ngOnInit() {
-        // Initialize filtered modules
+        // Initialize filtered modules, then refresh once the user's assigned
+        // routes have loaded so only granted modules stay visible.
         this.filteredModules.set(this.getModulesBoundByRole());
+        this.permissions.load().then(() => {
+            this.filteredModules.set(this.getModulesBoundByRole());
+        });
 
         // Check Onboarding status
         this.checkOnboarding();
+
+        this.startParticleField();
+    }
+
+    /** Ambient particle field with connecting lines (Net Metering desktop effect). */
+    private startParticleField(): void {
+        const canvas = document.getElementById('desktop-particle-canvas') as HTMLCanvasElement | null;
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const colors = ['rgba(0,174,239,', 'rgba(0,200,83,', 'rgba(139,92,246,', 'rgba(255,193,7,'];
+        let particles: { x: number; y: number; vx: number; vy: number; r: number; cl: string; a: number }[] = [];
+        let raf = 0;
+
+        const resize = () => {
+            canvas.width = canvas.parentElement?.offsetWidth || window.innerWidth;
+            canvas.height = canvas.parentElement?.offsetHeight || window.innerHeight;
+        };
+        const seed = () => {
+            particles = [];
+            for (let i = 0; i < 35; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    vx: (Math.random() - 0.5) * 0.5,
+                    vy: (Math.random() - 0.5) * 0.5,
+                    r: Math.random() * 2 + 0.5,
+                    cl: colors[Math.floor(Math.random() * colors.length)],
+                    a: Math.random() * 0.5 + 0.1
+                });
+            }
+        };
+        const draw = () => {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            for (const p of particles) {
+                p.x += p.vx; p.y += p.vy;
+                if (p.x < 0) p.x = canvas.width;
+                if (p.x > canvas.width) p.x = 0;
+                if (p.y < 0) p.y = canvas.height;
+                if (p.y > canvas.height) p.y = 0;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.cl + p.a + ')'; ctx.fill();
+            }
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const a = particles[i], b = particles[j];
+                    const dx = a.x - b.x, dy = a.y - b.y, dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 120) {
+                        ctx.beginPath();
+                        ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y);
+                        ctx.strokeStyle = 'rgba(0,174,239,' + (0.06 * (1 - dist / 120)) + ')';
+                        ctx.lineWidth = 0.5; ctx.stroke();
+                    }
+                }
+            }
+            raf = requestAnimationFrame(draw);
+        };
+
+        resize(); seed(); draw();
+        window.addEventListener('resize', () => { resize(); seed(); });
     }
 
     checkOnboarding() {
@@ -635,6 +833,10 @@ export class DesktopLayoutComponent implements OnInit {
     launch(mod: any) {
         this.closeContextMenu();
 
+        if (!this.permissions.canAccessRoute(mod.route)) {
+            return;
+        }
+
         const windowId = `module-${mod.route}`;
         const existingWindow = this.windowService.windows().find(w => w.id === windowId);
 
@@ -649,6 +851,15 @@ export class DesktopLayoutComponent implements OnInit {
 
         const moduleFolderName = mod.route.replace(/^\//, '');
         const config = getModuleConfig(moduleFolderName);
+
+        // Fallback: if the module has no window config (menus/items), route normally
+        const hasContent = (config.menu && config.menu.length > 0)
+            || (config.moduleList && config.moduleList.length > 0)
+            || (config.subModuleMenus && Object.keys(config.subModuleMenus).length > 0);
+        if (!hasContent) {
+            this.router.navigate([mod.route]);
+            return;
+        }
 
         this.windowService.open(ModuleWindowComponent, {
             id: windowId,
@@ -668,8 +879,8 @@ export class DesktopLayoutComponent implements OnInit {
     }
 
     private getModulesBoundByRole() {
-        // Use the imported moduleList which contains all modules
-        // TODO: Implement role-based filtering later
-        return moduleList;
+        // Only surface implemented modules that the current user's groups grant.
+        return filterImplementedModules(moduleList)
+            .filter(mod => this.permissions.canAccessRoute(mod.route));
     }
 }

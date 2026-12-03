@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/student-portal/pages/dashboard/student-dashboard.component.ts"],
+  "sourcesContent": ["\n    .dashboard-card {\n        min-height: 120px;\n    }\n  "],
+  "mappings": ";AACI,CAAA;AACI,cAAA;;",
+  "names": []
+}

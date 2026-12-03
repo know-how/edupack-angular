@@ -8,8 +8,11 @@ export interface User {
     username: string;
     email: string;
     enabled: boolean;
-    role?: any;
-    userGroup?: any;
+    sourceId?: number | null;
+    sourceType?: string | null;
+    createdDate?: string | null;
+    userGroups?: any[];
+    groupNames?: string;
 }
 
 export interface Employee {
@@ -17,13 +20,22 @@ export interface Employee {
     firstname: string;
     lastname: string;
     employeeNumber: string;
+    ecnumber?: string;
+    email: string;
+}
+
+export interface Student {
+    id: number;
+    firstname: string;
+    lastname: string;
+    studentNumber: string;
     email: string;
 }
 
 export interface CreateUserCommand {
     username: string;
     email: string;
-    roleId: number;
+    groupIds: number[];
     sourceId: number;
     sourceType: string;
     password?: string;
@@ -34,7 +46,7 @@ export interface UserAnalytics {
     totalUsers: number;
     activeUsers: number;
     newUsersLast7Days: number;
-    totalRoles: number;
+    totalGroups: number;
 }
 
 export interface PagedResponse<T> {
@@ -72,16 +84,14 @@ export class UserService {
         return this.http.put<User>(`${this.apiUrl}/update-user/${userId}`, command);
     }
 
-    getAnalytics(): Observable<UserAnalytics> {
-        return this.http.get<UserAnalytics>(`${environment.apiUrl}/api/v1/user/analytics`);
-    }
-
     getProvisionCandidates(): Observable<Employee[]> {
-        return this.http.get<Employee[]>(`${this.apiUrl}/provision-candidates`);
+        return this.http.get<Employee[]>(`${environment.apiUrl}/v1/hr/get-all-employees`);
     }
 
-    getStudentProvisionCandidates(): Observable<any[]> {
-        return this.http.get<any[]>(`${this.apiUrl}/provision-candidates/students`);
+    getStudentProvisionCandidates(): Observable<PagedResponse<Student>> {
+        return this.http.get<PagedResponse<Student>>(`${environment.apiUrl}/v1/admission/admission-student`, {
+            params: { page: 0, size: 500, sort: 'lastname,asc' }
+        });
     }
 
     lock(userId: number): Observable<any> {

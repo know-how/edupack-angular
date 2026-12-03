@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/human-resource/recruitment/select-scheme/select-scheme.component.ts", "src/app/modules/human-resource/recruitment/select-scheme/select-scheme.component.html"],
+  "sourcesContent": ["import { Component } from '@angular/core';\r\n\r\n@Component({\n    selector: 'app-select-scheme',\n    templateUrl: './select-scheme.component.html',\n    styleUrl: './select-scheme.component.scss',\n    standalone: false\n})\r\nexport class SelectSchemeComponent {\r\n\r\n}\r\n", "<p>select-scheme works!</p>\r\n"],
+  "mappings": ";;;;;;;;;;;AAQM,IAAO,yBAAP,MAAO,uBAAqB;;;mCAArB,wBAAqB;AAAA;uFAArB,wBAAqB,WAAA,CAAA,CAAA,mBAAA,CAAA,GAAA,YAAA,OAAA,OAAA,GAAA,MAAA,GAAA,UAAA,SAAA,+BAAA,IAAA,KAAA;AAAA,MAAA,KAAA,GAAA;ACRlC,IAAA,yBAAA,GAAA,GAAA;AAAG,IAAA,iBAAA,GAAA,sBAAA;AAAoB,IAAA,uBAAA;;;ADQjB,IAAO,wBAAP;;sEAAO,uBAAqB,CAAA;UANjC;uBACa,qBAAmB,YAGjB,OAAK,UAAA,kCAAA,CAAA;;;;6EAER,uBAAqB,EAAA,WAAA,yBAAA,UAAA,mFAAA,YAAA,EAAA,CAAA;AAAA,GAAA;",
+  "names": []
+}

@@ -1,0 +1,93 @@
+<main class="ai-catalog">
+  <header class="ai-catalog__header">
+    <div>
+      <span class="ai-catalog__eyebrow">AI CONFIGURATION</span>
+      <h1>Providers</h1>
+      <p>Register OpenAI-compatible services. Provider API keys remain in the backend environment.</p>
+    </div>
+    <button class="ai-catalog__primary" type="button" (click)="openCreateForm()">Add provider</button>
+  </header>
+
+  <p *ngIf="errorMessage" class="ai-catalog__alert ai-catalog__alert--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="ai-catalog__alert ai-catalog__alert--success" role="status">{{ successMessage }}</p>
+
+  <section *ngIf="formOpen" class="ai-catalog__card">
+    <h2>{{ editingId ? 'Edit provider' : 'Add provider' }}</h2>
+    <form #providerForm="ngForm" (ngSubmit)="saveProvider()">
+      <div class="ai-catalog__fields">
+        <label class="ai-catalog__field ai-catalog__field--wide" *ngIf="!editingId">
+          <span>Provider template</span>
+          <select name="template" [(ngModel)]="selectedTemplate" (ngModelChange)="applyTemplate($event)">
+            <option value="">Custom OpenAI-compatible provider</option>
+            <option value="openai">OpenAI</option>
+            <option value="opencode">OpenCode Zen</option>
+            <option value="ollama">Ollama (local)</option>
+          </select>
+        </label>
+        <label class="ai-catalog__field">
+          <span>Provider ID</span>
+          <input name="id" [(ngModel)]="form.id" required maxlength="64"
+                 pattern="[a-zA-Z0-9][a-zA-Z0-9_-]*" [readonly]="!!editingId"
+                 placeholder="openai">
+          <small>Use letters, numbers, hyphens, or underscores. This ID cannot be changed later.</small>
+        </label>
+        <label class="ai-catalog__field">
+          <span>Display name</span>
+          <input name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="OpenAI">
+        </label>
+        <label class="ai-catalog__field">
+          <span>Vendor</span>
+          <input name="vendor" [(ngModel)]="form.vendor" maxlength="120" placeholder="OpenAI">
+        </label>
+        <label class="ai-catalog__field ai-catalog__field--wide">
+          <span>OpenAI-compatible base URL</span>
+          <input name="baseUrl" [(ngModel)]="form.baseUrl" required maxlength="500"
+                 type="url" placeholder="https://api.openai.com/v1">
+          <small>Enter the API base URL, not the /chat/completions or /embeddings path.</small>
+        </label>
+        <label class="ai-catalog__field ai-catalog__field--wide">
+          <span>Description</span>
+          <textarea name="description" [(ngModel)]="form.description" maxlength="500" rows="3"
+                    placeholder="Optional notes about this provider"></textarea>
+        </label>
+      </div>
+      <div class="ai-catalog__actions">
+        <button type="button" class="ai-catalog__secondary" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="ai-catalog__primary" [disabled]="providerForm.invalid || saving">
+          {{ saving ? 'Saving…' : (editingId ? 'Save changes' : 'Add provider') }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <div *ngIf="loading" class="ai-catalog__empty" role="status">Loading providers…</div>
+  <section *ngIf="!loading && providers.length === 0" class="ai-catalog__empty">
+    <h2>No providers registered</h2>
+    <p>Add an OpenAI-compatible provider to start creating its model catalog.</p>
+  </section>
+
+  <section *ngIf="!loading && providers.length > 0" class="ai-catalog__list">
+    <article *ngFor="let provider of providers" class="ai-catalog__card ai-provider">
+      <div class="ai-provider__body">
+        <div class="ai-provider__identity">
+          <span class="ai-provider__icon material-symbols-outlined">hub</span>
+          <div>
+            <h2>{{ provider.name }}</h2>
+            <span class="ai-provider__vendor">{{ provider.vendor || provider.id }} · {{ provider.id }}</span>
+          </div>
+        </div>
+        <p class="ai-provider__url">{{ provider.baseUrl }}</p>
+        <p *ngIf="provider.description" class="ai-provider__description">{{ provider.description }}</p>
+        <p class="ai-provider__key-note">API key: backend environment only</p>
+      </div>
+      <div class="ai-provider__actions">
+        <a class="ai-catalog__secondary ai-catalog__link"
+           [routerLink]="['/system-settings/ai/models']" [queryParams]="{ provider: provider.id }">
+          Manage models
+        </a>
+        <button type="button" class="ai-catalog__secondary" (click)="openEditForm(provider)">Edit</button>
+        <button type="button" class="ai-catalog__danger" (click)="deleteProvider(provider)">Delete</button>
+      </div>
+    </article>
+  </section>
+</main>

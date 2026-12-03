@@ -1,5 +1,5 @@
 import { ApplicationConfig, importProvidersFrom, inject, provideAppInitializer } from '@angular/core';
-import { provideRouter } from '@angular/router';
+import { provideRouter, withPreloading, NoPreloading } from '@angular/router';
 import { routes } from './app.routes';
 import { provideAnimationsAsync } from '@angular/platform-browser/animations/async';
 import { HttpClient, HttpContext, provideHttpClient, withInterceptors } from "@angular/common/http";
@@ -21,7 +21,10 @@ import { adapterFactory } from "angular-calendar/date-adapters/moment";
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideRouter(routes),
+    // NoPreloading: feature modules load on first navigation instead of all
+    // at boot. PreloadAllModules hammered the cold backend with every
+    // module's data calls at startup and stalled initial rendering.
+    provideRouter(routes, withPreloading(NoPreloading)),
     provideAnimationsAsync(),
     provideToastr(),
     provideHttpClient(

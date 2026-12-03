@@ -25,7 +25,7 @@ import { MatCheckboxModule } from "@angular/material/checkbox";
 import { MatButtonModule } from "@angular/material/button";
 import { MatIconModule } from "@angular/material/icon";
 import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
-import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { DataGridComponent } from "../../../../shared/ui/data-grid/data-grid.component";
 import { FiltableSelectInputComponent } from "../../../../utilities/components/filtable-select-input/filtable-select-input.component";
 
 @Component({
@@ -44,9 +44,8 @@ import { FiltableSelectInputComponent } from "../../../../utilities/components/f
     MatDialogModule,
     TranslateModule,
     BreadcrumbComponent,
-    SearchableTableComponent,
-    FiltableSelectInputComponent,
-    ConfirmationDialogComponent
+    DataGridComponent,
+    FiltableSelectInputComponent
   ],
   templateUrl: './leave-type.component.html',
   styleUrl: './leave-type.component.scss'

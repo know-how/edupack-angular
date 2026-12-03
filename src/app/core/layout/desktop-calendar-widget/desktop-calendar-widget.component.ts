@@ -41,11 +41,11 @@ interface CalendarEvent {
           </div>
           
           <div class="weekdays">
-            <div class="weekday" *ngFor="let day of weekDays">{{ day }}</div>
+            <div class="weekday" *ngFor="let day of weekDays; trackBy: trackByIndex">{{ day }}</div>
           </div>
           
           <div class="days">
-            <div *ngFor="let day of calendarDays" 
+            <div *ngFor="let day of calendarDays; trackBy: trackByDay" 
                  class="day"
                  [class.today]="day.isToday"
                  [class.other-month]="!day.isCurrentMonth"
@@ -55,7 +55,7 @@ interface CalendarEvent {
               <span class="day-number">{{ day.number }}</span>
               <div class="event-dots" *ngIf="day.events && day.events.length > 0">
                 <span class="dot" 
-                      *ngFor="let event of day.events.slice(0, 3)"
+                      *ngFor="let event of day.events.slice(0, 3); trackBy: trackByEvent"
                       [style.background]="event.color || '#0078d4'"></span>
               </div>
             </div>
@@ -65,7 +65,7 @@ interface CalendarEvent {
         <div class="upcoming-events">
           <h4>Upcoming Events</h4>
           <div class="events-list">
-            <div *ngFor="let event of upcomingEvents" class="event-item" (click)="selectEventFromList(event)">
+            <div *ngFor="let event of upcomingEvents; trackBy: trackByEvent" class="event-item" (click)="selectEventFromList(event)">
               <div class="event-indicator" [style.background]="event.color || '#0078d4'"></div>
               <div class="event-details">
                 <div class="event-title">{{ event.title }}</div>
@@ -94,7 +94,7 @@ interface CalendarEvent {
             <p>No events or holidays</p>
           </div>
 
-          <div *ngFor="let event of getSelectedDayEvents()" class="day-event-card" [style.border-left-color]="event.color || '#0078d4'">
+          <div *ngFor="let event of getSelectedDayEvents(); trackBy: trackByEvent" class="day-event-card" [style.border-left-color]="event.color || '#0078d4'">
             <div class="day-event-header">
               <span class="event-type-badge" [style.background]="event.color || '#0078d4'">{{ event.type }}</span>
               <span class="event-time" *ngIf="event.type === 'event'">All Day</span> 
@@ -116,15 +116,17 @@ interface CalendarEvent {
       right: 20px;
       top: 20px;
       width: 340px; /* Slightly wider for day view */
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-radius: 12px;
-      border: 1px solid var(--border-glass);
-      box-shadow: var(--shadow-md), var(--shadow-glass);
-      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.055);
+      backdrop-filter: blur(20px) saturate(125%);
+      -webkit-backdrop-filter: blur(20px) saturate(125%);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.94);
       padding: 16px;
-      z-index: 100;
+      /* Desktop widget: paint BELOW the window workspace (z-index 1) so module
+         windows always render above it — Net Metering desktop metaphor. */
+      z-index: 0;
       max-height: calc(100vh - 100px);
       overflow-y: auto;
       transition: height 0.3s ease;
@@ -154,6 +156,7 @@ interface CalendarEvent {
       margin: 0;
       font-size: 18px;
       font-weight: 600;
+      color: rgba(255, 255, 255, 0.94);
     }
 
     /* NAV BUTTONS */
@@ -161,8 +164,8 @@ interface CalendarEvent {
       width: 32px;
       height: 32px;
       border: none;
-      background: var(--bg-hover);
-      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.94);
       border-radius: 8px;
       cursor: pointer;
       display: flex;
@@ -186,9 +189,9 @@ interface CalendarEvent {
     /* CALENDAR GRID */
     .calendar-grid { margin-bottom: 16px; }
     .month-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
-    .month-name { font-size: 14px; font-weight: 600; }
+    .month-name { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.94); }
     .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-bottom: 8px; }
-    .weekday { text-align: center; font-size: 11px; font-weight: 600; color: var(--text-secondary); padding: 4px 0; }
+    .weekday { text-align: center; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, 0.55); padding: 4px 0; }
     .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
     
     .day {
@@ -211,19 +214,19 @@ interface CalendarEvent {
     .day.holiday { background: rgba(220, 38, 38, 0.1); }
     .day.has-event {  }
     
-    .day-number { font-size: 12px; }
+    .day-number { font-size: 12px; color: rgba(255, 255, 255, 0.9); }
     .event-dots { display: flex; gap: 2px; margin-top: 4px; }
     .dot { width: 5px; height: 5px; border-radius: 50%; }
 
     /* UPCOMING EVENTS LIST */
-    .upcoming-events { border-top: 1px solid var(--border-color); padding-top: 12px; }
-    .upcoming-events h4 { margin: 0 0 12px 0; font-size: 14px; font-weight: 600; color: var(--text-secondary); }
+    .upcoming-events { border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 12px; }
+    .upcoming-events h4 { margin: 0 0 12px 0; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, 0.55); }
     .events-list { display: flex; flex-direction: column; gap: 8px; max-height: 200px; overflow-y: auto; }
     .event-item {
       display: flex;
       gap: 12px;
       padding: 10px;
-      background: var(--bg-surface);
+      background: rgba(255, 255, 255, 0.045);
       border-radius: 8px;
       transition: all 0.2s;
       cursor: pointer;
@@ -232,8 +235,8 @@ interface CalendarEvent {
     .event-item:hover { background: var(--bg-hover); border-color: var(--border-color); transform: translateX(2px); }
     .event-indicator { width: 4px; border-radius: 2px; flex-shrink: 0; }
     .event-details { flex: 1; }
-    .event-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
-    .event-date { font-size: 11px; color: var(--text-secondary); }
+    .event-title { font-size: 13px; font-weight: 500; margin-bottom: 2px; color: rgba(255, 255, 255, 0.94); }
+    .event-date { font-size: 11px; color: rgba(255, 255, 255, 0.5); }
     .no-events { text-align: center; padding: 20px; color: var(--text-tertiary); font-size: 13px; font-style: italic; }
 
     /* DAY VIEW STYLES */
@@ -253,11 +256,11 @@ interface CalendarEvent {
     .no-events-day .material-icons { font-size: 48px; opacity: 0.5; }
     
     .day-event-card {
-        background: var(--bg-surface);
+        background: rgba(255, 255, 255, 0.045);
         border-radius: 8px;
         padding: 12px;
         border-left: 4px solid;
-        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        box-shadow: 0 2px 4px rgba(0,0,0,0.2);
     }
     .day-event-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .event-type-badge {
@@ -284,6 +287,19 @@ interface CalendarEvent {
 export class DesktopCalendarWidgetComponent implements OnInit {
   private http = inject(HttpClient);
   private holidayService = inject(HolidayService);
+
+  // trackBy helpers: keep DOM nodes stable across list re-renders
+  trackByIndex(index: number): number {
+    return index;
+  }
+
+  trackByDay(_: number, day: any): string {
+    return day.dateStr || `${day.number}-${day.isCurrentMonth}`;
+  }
+
+  trackByEvent(_: number, event: CalendarEvent): number {
+    return event.id || 0;
+  }
 
   weekDays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   calendarDays: any[] = [];

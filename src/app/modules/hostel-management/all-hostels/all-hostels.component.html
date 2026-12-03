@@ -1,3 +1,4 @@
 <app-breadcrumb [title]="'All Hostels'" [breadcrumb]="['Hostel Management', 'All Hostels']"></app-breadcrumb>
-<app-searchable-table [title]="'Hostels Directory'" [data]="tableData" [columnHeaders]="tableColumnHeaders">
-</app-searchable-table>
+<app-data-grid [title]="'Hostels Directory'" [data]="tableData" [columnHeaders]="tableColumnHeaders"
+    [totalElements]="tableData.length">
+</app-data-grid>

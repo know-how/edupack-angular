@@ -1,7 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { AdmissionStudentService } from '../service/admission-student.service';
 import { TableColumnHeader, TableActionInterface } from '../../../utilities';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -12,7 +12,7 @@ import { NotificationService } from '../../../core/services/notification.service
     imports: [
         CommonModule,
         MatCardModule,
-        SearchableTableComponent
+        DataGridComponent
     ],
     template: `
     <div class="row">
@@ -22,11 +22,11 @@ import { NotificationService } from '../../../core/services/notification.service
                     <mat-card-title>Admissions Approval</mat-card-title>
                 </mat-card-header>
                 <mat-card-content>
-                    <app-searchable-table
+                    <app-data-grid
                         [columnHeaders]="columns"
                         [data]="data"
                         [actions]="actions">
-                    </app-searchable-table>
+                    </app-data-grid>
                 </mat-card-content>
             </mat-card>
          </div>

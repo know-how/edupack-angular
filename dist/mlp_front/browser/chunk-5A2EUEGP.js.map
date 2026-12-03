@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/human-resource/leave/leave-request/leave-request.component.ts", "src/app/modules/human-resource/leave/leave-request/leave-request.component.html"],
+  "sourcesContent": ["import { Component } from '@angular/core';\r\n\r\n@Component({\r\n    selector: 'app-leave-request',\r\n    standalone: true,\r\n    imports: [],\r\n    templateUrl: './leave-request.component.html',\r\n    styleUrl: './leave-request.component.scss'\r\n})\r\nexport class LeaveRequestComponent {\r\n\r\n}\r\n", "<p>leave-request works!</p>\r\n"],
+  "mappings": ";;;;;;;;;;;AASM,IAAO,yBAAP,MAAO,uBAAqB;;;mCAArB,wBAAqB;AAAA;uFAArB,wBAAqB,WAAA,CAAA,CAAA,mBAAA,CAAA,GAAA,OAAA,GAAA,MAAA,GAAA,UAAA,SAAA,+BAAA,IAAA,KAAA;AAAA,MAAA,KAAA,GAAA;ACTlC,IAAA,4BAAA,GAAA,GAAA;AAAG,IAAA,iBAAA,GAAA,sBAAA;AAAoB,IAAA,0BAAA;;;ADSjB,IAAO,wBAAP;;sEAAO,uBAAqB,CAAA;UAPjC;uBACa,qBAAmB,YACjB,MAAI,SACP,CAAA,GAAE,UAAA,kCAAA,CAAA;;;;6EAIF,uBAAqB,EAAA,WAAA,yBAAA,UAAA,6EAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
+  "names": []
+}

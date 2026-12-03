@@ -4,7 +4,7 @@ import { ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angula
 import { HostelService } from '../services/hostel.service';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { PaginationSearchAndSort } from '../../../utilities/PaginationSearchAndSort';
 import { TableActionInterface, TableDataItemInterface, CreateButtonInterface } from '../../../utilities';
 import { ToastrService } from 'ngx-toastr';
@@ -24,7 +24,7 @@ import { HttpErrorResponse } from '@angular/common/http';
         CommonModule,
         ReactiveFormsModule,
         BreadcrumbComponent,
-        SearchableTableComponent,
+        DataGridComponent,
         MatCardModule,
         MatFormFieldModule,
         MatInputModule,

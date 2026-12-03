@@ -9,7 +9,7 @@ import { ConfirmationDialogComponent } from '../../../../../utilities';
 import { ToastrService } from 'ngx-toastr';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SearchableTableComponent } from '../../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../../../utilities/components/window-modal/window-modal.component';
 import { LegalEntityService } from '../../services/legal-entity.service';
 import { LegalEntity } from '../../interfaces/legal-entity.interface';
@@ -21,7 +21,7 @@ import { BreadcrumbComponent } from '../../../../../core/layout/breadcrumb/bread
 @Component({
     selector: 'app-legal-entities',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, SearchableTableComponent, WindowModalComponent, MatFormFieldModule, MatInputModule, MatButtonModule, BreadcrumbComponent, MatDialogModule, TranslateModule, MatProgressSpinnerModule],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, DataGridComponent, WindowModalComponent, MatFormFieldModule, MatInputModule, MatButtonModule, BreadcrumbComponent, MatDialogModule, TranslateModule, MatProgressSpinnerModule],
     templateUrl: './legal-entities.component.html'
 })
 export class LegalEntitiesComponent implements OnInit {

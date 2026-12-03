@@ -128,7 +128,7 @@ button[color="accent"] {
 /* ======================================================================== */
 /* 4. HOME PAGE & OTHER PAGE WRAPPERS                                       */
 /* ======================================================================== */
-.pageWrapper { position: relative; padding: 24px; min-height: calc(100vh - 64px); }
+.pageWrapper { position: relative; padding: 16px; min-height: calc(100vh - 64px); }
 .modules-container { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; }
 .module-category {
   margin-bottom: 56px;
@@ -176,31 +176,68 @@ button[color="accent"] {
 
 
 /* ======================================================================== */
-/* 7. MODALS & POPUPS (REFACTORED)                                          */
+/* 7. MODALS & POPUPS (FLUENT WINDOW SPEC — matches WindowModal/FormCard)   */
 /* ======================================================================== */
 .modal {
-  left: 10% !important;
   position: fixed; inset: 0;
-  background: rgba(10, 18, 30, 0.5); backdrop-filter: blur(8px);
+  background: rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
   display: flex; align-items: center; justify-content: center;
   padding: 2rem; overflow-y: auto;
   z-index: 1050; // On top of everything
+  animation: modalFadeIn 0.2s ease-out;
 }
 .modal .modal-content {
-  background: var(--dark-card);
-  border: 1px solid var(--glass-border); border-radius: 20px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.5);
+  background: var(--bg-glass, rgba(255, 255, 255, 0.95));
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.6));
+  border-radius: 14px;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
   width: 100%;
   max-width: 600px;
-  color: var(--light-text) !important;
+  color: var(--text-primary, #333) !important;
+  overflow: hidden;
+  animation: windowOpen 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   &.modal-lg { max-width: 900px; }
-  .mat-mdc-card-header { padding: 1.5rem 2rem; border-bottom: 1px solid var(--glass-border);
-    .mat-mdc-card-title { font-size: 1.25rem; }
+  .mat-mdc-card-header { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.05));
+    background: var(--surface-mica, rgba(243, 243, 243, 0.8));
+    .mat-mdc-card-title { font-size: 1rem; font-weight: 600; color: var(--text-primary, #333); }
   }
-  .mat-mdc-card-content { padding: 1.5rem 2rem; }
-  .mat-mdc-card-footer { padding: 1.5rem 2rem; display: flex; justify-content: flex-end;
-    .row .col-sm-12 { display: flex; justify-content: flex-end; gap: 1rem; }
+  .mat-mdc-card-content { padding: 1.5rem; color: var(--text-primary, #333); }
+  .mat-mdc-card-footer { padding: 1rem 1.5rem; display: flex; justify-content: flex-end;
+    background: var(--surface-mica, rgba(243, 243, 243, 0.6));
+    border-top: 1px solid var(--border-color, rgba(0, 0, 0, 0.05));
+    .row .col-sm-12 { display: flex; justify-content: flex-end; gap: 0.75rem; }
   }
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes windowOpen {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to   { opacity: 1; transform: scale(1)    translateY(0); }
+}
+
+/* Dark mode — acrylic surface */
+body.dark .modal .modal-content,
+body.dark-theme .modal .modal-content,
+[data-theme="dark"] .modal .modal-content {
+  background: rgba(30, 41, 59, 0.98);
+  border-color: rgba(255, 255, 255, 0.1);
+  box-shadow: 0 32px 64px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.08) !important;
+}
+body.dark .modal .modal-content .mat-mdc-card-header,
+body.dark-theme .modal .modal-content .mat-mdc-card-header,
+[data-theme="dark"] .modal .modal-content .mat-mdc-card-header,
+body.dark .modal .modal-content .mat-mdc-card-footer,
+body.dark-theme .modal .modal-content .mat-mdc-card-footer,
+[data-theme="dark"] .modal .modal-content .mat-mdc-card-footer {
+  background: rgba(15, 23, 42, 0.95);
 }
 
 
@@ -362,135 +399,6 @@ mat-form-field {
     font-weight: 600 !important; width: 100%;
   }
 }
-/* ======================================================================== */
-/* 11. AUTHENTICATION PAGES (Login, Register, etc.) - CORRECTED             */
-/* ======================================================================== */
-
-// Keyframes for the background gradient animation
-@keyframes auth-gradient {
-  0% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-  100% { background-position: 0% 50%; }
-}
-
-// --- Main Auth Page Wrapper ---
-// This class should be on the root element of your login component's template.
-.auth-container {
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2rem;
-
-  // --- CORRECTED: The beautiful, animated gradient background is now active ---
-  //background: linear-gradient(-45deg, var(--dark-bg), #1a2740, #002349, var(--primary));
-  //background-size: 400% 400%;
-  //animation: auth-gradient 15s ease infinite;
-}
-
-// --- The Glass Login Card ---
-.auth-card {
-  // --- CORRECTED: Directly apply the glass properties for clarity ---
-  background: var(--glass-bg) !important;
-  backdrop-filter: blur(var(--glass-blur));
-  -webkit-backdrop-filter: blur(var(--glass-blur));
-  border: 1px solid var(--glass-border);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-
-  max-width: 480px;
-  width: 100%;
-  padding: 2.5rem;
-  border-radius: 20px;
-}
-
-// --- Logo & Header ---
-.auth-logo-container {
-  text-align: center;
-  margin-bottom: 2rem;
-  img { height: 50px; }
-}
-
-// --- Social Login Buttons ---
-.social-login-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-  .social-btn {
-    background: transparent !important;
-    border: 1px solid var(--glass-border) !important;
-    color: var(--muted-text) !important;
-    padding: 8px 12px !important;
-    &:hover {
-      background: rgba(255, 255, 255, 0.05) !important;
-      border-color: var(--light-text) !important;
-      color: var(--light-text) !important;
-    }
-    .social-icon { height: 20px; width: 20px; margin-right: 8px; }
-  }
-}
-
-// --- "Or" Divider ---
-.auth-divider {
-  display: flex;
-  align-items: center;
-  text-align: center;
-  color: var(--muted-text);
-  margin: 2rem 0;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  &::before, &::after {
-    content: '';
-    flex: 1;
-    border-bottom: 1px solid var(--glass-border);
-  }
-  &::before { margin-right: 1rem; }
-  &::after { margin-left: 1rem; }
-}
-
-// --- Error Alert ---
-.auth-error-alert {
-  background-color: rgba(216, 26, 33, 0.2);
-  color: color.adjust(#fa896b, $lightness: 10%);
-  border: 1px solid var(--error);
-  border-radius: 8px;
-  padding: 1rem;
-  text-align: center;
-  margin-bottom: 1.5rem;
-  font-weight: 500;
-}
-
-// --- Form Fields ---
-.auth-form {
-  mat-label {
-    display: block;
-    margin-bottom: 0.5rem;
-    font-weight: 600;
-    font-size: 0.9rem;
-  }
-}
-
-// --- Form Actions (Remember Me & Forgot Password) ---
-.form-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 1.5rem;
-  font-size: 0.9rem;
-  a { font-weight: 600; color: var(--accent); }
-  mat-checkbox { .mdc-form-field { font-size: 0.9rem; } }
-}
-
-// --- Sign Up / Other Links ---
-.auth-footer-links {
-  text-align: center;
-  margin-top: 2.5rem;
-  font-size: 0.9rem;
-  span { display: block; margin-top: 1rem; color: var(--muted-text); }
-  a { font-weight: 600; color: var(--accent); margin-left: 0.25rem; }
-}
-
-
 /* ======================================================================== */
 /* 12. CUSTOM DIALOG PANELS                                                 */
 /* ======================================================================== */

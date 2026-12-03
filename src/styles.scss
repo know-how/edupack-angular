@@ -17,19 +17,20 @@ body.light-theme {
   --text-inverse: #ffffff;
 
   /* Borders */
-  --border-color: rgba(0, 0, 0, 0.1);
+  --border-color: rgba(0, 0, 0, 0.08);
   --border-glass: rgba(255, 255, 255, 0.3);
-  --border-active: rgba(66, 153, 225, 0.5);
+  --border-active: rgba(0, 120, 212, 0.5);
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
-  --shadow-md: 0 8px 32px rgba(0, 0, 0, 0.12);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+  --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
   --shadow-glass: inset 0 0 0 1px rgba(255, 255, 255, 0.5);
 
   /* Accent Colors */
   --accent-primary: #0078d4;
   --accent-hover: #005a9e;
+  --grad-primary: linear-gradient(135deg, #0078d4 0%, #005a9e 100%);
 }
 
 body.dark-theme {
@@ -62,6 +63,133 @@ body.dark-theme {
   /* Accent Colors */
   --accent-primary: #0078d4;
   --accent-hover: #1a8cff;
+  --grad-primary: linear-gradient(135deg, #0078d4 0%, #1a8cff 100%);
+}
+
+/* ════════════════════════════════════════════════════════════
+   FLUENT DESIGN TOKENS (Windows 11 scale, shared by every surface)
+   ════════════════════════════════════════════════════════════ */
+:root {
+  /* Radius scale */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Elevation scale (layered, Windows 11) */
+  --elev-1: 0 1px 2px rgba(15, 23, 42, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
+  --elev-2: 0 4px 20px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
+  --elev-3: 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08);
+
+  /* Glass / Mica / Acrylic */
+  --blur-glass: 20px saturate(160%);
+  --blur-mica: blur(20px) saturate(125%);
+  --blur-acrylic: blur(60px) saturate(125%);
+  --surface: #ffffff;
+  --surface-mica: #f3f4f9;
+  --surface-hover: rgba(0, 0, 0, 0.04);
+  --surface-active: rgba(0, 120, 212, 0.08);
+
+  /* Motion */
+  --ease-fluent: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-out-quint: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-fast: 120ms;
+  --dur-med: 200ms;
+
+  /* Typography */
+  --font-family: "Segoe UI Variable", "Segoe UI", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+body.dark-theme {
+  --surface: #2c2c2e;
+  --surface-mica: #1a1a1a;
+  --surface-hover: rgba(255, 255, 255, 0.08);
+  --surface-active: rgba(0, 120, 212, 0.16);
+  --elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.25);
+  --elev-2: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --elev-3: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+/* ============================================================
+   Edupack brand palette — shared design language
+   Dark navy / brand blue / gold is the app's default theme, so
+   :root carries the dark values (also the unauthenticated
+   surfaces, e.g. the sign-in page, which run without a theme
+   class). body.light-theme overrides with light-mode values.
+   ============================================================ */
+
+:root {
+  --edupack-navy-950: #071b34;
+  --edupack-navy-900: #0a2444;
+  --edupack-navy-800: #0e2f5c;
+  --edupack-blue-600: #0f62fe;
+  --edupack-blue-500: #4589ff;
+  --edupack-blue-300: #78a9ff;
+  --edupack-gold-500: #f7c948;
+  --edupack-gold-300: #ffd97a;
+
+  /* Brand surfaces, text & accents (dark mode) */
+  --surface-glass: rgba(10, 20, 38, 0.55);
+  --surface-glass-strong: rgba(8, 18, 36, 0.72);
+  --stroke-glass: rgba(255, 255, 255, 0.1);
+  --edupack-text-primary: #ffffff;
+  --edupack-text-secondary: rgba(255, 255, 255, 0.74);
+  --edupack-text-muted: rgba(255, 255, 255, 0.56);
+  --edupack-link: #78a9ff;
+  --edupack-focus-ring: var(--edupack-gold-500);
+  --edupack-card-bg:
+    linear-gradient(160deg, rgba(10, 36, 68, 0.9), rgba(7, 27, 52, 0.96));
+  --edupack-page-bg:
+    radial-gradient(1100px 650px at 10% -10%, rgba(15, 98, 254, 0.24), transparent 60%),
+    radial-gradient(900px 560px at 95% 110%, rgba(247, 201, 72, 0.13), transparent 55%),
+    linear-gradient(160deg, #050f20, var(--edupack-navy-950));
+  --edupack-panel-bg:
+    linear-gradient(180deg, rgba(10, 36, 68, 0.55), rgba(7, 27, 52, 0.78)),
+    radial-gradient(600px 500px at 50% -10%, rgba(15, 98, 254, 0.16), transparent 65%);
+  --edupack-label-shadow: 0 1px 6px rgba(4, 12, 26, 0.9);
+  --edupack-field-bg: rgba(255, 255, 255, 0.05);
+  --edupack-field-border: rgba(255, 255, 255, 0.14);
+  --edupack-field-focus-ring: rgba(15, 98, 254, 0.28);
+  --edupack-placeholder: rgba(255, 255, 255, 0.34);
+  --edupack-cta-from: #0f62fe;
+  --edupack-cta-to: #4589ff;
+}
+
+body.light-theme {
+  --edupack-navy-950: #071b34;
+  --edupack-navy-900: #0a2444;
+  --edupack-navy-800: #123f7d;
+  --edupack-blue-600: #0f62fe;
+  --edupack-blue-500: #4589ff;
+  --edupack-blue-300: #4589ff;
+  --edupack-gold-500: #f7c948;
+  --edupack-gold-300: #ffd97a;
+
+  /* Brand surfaces, text & accents (light mode) */
+  --surface-glass: rgba(255, 255, 255, 0.72);
+  --surface-glass-strong: rgba(255, 255, 255, 0.9);
+  --stroke-glass: rgba(7, 27, 52, 0.14);
+  --edupack-text-primary: #071b34;
+  --edupack-text-secondary: #3d5575;
+  --edupack-text-muted: #5f7291;
+  --edupack-link: #0f62fe;
+  --edupack-focus-ring: var(--edupack-gold-500);
+  --edupack-card-bg:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.92), rgba(235, 243, 255, 0.95));
+  --edupack-page-bg:
+    radial-gradient(1100px 650px at 10% -10%, rgba(15, 98, 254, 0.18), transparent 60%),
+    radial-gradient(900px 560px at 95% 110%, rgba(247, 201, 72, 0.18), transparent 55%),
+    linear-gradient(160deg, #e8f0ff, #d7e4fb);
+  --edupack-panel-bg:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.78), rgba(240, 246, 255, 0.92)),
+    radial-gradient(600px 500px at 50% -10%, rgba(15, 98, 254, 0.1), transparent 65%);
+  --edupack-label-shadow: 0 1px 6px rgba(255, 255, 255, 0.9);
+  --edupack-field-bg: rgba(255, 255, 255, 0.75);
+  --edupack-field-border: rgba(7, 27, 52, 0.18);
+  --edupack-field-focus-ring: rgba(15, 98, 254, 0.18);
+  --edupack-placeholder: rgba(7, 27, 52, 0.4);
+  --edupack-cta-from: #0f62fe;
+  --edupack-cta-to: #4589ff;
 }
 
 html {
@@ -70,11 +198,26 @@ html {
   body {
     height: inherit;
     margin: 0;
+    font-family: var(--font-family);
     transition: background-color 0.3s ease, color 0.3s ease;
   }
 }
 
+/* Fluent micro-label (uppercase section/column labels) */
+.fluent-label {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+
 /* Global Modal/Dialog Theming */
+
+/* Win11 modal elevation for shared FormCard inside overlay backdrops */
+.modal-overlay app-form-card .fc-card {
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
+}
 
 /* PrimeNG Dialog */
 ::ng-deep {
@@ -163,6 +306,8 @@ html {
 .mat-dialog-container {
   background: transparent !important;
   box-shadow: none !important;
+  max-width: 94vw;
+  max-height: 92vh;
 }
 
 .mat-mdc-dialog-surface,
@@ -171,32 +316,92 @@ html {
   backdrop-filter: blur(20px) saturate(180%);
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   border: 1px solid var(--border-glass) !important;
-  box-shadow: var(--shadow-lg) !important;
+  box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
   color: var(--text-primary) !important;
-  border-radius: 12px !important;
+  border-radius: 14px !important;
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  font-family: var(--font-family);
+}
+
+/* Keep dialog typography consistent with the rest of the app (no Roboto fallback). */
+.mat-mdc-dialog-title,
+.mat-mdc-dialog-content,
+.mat-mdc-dialog-actions {
+  font-family: var(--font-family) !important;
+}
+
+/* Nested dialogs (opened on top of another) get extra elevation + blur */
+.cdk-overlay-container .cdk-overlay-connected-position + .cdk-overlay-connected-position,
+.cdk-global-overlay-wrapper:not(:first-of-type) .mat-mdc-dialog-surface {
+  box-shadow: 0 40px 80px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.08) !important;
+  backdrop-filter: blur(30px) saturate(180%);
+  -webkit-backdrop-filter: blur(30px) saturate(180%);
 }
 
 .mat-mdc-dialog-title,
 .mat-dialog-title {
   color: var(--text-primary) !important;
   border-bottom: 1px solid var(--border-color);
-  padding: 16px 24px !important;
+  padding: 14px 20px !important;
   margin: 0 !important;
   font-weight: 600 !important;
+  font-size: 1rem !important;
+  line-height: 1.35 !important;
+  flex: 0 0 auto;
 }
 
 .mat-mdc-dialog-content,
 .mat-dialog-content {
   color: var(--text-primary) !important;
-  padding: 24px !important;
+  padding: 16px 20px !important;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none !important;
+  overflow-y: auto !important;
 }
 
 .mat-mdc-dialog-actions,
 .mat-dialog-actions {
   border-top: 1px solid var(--border-color);
-  padding: 16px 24px !important;
+  padding: 12px 20px !important;
   margin: 0 !important;
   background: var(--bg-secondary);
+  flex: 0 0 auto;
+}
+
+/* Never let oversized headings blow up modal bodies. */
+.modal-content-body h1,
+.modal-content-body h2,
+.modal-content-body h3,
+.mat-mdc-dialog-content h1,
+.mat-mdc-dialog-content h2,
+.mat-mdc-dialog-content h3 {
+  font-size: 1rem;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+
+/* System modal (module window): keep the form's submit/cancel bar visible
+   while the body scrolls. Injected templates are style-scoped to their own
+   component, so this must live in the global stylesheet. */
+.modal-content-body .modal-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin: 14px -16px -14px;
+  padding: 12px 16px;
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+}
+
+.modal-content-body .mat-mdc-form-field,
+.mat-mdc-dialog-content .mat-mdc-form-field {
+  font-size: 0.875rem;
 }
 
 /* Angular Material Form Field (Global Minimalist Style) */
@@ -938,4 +1143,74 @@ tbody td {
 
 .rounded-xl {
   border-radius: 16px;
+}
+
+/* ============================================================
+   Global Material <-> app theme bridge.
+   Angular Material ships a light theme by default, so cards,
+   inputs, tables and dialogs stay white even when the app is in
+   body.dark-theme. These overrides bind Material surfaces to the
+   app CSS variables, fixing ALL pages at once instead of patching
+   each component's mat-card individually.
+   ============================================================ */
+body.dark-theme .mat-mdc-card,
+body.dark-theme mat-card {
+  background-color: var(--bg-glass);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--elev-2);
+}
+
+body.dark-theme .mat-mdc-card-title,
+body.dark-theme .mat-mdc-card-subtitle,
+body.dark-theme mat-card-title {
+  color: var(--text-primary);
+}
+
+body.dark-theme .mat-mdc-card-content,
+body.dark-theme mat-card-content,
+body.dark-theme .mat-mdc-dialog-content {
+  color: var(--text-primary);
+}
+
+body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
+body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
+body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
+  border-color: var(--border-color);
+}
+
+body.dark-theme .mat-mdc-form-field .mat-mdc-floating-label,
+body.dark-theme .mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+body.dark-theme .mat-mdc-input-element::placeholder {
+  color: var(--text-secondary);
+}
+
+body.dark-theme .mat-mdc-input-element,
+body.dark-theme input.mat-mdc-input-element,
+body.dark-theme textarea.mat-mdc-input-element {
+  color: var(--text-primary);
+  caret-color: var(--text-primary);
+}
+
+body.dark-theme .mat-mdc-table,
+body.dark-theme table.mat-mdc-table,
+body.dark-theme .mat-mdc-paginator {
+  background-color: transparent;
+  color: var(--text-primary);
+}
+
+body.dark-theme .mat-mdc-table .mdc-data-table__header-cell,
+body.dark-theme .mat-mdc-table .mdc-data-table__cell {
+  color: var(--text-primary);
+  border-bottom-color: var(--border-color);
+}
+
+body.dark-theme code {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--text-primary);
+}
+
+body.dark-theme .mat-mdc-checkbox label,
+body.dark-theme .mat-mdc-progress-spinner {
+  color: inherit;
 }

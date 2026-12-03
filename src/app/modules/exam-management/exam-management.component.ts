@@ -1,6 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { Router } from '@angular/router';
-import { ExamManagementExamService } from '../services/exam-management-exam.service';
+import { ExamManagementExamService } from './services/exam-management-exam.service';
 
 interface ExamAnalytics {
     totalExams: number;

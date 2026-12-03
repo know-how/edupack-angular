@@ -1,8 +1,8 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Accreditations'"></app-breadcrumb>
-    <app-searchable-table [data]="accreditations" [columnHeaders]="tableColumns" [actions]="tableActions"
+    <app-data-grid [data]="accreditations" [columnHeaders]="tableColumns" [actions]="tableActions"
         [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
-        (pageChange)="loadData()"></app-searchable-table>
+        (pageChange)="loadData()" [totalElements]="accreditations.length"></app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Accreditation' : 'New Accreditation'"

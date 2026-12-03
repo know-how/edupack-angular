@@ -1,27 +1,40 @@
-import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatPaginatorModule } from '@angular/material/paginator';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { timeout } from 'rxjs';
+import { WindowInteractionService } from '../../../../../core/layout/services/window-interaction.service';
 import { User, UserService } from '../../services/user.service';
 
 @Component({
     selector: 'app-user-sessions',
-    standalone: false,
+    standalone: true,
+    imports: [
+        CommonModule,
+        FormsModule,
+        MatButtonModule,
+        MatCardModule,
+        MatFormFieldModule,
+        MatIconModule,
+        MatInputModule,
+        MatPaginatorModule,
+        MatProgressSpinnerModule,
+        MatSelectModule,
+        MatTableModule,
+        MatTooltipModule
+    ],
     template: `
     <main class="pageWrapper">
-        <!-- Header -->
-        <div class="page-header">
-            <div class="header-left">
-                <div class="header-icon">
-                    <mat-icon>history_toggle_off</mat-icon>
-                </div>
-                <div>
-                    <h2>User Sessions</h2>
-                    <p class="subtitle">Monitor user account statuses and access</p>
-                </div>
-            </div>
-            <button mat-icon-button (click)="load()" matTooltip="Refresh" [disabled]="loading">
-                <mat-icon [class.spin]="loading">refresh</mat-icon>
-            </button>
-        </div>
-
         <!-- Filter bar -->
         <div class="filter-bar">
             <mat-form-field appearance="outline" class="filter-field">
@@ -72,19 +85,11 @@ import { User, UserService } from '../../services/user.service';
                         </td>
                     </ng-container>
 
-                    <ng-container matColumnDef="role">
-                        <th mat-header-cell *matHeaderCellDef>Role</th>
-                        <td mat-cell *matCellDef="let u">
-                            <span class="chip blue" *ngIf="u.role?.name">{{ u.role.name }}</span>
-                            <span class="no-val" *ngIf="!u.role?.name">—</span>
-                        </td>
-                    </ng-container>
-
                     <ng-container matColumnDef="group">
-                        <th mat-header-cell *matHeaderCellDef>Group</th>
+                        <th mat-header-cell *matHeaderCellDef>Groups</th>
                         <td mat-cell *matCellDef="let u">
-                            <span class="chip purple" *ngIf="u.userGroup?.name">{{ u.userGroup.name }}</span>
-                            <span class="no-val" *ngIf="!u.userGroup?.name">—</span>
+                            <span class="chip purple" *ngFor="let group of u.userGroups">{{ group.name }}</span>
+                            <span class="no-val" *ngIf="!u.userGroups?.length">—</span>
                         </td>
                     </ng-container>
 
@@ -199,26 +204,47 @@ export class UserSessionsComponent implements OnInit {
     error = '';
     searchTerm = '';
     statusFilter = '';
-    cols = ['avatar', 'username', 'role', 'group', 'source', 'status'];
+    cols = ['avatar', 'username', 'group', 'source', 'status'];
+
+    private readonly windowInteractionService = inject(WindowInteractionService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly cdr = inject(ChangeDetectorRef);
 
     constructor(private userService: UserService) {}
 
     ngOnInit(): void {
+        this.windowInteractionService.updateConfig({
+            showSearch: false,
+            showRefresh: true,
+            showExport: false,
+            primaryButtons: []
+        });
+
+        this.windowInteractionService.action$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(action => {
+                if (action === 'refresh') this.load();
+            });
+
+        this.destroyRef.onDestroy(() => this.windowInteractionService.resetConfig());
+
         this.load();
     }
 
     load(): void {
         this.loading = true;
         this.error = '';
-        this.userService.getAllUsers().subscribe({
+        this.userService.getAllUsers().pipe(timeout(15000)).subscribe({
             next: (data) => {
                 this.users = data;
                 this.applyFilter();
                 this.loading = false;
+                this.cdr.detectChanges();
             },
             error: () => {
                 this.error = 'Failed to load sessions.';
                 this.loading = false;
+                this.cdr.detectChanges();
             }
         });
     }
@@ -232,10 +258,10 @@ export class UserSessionsComponent implements OnInit {
                 || (this.statusFilter === 'inactive' && !u.enabled);
             return matchSearch && matchStatus;
         });
+        this.cdr.detectChanges();
     }
 
     initial(u: User): string {
         return (u.username || '?')[0].toUpperCase();
     }
 }
-

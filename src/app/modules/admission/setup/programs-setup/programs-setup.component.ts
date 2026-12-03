@@ -18,9 +18,11 @@ import { TableColumnHeader } from '../../../../utilities/interfaces/TableColumnH
 import { TableActionInterface } from '../../../../utilities/interfaces/TableActionInterface';
 import { CreateButtonInterface } from '../../../../utilities/interfaces/CreateButtonInterface';
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
+import { FormCardComponent } from '../../../../shared/ui/form-card/form-card.component';
+import { FormSectionComponent } from '../../../../shared/ui/form-section/form-section.component';
+import { FormActionsComponent } from '../../../../shared/ui/form-actions/form-actions.component';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
-import { WindowModalComponent } from '../../../../utilities/components/window-modal/window-modal.component';
 import { TableFilterField } from '../../../../utilities/interfaces/TableFilterField';
 
 // Services
@@ -46,9 +48,11 @@ import { AdmissionSession } from '../../interfaces/admission-session.interface';
     MatDatepickerModule,
     MatNativeDateModule,
     MatTableModule,
-    SearchableTableComponent,
-    BreadcrumbComponent,
-    WindowModalComponent
+    DataGridComponent,
+    FormCardComponent,
+    FormSectionComponent,
+    FormActionsComponent,
+    BreadcrumbComponent
   ],
   templateUrl: './programs-setup.component.html',
   styleUrl: './programs-setup.component.scss'

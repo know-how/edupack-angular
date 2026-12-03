@@ -1,14 +1,16 @@
 <h2>Testing the Pipe: {{ 'this is a test' | titlecase }}</h2>
 <main class="pageWrapper">
   <app-breadcrumb [name]="'Payroll Components '"></app-breadcrumb>
-  <app-searchable-table
+  <app-data-grid
     [columnHeaders]="tableColumnHeaders"
     [data]="tableData"
     [actions]="tableActions"
     [createButton]="createButton"
     (openCreateModal)="openModal()"
+    [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+    (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
     >
-  </app-searchable-table>
+  </app-data-grid>
 
   @if (modalOpen) {
     <div class="modal">

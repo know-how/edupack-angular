@@ -8,7 +8,26 @@ const routes: Routes = [
         component: FleetManagementComponent,
         children: [
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-            // { path: 'vehicles', component: VehicleListComponent },
+            {
+                path: 'dashboard',
+                loadComponent: () => import('./dashboard/fleet-dashboard.component').then(m => m.FleetDashboardComponent)
+            },
+            {
+                path: 'vehicles',
+                loadComponent: () => import('./vehicles/vehicle-list.component').then(m => m.VehicleListComponent)
+            },
+            {
+                path: 'requests',
+                loadComponent: () => import('./requests/vehicle-request-list.component').then(m => m.VehicleRequestListComponent)
+            },
+            {
+                path: 'daily-logs',
+                loadComponent: () => import('./daily-logs/daily-log-list.component').then(m => m.DailyLogListComponent)
+            },
+            {
+                path: 'maintenance',
+                loadComponent: () => import('./maintenance/maintenance-schedule.component').then(m => m.MaintenanceScheduleComponent)
+            }
         ]
     }
 ];

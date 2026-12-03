@@ -1,0 +1,127 @@
+<main class="ai-settings">
+  <header class="ai-settings__header">
+    <div class="ai-settings__heading">
+      <span class="ai-settings__eyebrow">SYSTEM CONFIGURATION</span>
+      <h1>AI provider settings</h1>
+      <p>Choose the compatible AI endpoint and models used for chat and knowledge search.</p>
+    </div>
+    <span class="ai-settings__badge" [class.ai-settings__badge--ready]="apiKeyConfigured">
+      <span class="ai-settings__status-dot"></span>
+      {{ apiKeyConfigured ? 'API key configured' : 'API key required' }}
+    </span>
+  </header>
+
+  <section class="ai-settings__card" aria-labelledby="provider-title">
+    <div class="ai-settings__card-heading">
+      <div class="ai-settings__card-icon"><span class="material-symbols-outlined">neurology</span></div>
+      <div>
+        <h2 id="provider-title">Provider and models</h2>
+        <p>Changes are saved to the Edupack database and take effect immediately.</p>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="ai-settings__loading" role="status">Loading provider settings…</div>
+
+    <form *ngIf="!loading" #settingsForm="ngForm" (ngSubmit)="saveSettings()">
+      <div class="ai-settings__fields">
+        <label class="ai-settings__field ai-settings__field--wide" *ngIf="providers.length">
+          <span>Registered provider</span>
+          <select name="registeredProvider" [(ngModel)]="selectedProviderId"
+                  (ngModelChange)="selectProvider($event)">
+            <option value="">Custom / environment configuration</option>
+            <option *ngFor="let provider of providers" [value]="provider.id">
+              {{ provider.name }}{{ provider.vendor ? ' · ' + provider.vendor : '' }}
+            </option>
+          </select>
+          <small>Selecting a provider fills its name and endpoint. The provider key remains environment-managed.</small>
+        </label>
+
+        <label class="ai-settings__field">
+          <span>Provider name</span>
+          <input name="name" [(ngModel)]="settings.name" required maxlength="80" placeholder="OpenAI">
+        </label>
+
+        <label class="ai-settings__field ai-settings__field--wide">
+          <span>OpenAI-compatible base URL</span>
+          <input name="baseUrl" [(ngModel)]="settings.baseUrl" required maxlength="500"
+                 type="url" placeholder="https://api.openai.com/v1">
+          <small>Use the API base URL, without credentials or a trailing endpoint path.</small>
+        </label>
+
+        <label class="ai-settings__field" *ngIf="chatModels.length; else chatModelInput">
+          <span>Chat model</span>
+          <select name="chatModel" [(ngModel)]="settings.chatModel" required>
+            <option *ngIf="settings.chatModel && !currentChatModelIsRegistered" [value]="settings.chatModel">
+              {{ settings.chatModel }} (not in catalog)
+            </option>
+            <option *ngFor="let model of chatModels" [value]="model.id">
+              {{ model.name }} ({{ model.id }})
+            </option>
+          </select>
+        </label>
+        <ng-template #chatModelInput>
+          <label class="ai-settings__field">
+            <span>Chat model</span>
+            <input name="chatModel" [(ngModel)]="settings.chatModel" required maxlength="120"
+                   placeholder="gpt-4o-mini">
+          </label>
+        </ng-template>
+
+        <label class="ai-settings__field" *ngIf="embeddingModels.length; else embeddingModelInput">
+          <span>Embedding model</span>
+          <select name="embeddingModel" [(ngModel)]="settings.embeddingModel" required>
+            <option *ngIf="settings.embeddingModel && !currentEmbeddingModelIsRegistered" [value]="settings.embeddingModel">
+              {{ settings.embeddingModel }} (not in catalog)
+            </option>
+            <option *ngFor="let model of embeddingModels" [value]="model.id">
+              {{ model.name }} ({{ model.id }})
+            </option>
+          </select>
+        </label>
+        <ng-template #embeddingModelInput>
+          <label class="ai-settings__field">
+            <span>Embedding model</span>
+            <input name="embeddingModel" [(ngModel)]="settings.embeddingModel" required maxlength="120"
+                   placeholder="text-embedding-3-small">
+          </label>
+        </ng-template>
+
+      </div>
+
+      <div class="ai-settings__key-note">
+        <span class="material-symbols-outlined">key</span>
+        <div>
+          <strong>API key is managed outside this page</strong>
+          <p>
+            Configure <code>AI_PROVIDER_API_KEY</code> (or <code>OPENAI_API_KEY</code>) in the backend
+            environment. The key is never stored in the database or returned to the browser.
+            A key change requires restarting the backend.
+          </p>
+        </div>
+      </div>
+
+      <p *ngIf="errorMessage" class="ai-settings__message ai-settings__message--error" role="alert">
+        {{ errorMessage }}
+      </p>
+      <p *ngIf="successMessage" class="ai-settings__message ai-settings__message--success" role="status">
+        {{ successMessage }}
+      </p>
+
+      <div class="ai-settings__actions">
+        <button type="button" class="ai-settings__secondary" (click)="loadSettings()" [disabled]="saving">
+          Reload
+        </button>
+        <button type="submit" class="ai-settings__primary"
+                [disabled]="settingsForm.invalid || saving">
+          <span class="material-symbols-outlined">save</span>
+          {{ saving ? 'Saving…' : 'Save settings' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <aside class="ai-settings__help">
+    <span class="material-symbols-outlined">info</span>
+    <p>Provider and model selections are shared across Edupack. Ensure the selected provider supports both chat completions and embeddings for the chosen models.</p>
+  </aside>
+</main>

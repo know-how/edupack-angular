@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/file-management/file-management.menu.ts"],
+  "sourcesContent": ["import {NavItem} from \"../../core/layout/sidenav/nav-item/nav-item\";\r\n\r\nexport const fileManagementMenu: NavItem[] = [\r\n  {\r\n    navCap: 'Home',\r\n  },\r\n  {\r\n    displayName: 'Dashboard',\r\n    iconName: 'ti-home',\r\n    route: '/file-management',\r\n  },\r\n  {\r\n    navCap: 'Settings',\r\n  },\r\n  {\r\n    displayName: 'File Tag',\r\n    iconName: 'ti-tag',\r\n    route: '/file-tag-management',\r\n  },\r\n  {\r\n    displayName: 'File Version',\r\n    iconName: 'ti-tag',\r\n    route: '/file-tag-management',\r\n  },\r\n  {\r\n    displayName: 'File Categories',\r\n    iconName: 'ti-tag',\r\n    route: '/file-category-management',\r\n  },\r\n  {\r\n    displayName: 'File Access Permissions',\r\n    iconName: 'ti-check-box',\r\n    route: '/file-tag-management',\r\n  }\r\n]\r\n"],
+  "mappings": ";AAEO,IAAM,qBAAgC;EAC3C;IACE,QAAQ;;EAEV;IACE,aAAa;IACb,UAAU;IACV,OAAO;;EAET;IACE,QAAQ;;EAEV;IACE,aAAa;IACb,UAAU;IACV,OAAO;;EAET;IACE,aAAa;IACb,UAAU;IACV,OAAO;;EAET;IACE,aAAa;IACb,UAAU;IACV,OAAO;;EAET;IACE,aAAa;IACb,UAAU;IACV,OAAO;;;",
+  "names": []
+}

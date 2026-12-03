@@ -1,8 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
-import { log } from '@angular-devkit/build-angular/src/builders/ssr-dev-server';
-import { SemesterInterface } from '../interfaces/SemesterInterface';
+import { SemesterInterface } from '../interfaces/semester-interface';
 
 @Injectable({
   providedIn: 'root'

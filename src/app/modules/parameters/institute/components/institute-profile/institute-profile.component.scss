@@ -1,14 +1,14 @@
 :host {
-    --primary: #6d213c;
-    --primary-hover: #822a4a;
+    --primary: #6366f1;
+    --primary-hover: #4f46e5;
     --text-main: var(--text-primary, #2d3436);
     --text-muted: var(--text-secondary, #636e72);
     --bg-card: var(--bg-secondary, #ffffff);
     --bg-page: var(--bg-primary, #f4f7f6);
     --border: var(--border-color, #e9ecef);
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-    --accent-blue: #007bff;
-    --accent-cyan: #17a2b8;
+    --accent-blue: #6366f1;
+    --accent-cyan: #22d3ee;
 
     display: block;
     height: 100%;
@@ -56,8 +56,8 @@
     height: 100%;
     min-height: 80vh;
     padding: 20px;
-    background: radial-gradient(circle at top left, rgba(109, 33, 60, 0.05), transparent),
-        radial-gradient(circle at bottom right, rgba(23, 162, 184, 0.05), transparent);
+    background: radial-gradient(circle at top left, rgba(99, 102, 241, 0.08), transparent),
+        radial-gradient(circle at bottom right, rgba(34, 211, 238, 0.08), transparent);
 }
 
 .welcome-card {
@@ -78,13 +78,13 @@
     .icon-wrapper {
         width: 100px;
         height: 100px;
-        background: linear-gradient(135deg, var(--primary), #a52a5a);
+        background: linear-gradient(135deg, var(--primary), #22d3ee);
         border-radius: 30px;
         display: flex;
         align-items: center;
         justify-content: center;
         margin: 0 auto 30px;
-        box-shadow: 0 10px 20px rgba(109, 33, 60, 0.2);
+        box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
 
         .material-icons {
             font-size: 50px;
@@ -122,12 +122,12 @@
         gap: 12px;
         margin: 0 auto;
         transition: all 0.3s;
-        box-shadow: 0 10px 25px rgba(109, 33, 60, 0.3);
+        box-shadow: 0 10px 25px rgba(99, 102, 241, 0.35);
 
         &:hover {
             background: var(--primary-hover);
             transform: scale(1.05);
-            box-shadow: 0 15px 30px rgba(109, 33, 60, 0.4);
+            box-shadow: 0 15px 30px rgba(99, 102, 241, 0.45);
         }
 
         .material-icons {
@@ -136,96 +136,239 @@
     }
 }
 
-// Modal Form Polish
-.modal-form {
-    padding: 10px;
+/* ============================================================
+   Institution setup modal — futuristic glass form
+   ============================================================ */
+:host {
+    --form-accent: #6366f1;
+    --form-accent-2: #22d3ee;
+    --form-surface: var(--surface, #ffffff);
+    --form-border: var(--border-color, rgba(148, 163, 184, 0.22));
+    --form-text: var(--text-primary, #e5e7eb);
+    --form-muted: var(--text-secondary, #94a3b8);
+}
 
-    .form-section {
-        margin-bottom: 25px;
+.institute-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px 22px 0;
+}
 
-        .section-header {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-            color: var(--primary); // Matches the purple/maroon accent
-            font-weight: 600;
-            font-size: 1.1rem;
-            border-bottom: 2px solid rgba(109, 33, 60, 0.1);
-            padding-bottom: 8px;
+.form-section {
+    position: relative;
+    padding: 18px 18px 20px;
+    border: 1px solid var(--form-border);
+    border-radius: 16px;
+    background:
+        linear-gradient(180deg, rgba(99, 102, 241, 0.07), transparent 58%),
+        var(--form-surface);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    overflow: hidden;
 
-            .material-icons {
-                font-size: 24px;
-            }
-        }
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0 0 auto 0;
+        height: 2px;
+        background: linear-gradient(90deg, var(--form-accent), var(--form-accent-2), transparent);
+        opacity: 0.95;
+    }
+}
+
+.section-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+
+    h3 {
+        margin: 0;
+        font-size: 0.95rem;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+        color: var(--form-text);
     }
 
-    .input-group {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        margin-bottom: 15px;
+    p {
+        margin: 2px 0 0;
+        font-size: 0.76rem;
+        color: var(--form-muted);
+    }
+}
+
+.section-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    flex-shrink: 0;
+    color: #fff;
+    background: linear-gradient(135deg, var(--form-accent), var(--form-accent-2));
+    box-shadow: 0 8px 18px rgba(99, 102, 241, 0.35);
+
+    .material-icons {
+        font-size: 20px;
+    }
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 18px;
+
+    @media (max-width: 720px) {
+        grid-template-columns: 1fr;
+    }
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+
+    &--full {
+        grid-column: 1 / -1;
     }
 
     label {
-        color: var(--text-muted);
-        font-size: 0.9rem;
-        font-weight: 500;
-        margin-left: 4px;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--form-muted);
+        padding-left: 2px;
     }
 
     input,
     select,
     textarea {
         width: 100%;
-        background: rgba(0, 0, 0, 0.04); // Light filled background
-        color: var(--text-main);
-        border: 1px solid transparent;
-        border-radius: 12px; // Rounded as per image
-        padding: 12px 16px;
-        font-size: 0.95rem;
-        transition: all 0.2s ease;
-
-        &:focus {
-            background: var(--bg-card);
-            border-color: var(--primary);
-            box-shadow: 0 4px 12px rgba(109, 33, 60, 0.1);
-            outline: none;
-        }
+        box-sizing: border-box;
+        padding: 11px 13px;
+        border-radius: 10px;
+        border: 1px solid var(--form-border);
+        background: var(--bg-secondary, rgba(148, 163, 184, 0.08));
+        color: var(--form-text);
+        font: inherit;
+        font-size: 0.88rem;
+        line-height: 1.4;
+        transition: border-color 0.18s, box-shadow 0.18s, background 0.18s;
 
         &::placeholder {
-            color: rgba(0, 0, 0, 0.3);
+            color: var(--form-muted);
+            opacity: 0.7;
+        }
+
+        &:hover {
+            border-color: rgba(99, 102, 241, 0.45);
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--form-accent);
+            background: var(--bg-glass-active, rgba(148, 163, 184, 0.12));
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
         }
     }
-}
 
-// Dark Mode Support for Modal
-:host-context(.dark) .modal-form input,
-:host-context(.dark) .modal-form select,
-:host-context(.dark) .modal-form textarea,
-::ng-deep .dark .modal-form input,
-::ng-deep .dark .modal-form select,
-::ng-deep .dark .modal-form textarea,
-:host-context([data-theme="dark"]) .modal-form input,
-:host-context([data-theme="dark"]) .modal-form select,
-:host-context([data-theme="dark"]) .modal-form textarea {
-    background: rgba(255, 255, 255, 0.08) !important;
-    color: #f1f5f9;
-
-    &:focus {
-        background: rgba(30, 41, 59, 1);
-        border-color: var(--primary);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+    textarea {
+        resize: vertical;
+        min-height: 64px;
     }
 
-    &::placeholder {
-        color: rgba(255, 255, 255, 0.4);
+    app-phone-number-input {
+        display: block;
+        width: 100%;
     }
 }
 
-:host-context(.dark) .modal-form .section-header,
-::ng-deep .dark .modal-form .section-header {
-    border-bottom-color: rgba(255, 255, 255, 0.1);
+.select-wrap {
+    position: relative;
+
+    select {
+        appearance: none;
+        -webkit-appearance: none;
+        padding-right: 36px;
+        cursor: pointer;
+    }
+
+    .material-icons {
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+        font-size: 20px;
+        color: var(--form-muted);
+    }
+}
+
+.form-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 12px;
+    margin-top: 2px;
+    padding: 14px 0 20px;
+    border-top: 1px solid var(--form-border);
+    background: linear-gradient(180deg, transparent, var(--surface, var(--bg-glass, rgba(15, 23, 42, 0.85))) 42%);
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    font-size: 0.83rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.16s, box-shadow 0.16s, background 0.16s, border-color 0.16s, color 0.16s;
+
+    .material-icons {
+        font-size: 18px;
+    }
+
+    &:active {
+        transform: translateY(1px) scale(0.99);
+    }
+
+    &--ghost {
+        background: transparent;
+        border-color: var(--form-border);
+        color: var(--form-muted);
+
+        &:hover {
+            color: var(--form-text);
+            background: var(--surface-hover, rgba(148, 163, 184, 0.1));
+        }
+    }
+
+    &--primary {
+        color: #fff;
+        background: linear-gradient(135deg, var(--form-accent), var(--form-accent-2));
+        box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+
+        &:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 12px 28px rgba(99, 102, 241, 0.45);
+        }
+
+        &:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+    }
 }
 
 // Left Column
@@ -238,12 +381,12 @@
         height: 150px;
         border-radius: 50%;
         margin: 0 auto 20px;
-        background: #f8f9fa;
+        background: var(--bg-secondary, #f8f9fa);
         display: flex;
         align-items: center;
         justify-content: center;
         overflow: hidden;
-        border: 1px solid #dee2e6;
+        border: 1px solid var(--border, #dee2e6);
 
         img {
             width: 100%;
@@ -253,7 +396,7 @@
 
         .material-icons {
             font-size: 80px;
-            color: #adb5bd;
+            color: var(--text-muted, #adb5bd);
         }
     }
 
@@ -270,7 +413,7 @@
     }
 
     .location {
-        color: #818181;
+        color: var(--text-muted);
         font-size: 0.9rem;
         margin-bottom: 20px;
     }
@@ -336,7 +479,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(109, 33, 60, 0.08);
+            background: rgba(99, 102, 241, 0.12);
             border-radius: 12px;
             color: var(--primary);
 
@@ -387,7 +530,7 @@
             flex-shrink: 0;
 
             &:hover {
-                background: rgba(109, 33, 60, 0.1);
+                background: rgba(99, 102, 241, 0.16);
                 color: var(--primary);
                 transform: scale(1.05);
             }
@@ -411,7 +554,7 @@
         display: grid;
         grid-template-columns: 180px 1fr;
         padding: 12px 0;
-        border-bottom: 1px solid #eff2f5;
+        border-bottom: 1px solid var(--border);
 
         @media (max-width: 576px) {
             grid-template-columns: 1fr;
@@ -429,7 +572,7 @@
         }
 
         .value {
-            color: #6c757d;
+            color: var(--text-muted);
             font-size: 1rem;
         }
     }
@@ -494,7 +637,7 @@
 
         .progress-track {
             height: 6px;
-            background: #e9ecef;
+            background: var(--border);
             border-radius: 10px;
             overflow: hidden;
 

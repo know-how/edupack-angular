@@ -8,8 +8,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
-import { QualificationService } from '../../services/qualification/qualification.service';
-import { NotificationService } from '../../../../utilities/services/notification.service';
+import { QualificationService } from '../../../services/qualification/qualification.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
 
 @Component({
     selector: 'app-add-qualification-modal',

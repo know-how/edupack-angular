@@ -7,10 +7,15 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDatepickerModule } from '@angular/material/datepicker';
-import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
+import { FormCardComponent } from '../../../shared/ui/form-card/form-card.component';
+import { FormSectionComponent } from '../../../shared/ui/form-section/form-section.component';
+import { FormActionsComponent } from '../../../shared/ui/form-actions/form-actions.component';
+import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
 import { AdmissionStudentService } from '../service/admission-student.service';
 import { NotificationService } from '../../../core/services/notification.service';
 import { AdmissionStudentInterface } from '../interfaces/admission-student.interface';
+import { PhoneNumberInputComponent } from '../../../core/phone/phone-number-input.component';
 
 @Component({
     selector: 'app-application-form',
@@ -24,112 +29,126 @@ import { AdmissionStudentInterface } from '../interfaces/admission-student.inter
         MatButtonModule,
         MatSelectModule,
         MatDatepickerModule,
-        MatCardModule
+        MatIconModule,
+        FormCardComponent,
+        FormSectionComponent,
+        FormActionsComponent,
+        BreadcrumbComponent,
+        PhoneNumberInputComponent
     ],
     template: `
-    <div class="row">
-        <div class="col-12">
-            <mat-card>
-                <mat-card-header>
-                    <mat-card-title>Student Application</mat-card-title>
-                </mat-card-header>
-                <mat-card-content>
-                    <mat-stepper #stepper>
-                        <!-- Step 1: Personal Details -->
-                        <mat-step [stepControl]="personalForm">
-                            <form [formGroup]="personalForm">
-                                <ng-template matStepLabel>Personal Details</ng-template>
-                                <div class="row m-t-16">
-                                    <div class="col-md-4">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>First Name</mat-label>
-                                            <input matInput formControlName="firstname" required>
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>Middle Name</mat-label>
-                                            <input matInput formControlName="middlename">
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>Last Name</mat-label>
-                                            <input matInput formControlName="lastname" required>
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>Gender</mat-label>
-                                            <mat-select formControlName="gender" required>
-                                                <mat-option value="MALE">Male</mat-option>
-                                                <mat-option value="FEMALE">Female</mat-option>
-                                            </mat-select>
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>National ID</mat-label>
-                                            <input matInput formControlName="nationalId" required>
-                                        </mat-form-field>
-                                    </div>
-                                </div>
-                                <div class="d-flex justify-content-end">
-                                    <button mat-button matStepperNext>Next</button>
-                                </div>
-                            </form>
-                        </mat-step>
+    <main class="pageWrapper">
+        <app-breadcrumb [name]="'Student Application'"></app-breadcrumb>
 
-                        <!-- Step 2: Contact Details -->
-                        <mat-step [stepControl]="contactForm">
-                            <form [formGroup]="contactForm">
-                                <ng-template matStepLabel>Contact Details</ng-template>
-                                <div class="row m-t-16">
-                                    <div class="col-md-6">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>Email</mat-label>
-                                            <input matInput formControlName="email" required type="email">
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>Phone</mat-label>
-                                            <input matInput formControlName="contact" required>
-                                        </mat-form-field>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <mat-form-field appearance="outline" class="w-100">
-                                            <mat-label>Physical Address</mat-label>
-                                            <textarea matInput formControlName="physicalAddress" required></textarea>
-                                        </mat-form-field>
-                                    </div>
+        <app-form-card title="Student Application" icon="ti-pencil-alt" accent="blue" padding="lg"
+            description="Apply for admission — complete each section to submit your application">
+            <mat-stepper #stepper>
+                <!-- Step 1: Personal Details -->
+                <mat-step [stepControl]="personalForm">
+                    <form [formGroup]="personalForm">
+                        <ng-template matStepLabel>Personal Details</ng-template>
+                        <app-form-section title="Personal Details" icon="ti-id-badge"
+                            description="Identity and demographic information">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>First Name</mat-label>
+                                        <input matInput formControlName="firstname" required>
+                                    </mat-form-field>
                                 </div>
-                                <div class="d-flex justify-content-end gap-2">
-                                    <button mat-button matStepperPrevious>Back</button>
-                                    <button mat-button matStepperNext>Next</button>
+                                <div class="col-md-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Middle Name</mat-label>
+                                        <input matInput formControlName="middlename">
+                                    </mat-form-field>
                                 </div>
-                            </form>
-                        </mat-step>
+                                <div class="col-md-4">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Last Name</mat-label>
+                                        <input matInput formControlName="lastname" required>
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Gender</mat-label>
+                                        <mat-select formControlName="gender" required>
+                                            <mat-option value="MALE">Male</mat-option>
+                                            <mat-option value="FEMALE">Female</mat-option>
+                                        </mat-select>
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>National ID</mat-label>
+                                        <input matInput formControlName="nationalId" required>
+                                    </mat-form-field>
+                                </div>
+                            </div>
+                        </app-form-section>
+                        <app-form-actions>
+                            <button mat-flat-button color="primary" matStepperNext>
+                                <mat-icon>arrow_forward</mat-icon> Next
+                            </button>
+                        </app-form-actions>
+                    </form>
+                </mat-step>
 
-                        <!-- Step 3: Review & Submit -->
-                        <mat-step>
-                            <ng-template matStepLabel>Review</ng-template>
-                            <div class="row m-t-16">
+                <!-- Step 2: Contact Details -->
+                <mat-step [stepControl]="contactForm">
+                    <form [formGroup]="contactForm">
+                        <ng-template matStepLabel>Contact Details</ng-template>
+                        <app-form-section title="Contact Details" icon="ti-email"
+                            description="How the institution can reach you">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Email</mat-label>
+                                        <input matInput formControlName="email" required type="email">
+                                    </mat-form-field>
+                                </div>
+                                <div class="col-md-6">
+                                    <app-phone-number-input formControlName="contact" [required]="true"
+                                        label="Phone"></app-phone-number-input>
+                                </div>
                                 <div class="col-12">
-                                    <p>Review your details before submitting.</p>
-                                    <!-- Summary could go here -->
+                                    <mat-form-field appearance="outline" class="w-100">
+                                        <mat-label>Physical Address</mat-label>
+                                        <textarea matInput formControlName="physicalAddress" required></textarea>
+                                    </mat-form-field>
                                 </div>
                             </div>
-                            <div class="d-flex justify-content-end gap-2">
-                                <button mat-button matStepperPrevious>Back</button>
-                                <button mat-raised-button color="primary" (click)="submit()">Submit Application</button>
+                        </app-form-section>
+                        <app-form-actions>
+                            <button mat-button matStepperPrevious>Back</button>
+                            <button mat-flat-button color="primary" matStepperNext>
+                                <mat-icon>arrow_forward</mat-icon> Next
+                            </button>
+                        </app-form-actions>
+                    </form>
+                </mat-step>
+
+                <!-- Step 3: Review & Submit -->
+                <mat-step>
+                    <ng-template matStepLabel>Review</ng-template>
+                    <app-form-section title="Review & Submit" icon="ti-check-box"
+                        description="Confirm your details before submitting">
+                        <div class="row m-t-16">
+                            <div class="col-12">
+                                <p>Review your details before submitting.</p>
+                                <!-- Summary could go here -->
                             </div>
-                        </mat-step>
-                    </mat-stepper>
-                </mat-card-content>
-            </mat-card>
-        </div>
-    </div>
+                        </div>
+                    </app-form-section>
+                    <app-form-actions>
+                        <button mat-button matStepperPrevious>Back</button>
+                        <button mat-flat-button color="primary" (click)="submit()">
+                            <mat-icon>send</mat-icon> Submit Application
+                        </button>
+                    </app-form-actions>
+                </mat-step>
+            </mat-stepper>
+        </app-form-card>
+    </main>
   `
 })
 export class ApplicationFormComponent {

@@ -1,0 +1,25 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: modalFadeIn 0.2s ease-out;
+
+    app-form-card {
+        width: 100%;
+        max-width: 640px;
+        max-height: 90vh;
+        overflow: auto;
+    }
+}

@@ -1,0 +1,36 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.ms-summary {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    border-radius: var(--radius-md, 12px);
+    border: 1px solid rgba(22, 163, 74, 0.25);
+    background: rgba(22, 163, 74, 0.08);
+    color: var(--text-primary, #1f2937);
+    font-size: 13px;
+
+    &.ms-summary-warn {
+        border-color: rgba(217, 119, 6, 0.35);
+        background: rgba(217, 119, 6, 0.10);
+    }
+}
+
+.ms-summary-icon {
+    font-size: 20px;
+    color: #16a34a;
+    flex-shrink: 0;
+}
+
+.ms-summary-warn .ms-summary-icon {
+    color: #d97706;
+}
+
+.ms-urgent {
+    color: #dc2626;
+}

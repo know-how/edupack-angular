@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/utilities/components/filtable-select-input/filtable-select-input.component.scss"],
+  "sourcesContent": [".sticky-top {\r\n    position: sticky;\r\n    top: 0;\r\n    z-index: 1000;\r\n    background-color: var(--mat-select-panel-background-color, inherit);\r\n    /* Fallback or use CSS variable if available, otherwise solid background required for sticky */\r\n    background: white; // Default light\r\n}\r\n\r\n// Dark mode support detection (assuming global class or media query)\r\n:host-context(.dark-theme),\r\n:host-context([data-theme=\"dark\"]) {\r\n    .sticky-top {\r\n        background: #424242; // Material dark background approximate\r\n        background: var(--mat-select-container-background-color, #424242);\r\n    }\r\n}\r\n\r\n// Ensure the search input is compact\r\n.dense-form-field {\r\n    .mat-mdc-form-field-wrapper {\r\n        padding-bottom: 0;\r\n    }\r\n\r\n    .mat-mdc-form-field-flex {\r\n        height: 40px;\r\n        align-items: center;\r\n    }\r\n}"],
+  "mappings": ";AAAA,CAAA;AACI,YAAA;AACA,OAAA;AACA,WAAA;AACA,oBAAA,IAAA,mCAAA,EAAA;AAEA,cAAA;;AAMA,cAAA,CAAA,YAAA,CAZJ;AAYI,cAAA,CAAA,UAAA,CAAA,OAAA,CAZJ;AAaQ,cAAA;AACA,cAAA,IAAA,uCAAA,EAAA;;AAMJ,CAAA,iBAAA,CAAA;AACI,kBAAA;;AAGJ,CAJA,iBAIA,CAAA;AACI,UAAA;AACA,eAAA;;",
+  "names": []
+}

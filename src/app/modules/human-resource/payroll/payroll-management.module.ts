@@ -11,7 +11,10 @@ import {
 import {MatError, MatFormField, MatHint, MatLabel, MatSuffix} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
 import {CommonModule, NgForOf, NgIf} from "@angular/common";
-import {SearchableTableComponent} from "../../../utilities/components/searchable-table/searchable-table.component";
+import {DataGridComponent} from "../../../shared/ui/data-grid/data-grid.component";
+import {FormCardComponent} from "../../../shared/ui/form-card/form-card.component";
+import {FormSectionComponent} from "../../../shared/ui/form-section/form-section.component";
+import {FormActionsComponent} from "../../../shared/ui/form-actions/form-actions.component";
 import {FormsModule, ReactiveFormsModule} from "@angular/forms";
 import {MatOption, MatSelect} from "@angular/material/select";
 import {
@@ -93,7 +96,7 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     MatCardHeader,
     MatCard,
     NgIf,
-    SearchableTableComponent,
+    DataGridComponent,
     BreadcrumbComponent,
     MatInput,
     FiltableSelectInputComponent,
@@ -135,6 +138,9 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     MatDialogClose,
     MatNoDataRow,
     MatProgressSpinner,
+    FormCardComponent,
+    FormSectionComponent,
+    FormActionsComponent,
     // TitleCasePipe,
   ]
 })

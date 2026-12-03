@@ -1,0 +1,94 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    app-form-card {
+        width: 100%;
+        max-width: 760px;
+        max-height: 90vh;
+        overflow: auto;
+    }
+}
+
+.vehicle-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.details-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--edupack-text-secondary, #64748b);
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.detail-label {
+    color: var(--edupack-text-secondary, #64748b);
+}
+
+.detail-value {
+    text-align: right;
+    font-weight: 500;
+    color: var(--edupack-text-primary, #0f172a);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.status-badge.available {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+}
+
+.status-badge.in_use {
+    background: rgba(15, 98, 254, 0.12);
+    color: #0f62fe;
+}
+
+.status-badge.maintenance {
+    background: rgba(247, 201, 72, 0.15);
+    color: #b7791f;
+}
+
+.status-badge.retired {
+    background: rgba(100, 116, 139, 0.15);
+    color: #64748b;
+}

@@ -1,5 +1,4 @@
 import { NavItem } from "../../../core/layout/sidenav/nav-item/nav-item";
-import { CountryComponent } from "./country.component";
 
 export const countryMenu: NavItem[] = [
     {
@@ -9,6 +8,6 @@ export const countryMenu: NavItem[] = [
         displayName: 'Countries',
         iconName: 'public',
         route: '/parameters/country',
-        component: CountryComponent
+        componentLoader: () => import('./country.component').then(m => m.CountryComponent)
     }
 ];

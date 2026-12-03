@@ -18,6 +18,7 @@ import { paymentMethodMenu } from '../../../modules/parameters/payment-methods/p
 import { banksMenu } from '../../../modules/parameters/banks/banks.menu';
 import { parametersMenu } from '../../../modules/parameters/parameters.menu';
 import { procurementMenu } from '../../../modules/procurement/procurement.menu';
+import { receiptingMenu } from '../../../modules/receipting/receipting.menu';
 
 
 // Human Resource Sub-module menu imports
@@ -99,8 +100,38 @@ export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
         menu: procurementMenu,
         moduleList: []
     },
+    'receipts': {
+        menu: receiptingMenu,
+        moduleList: []
+    },
     'system-settings': {
         menu: systemSettingsMenu,
+        moduleList: []
+    },
+    'system-settings/ai': {
+        menu: [
+            {
+                displayName: 'AI Settings',
+                iconName: 'psychology',
+                route: '/system-settings/ai',
+                componentLoader: () => import('../../../modules/system-admin/ai-settings/ai-settings.component')
+                    .then(module => module.AiSettingsComponent)
+            },
+            {
+                displayName: 'AI Providers',
+                iconName: 'hub',
+                route: '/system-settings/ai/providers',
+                componentLoader: () => import('../../../modules/system-admin/ai-providers/ai-providers.component')
+                    .then(module => module.AiProvidersComponent)
+            },
+            {
+                displayName: 'AI Model Catalog',
+                iconName: 'view_list',
+                route: '/system-settings/ai/models',
+                componentLoader: () => import('../../../modules/system-admin/ai-models/ai-models.component')
+                    .then(module => module.AiModelsComponent)
+            }
+        ],
         moduleList: []
     },
     // Add more modules here as you create their menu files
@@ -108,6 +139,28 @@ export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
 
 export function getModuleConfig(moduleName: string): ModuleConfig {
     return MODULE_CONFIGS[moduleName] || { menu: [], moduleList: [], subModuleMenus: {} };
+}
+
+/**
+ * True when a module has a window configuration or an explicitly supported direct route.
+ */
+export function isModuleImplemented(route: string): boolean {
+    const key = route.replace(/^\//, '');
+    const config = MODULE_CONFIGS[key];
+    if (!config) return false;
+    return Boolean(
+        (config.menu && config.menu.length > 0) ||
+        (config.moduleList && config.moduleList.length > 0) ||
+        (config.subModuleMenus && Object.keys(config.subModuleMenus).length > 0)
+    );
+}
+
+/**
+ * Filters the full module list to only those that open a functional window.
+ * Keeps the start menu / desktop icons honest: every visible icon navigates.
+ */
+export function filterImplementedModules(modules: any[]): any[] {
+    return modules.filter(mod => isModuleImplemented(mod.route));
 }
 
 export function getSubModuleMenu(parentModule: string, subModuleRoute: string): any[] {

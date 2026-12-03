@@ -1,0 +1,9 @@
+.payroll-form-card {
+  width: 100%;
+  max-width: 640px;
+
+  .fc-card {
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+}

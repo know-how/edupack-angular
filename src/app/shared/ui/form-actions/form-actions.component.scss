@@ -1,0 +1,17 @@
+:host {
+  --fa-border: var(--border-color, rgba(0, 0, 0, 0.08));
+  display: block;
+}
+
+.fa-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 14px;
+  margin-top: 4px;
+  border-top: 1px solid var(--fa-border);
+}
+
+.fa-spacer {
+  flex: 1;
+}

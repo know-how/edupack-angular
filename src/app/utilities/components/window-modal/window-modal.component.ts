@@ -14,6 +14,8 @@ import { DragDropModule } from '@angular/cdk/drag-drop';
 export class WindowModalComponent {
   @Input() title: string = 'Window';
   @Input() icon: string = 'ti-layout-grid2'; // Default icon
+  /** Page/module context line beneath the title (toolbar breadcrumb parity). */
+  @Input() subtitle: string = '';
   @Input() width: string = '600px'; // Slightly smaller default width
   @Input() height: string = 'auto'; // Default to flexible height
   @Output() closeEvent = new EventEmitter<void>();

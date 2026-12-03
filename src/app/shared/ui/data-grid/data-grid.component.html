@@ -1,0 +1,342 @@
+<div class="dg-root">
+  <!-- Toolbar: search, refresh, export, columns, create -->
+  <app-search-toolbar
+    [columns]="columnHeaders"
+    [visibleColumns]="visibleColumns"
+    [searchTerm]="searchTerm"
+    [selectionCount]="selection.selected.length"
+    [loading]="loading"
+    (searchChange)="onSearch($event)"
+    (refresh)="onSearchClick()"
+    (exportCsv)="downloadCsv()"
+    (exportExcel)="exportExcel()"
+    (exportPrint)="printTable()"
+    (columnsChange)="onColumnsChange($event)"
+    (clearSelection)="selection.clear()">
+  </app-search-toolbar>
+
+  <!-- Bulk actions bar -->
+  @if (selectable && selection.hasValue()) {
+  <div class="dg-bulk" role="toolbar" aria-label="Bulk actions">
+    <mat-icon>check_circle</mat-icon>
+    <span class="dg-bulk-count">{{ selection.selected.length }} item(s) selected</span>
+    <div class="dg-bulk-actions">
+      <button class="dg-btn" [disabled]="selection.selected.length !== 1" (click)="emitBatchAction('modify')">
+        <mat-icon>edit</mat-icon> Modify
+      </button>
+      <button class="dg-btn dg-btn-danger" (click)="emitBatchAction('delete')">
+        <mat-icon>delete</mat-icon> Delete
+      </button>
+    </div>
+  </div>
+  }
+
+  <!-- Dynamic filters -->
+  @if (filterFields.length > 0) {
+  <div class="dg-filters">
+    <div class="dg-filters-grid">
+      @for (field of filterFields; track field.name) {
+      <div [class]="field.colSpan || 'dg-filter-cell'">
+        @if (field.type === 'text') {
+        <input
+          type="text"
+          class="dg-filter-input"
+          [placeholder]="field.placeholder || field.label"
+          [ngModel]="filterValues[field.name]"
+          (ngModelChange)="filterValues[field.name] = $event; onFilterChange()"
+          (keyup.enter)="onSearchClick()"
+        />
+        }
+        @if (field.type === 'select') {
+        <select
+          class="dg-filter-input"
+          [ngModel]="filterValues[field.name]"
+          (ngModelChange)="filterValues[field.name] = $event; onFilterChange()"
+        >
+          <option [ngValue]="null">All</option>
+          @for (opt of field.options; track opt.value) {
+          <option [ngValue]="opt.value">{{ opt.label }}</option>
+          }
+        </select>
+        }
+        @if (field.type === 'date') {
+        <input
+          type="date"
+          class="dg-filter-input"
+          [ngModel]="filterValues[field.name]"
+          (ngModelChange)="filterValues[field.name] = $event; onFilterChange()"
+        />
+        }
+      </div>
+      }
+    </div>
+    <div class="dg-filters-actions">
+      <button class="dg-btn dg-btn-primary" (click)="onSearchClick()">
+        <mat-icon>search</mat-icon> Search
+      </button>
+      <button class="dg-btn" (click)="clearFilters()">
+        <mat-icon>clear</mat-icon> Clear
+      </button>
+    </div>
+  </div>
+  }
+
+  <!-- Grid -->
+  <div class="dg-glass" [class.dg-loading]="loading">
+    @if (loading) {
+    <div class="dg-overlay">
+      <div class="dg-spinner"></div>
+    </div>
+    }
+
+    @if (filteredData.length === 0 && !loading) {
+    <app-empty-state [icon]="emptyIcon" [title]="emptyTitle" [message]="emptyMessage"></app-empty-state>
+    } @else if (useVirtual) {
+    <!-- Virtual scroll: separate sticky header table + virtualized body -->
+    <div class="dg-scroll dg-scroll-virtual">
+      <table class="dg-table dg-head" style="table-layout: fixed; width: 100%;">
+        <colgroup>
+          @if (selectable) { <col class="dg-col-select" /> }
+          @for (col of dataColumns; track col.header) { <col class="dg-col-data" [style.width]="dataColWidth" /> }
+          @if (actions.length) { <col class="dg-col-actions" [style.width]="actionsColWidth + 'px'" /> }
+        </colgroup>
+        <thead>
+          <tr>
+            @if (selectable) {
+            <th class="dg-th dg-th-select">
+              <mat-checkbox
+                [checked]="isAllSelected()"
+                [indeterminate]="selection.hasValue() && !isAllSelected()"
+                (change)="toggleAllRows()"
+                [aria-label]="checkboxLabel()"
+              ></mat-checkbox>
+            </th>
+            }
+            @for (col of dataColumns; track col.header) {
+            <th class="dg-th dg-th-sort" (click)="onSort(col.header)" [title]="'Sort by ' + col.header">
+              <span class="dg-th-label">{{ col.header }}</span>
+              <mat-icon class="dg-sort-icon">{{ sortIcon(col.header) }}</mat-icon>
+            </th>
+            }
+            @if (showActionButtons) {
+            <th class="dg-th dg-th-actions">Actions</th>
+            } @else if (actions.length) {
+            <th class="dg-th dg-th-actions" aria-label="Row actions"></th>
+            }
+          </tr>
+        </thead>
+      </table>
+
+      <cdk-virtual-scroll-viewport [itemSize]="rowHeight" class="dg-viewport">
+        <table class="dg-table dg-body" style="table-layout: fixed; width: 100%;">
+          <colgroup>
+            @if (selectable) { <col class="dg-col-select" /> }
+            @for (col of dataColumns; track col.header) { <col class="dg-col-data" [style.width]="dataColWidth" /> }
+            @if (actions.length) { <col class="dg-col-actions" [style.width]="actionsColWidth + 'px'" /> }
+          </colgroup>
+          <tbody>
+            <tr
+              *cdkVirtualFor="let row of filteredData; trackBy: trackById"
+              class="dg-row"
+              [class.dg-selected]="selection.isSelected(row)"
+              tabindex="0"
+              (click)="onRowClick(row)"
+              (keydown.enter)="onRowClick(row)"
+              (keydown.space)="$event.preventDefault(); onRowClick(row)"
+              (contextmenu)="onContextMenu($event, row)"
+            >
+              @if (selectable) {
+              <td class="dg-td dg-td-select">
+                <mat-checkbox
+                  (click)="$event.stopPropagation()"
+                  (change)="selection.toggle(row); emitSelection()"
+                  [checked]="selection.isSelected(row)"
+                  [aria-label]="checkboxLabel(row)"
+                ></mat-checkbox>
+              </td>
+              }
+              @for (col of dataColumns; track col.header) {
+              <td class="dg-td dg-td-data" [title]="cellTitle(row, col)">
+                <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: row, col: col }"></ng-container>
+              </td>
+              }
+              @if (showActionButtons) {
+              <td class="dg-td dg-td-actions">
+                <div class="dg-row-actions">
+                  @for (action of actions; track action) {
+                  <button
+                    class="dg-row-btn"
+                    [class.dg-row-btn-danger]="action.color === 'warn'"
+                    (click)="performAction(action, row)"
+                    [title]="action.label"
+                    [attr.aria-label]="action.label"
+                  >
+                    @if (action.label === 'Active') {
+                    <mat-icon>{{ row['active'] ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+                    } @else {
+                    <mat-icon>{{ action.icon }}</mat-icon>
+                    }
+                  </button>
+                  }
+                </div>
+              </td>
+              } @else if (actions.length) {
+              <td class="dg-td dg-td-actions">
+                <button
+                  class="dg-row-btn dg-kebab"
+                  (click)="openKebabMenu($event, row)"
+                  title="Row actions"
+                  aria-label="Row actions for {{ row['name'] || 'row' }}"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+              </td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </cdk-virtual-scroll-viewport>
+    </div>
+    } @else {
+    <!-- Standard scroll: single table with sticky header -->
+    <div class="dg-scroll">
+      <table class="dg-table dg-sticky" style="table-layout: fixed; width: 100%;">
+        <colgroup>
+          @if (selectable) { <col class="dg-col-select" /> }
+          @for (col of dataColumns; track col.header) { <col class="dg-col-data" [style.width]="dataColWidth" /> }
+          @if (actions.length) { <col class="dg-col-actions" [style.width]="actionsColWidth + 'px'" /> }
+        </colgroup>
+        <thead>
+          <tr>
+            @if (selectable) {
+            <th class="dg-th dg-th-select">
+              <mat-checkbox
+                [checked]="isAllSelected()"
+                [indeterminate]="selection.hasValue() && !isAllSelected()"
+                (change)="toggleAllRows()"
+                [aria-label]="checkboxLabel()"
+              ></mat-checkbox>
+            </th>
+            }
+            @for (col of dataColumns; track col.header) {
+            <th class="dg-th dg-th-sort" (click)="onSort(col.header)" [title]="'Sort by ' + col.header">
+              <span class="dg-th-label">{{ col.header }}</span>
+              <mat-icon class="dg-sort-icon">{{ sortIcon(col.header) }}</mat-icon>
+            </th>
+            }
+            @if (showActionButtons) {
+            <th class="dg-th dg-th-actions">Actions</th>
+            } @else if (actions.length) {
+            <th class="dg-th dg-th-actions" aria-label="Row actions"></th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of filteredData; track trackById($index, row)) {
+          <tr
+            class="dg-row"
+            [class.dg-selected]="selection.isSelected(row)"
+            tabindex="0"
+            (click)="onRowClick(row)"
+            (keydown.enter)="onRowClick(row)"
+            (keydown.space)="$event.preventDefault(); onRowClick(row)"
+            (contextmenu)="onContextMenu($event, row)"
+          >
+            @if (selectable) {
+            <td class="dg-td dg-td-select">
+              <mat-checkbox
+                (click)="$event.stopPropagation()"
+                (change)="selection.toggle(row); emitSelection()"
+                [checked]="selection.isSelected(row)"
+                [aria-label]="checkboxLabel(row)"
+              ></mat-checkbox>
+            </td>
+            }
+            @for (col of dataColumns; track col.header) {
+            <td class="dg-td dg-td-data" [title]="cellTitle(row, col)">
+              <ng-container *ngTemplateOutlet="cellTpl; context: { $implicit: row, col: col }"></ng-container>
+            </td>
+            }
+            @if (showActionButtons) {
+            <td class="dg-td dg-td-actions">
+              <div class="dg-row-actions">
+                @for (action of actions; track action) {
+                <button
+                  class="dg-row-btn"
+                  [class.dg-row-btn-danger]="action.color === 'warn'"
+                  (click)="performAction(action, row)"
+                  [title]="action.label"
+                  [attr.aria-label]="action.label"
+                >
+                  @if (action.label === 'Active') {
+                  <mat-icon>{{ row['active'] ? 'toggle_off' : 'toggle_on' }}</mat-icon>
+                  } @else {
+                  <mat-icon>{{ action.icon }}</mat-icon>
+                  }
+                </button>
+                }
+              </div>
+            </td>
+            } @else if (actions.length) {
+            <td class="dg-td dg-td-actions">
+              <button
+                class="dg-row-btn dg-kebab"
+                (click)="openKebabMenu($event, row)"
+                title="Row actions"
+                aria-label="Row actions for {{ row['name'] || 'row' }}"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            </td>
+            }
+          </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    }
+
+    <mat-paginator
+      [length]="totalElements"
+      [pageSize]="pageSize"
+      [pageIndex]="pageIndex"
+      [pageSizeOptions]="[5, 10, 25, 100]"
+      showFirstLastButtons
+      (page)="pageChange.emit($event)"
+    ></mat-paginator>
+  </div>
+
+  <!-- Row context menu (shared ContextMenuComponent) -->
+  @if (contextMenu) {
+  <app-context-menu
+    [x]="contextMenu.x"
+    [y]="contextMenu.y"
+    [items]="contextMenuItems"
+    [title]="'Row actions'"
+    (itemClick)="onContextItem($event)"
+    (closed)="closeContextMenu()">
+  </app-context-menu>
+  }
+</div>
+
+<!-- Shared cell renderer -->
+<ng-template #cellTpl let-row let-col="col">
+  @if (col.value === 'active') {
+  <span class="dg-badge" [class.dg-badge-on]="row[col.value]" [class.dg-badge-off]="!row[col.value]">
+    {{ row[col.value] ? 'Active' : 'Inactive' }}
+  </span>
+  }
+  @if (col.dataType === 'boolean') {
+  <span class="dg-badge" [class.dg-badge-on]="row[col.value]" [class.dg-badge-off]="!row[col.value]">
+    {{ row[col.value] ? 'Yes' : 'No' }}
+  </span>
+  }
+  @if (col.dataType === 'status') {
+  <span class="dg-badge" [ngClass]="getStatusClass(getNestedValue(row, col.value))">
+    {{ getNestedValue(row, col.value) }}
+  </span>
+  }
+  @if (col.value !== 'active' && col.dataType !== 'boolean' && col.dataType !== 'status') {
+  <span class="dg-cell-text">{{ getNestedValue(row, col.value) ?? '' }}</span>
+  }
+</ng-template>

@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/admission/setup/admission-session-setup/admission-session-setup.component.scss"],
+  "sourcesContent": ["/* Basic styling for the component */\r\n.pageWrapper {\r\n    padding: 20px;\r\n}"],
+  "mappings": ";AACA,CAAA;AACI,WAAA;;",
+  "names": []
+}

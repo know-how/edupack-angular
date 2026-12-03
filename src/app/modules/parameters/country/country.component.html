@@ -1,9 +1,10 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Countries'"></app-breadcrumb>
-    <app-searchable-table [data]="countries" [columnHeaders]="tableColumns" [actions]="tableActions"
+    <app-data-grid [data]="countries" [columnHeaders]="tableColumns" [actions]="tableActions"
         (openCreateModal)="openCreateModal()" (search)="loadCountries()" [createButton]="createButtonConfig"
-        [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)">
-    </app-searchable-table>
+        [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)"
+        [totalElements]="countries.length">
+    </app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Country' : 'Add Country'"

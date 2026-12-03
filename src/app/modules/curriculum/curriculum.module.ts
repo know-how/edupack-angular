@@ -5,7 +5,7 @@ import { BreadcrumbComponent } from "../../core/layout/breadcrumb/breadcrumb.com
 import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
-import { SearchableTableComponent } from "../../utilities/components/searchable-table/searchable-table.component";
+import { DataGridComponent } from "../../shared/ui/data-grid/data-grid.component";
 import { CurriculumProgramComponent } from "./curriculum-program/curriculum-program.component";
 import { CurriculumComponent } from "./curriculum.component";
 import { CurriculumCategoryComponent } from "./curriculum-category/curriculum-category.component";
@@ -49,7 +49,7 @@ import { WindowModalComponent } from "../../utilities/components/window-modal/wi
     MatFormField,
     MatInput,
     MatLabel,
-    SearchableTableComponent,
+    DataGridComponent,
     FiltableSelectInputComponent,
     MatOption,
     MatSelect,

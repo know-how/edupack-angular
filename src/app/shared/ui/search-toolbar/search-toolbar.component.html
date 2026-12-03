@@ -1,0 +1,104 @@
+<div class="st-toolbar">
+  <div class="st-left">
+    @if (showSearch) {
+    <div class="st-search">
+      <mat-icon class="st-search-icon">search</mat-icon>
+      <input
+        type="text"
+        class="st-search-input"
+        placeholder="Search…"
+        [ngModel]="searchTerm"
+        (ngModelChange)="onSearch($event)"
+        [attr.aria-label]="'Search records'"
+      />
+      @if (searchTerm) {
+      <button class="st-search-clear" (click)="onSearch('')" title="Clear search" aria-label="Clear search">
+        <mat-icon>close</mat-icon>
+      </button>
+      }
+    </div>
+    }
+  </div>
+
+  <div class="st-right">
+    <span class="st-count" [class.st-count-active]="selectionCount > 0" [attr.aria-live]="'polite'">
+      @if (selectionCount > 0) {
+      <mat-icon>check_circle</mat-icon>
+      {{ selectionCount }} selected
+      <button class="st-clear-selection" (click)="clearSelection.emit()" title="Clear selection">Clear</button>
+      }
+    </span>
+
+    @if (createButton && createButton.length > 0) {
+    <button
+      class="st-btn st-btn-primary"
+      (click)="onCreate(createButton[0].modalId || 'default')"
+      [disabled]="loading"
+    >
+      <mat-icon>{{ createButton[0].icon || 'add' }}</mat-icon>
+      <span>{{ createButton[0].label }}</span>
+    </button>
+    }
+
+    <button
+      mat-icon-button
+      class="st-btn-icon"
+      (click)="refresh.emit()"
+      title="Refresh"
+      aria-label="Refresh"
+      [disabled]="loading"
+    >
+      <mat-icon [class.st-spin]="loading">refresh</mat-icon>
+    </button>
+
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="columnsMenu"
+      class="st-btn-icon"
+      title="Columns"
+      aria-label="Choose columns"
+    >
+      <mat-icon>view_column</mat-icon>
+    </button>
+
+    <button
+      mat-icon-button
+      [matMenuTriggerFor]="exportMenu"
+      class="st-btn-icon"
+      title="Export"
+      aria-label="Export"
+    >
+      <mat-icon>file_download</mat-icon>
+    </button>
+
+    <mat-menu #columnsMenu="matMenu" xPosition="before" class="st-menu">
+      <div class="st-menu-title">Columns</div>
+      @for (col of columns; track col.header) {
+      <button mat-menu-item (click)="toggleColumn(col.header, !isColumnVisible(col.header))">
+        <mat-checkbox
+          [checked]="isColumnVisible(col.header)"
+          (click)="$event.stopPropagation()"
+          (change)="toggleColumn(col.header, $event.checked)"
+        >
+          {{ col.header }}
+        </mat-checkbox>
+      </button>
+      }
+    </mat-menu>
+
+    <mat-menu #exportMenu="matMenu" xPosition="before" class="st-menu">
+      <button mat-menu-item (click)="exportExcel.emit()">
+        <mat-icon>grid_on</mat-icon>
+        <span>Export Excel</span>
+      </button>
+      <button mat-menu-item (click)="exportCsv.emit()">
+        <mat-icon>download</mat-icon>
+        <span>Export CSV</span>
+      </button>
+      <button mat-menu-item (click)="exportPrint.emit()">
+        <mat-icon>print</mat-icon>
+        <span>Print</span>
+      </button>
+    </mat-menu>
+  </div>
+</div>

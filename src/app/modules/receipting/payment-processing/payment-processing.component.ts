@@ -7,9 +7,10 @@ import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
 import { MatIconModule } from '@angular/material/icon';
-import { NotificationService } from '../../../shared/services/notification.service';
-import { BillingService } from '../../billing/services/billing.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { StudentAccountService } from '../../billing/services/billing.service';
 import { ReceiptingService } from '../services/receipting.service';
+import { StudentAccount } from '../../billing/interfaces/billing.interfaces';
 
 @Component({
     selector: 'app-payment-processing',
@@ -45,11 +46,9 @@ import { ReceiptingService } from '../services/receipting.service';
             </div>
 
             <div *ngIf="account" class="mt-3 p-3 bg-light rounded text-center">
-              <h5>Current Balance</h5>
-              <h1 [class.text-danger]="account.balance > 0" [class.text-success]="account.balance <= 0">
-                {{ account.currency }} {{ account.balance | number:'1.2-2' }}
-              </h1>
-              <p class="mb-0"><strong>Student:</strong> John Doe (Mock Name)</p>
+              <h5>Student Account</h5>
+              <h1>{{ account.accountNumber }}</h1>
+              <p class="mb-0"><strong>Status:</strong> {{ account.status }} · <strong>Currency:</strong> {{ account.currency }}</p>
             </div>
           </mat-card-content>
         </mat-card>
@@ -123,11 +122,11 @@ import { ReceiptingService } from '../services/receipting.service';
 export class PaymentProcessingComponent {
 
     paymentForm: FormGroup;
-    account: any | null = null; // BillingAccount
+    account: StudentAccount | null = null;
 
     constructor(
         private fb: FormBuilder,
-        private billingService: BillingService,
+        private billingService: StudentAccountService,
         private receiptingService: ReceiptingService,
         private notificationService: NotificationService
     ) {
@@ -143,7 +142,7 @@ export class PaymentProcessingComponent {
     findStudent(studentId: string) {
         if (!studentId) return;
 
-        this.billingService.getStudentAccount(Number(studentId)).subscribe({
+        this.billingService.byStudent(Number(studentId)).subscribe({
             next: (acc) => {
                 this.account = acc;
                 this.notificationService.showSuccess('Student Account Found');
@@ -156,17 +155,22 @@ export class PaymentProcessingComponent {
         if (this.paymentForm.invalid || !this.account) return;
 
         const paymentData = {
-            ...this.paymentForm.value,
-            accountId: this.account.id,
-            studentId: this.account.student // Assuming ID is linked here
+            studentAccountId: this.account.id as number,
+            receiptDate: new Date().toISOString().slice(0, 10),
+            currency: this.paymentForm.value.currency,
+            totalAmount: this.paymentForm.value.amount,
+            paymentMethod: this.paymentForm.value.paymentMethod,
+            paymentReference: this.paymentForm.value.reference,
+            remarks: this.paymentForm.value.description,
+            payerName: this.account.accountNumber
         };
 
-        this.receiptingService.create(paymentData).subscribe({
+        this.receiptingService.capture(paymentData).subscribe({
             next: () => {
                 this.notificationService.showSuccess('Payment Processed Successfully');
                 this.paymentForm.reset({ currency: 'USD', paymentMethod: 'CASH' });
-                // Refresh balance
-                this.findStudent(this.account.student);
+                // Refresh account
+                this.findStudent(String(this.account?.studentId ?? ''));
             },
             error: () => this.notificationService.showError('Failed to process payment')
         });

@@ -19,7 +19,7 @@ export interface SystemCurrency {
     providedIn: 'root'
 })
 export class CurrencyService extends BaseCrudService<SystemCurrency, SystemCurrency, SystemCurrency> {
-    protected override endpoint = '/v1/settings/currency';
+    protected override endpoint = '/v1/financials';
 
     protected override actions: CrudActions = {
         ...this.actions,

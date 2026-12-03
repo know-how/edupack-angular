@@ -58,7 +58,10 @@ export abstract class BaseCrudService<T extends { id?: number | null }, C, U> {
    */
   protected getUrl(action: string, ...params: (string | number)[]): string {
     const pathParams = params.length > 0 ? `/${params.join('/')}` : '';
-    return `${environment.apiUrl}${this.endpoint}/${action}${pathParams}`;
+    const url = `${environment.apiUrl}${this.endpoint}/${action}${pathParams}`;
+    // Collapse accidental double slashes (empty action + id) — Spring never matches '//',
+    // while preserving the scheme's '://'.
+    return url.replace(/([^:])\/{2,}/g, '$1/');
   }
 
   // --- STANDARD CRUD METHODS ---

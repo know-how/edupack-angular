@@ -8,7 +8,7 @@ import {MatCard, MatCardContent, MatCardHeader, MatCardTitle} from "@angular/mat
 import {MatIcon} from "@angular/material/icon";
 import {MatList, MatListItem, MatListItemLine} from "@angular/material/list";
 import { DatePipe } from "@angular/common";
-import {SearchableTableComponent} from "../../../../utilities/components/searchable-table/searchable-table.component";
+import {DataGridComponent} from "../../../../shared/ui/data-grid/data-grid.component";
 import {TableActionInterface, TableDataItemInterface} from "../../../../utilities";
 import {TableColumnHeader} from "../../../../utilities/interfaces/TableColumnHeader";
 import {CreateButtonInterface} from "../../../../utilities/interfaces/CreateButtonInterface";
@@ -31,7 +31,7 @@ import {MatDialog} from "@angular/material/dialog";
     MatIcon,
     DatePipe,
     MatListItemLine,
-    SearchableTableComponent
+    DataGridComponent
 ],
     templateUrl: './job-vacant-applicants.component.html',
     styleUrl: './job-vacant-applicants.component.scss'

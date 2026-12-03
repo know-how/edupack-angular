@@ -1,112 +1,48 @@
 <main class="pageWrapper">
-    <!-- Page Header -->
-    <div class="page-header">
-        <div class="header-left">
-            <div class="header-icon">
-                <mat-icon>person_add_alt_1</mat-icon>
-            </div>
-            <div>
-                <h2>Provision Users</h2>
-                <p class="subtitle">Select an employee or student to create a system account</p>
-            </div>
-        </div>
-        <button mat-icon-button (click)="loadCandidates()" matTooltip="Refresh Candidates">
-            <mat-icon>refresh</mat-icon>
-        </button>
+    <div class="status-banner error" *ngIf="error" role="alert">
+        <mat-icon>error_outline</mat-icon>
+        <span>{{ error }}</span>
+        <button mat-button color="primary" (click)="loadCandidates()">Retry</button>
+    </div>
+    <div class="loading-state" *ngIf="loading" role="status">
+        <mat-spinner diameter="36"></mat-spinner>
+        <span>Loading employees, students, groups, and existing accounts…</span>
     </div>
 
     <!-- Source Table Card -->
-    <mat-card class="table-card">
+    <mat-card class="table-card" *ngIf="!loading && !error">
         <mat-card-content class="p-0">
             <mat-tab-group (selectedIndexChange)="onTabChange($event)" animationDuration="0ms">
                 <mat-tab label="Employees">
                     <div class="tab-content">
-                        <table mat-table [dataSource]="candidates" class="source-table"
-                            *ngIf="candidates.length > 0">
-
-                            <ng-container matColumnDef="firstname">
-                                <th mat-header-cell *matHeaderCellDef> First Name </th>
-                                <td mat-cell *matCellDef="let element"> {{element.firstname}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="lastname">
-                                <th mat-header-cell *matHeaderCellDef> Last Name </th>
-                                <td mat-cell *matCellDef="let element"> {{element.lastname}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="identifier">
-                                <th mat-header-cell *matHeaderCellDef> Employee No. </th>
-                                <td mat-cell *matCellDef="let element"> {{element.employeeNumber}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="email">
-                                <th mat-header-cell *matHeaderCellDef> Email </th>
-                                <td mat-cell *matCellDef="let element"> {{element.email}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="actions">
-                                <th mat-header-cell *matHeaderCellDef> Action </th>
-                                <td mat-cell *matCellDef="let element">
-                                    <button mat-flat-button color="primary" class="select-btn"
-                                        (click)="selectCandidate(element, 'EMPLOYEE')">
-                                        <mat-icon>person_add</mat-icon> Provision
-                                    </button>
-                                </td>
-                            </ng-container>
-
-                            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="source-row"></tr>
-                        </table>
-
-                        <div *ngIf="candidates.length === 0" class="empty-tab">
-                            <mat-icon>person_off</mat-icon>
-                            <p>No unprovisioned employees found.</p>
-                        </div>
+                        <app-data-grid
+                            [columnHeaders]="employeeColumns"
+                            [data]="candidates"
+                            [actions]="employeeActions"
+                            [loading]="loading"
+                            [virtualScroll]="false"
+                            [totalElements]="candidates.length"
+                            [createButton]="provisionToolbarButtons"
+                            (openCreateModal)="onToolbarAction($event)"
+                            emptyTitle="No unprovisioned employees found"
+                            emptyMessage="All employees already have system accounts.">
+                        </app-data-grid>
                     </div>
                 </mat-tab>
                 <mat-tab label="Students">
                     <div class="tab-content">
-                        <table mat-table [dataSource]="studentCandidates" class="source-table"
-                            *ngIf="studentCandidates.length > 0">
-
-                            <ng-container matColumnDef="firstname">
-                                <th mat-header-cell *matHeaderCellDef> First Name </th>
-                                <td mat-cell *matCellDef="let element"> {{element.firstname}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="lastname">
-                                <th mat-header-cell *matHeaderCellDef> Last Name </th>
-                                <td mat-cell *matCellDef="let element"> {{element.lastname}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="identifier">
-                                <th mat-header-cell *matHeaderCellDef> Student ID </th>
-                                <td mat-cell *matCellDef="let element"> {{element.studentId || element.id}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="email">
-                                <th mat-header-cell *matHeaderCellDef> Email </th>
-                                <td mat-cell *matCellDef="let element"> {{element.email}} </td>
-                            </ng-container>
-
-                            <ng-container matColumnDef="actions">
-                                <th mat-header-cell *matHeaderCellDef> Action </th>
-                                <td mat-cell *matCellDef="let element">
-                                    <button mat-flat-button color="primary" class="select-btn"
-                                        (click)="selectCandidate(element, 'STUDENT')">
-                                        <mat-icon>school</mat-icon> Provision
-                                    </button>
-                                </td>
-                            </ng-container>
-
-                            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="source-row"></tr>
-                        </table>
-
-                        <div *ngIf="studentCandidates.length === 0" class="empty-tab">
-                            <mat-icon>school</mat-icon>
-                            <p>No unprovisioned students found.</p>
-                        </div>
+                        <app-data-grid
+                            [columnHeaders]="studentColumns"
+                            [data]="studentCandidates"
+                            [actions]="studentActions"
+                            [loading]="loading"
+                            [virtualScroll]="false"
+                            [totalElements]="studentCandidates.length"
+                            [createButton]="provisionToolbarButtons"
+                            (openCreateModal)="onToolbarAction($event)"
+                            emptyTitle="No unprovisioned students found"
+                            emptyMessage="All students already have system accounts.">
+                        </app-data-grid>
                     </div>
                 </mat-tab>
             </mat-tab-group>
@@ -140,11 +76,11 @@
                         <mat-error *ngIf="provisionForm.get('email')?.hasError('email')">Invalid email address</mat-error>
                     </mat-form-field>
                     <mat-form-field appearance="outline">
-                        <mat-label>Assign Role</mat-label>
-                        <mat-select formControlName="roleId">
-                            <mat-option *ngFor="let role of roles" [value]="role.id">{{ role.name }}</mat-option>
+                        <mat-label>Assign Groups</mat-label>
+                        <mat-select formControlName="groupIds" multiple>
+                            <mat-option *ngFor="let group of groups" [value]="group.id">{{ group.name }}</mat-option>
                         </mat-select>
-                        <mat-error *ngIf="provisionForm.get('roleId')?.hasError('required')">Role is required</mat-error>
+                        <mat-error *ngIf="!provisionForm.get('groupIds')?.value?.length">At least one group is required</mat-error>
                     </mat-form-field>
                     <mat-form-field appearance="outline">
                         <mat-label>Initial Password</mat-label>
@@ -156,7 +92,7 @@
                 <div class="form-actions">
                     <button mat-button type="button" (click)="cancelSelection()">Cancel</button>
                     <button mat-raised-button color="primary" type="submit"
-                        [disabled]="provisionForm.invalid || isProcessing">
+                        [disabled]="provisionForm.invalid || isProcessing || !provisionForm.value.groupIds?.length">
                         <mat-spinner *ngIf="isProcessing" diameter="18" class="btn-spinner"></mat-spinner>
                         <mat-icon *ngIf="!isProcessing">save</mat-icon>
                         {{ isProcessing ? 'Creating...' : 'Create User' }}

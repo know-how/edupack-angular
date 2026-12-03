@@ -21,7 +21,10 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
+import { FormCardComponent } from '../../../../shared/ui/form-card/form-card.component';
+import { FormSectionComponent } from '../../../../shared/ui/form-section/form-section.component';
+import { FormActionsComponent } from '../../../../shared/ui/form-actions/form-actions.component';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
 
 @Component({
@@ -33,9 +36,11 @@ import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcru
     CommonModule,
     ReactiveFormsModule,
     TranslateModule,
-    SearchableTableComponent,
+    DataGridComponent,
+    FormCardComponent,
+    FormSectionComponent,
+    FormActionsComponent,
     BreadcrumbComponent,
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatButtonModule
@@ -124,6 +129,7 @@ export class DepartmentComponent extends PaginationSearchAndSort implements OnIn
       .pipe(
         map((departments) => {
           if (departments && departments.content) {
+            this.totalElements = departments.totalElements ?? departments.content.length;
             return departments.content.map((department) => ({
               id: department.id,
               code: department.code,

@@ -1,8 +1,8 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Legal Entities'"></app-breadcrumb>
-    <app-searchable-table [data]="legalEntities" [columnHeaders]="tableColumns" [actions]="tableActions"
+    <app-data-grid [data]="legalEntities" [columnHeaders]="tableColumns" [actions]="tableActions"
         [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
-        (pageChange)="loadData()"></app-searchable-table>
+        (pageChange)="loadData()" [totalElements]="legalEntities.length"></app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Entity' : 'New Entity'" (closeModal)="closeModal()">

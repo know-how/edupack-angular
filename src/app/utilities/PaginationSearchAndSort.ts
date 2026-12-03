@@ -1,5 +1,5 @@
 import { Subject } from "rxjs";
-import { inject } from "@angular/core";
+import { ChangeDetectorRef, inject } from "@angular/core";
 import { AbstractControl, FormBuilder, ValidationErrors } from "@angular/forms";
 import { TableDataItemInterface } from "./interfaces/TableDataItemInterface";
 
@@ -14,7 +14,27 @@ export class PaginationSearchAndSort {
   protected searchSubject = new Subject<string>();
 
   protected readonly formBuilder = inject(FormBuilder);
-  tableData: TableDataItemInterface[] = [];
+
+  private _tableData: TableDataItemInterface[] = [];
+
+  /**
+   * Screens are mounted inside the OnPush ModuleWindowComponent via
+   * NgComponentOutlet, so an async `tableData` assignment never re-evaluates
+   * the template binding on its own (the CD walk skips the OnPush ancestor).
+   * The setter marks the whole path dirty so the table input propagates
+   * immediately — otherwise grids stay empty until the next user interaction.
+   */
+  private readonly changeDetectorRef = inject(ChangeDetectorRef, { optional: true });
+
+  get tableData(): TableDataItemInterface[] {
+    return this._tableData;
+  }
+
+  set tableData(value: TableDataItemInterface[]) {
+    this._tableData = value;
+    this.changeDetectorRef?.markForCheck();
+  }
+
   modalMode: 'create' | 'edit' = 'create';
   modalOpen: boolean = false;
 

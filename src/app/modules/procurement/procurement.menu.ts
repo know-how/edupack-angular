@@ -1,5 +1,4 @@
 import { NavItem } from "../../core/layout/sidenav/nav-item/nav-item";
-import { ProcurementDashboardComponent } from "./procurement-dashboard/procurement-dashboard.component";
 
 export const procurementMenu: NavItem[] = [
     {
@@ -9,7 +8,7 @@ export const procurementMenu: NavItem[] = [
         displayName: 'Dashboard',
         iconName: 'ti-dashboard',
         route: '/procurement/dashboard',
-        component: ProcurementDashboardComponent
+        componentLoader: () => import('./procurement-dashboard/procurement-dashboard.component').then(m => m.ProcurementDashboardComponent)
     },
     {
         displayName: 'Requisitions',

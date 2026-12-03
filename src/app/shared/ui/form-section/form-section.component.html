@@ -1,0 +1,14 @@
+<section class="fs-section">
+  <header class="fs-heading">
+    @if (icon) {
+    <span class="fs-icon" aria-hidden="true"><i class="{{ icon }}"></i></span>
+    }
+    <div>
+      <h4 class="fs-title">{{ title }}</h4>
+      @if (description) {
+      <p class="fs-desc">{{ description }}</p>
+      }
+    </div>
+  </header>
+  <div class="fs-body"><ng-content></ng-content></div>
+</section>

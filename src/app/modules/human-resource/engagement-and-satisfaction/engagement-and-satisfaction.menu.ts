@@ -1,8 +1,4 @@
 import { NavItem } from "../../../core/layout/sidenav/nav-item/nav-item";
-import { SurveyManagementComponent } from "./survey-management/survey-management.component";
-import { SurveyAnswerCategoryComponent } from "./survey-answer-category/survey-answer-category.component";
-import { SurveyQuestionBankComponent } from "./survey-question-bank/survey-question-bank.component";
-import { SurveySectionManagementComponent } from "./survey-section-management/survey-section-management.component";
 
 export const engagementAndSatisfactionMenu: NavItem[] = [
   {
@@ -12,7 +8,7 @@ export const engagementAndSatisfactionMenu: NavItem[] = [
     displayName: 'Dashboard',
     iconName: 'dashboard', // Standard icon for a module's main page
     route: '/human-resource/engagement-and-satisfaction',
-    component: SurveyManagementComponent
+    componentLoader: () => import('./survey-management/survey-management.component').then(m => m.SurveyManagementComponent)
   },
   {
     navCap: 'Configuration',
@@ -21,19 +17,19 @@ export const engagementAndSatisfactionMenu: NavItem[] = [
     displayName: 'Survey Sections', // Pluralized for consistency
     iconName: 'ballot', // Represents a ballot or form
     route: '/human-resource/engagement-and-satisfaction/survey-sections-management',
-    component: SurveySectionManagementComponent
+    componentLoader: () => import('./survey-section-management/survey-section-management.component').then(m => m.SurveySectionManagementComponent)
   },
   {
     displayName: 'Survey Answer Categories', // Pluralized for consistency
     iconName: 'category', // Represents organization or categorization
     route: '/human-resource/engagement-and-satisfaction/survey-answer-categories',
-    component: SurveyAnswerCategoryComponent
+    componentLoader: () => import('./survey-answer-category/survey-answer-category.component').then(m => m.SurveyAnswerCategoryComponent)
   },
   {
     displayName: 'Survey Question Bank', // Pluralized for consistency
     iconName: 'question_answer', // Represents a question or a conversation
     route: '/human-resource/engagement-and-satisfaction/survey-question-bank',
-    component: SurveyQuestionBankComponent
+    componentLoader: () => import('./survey-question-bank/survey-question-bank.component').then(m => m.SurveyQuestionBankComponent)
   },
   {
     navCap: 'Reports And Analytics',

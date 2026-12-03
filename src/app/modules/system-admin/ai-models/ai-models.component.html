@@ -1,0 +1,101 @@
+<main class="ai-catalog">
+  <header class="ai-catalog__header">
+    <div>
+      <span class="ai-catalog__eyebrow">AI CONFIGURATION</span>
+      <h1>Model catalog</h1>
+      <p>Register model IDs and capabilities for each configured provider.</p>
+    </div>
+    <button class="ai-catalog__primary" type="button" (click)="openCreateForm()"
+            [disabled]="!selectedProviderId">Add model</button>
+  </header>
+
+  <p *ngIf="errorMessage" class="ai-catalog__alert ai-catalog__alert--error" role="alert">{{ errorMessage }}</p>
+  <p *ngIf="successMessage" class="ai-catalog__alert ai-catalog__alert--success" role="status">{{ successMessage }}</p>
+
+  <section class="ai-catalog__card ai-models__provider-select">
+    <label class="ai-catalog__field">
+      <span>Provider</span>
+      <select name="provider" [(ngModel)]="selectedProviderId" (ngModelChange)="loadModels()"
+              [disabled]="loadingProviders || providers.length === 0">
+        <option *ngFor="let provider of providers" [value]="provider.id">
+          {{ provider.name }} ({{ provider.id }})
+        </option>
+      </select>
+    </label>
+    <p *ngIf="selectedProvider" class="ai-models__base-url">{{ selectedProvider.baseUrl }}</p>
+  </section>
+
+  <div *ngIf="loadingProviders || loadingModels" class="ai-catalog__empty" role="status">
+    {{ loadingProviders ? 'Loading providers…' : 'Loading models…' }}
+  </div>
+  <section *ngIf="!loadingProviders && providers.length === 0" class="ai-catalog__empty">
+    <h2>No providers available</h2>
+    <p>Add an AI provider before registering its models.</p>
+    <a class="ai-catalog__primary ai-catalog__link" routerLink="/system-settings/ai/providers">Manage providers</a>
+  </section>
+  <section *ngIf="!loadingProviders && !loadingModels && providers.length > 0 && models.length === 0"
+           class="ai-catalog__empty">
+    <h2>No models registered</h2>
+    <p>Add model IDs exactly as expected by the provider API.</p>
+  </section>
+
+  <section *ngIf="!loadingModels && models.length > 0" class="ai-models__list">
+    <article *ngFor="let model of models" class="ai-catalog__card ai-model">
+      <div class="ai-model__content">
+        <div>
+          <h2>{{ model.name }}</h2>
+          <code>{{ model.id }}</code>
+        </div>
+        <span class="ai-model__context">{{ model.contextWindow | number }} token context</span>
+        <div class="ai-model__capabilities">
+          <span *ngIf="model.supportsChat">Chat</span>
+          <span *ngIf="model.supportsEmbedding">Embeddings</span>
+          <span *ngIf="model.supportsVision">Vision</span>
+          <span *ngIf="model.supportsTools">Tools</span>
+          <span *ngIf="model.supportsReasoning">Reasoning</span>
+        </div>
+      </div>
+      <div class="ai-model__actions">
+        <button type="button" class="ai-catalog__secondary" (click)="openEditForm(model)">Edit</button>
+        <button type="button" class="ai-catalog__danger" (click)="deleteModel(model)">Delete</button>
+      </div>
+    </article>
+  </section>
+
+  <section *ngIf="formOpen" class="ai-catalog__card ai-models__form-card">
+    <h2>{{ editingModelId ? 'Edit model' : 'Add model' }}</h2>
+    <form #modelForm="ngForm" (ngSubmit)="saveModel()">
+      <div class="ai-catalog__fields">
+        <label class="ai-catalog__field">
+          <span>Model ID</span>
+          <input name="id" [(ngModel)]="form.id" required maxlength="120" [readonly]="!!editingModelId"
+                 placeholder="gpt-4o-mini">
+          <small>Use the exact model ID sent to the provider API.</small>
+        </label>
+        <label class="ai-catalog__field">
+          <span>Display name</span>
+          <input name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="GPT-4o mini">
+        </label>
+        <label class="ai-catalog__field">
+          <span>Context window (tokens)</span>
+          <input name="contextWindow" [(ngModel)]="form.contextWindow" required type="number"
+                 min="1" max="2000000">
+        </label>
+      </div>
+      <fieldset class="ai-models__capability-fieldset">
+        <legend>Capabilities</legend>
+        <label><input type="checkbox" name="supportsChat" [(ngModel)]="form.supportsChat"> Chat</label>
+        <label><input type="checkbox" name="supportsEmbedding" [(ngModel)]="form.supportsEmbedding"> Embeddings</label>
+        <label><input type="checkbox" name="supportsVision" [(ngModel)]="form.supportsVision"> Vision</label>
+        <label><input type="checkbox" name="supportsTools" [(ngModel)]="form.supportsTools"> Tools</label>
+        <label><input type="checkbox" name="supportsReasoning" [(ngModel)]="form.supportsReasoning"> Reasoning</label>
+      </fieldset>
+      <div class="ai-catalog__actions">
+        <button type="button" class="ai-catalog__secondary" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="ai-catalog__primary" [disabled]="modelForm.invalid || saving">
+          {{ saving ? 'Saving…' : (editingModelId ? 'Save changes' : 'Add model') }}
+        </button>
+      </div>
+    </form>
+  </section>
+</main>

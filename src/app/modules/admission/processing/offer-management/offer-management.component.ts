@@ -6,13 +6,13 @@ import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcru
 import { TableColumnHeader } from '../../../../utilities/interfaces/TableColumnHeader';
 import { TableActionInterface } from '../../../../utilities/interfaces/TableActionInterface';
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 
 @Component({
     selector: 'app-offer-management',
     templateUrl: './offer-management.component.html',
     standalone: true,
-    imports: [CommonModule, BreadcrumbComponent, SearchableTableComponent]
+    imports: [CommonModule, BreadcrumbComponent, DataGridComponent]
 })
 export class OfferManagementComponent implements OnInit {
 

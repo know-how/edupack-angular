@@ -1,8 +1,4 @@
 import { NavItem } from "../../../core/layout/sidenav/nav-item/nav-item";
-import { InstituteProfileComponent } from "./components/institute-profile/institute-profile.component";
-import { LegalEntitiesComponent } from "./components/legal-entities/legal-entities.component";
-import { AccreditationsComponent } from "./components/accreditations/accreditations.component";
-import { InstituteValuesComponent } from "./components/institute-values/institute-values.component";
 
 export const instituteMenu: NavItem[] = [
     {
@@ -12,24 +8,24 @@ export const instituteMenu: NavItem[] = [
         displayName: 'Institute Profile',
         iconName: 'domain', // Represents the main entity/HQ
         route: '/parameters/institute/profile',
-        component: InstituteProfileComponent
+        componentLoader: () => import('./components/institute-profile/institute-profile.component').then(m => m.InstituteProfileComponent)
     },
     {
         displayName: 'Legal Entities',
         iconName: 'gavel', // Represents legal structure/compliance
         route: '/parameters/institute/legal-entities',
-        component: LegalEntitiesComponent
+        componentLoader: () => import('./components/legal-entities/legal-entities.component').then(m => m.LegalEntitiesComponent)
     },
     {
         displayName: 'Accreditations',
         iconName: 'verified', // Represents certifications and approvals
         route: '/parameters/institute/accreditations',
-        component: AccreditationsComponent
+        componentLoader: () => import('./components/accreditations/accreditations.component').then(m => m.AccreditationsComponent)
     },
     {
         displayName: 'Values',
         iconName: 'star',
         route: '/parameters/institute/values',
-        component: InstituteValuesComponent
+        componentLoader: () => import('./components/institute-values/institute-values.component').then(m => m.InstituteValuesComponent)
     },
 ]

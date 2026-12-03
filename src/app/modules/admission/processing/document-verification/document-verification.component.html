@@ -1,8 +1,9 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Document Verification'"></app-breadcrumb>
 
-    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions">
-    </app-searchable-table>
+    <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+        [totalElements]="tableData.length">
+    </app-data-grid>
 
     <!-- Verification Modal -->
     @if (modalOpen && selectedDoc) {

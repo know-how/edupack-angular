@@ -1,12 +1,13 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Payment Methods'"></app-breadcrumb>
-    <app-searchable-table [data]="paymentMethods" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (search)="loadPaymentMethods()" [createButton]="createButtonConfig">
-    </app-searchable-table>
+    <app-data-grid [data]="paymentMethods" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (search)="loadPaymentMethods()" [createButton]="createButtonConfig"
+        [totalElements]="paymentMethods.length">
+    </app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Method' : 'Add Method'"
-    width="500px">
+    subtitle="Parameters · Payment Methods" width="500px">
     <form [formGroup]="paymentMethodForm" class="flex flex-col gap-4 p-6">
         <mat-form-field appearance="outline" class="w-full">
             <mat-label>Method Name</mat-label>

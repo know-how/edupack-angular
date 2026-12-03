@@ -11,6 +11,10 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatIconModule } from '@angular/material/icon';
 import { MatTableModule } from '@angular/material/table';
 import { MatCardModule } from '@angular/material/card';
+import { FormCardComponent } from '../../../../shared/ui/form-card/form-card.component';
+import { FormSectionComponent } from '../../../../shared/ui/form-section/form-section.component';
+import { FormActionsComponent } from '../../../../shared/ui/form-actions/form-actions.component';
+import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
 import { EmployeeService } from '../../services/employee/employee.service';
 import { DepartmentService } from '../../services/department/department.service';
 import { DesignationService } from '../../services/designation/designation.service';
@@ -18,14 +22,15 @@ import { SubDepartmentService } from '../../services/sub-department/sub-departme
 import { SectionService } from '../../services/section/section.service';
 import { NextOfKinService } from '../../services/next-of-kin/next-of-kin.service';
 import { QualificationService } from '../../services/qualification/qualification.service';
-import { BankService } from '../../../technical-parameters/services/bank.service';
-import { NotificationService } from '../../../../utilities/services/notification.service';
+import { BankService } from '../../../parameters/services/bank.service';
+import { NotificationService } from '../../../../core/services/notification.service';
 import { Router } from '@angular/router';
 import { MatDialog } from '@angular/material/dialog';
 import { AddNextOfKinModalComponent } from './modals/add-next-of-kin-modal.component';
 import { AddQualificationModalComponent } from './modals/add-qualification-modal.component';
 import { EmployeeBankService } from '../../services/employee-bank/employee-bank.service';
-import { CurrencyService } from '../../../technical-parameters/services/currency.service';
+import { CurrencyService } from '../../../parameters/services/currency.service';
+import { PhoneNumberInputComponent } from '../../../../core/phone/phone-number-input.component';
 
 @Component({
     selector: 'app-create-employee',
@@ -43,7 +48,12 @@ import { CurrencyService } from '../../../technical-parameters/services/currency
         MatNativeDateModule,
         MatIconModule,
         MatTableModule,
-        MatCardModule
+        MatCardModule,
+        FormCardComponent,
+        FormSectionComponent,
+        FormActionsComponent,
+        BreadcrumbComponent,
+        PhoneNumberInputComponent
     ],
     templateUrl: './create-employee.component.html',
     styleUrl: './create-employee.component.scss'

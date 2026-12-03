@@ -1,9 +1,4 @@
 import { NavItem } from "../../core/layout/sidenav/nav-item/nav-item";
-import { HostelDashboardComponent } from "./hostel-dashboard/hostel-dashboard.component";
-import { AllHostelsComponent } from "./all-hostels/all-hostels.component";
-import { HostelRequestListComponent } from "./hostel-request-list/hostel-request-list.component";
-import { HostelHistoryListComponent } from "./hostel-history-list/hostel-history-list.component";
-import { HostelCategoryComponent } from "./hostel-category/hostel-category.component";
 
 export const hostelManagementMenu: NavItem[] = [
   {
@@ -13,25 +8,25 @@ export const hostelManagementMenu: NavItem[] = [
     displayName: 'Dashboard',
     iconName: 'ti-home',
     route: '/hostel-management',
-    component: HostelDashboardComponent
+    componentLoader: () => import('./hostel-dashboard/hostel-dashboard.component').then(m => m.HostelDashboardComponent)
   },
   {
     displayName: 'Hostel Management',
     iconName: 'ti-building',
     route: '/hostel-management/hostel-management',
-    component: AllHostelsComponent
+    componentLoader: () => import('./all-hostels/all-hostels.component').then(m => m.AllHostelsComponent)
   },
   {
     displayName: 'Hostel Request',
     iconName: 'ti-clipboard',
     route: '/hostel-management/hostel-requests',
-    component: HostelRequestListComponent
+    componentLoader: () => import('./hostel-request-list/hostel-request-list.component').then(m => m.HostelRequestListComponent)
   },
   {
     displayName: 'Hostel History',
     iconName: 'ti-time',
     route: '/hostel-management/hostel-histories',
-    component: HostelHistoryListComponent
+    componentLoader: () => import('./hostel-history-list/hostel-history-list.component').then(m => m.HostelHistoryListComponent)
   },
   {
     navCap: 'Settings',
@@ -40,6 +35,6 @@ export const hostelManagementMenu: NavItem[] = [
     displayName: 'Hostel Room Categories',
     iconName: 'ti-home',
     route: '/hostel-management/categories',
-    component: HostelCategoryComponent
+    componentLoader: () => import('./hostel-category/hostel-category.component').then(m => m.HostelCategoryComponent)
   },
 ]

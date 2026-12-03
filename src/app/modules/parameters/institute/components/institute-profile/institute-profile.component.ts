@@ -6,11 +6,12 @@ import { WindowModalComponent } from '../../../../../utilities/components/window
 import { InstituteService } from '../../services/institute.service';
 import { Institute } from '../../interfaces/institute.interface';
 import { NotificationService } from '../../../../../core/services/notification.service';
+import { PhoneNumberInputComponent } from '../../../../../core/phone/phone-number-input.component';
 
 @Component({
     selector: 'app-institute-profile',
     standalone: true,
-    imports: [CommonModule, FormsModule, ReactiveFormsModule, WindowModalComponent],
+    imports: [CommonModule, FormsModule, ReactiveFormsModule, WindowModalComponent, PhoneNumberInputComponent],
     templateUrl: './institute-profile.component.html',
     styleUrl: './institute-profile.component.scss'
 })

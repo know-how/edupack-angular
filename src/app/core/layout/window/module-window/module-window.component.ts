@@ -1,9 +1,10 @@
-import { Component, Input, inject, OnInit, ChangeDetectorRef, Type } from '@angular/core';
+import { Component, Input, inject, OnInit, OnChanges, SimpleChanges, ChangeDetectorRef, Type, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, NgComponentOutlet, NgIf, NgTemplateOutlet } from '@angular/common';
 import { Router, RouterModule, NavigationEnd } from '@angular/router';
 import { NavItem } from '../../sidenav/nav-item/nav-item';
 import { filter } from 'rxjs/operators';
 import { WindowInteractionService } from '../../services/window-interaction.service';
+import { PermissionsService } from '../../../auth/permissions.service';
 
 interface ModuleListItem {
   displayName: string;
@@ -11,6 +12,7 @@ interface ModuleListItem {
   route: string;
   category?: string;
   component?: Type<any>; // Add component support
+  componentLoader?: () => Promise<Type<any>>; // Lazy component support
 }
 
 import { TranslateModule } from '@ngx-translate/core';
@@ -18,15 +20,23 @@ import { TranslateModule } from '@ngx-translate/core';
 @Component({
   selector: 'app-module-window',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule, NgIf, NgTemplateOutlet, TranslateModule],
   providers: [WindowInteractionService],
   // Actually, for standalone components, we might need to import NgComponentOutlet explicitly if we don't import CommonModule, but we do.
   // Let's just double check imports.
   template: `
     <div class="explorer-container">
-      <!-- Top Navigation Bar -->
-      <div class="nav-bar">
-        <div class="nav-buttons">
+      <!-- Toolbar Row — the active page title lives in the CENTER (target layout):
+           left = menu toggle + back/forward/up,
+           center = page title + module context,
+           right = primary actions + search + refresh + export -->
+      <div class="toolbar-row">
+        <div class="toolbar-left">
+          <button class="nav-btn" title="Toggle Menu" (click)="toggleSidebar()">
+            <span class="material-icons">menu</span>
+          </button>
+          <div class="separator"></div>
           <button class="nav-btn" title="Back" (click)="goBack()" [disabled]="historyStack.length === 0">
             <span class="material-icons" [class.text-gray-400]="historyStack.length === 0">arrow_back</span>
           </button>
@@ -37,68 +47,73 @@ import { TranslateModule } from '@ngx-translate/core';
             <span class="material-icons">arrow_upward</span>
           </button>
         </div>
-        <div class="address-bar">
-          <span class="material-icons">folder</span>
-          <span class="path">{{ (moduleName || '') | translate }}</span>
-        </div>
-        <div class="search-box" *ngIf="showSearch">
-          <span class="material-icons">search</span>
-          <input type="text" placeholder="Search {{ moduleName }}" (input)="onSearchInput($event)"/>
-        </div>
-      </div>
 
-      <!-- Ribbon/Command Bar -->
-      <div class="command-bar" *ngIf="primaryButtons.length > 0 || showRefresh || showExport">
-        <!-- Dynamic Primary Actions (e.g. Add Section) -->
-        <div class="command-group" *ngIf="primaryButtons.length > 0">
-          @for (btn of primaryButtons; track btn.actionId) {
-            <button class="cmd-btn" (click)="onCustomAction(btn.actionId)">
-              <span class="material-icons">{{ btn.icon }}</span>
-              <span>{{ (btn.label || '') | translate }}</span>
+        <!-- Center: active page / workspace title — clickable breadcrumb root
+             that returns to the module's default screen (home affordance). -->
+        <div class="toolbar-center">
+          <button type="button" class="page-title-block"
+                  [class.title-clickable]="canGoHome"
+                  [attr.title]="canGoHome ? ('Go to ' + defaultScreenTitle) : ''"
+                  [attr.aria-label]="canGoHome ? ('Go to ' + defaultScreenTitle) : activeTitle"
+                  (click)="goToDefault()">
+            @if (canGoHome) {
+              <span class="material-icons title-home-icon" aria-hidden="true">home</span>
+            }
+            <span class="title-texts">
+              <span class="page-title">{{ activeTitle || ((moduleName || '') | translate) }}</span>
+              <span class="page-subtitle" *ngIf="activeSubtitle">{{ activeSubtitle }}</span>
+              <span class="module-accent" [style.background]="moduleAccent" aria-hidden="true"></span>
+            </span>
+            @if (canGoHome) {
+              <span class="material-icons title-crumb" aria-hidden="true">chevron_right</span>
+            }
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="command-group" *ngIf="primaryButtons.length > 0">
+            @for (btn of primaryButtons; track btn.actionId) {
+              <button class="cmd-btn" (click)="onCustomAction(btn.actionId)">
+                <span class="material-icons">{{ btn.icon }}</span>
+                <span>{{ (btn.label || '') | translate }}</span>
+              </button>
+            }
+          </div>
+
+          <div class="search-box" *ngIf="showSearch">
+            <span class="material-icons">search</span>
+            <input type="text" placeholder="Search {{ moduleName }}" (input)="onSearchInput($event)"/>
+          </div>
+
+          <div class="command-group" *ngIf="showExport">
+            <button class="cmd-btn" (click)="onAction('copy')">
+              <span class="material-icons">content_copy</span>
+              <span>Copy</span>
             </button>
-          }
-        </div>
-        
-        <div class="separator" *ngIf="primaryButtons.length > 0 && (showRefresh || showExport)"></div>
+            <button class="cmd-btn" (click)="onAction('csv')">
+              <span class="material-icons">download</span>
+              <span>CSV</span>
+            </button>
+            <button class="cmd-btn" (click)="onAction('print')">
+              <span class="material-icons">print</span>
+              <span>Print</span>
+            </button>
+          </div>
 
-        <!-- Refresh Action -->
-        <div class="command-group" *ngIf="showRefresh">
-          <button class="cmd-btn-icon" title="Refresh" (click)="onAction('refresh')">
-            <span class="material-icons">refresh</span>
-          </button>
-        </div>
+          <div class="separator" *ngIf="showExport && showRefresh"></div>
 
-        <div class="separator" *ngIf="showRefresh && showExport"></div>
-
-        <!-- Export Actions -->
-        <div class="command-group" *ngIf="showExport">
-          <button class="cmd-btn" (click)="onAction('copy')">
-            <span class="material-icons">content_copy</span>
-            <span>Copy</span>
-          </button>
-          <button class="cmd-btn" (click)="onAction('csv')">
-            <span class="material-icons">download</span>
-            <span>CSV</span>
-          </button>
-          <button class="cmd-btn" (click)="onAction('print')">
-            <span class="material-icons">print</span>
-            <span>Print</span>
-          </button>
+          <div class="command-group" *ngIf="showRefresh">
+            <button class="cmd-btn-icon" title="Refresh" (click)="onAction('refresh')">
+              <span class="material-icons">refresh</span>
+            </button>
+          </div>
         </div>
-        
-        <div class="spacer"></div>
       </div>
 
       <!-- Main Content Area -->
       <div class="content-area">
         <!-- Left Sidebar -->
         <div class="sidebar" [class.collapsed]="isSidebarCollapsed">
-          <div class="sidebar-top-bar">
-            <button class="sidebar-toggle-btn" (click)="toggleSidebar()" [title]="isSidebarCollapsed ? 'Expand' : 'Collapse'">
-               <span class="material-icons">{{ isSidebarCollapsed ? 'keyboard_double_arrow_right' : 'keyboard_double_arrow_left' }}</span>
-            </button>
-          </div>
-
           @if (hasModuleList) {
             <!-- Sub-Modules Section (for parent modules like HR) -->
             <div class="sidebar-section">
@@ -181,11 +196,6 @@ import { TranslateModule } from '@ngx-translate/core';
         </div>
       </div>
 
-      <!-- Status Bar -->
-      <div class="status-bar">
-        <span>{{ getItemCount() }} items</span>
-      </div>
-
       <!-- System Modal Overlay -->
       <div class="modal-overlay" *ngIf="modalConfig">
         <div class="modal-dialog" [style.width]="modalConfig.width" [style.height]="modalConfig.height">
@@ -212,36 +222,147 @@ import { TranslateModule } from '@ngx-translate/core';
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    .nav-bar {
+    /* Single 44px toolbar row (Net Metering module-base composition) */
+    .toolbar-row {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 4px 8px;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 0 12px;
       background: var(--bg-secondary);
       border-bottom: 1px solid var(--border-color);
-      height: 40px;
+      height: 44px;
+      flex-shrink: 0;
     }
 
-    .nav-buttons {
+    .toolbar-left {
       display: flex;
+      align-items: center;
       gap: 2px;
+      min-width: 0;
+    }
+
+    /* Center holds the active page title — fills the previously empty space */
+    .toolbar-center {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      min-width: 0;
+      margin: 0 8px;
+    }
+
+    .page-title-block {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      padding: 4px 10px;
+      border-radius: 8px;
+      min-width: 0;
+      max-width: 100%;
+      cursor: default;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    /* Breadcrumb home affordance: only when away from the default screen */
+    .page-title-block.title-clickable {
+      cursor: pointer;
+    }
+    .page-title-block.title-clickable:hover {
+      background: var(--bg-hover);
+      box-shadow: inset 0 0 0 1px var(--border-color);
+    }
+    .page-title-block.title-clickable:active {
+      background: var(--bg-active, rgba(0, 120, 212, 0.14));
+    }
+
+    .title-home-icon {
+      font-size: 15px;
+      color: var(--accent-primary, #0078d4);
+      flex-shrink: 0;
+    }
+
+    .title-crumb {
+      font-size: 16px;
+      color: var(--text-secondary);
+      opacity: 0.7;
+      flex-shrink: 0;
+    }
+
+    .title-texts {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1.25;
+      min-width: 0;
+      max-width: 100%;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Module color accent bar — derived from the module config gradient */
+    .module-accent {
+      width: 36px;
+      height: 3px;
+      border-radius: 3px;
+      margin-top: 3px;
+      flex-shrink: 0;
+      box-shadow: 0 0 6px rgba(0, 120, 212, 0.35);
+    }
+
+    .page-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .page-subtitle {
+      font-size: 11px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
     }
 
     .nav-btn {
       width: 32px;
-      height: 28px;
+      height: 30px;
       border: none;
       background: transparent;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
       transition: background 0.2s;
+      flex-shrink: 0;
     }
 
     .nav-btn:hover {
       background: var(--bg-hover);
+    }
+
+    .nav-btn:disabled {
+      opacity: 0.4;
+      cursor: default;
     }
 
     .nav-btn .material-icons {
@@ -249,38 +370,24 @@ import { TranslateModule } from '@ngx-translate/core';
       color: var(--text-primary);
     }
 
-    .address-bar {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 0 8px;
-      height: 28px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
-      border-radius: 2px;
-    }
 
-    .address-bar .material-icons {
-      font-size: 16px;
-      color: var(--text-secondary);
-    }
-
-    .path {
-      font-size: 12px;
-      color: var(--text-primary);
-    }
 
     .search-box {
       display: flex;
       align-items: center;
       gap: 6px;
-      padding: 0 8px;
+      padding: 0 10px;
       width: 200px;
-      height: 28px;
+      height: 30px;
       background: var(--bg-primary);
       border: 1px solid var(--border-color);
-      border-radius: 2px;
+      border-radius: 8px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--accent-primary, #0078d4);
+      box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.16);
     }
 
     .search-box .material-icons {
@@ -297,16 +404,6 @@ import { TranslateModule } from '@ngx-translate/core';
       color: var(--text-primary);
     }
 
-    .command-bar {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 8px;
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      min-height: 44px;
-    }
-
     .command-group {
       display: flex;
       align-items: center;
@@ -321,8 +418,9 @@ import { TranslateModule } from '@ngx-translate/core';
       border: none;
       background: transparent;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 6px;
       min-width: 50px;
+      transition: background 0.15s ease;
     }
 
     .cmd-btn:hover {
@@ -346,10 +444,11 @@ import { TranslateModule } from '@ngx-translate/core';
       border: none;
       background: transparent;
       cursor: pointer;
-      border-radius: 2px;
+      border-radius: 6px;
       display: flex;
       align-items: center;
       justify-content: center;
+      transition: background 0.15s ease;
     }
 
     .cmd-btn-icon:hover {
@@ -381,6 +480,8 @@ import { TranslateModule } from '@ngx-translate/core';
     .sidebar {
       width: 260px;
       background: var(--bg-secondary);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
       border-right: 1px solid var(--border-color);
       overflow-y: auto;
       overflow-x: hidden;
@@ -394,37 +495,6 @@ import { TranslateModule } from '@ngx-translate/core';
       width: 50px;
     }
 
-    .sidebar-top-bar {
-        display: flex;
-        justify-content: flex-end;
-        padding: 8px 12px;
-        min-height: 40px;
-        align-items: center;
-    }
-    
-    .sidebar.collapsed .sidebar-top-bar {
-        justify-content: center;
-        padding: 8px 0;
-    }
-
-    .sidebar-toggle-btn {
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        color: var(--text-secondary);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 4px;
-        border-radius: 4px;
-        transition: background 0.2s;
-    }
-
-    .sidebar-toggle-btn:hover {
-        background: rgba(0,0,0,0.05);
-        color: var(--primary);
-    }
-    
     /* Hiding elements when collapsed */
     .sidebar.collapsed .section-header span:nth-child(2),
     .sidebar.collapsed .sub-name,
@@ -592,9 +662,10 @@ import { TranslateModule } from '@ngx-translate/core';
     }
 
     .menu-item.active {
-      background: rgba(0, 120, 212, 0.1);
+      background: rgba(0, 120, 212, 0.12);
       color: #0078d4;
       font-weight: 600;
+      box-shadow: inset 3px 0 0 #0078d4;
     }
 
     .menu-item.active::before {
@@ -631,26 +702,28 @@ import { TranslateModule } from '@ngx-translate/core';
       flex: 1;
     }
 
+    /* Content is a floating rounded card (Net Metering win11-content):
+       inset from the workspace edges, bordered, softly shadowed. */
     .main-view {
       flex: 1;
+      min-width: 0;
+      margin: 8px;
       background: var(--bg-primary);
       color: var(--text-primary);
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 16px;
-      max-width: 100%;
+      padding: 12px;
       box-sizing: border-box;
+      border: 1px solid rgba(128, 128, 128, 0.16);
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
     }
 
-    .status-bar {
-      height: 24px;
-      padding: 0 12px;
-      background: var(--bg-secondary);
-      border-top: 1px solid var(--border-color);
-      display: flex;
-      align-items: center;
-      font-size: 12px;
-      color: var(--text-secondary);
+    /* The active page title now lives in the toolbar center — hide the
+       duplicate in-content header (app-breadcrumb → .page-header) so the
+       search card / grid / widgets start immediately below the toolbar. */
+    :host ::ng-deep .main-view app-breadcrumb {
+      display: none;
     }
 
     .sidebar::-webkit-scrollbar,
@@ -677,30 +750,32 @@ import { TranslateModule } from '@ngx-translate/core';
     /* Modal Styles */
     .modal-overlay {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background: rgba(0, 0, 0, 0.4);
-      backdrop-filter: blur(8px);
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       z-index: 1000;
       display: flex;
       align-items: center;
       justify-content: center;
-      animation: fadeIn 0.2s ease-out;
+      padding: 16px;
+      box-sizing: border-box;
+      animation: fadeIn 0.18s ease-out;
     }
 
     .modal-dialog {
       background: var(--bg-secondary); /* Ensure theme compatibility */
       width: auto;
-      min-width: 400px;
-      max-width: 90%;
-      border-radius: 8px;
-      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      min-width: min(360px, 100%);
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: 12px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.05);
       border: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
-      animation: scaleUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      box-sizing: border-box;
+      animation: scaleUp 0.22s cubic-bezier(0.16, 1, 0.3, 1);
       overflow: hidden;
     }
 
@@ -708,14 +783,17 @@ import { TranslateModule } from '@ngx-translate/core';
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      gap: 12px;
+      padding: 10px 14px;
       background: var(--bg-primary);
       border-bottom: 1px solid var(--border-color);
+      flex: 0 0 auto;
     }
 
     .modal-title {
-      font-size: 14px;
+      font-size: 0.95rem;
       font-weight: 600;
+      line-height: 1.3;
     }
 
     .modal-close-btn {
@@ -727,10 +805,12 @@ import { TranslateModule } from '@ngx-translate/core';
       display: flex;
       align-items: center;
       justify-content: center;
+      color: var(--text-secondary);
     }
 
     .modal-close-btn:hover {
       background: var(--bg-hover);
+      color: var(--text-primary);
     }
 
     .modal-close-btn .material-icons {
@@ -738,9 +818,12 @@ import { TranslateModule } from '@ngx-translate/core';
     }
 
     .modal-content-body {
-      padding: 16px;
-      max-height: 80vh;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 14px 16px;
       overflow-y: auto;
+      font-size: 0.86rem;
+      line-height: 1.45;
     }
 
     @keyframes fadeIn {
@@ -763,15 +846,25 @@ export class ModuleWindowComponent implements OnInit {
   @Input() windowId: string = '';
   @Input() parentModuleName: string = '';
   @Input() moduleConfig: any; // Fix NG0303 error
+  /** Screen (menu item route) to land on when the window opens. */
+  @Input() initialScreen: string = '';
+  /** Re-targeting request (fresh object identity each call → ngOnChanges fires). */
+  @Input() screenRequest: { route: string; token: number } | null = null;
 
   router = inject(Router);
   cdr = inject(ChangeDetectorRef);
   windowInteractionService = inject(WindowInteractionService);
+  private readonly permissions = inject(PermissionsService);
 
   activeComponent: Type<any> | null = null;
   hasModuleList: boolean = false;
   expandedSubModules = new Set<string>();
   activeSubModule: string = '';
+
+  /** Active page title shown in the toolbar center (target layout). */
+  activeTitle: string = '';
+  /** Module / sub-module context shown beneath the active page title. */
+  activeSubtitle: string = '';
 
   historyStack: Type<any>[] = [];
   forwardStack: Type<any>[] = [];
@@ -793,8 +886,27 @@ export class ModuleWindowComponent implements OnInit {
     this.windowInteractionService.closeModal();
   }
 
+  private initialized = false;
+
   ngOnInit() {
+    // Hide sidebar entries the current user's groups were not granted.
+    this.menuItems = this.permissions.filterNavItems(this.menuItems ?? []);
+    this.subModuleMenus = this.permissions.filterSubModuleMenus(this.subModuleMenus ?? {});
+    this.moduleList = this.permissions.filterModuleList(this.moduleList ?? []);
+
     this.hasModuleList = this.moduleList && this.moduleList.length > 0;
+    this.initialized = true;
+
+    // Initialize with the requested screen (or the first available component)
+    if (!this.activeComponent) {
+      if (this.screenRequest?.route) {
+        this.resolveScreen(this.screenRequest.route);
+      } else if (this.initialScreen) {
+        this.resolveScreen(this.initialScreen);
+      } else {
+        this.initDefaultComponent();
+      }
+    }
 
     // Listen to Config Changes from Content
     this.windowInteractionService.config$.subscribe(config => {
@@ -812,15 +924,60 @@ export class ModuleWindowComponent implements OnInit {
       this.cdr.detectChanges();
     });
 
-    // Initialize with first available component
-    if (!this.activeComponent) {
-      this.initDefaultComponent();
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    // Re-target the open window when the registry asks for a different screen.
+    if (this.initialized && changes['screenRequest'] && this.screenRequest?.route) {
+      this.resolveScreen(this.screenRequest.route);
     }
+  }
+
+  /** Lands the window on a specific screen (menu item route) if it exists. */
+  resolveScreen(target: string): void {
+    if (!target) {
+      this.initDefaultComponent();
+      return;
+    }
+
+    // Flat module menu (Admissions, Financials, ...)
+    const flat = this.menuItems.find(i => i.route === target && (i.component || i.componentLoader));
+    if (flat) {
+      this.navigate(flat);
+      return;
+    }
+
+    // Sub-module menus (parent modules like Human Resources)
+    for (const mod of this.moduleList) {
+      const subItems = this.subModuleMenus?.[mod.route] || [];
+
+      // The target is an item inside this sub-module's menu
+      const direct = subItems.find(i => i.route === target && (i.component || i.componentLoader));
+      if (direct) {
+        this.expandedSubModules.add(mod.route);
+        this.activeSubModule = mod.route;
+        this.navigate(direct);
+        return;
+      }
+
+      // The target is the sub-module itself → open its first selectable screen
+      if (mod.route === target) {
+        const first = subItems.find(i => (i.component || i.componentLoader));
+        if (first) {
+          this.expandedSubModules.add(mod.route);
+          this.activeSubModule = mod.route;
+          this.navigate(first);
+          return;
+        }
+      }
+    }
+
+    this.initDefaultComponent();
   }
 
   initDefaultComponent() {
     if (this.menuItems && this.menuItems.length > 0) {
-      const firstItem = this.menuItems.find(item => item.component && !item.navCap);
+      const firstItem = this.menuItems.find(item => (item.component || item.componentLoader) && !item.navCap);
       if (firstItem) {
         this.navigate(firstItem);
       }
@@ -849,7 +1006,7 @@ export class ModuleWindowComponent implements OnInit {
 
     // Auto-select first item in submodule if no component active
     const menu = this.getSubModuleMenuItems(subMod.route);
-    const firstItem = menu.find(item => item.component);
+    const firstItem = menu.find(item => (item.component || item.componentLoader));
     if (firstItem) {
       this.navigate(firstItem);
     }
@@ -902,14 +1059,14 @@ export class ModuleWindowComponent implements OnInit {
     if (this.hasModuleList) {
       // Flatten module list
       this.moduleList.forEach(mod => {
-        // If module itself has component
-        if (mod.component) items.push({ displayName: mod.displayName, iconName: mod.iconName, route: mod.route, component: mod.component });
+        // If module itself has a component
+        if (mod.component || mod.componentLoader) items.push({ ...mod });
         // Add sub-items
         const subItems = this.subModuleMenus[mod.route] || [];
-        items = items.concat(subItems.filter(i => i.component && !i.navCap));
+        items = items.concat(subItems.filter(i => (i.component || i.componentLoader) && !i.navCap));
       });
     } else {
-      items = this.menuItems.filter(i => i.component && !i.navCap);
+      items = this.menuItems.filter(i => (i.component || i.componentLoader) && !i.navCap);
     }
     return items;
   }
@@ -920,22 +1077,111 @@ export class ModuleWindowComponent implements OnInit {
   }
 
   navigate(item: NavItem) {
-    if (item.component) {
+    // Never load a screen the current user's groups were not granted.
+    if (!this.permissions.canAccessRoute(item.route)) {
+      console.warn(`[permissions] Blocked navigation to unassigned route: ${item.route}`);
+      return;
+    }
+
+    // Update the toolbar page title from the active menu item
+    this.activeTitle = item.displayName || this.moduleName;
+    this.activeSubtitle = this.subtitleFor(item);
+
+    const component = item.component;
+    if (component) {
       // Normal navigation: Push current to history, clear forward
-      if (this.activeComponent && this.activeComponent !== item.component) {
+      if (this.activeComponent && this.activeComponent !== component) {
         this.historyStack.push(this.activeComponent);
         this.forwardStack = []; // Clear forward history on new branch
       }
-      this.navigateToComponent(item.component, true);
+      this.navigateToComponent(component, true);
+      return;
+    }
+
+    // Lazy component: resolve it first, then navigate (and cache for isActive)
+    if (item.componentLoader) {
+      item.componentLoader().then(loaded => {
+        item.component = loaded; // cache so isActive()/history comparisons keep working
+        if (this.activeComponent && this.activeComponent !== loaded) {
+          this.historyStack.push(this.activeComponent);
+          this.forwardStack = [];
+        }
+        this.navigateToComponent(loaded, true);
+      });
     }
   }
 
   private navigateToComponent(component: Type<any>, resetConfig: boolean) {
     this.activeComponent = component;
+    // History navigation (back/forward) only has the component — re-derive the
+    // title so the toolbar center always reflects the active page.
+    const match = this.findItemByComponent(component);
+    if (match) {
+      this.activeTitle = match.displayName || this.moduleName;
+      this.activeSubtitle = this.subtitleFor(match);
+    }
     if (resetConfig) {
       this.windowInteractionService.resetConfig();
     }
     this.cdr.detectChanges();
+  }
+
+  /** The module's default/landing screen (first selectable item, respecting
+      sub-module structure). Used by the toolbar title's home affordance. */
+  private getDefaultItem(): NavItem | null {
+    const all = this.getAllSelectableItems();
+    return all.length > 0 ? all[0] : null;
+  }
+
+  /** Module accent gradient from the module config (desktop icon color). */
+  get moduleAccent(): string {
+    const color = this.moduleConfig?.color;
+    if (color && typeof color === 'string') return color;
+    return 'linear-gradient(135deg, #0078d4, #005a9e)';
+  }
+
+  /** Title of the default screen (for the home tooltip/aria-label). */
+  get defaultScreenTitle(): string {
+    const def = this.getDefaultItem();
+    return def ? (def.displayName || this.moduleName) : this.moduleName;
+  }
+
+  /** True when the window is showing a screen other than the default one. */
+  get canGoHome(): boolean {
+    const def = this.getDefaultItem();
+    return !!def && this.activeComponent !== def.component;
+  }
+
+  /** Toolbar title click → return to the module's default screen. */
+  goToDefault() {
+    const def = this.getDefaultItem();
+    if (def && this.activeComponent !== def.component) {
+      this.navigate(def);
+    }
+  }
+
+  /** Returns the module / sub-module name that owns the given menu item. */
+  private subtitleFor(item: NavItem): string {
+    if (this.hasModuleList) {
+      for (const mod of this.moduleList) {
+        const subItems = this.subModuleMenus?.[mod.route] || [];
+        if (subItems.includes(item)) {
+          return mod.displayName;
+        }
+      }
+    }
+    return this.moduleName;
+  }
+
+  /** Finds the menu item (flat or sub-module) whose component matches. */
+  private findItemByComponent(component: Type<any>): NavItem | null {
+    const flat = this.menuItems.find(i => i.component === component);
+    if (flat) return flat;
+    for (const mod of this.moduleList) {
+      const found = (this.subModuleMenus?.[mod.route] || []).find(i => i.component === component);
+      if (found) return found;
+    }
+    return null;
   }
 
   isActive(item: NavItem): boolean {

@@ -1,0 +1,22 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Maintenance Scheduler'"></app-breadcrumb>
+
+    @if (items.length > 0 && !isLoading) {
+    <div class="ms-summary" [class.ms-summary-warn]="urgentCount > 0">
+        <span class="material-icons ms-summary-icon">{{ urgentCount > 0 ? 'warning_amber' : 'verified_user' }}</span>
+        <span class="ms-summary-text">
+            <strong>{{ items.length }}</strong> document(s) expire within the next
+            <strong>{{ scheduleWindowDays }}</strong> days
+            @if (urgentCount > 0) {
+            — <strong class="ms-urgent">{{ urgentCount }}</strong> within 7 days
+            }
+        </span>
+    </div>
+    }
+
+    <app-data-grid [data]="items" [columnHeaders]="tableColumns" [actions]="[]"
+        [filterFields]="filterFields" [selectable]="false"
+        [totalElements]="items.length" [pageSize]="items.length" [pageIndex]="0"
+        [loading]="isLoading" (complexSearch)="loadSchedule()">
+    </app-data-grid>
+</main>

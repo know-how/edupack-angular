@@ -1,21 +1,25 @@
-import { Component, OnInit, AfterViewInit, inject } from '@angular/core';
+import { Component, OnInit, AfterViewInit, inject, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Chart, registerables } from 'chart.js';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
 import { CurriculumService, CurriculumMetricsDTO, DepartmentDistributionDTO } from '../services/curriculum.service';
+import { StatsCardComponent } from '../../../shared/ui/stats-card/stats-card.component';
+import { DashboardCardComponent } from '../../../shared/ui/dashboard-card/dashboard-card.component';
+import { EmptyStateComponent } from '../../../shared/ui/empty-state/empty-state.component';
 
 @Component({
     selector: 'app-curriculum-dashboard',
     standalone: true,
-    imports: [CommonModule, MatButtonModule, MatIconModule, BreadcrumbComponent],
+    imports: [CommonModule, MatButtonModule, MatIconModule, BreadcrumbComponent, StatsCardComponent, DashboardCardComponent, EmptyStateComponent],
     templateUrl: './curriculum-dashboard.component.html',
     styleUrls: ['./curriculum-dashboard.component.scss']
 })
 export class CurriculumDashboardComponent implements OnInit, AfterViewInit {
 
     private service = inject(CurriculumService);
+    private readonly cdr = inject(ChangeDetectorRef);
 
     metrics: CurriculumMetricsDTO = {
         activePrograms: 0,
@@ -41,11 +45,18 @@ export class CurriculumDashboardComponent implements OnInit, AfterViewInit {
     }
 
     loadMetrics() {
-        this.service.getDashboardMetrics().subscribe(data => this.metrics = data);
+        this.service.getDashboardMetrics().subscribe(data => {
+            this.metrics = data;
+            // Async assignment inside the OnPush module-window — mark the CD path dirty.
+            this.cdr.markForCheck();
+        });
     }
 
     loadUpcomingClasses() {
-        this.service.getUpcomingClasses().subscribe(data => this.upcomingClasses = data);
+        this.service.getUpcomingClasses().subscribe(data => {
+            this.upcomingClasses = data;
+            this.cdr.markForCheck();
+        });
     }
 
     loadChartsData() {
@@ -53,6 +64,7 @@ export class CurriculumDashboardComponent implements OnInit, AfterViewInit {
             this.initPieChart(data);
             // Mocking heatmap data for now
             this.initHeatmapChart();
+            this.cdr.markForCheck();
         });
     }
 

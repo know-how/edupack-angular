@@ -1,12 +1,13 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Holiday Definitions'"></app-breadcrumb>
-    <app-searchable-table [data]="holidays" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (search)="loadHolidays()" [createButton]="createButtonConfig">
-    </app-searchable-table>
+    <app-data-grid [data]="holidays" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (search)="loadHolidays()" [createButton]="createButtonConfig"
+        [totalElements]="holidays.length">
+    </app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Holiday' : 'Add Holiday'"
-    width="500px">
+    subtitle="Parameters · Holidays" width="500px">
 
     <form [formGroup]="holidayForm" class="flex flex-col gap-4 p-6">
         <mat-form-field appearance="outline" class="w-full">

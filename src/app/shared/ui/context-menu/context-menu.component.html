@@ -1,0 +1,38 @@
+<div
+  class="cm-menu"
+  role="menu"
+  [style.left.px]="x"
+  [style.top.px]="y"
+  tabindex="0"
+  (click)="stop($event)"
+  (contextmenu)="stop($event)"
+>
+  <div class="cm-title">{{ title }}</div>
+  @for (item of items; track item.label; let i = $index) {
+  <button
+    class="cm-item"
+    [class.cm-item-danger]="item.color === 'warn'"
+    [class.cm-item-accent]="item.color === 'accent'"
+    [disabled]="item.disabled"
+    role="menuitem"
+    [attr.data-menu-index]="i"
+    [attr.aria-disabled]="item.disabled || null"
+    (click)="select(item)"
+    (mouseenter)="activeIndex = i"
+  >
+    @if (item.icon) {
+    <span class="cm-item-icon" aria-hidden="true">
+      @if (item.icon.startsWith('ti-')) {
+      <i class="{{ item.icon }}"></i>
+      } @else {
+      <span class="material-icons">{{ item.icon }}</span>
+      }
+    </span>
+    }
+    <span class="cm-item-label">{{ item.label }}</span>
+  </button>
+  @if (item.separatorAfter && !$last) {
+  <div class="cm-separator" role="separator"></div>
+  }
+  }
+</div>

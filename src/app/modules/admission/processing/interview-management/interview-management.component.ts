@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AdmissionsService, InterviewDTO } from '../../services/admissions.service';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../../utilities/components/window-modal/window-modal.component';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -28,7 +28,7 @@ import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDa
         CommonModule,
         ReactiveFormsModule,
         BreadcrumbComponent,
-        SearchableTableComponent,
+        DataGridComponent,
         WindowModalComponent,
         MatFormFieldModule,
         MatInputModule,

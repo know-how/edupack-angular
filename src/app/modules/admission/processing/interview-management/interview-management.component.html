@@ -1,9 +1,11 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Interviews & Assessments'"></app-breadcrumb>
 
-    <app-searchable-table [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
-        [createButton]="createButton" (openCreateModal)="openScheduleModal()">
-    </app-searchable-table>
+    <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+        [createButton]="createButton" (openCreateModal)="openScheduleModal()"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    </app-data-grid>
 
     <!-- Schedule Modal -->
     @if (modalOpen) {

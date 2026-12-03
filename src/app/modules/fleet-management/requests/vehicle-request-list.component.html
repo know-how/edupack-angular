@@ -1,0 +1,168 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Vehicle Requests'"></app-breadcrumb>
+    <app-data-grid [data]="requests" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (complexSearch)="loadRequests()" [createButton]="createButtonConfig"
+        [filterFields]="filterFields" [selectable]="true" [contextMenuOnly]="true"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort"
+        [loading]="isLoading" (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+        (searchInput)="onSearchInput($event)" (rowClick)="openDetailsDrawer($event)">
+    </app-data-grid>
+</main>
+
+@if (isModalOpen) {
+<div class="modal-overlay">
+    <app-form-card [title]="isEditing ? 'Edit Request' : 'New Vehicle Request'" icon="ti-notepad" accent="blue">
+        <form [formGroup]="requestForm" (ngSubmit)="saveRequest()">
+            <app-form-section title="Request Details" icon="ti-user" description="Who needs the vehicle and why">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Requested By</mat-label>
+                            <input matInput formControlName="requestedBy" placeholder="Full name">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Department</mat-label>
+                            <input matInput formControlName="department">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Purpose</mat-label>
+                            <textarea matInput formControlName="purpose" rows="2"
+                                placeholder="Field trip, official errand, transport..."></textarea>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Destination</mat-label>
+                            <input matInput formControlName="destination">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Passenger Count</mat-label>
+                            <input matInput type="number" formControlName="passengerCount">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Date Needed</mat-label>
+                            <input matInput [matDatepicker]="neededPicker" formControlName="dateNeeded">
+                            <mat-datepicker-toggle matSuffix [for]="neededPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #neededPicker></mat-datepicker>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Return Date</mat-label>
+                            <input matInput [matDatepicker]="returnPicker" formControlName="returnDate">
+                            <mat-datepicker-toggle matSuffix [for]="returnPicker"></mat-datepicker-toggle>
+                            <mat-datepicker #returnPicker></mat-datepicker>
+                        </mat-form-field>
+                    </div>
+                </div>
+            </app-form-section>
+        </form>
+
+        <div actions>
+            <app-form-actions>
+                <button mat-button type="button" (click)="closeModal()">Cancel</button>
+                <button mat-flat-button color="primary" (click)="saveRequest()"
+                    [disabled]="requestForm.invalid || isLoading">
+                    <span *ngIf="!isLoading">Submit</span>
+                    <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
+                </button>
+            </app-form-actions>
+        </div>
+    </app-form-card>
+</div>
+}
+
+@if (isAssignOpen && assigningRequest) {
+<div class="modal-overlay">
+    <app-form-card title="Assign Vehicle" icon="ti-truck" accent="gold"
+        [description]="assigningRequest.requestReference ?? ''">
+        <form [formGroup]="assignForm" (ngSubmit)="submitAssign()">
+            <app-form-section title="Assignment" icon="ti-location-pin"
+                description="Select an available vehicle and driver">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Vehicle</mat-label>
+                            <mat-select formControlName="vehicleId">
+                                @for (vehicle of vehicles; track vehicle.id) {
+                                <mat-option [value]="vehicle.id">
+                                    {{ vehicle.registrationNumber }} — {{ vehicle.make }} {{ vehicle.model }}
+                                    ({{ vehicle.status }})
+                                </mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Driver Name</mat-label>
+                            <input matInput formControlName="driverName">
+                        </mat-form-field>
+                    </div>
+                </div>
+            </app-form-section>
+        </form>
+
+        <div actions>
+            <app-form-actions>
+                <button mat-button type="button" (click)="closeAssignModal()">Cancel</button>
+                <button mat-flat-button color="primary" (click)="submitAssign()"
+                    [disabled]="assignForm.invalid">
+                    Assign Vehicle
+                </button>
+            </app-form-actions>
+        </div>
+    </app-form-card>
+</div>
+}
+
+<app-drawer [open]="drawerOpen" title="Request Details" icon="ti-notepad"
+    [subtitle]="selectedRequest?.requestReference ?? ''" (closed)="closeDetailsDrawer()" [width]="440">
+    @if (selectedRequest) {
+    <div class="request-details">
+        <div class="details-section">
+            <h4 class="details-title"><i class="ti-user"></i> Requisition</h4>
+            <div class="detail-row"><span class="detail-label">Requested By</span><span class="detail-value">{{ selectedRequest.requestedBy }}</span></div>
+            <div class="detail-row"><span class="detail-label">Department</span><span class="detail-value">{{ selectedRequest.department || '—' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Purpose</span><span class="detail-value">{{ selectedRequest.purpose }}</span></div>
+            <div class="detail-row"><span class="detail-label">Destination</span><span class="detail-value">{{ selectedRequest.destination || '—' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Passengers</span><span class="detail-value">{{ selectedRequest.passengerCount ?? '—' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Date Needed</span><span class="detail-value">{{ selectedRequest.dateNeeded || '—' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Return Date</span><span class="detail-value">{{ selectedRequest.returnDate || '—' }}</span></div>
+        </div>
+
+        <div class="details-section">
+            <h4 class="details-title"><i class="ti-flag"></i> Workflow</h4>
+            <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value status-badge" [class]="(selectedRequest.status || '').toLowerCase()">{{ selectedRequest.status }}</span></div>
+            <div class="detail-row"><span class="detail-label">Vehicle</span><span class="detail-value">{{ selectedRequest.vehicle?.registrationNumber || 'Not assigned' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Driver</span><span class="detail-value">{{ selectedRequest.driverName || '—' }}</span></div>
+            @if (selectedRequest.approvedBy) {
+            <div class="detail-row"><span class="detail-label">Approved By</span><span class="detail-value">{{ selectedRequest.approvedBy }}</span></div>
+            <div class="detail-row"><span class="detail-label">Approval Date</span><span class="detail-value">{{ selectedRequest.approvalDate || '—' }}</span></div>
+            }
+            @if (selectedRequest.approvalComment) {
+            <div class="detail-row"><span class="detail-label">Comment</span><span class="detail-value">{{ selectedRequest.approvalComment }}</span></div>
+            }
+        </div>
+    </div>
+    }
+
+    @if (selectedRequest) {
+    <div footer>
+        <button mat-button type="button" (click)="closeDetailsDrawer()">Close</button>
+        @if (selectedRequest.status === 'APPROVED') {
+        <button mat-flat-button color="primary" (click)="openAssignModal(selectedRequest); closeDetailsDrawer()">
+            <mat-icon>local_shipping</mat-icon> Assign Vehicle
+        </button>
+        }
+    </div>
+    }
+</app-drawer>

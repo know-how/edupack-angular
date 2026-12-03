@@ -1,0 +1,59 @@
+:host {
+  --fs-text: var(--text-primary, #1f2937);
+  --fs-muted: var(--text-secondary, #6b7280);
+  --fs-border: var(--border-color, rgba(0, 0, 0, 0.08));
+  --fs-primary: var(--accent-primary, #0078d4);
+  display: block;
+}
+
+.fs-section {
+  padding: 16px 0;
+}
+
+.fs-section + .fs-section {
+  border-top: 1px solid var(--fs-border);
+}
+
+.fs-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.fs-icon {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm, 8px);
+  background: rgba(0, 120, 212, 0.1);
+  border: 1px solid rgba(0, 120, 212, 0.2);
+  color: var(--fs-primary);
+  font-size: 14px;
+}
+
+.fs-title {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fs-text);
+}
+
+.fs-desc {
+  margin: 1px 0 0;
+  font-size: 11.5px;
+  color: var(--fs-muted);
+}
+
+.fs-body {
+  padding-left: 40px;
+}
+
+@media (max-width: 640px) {
+  .fs-body {
+    padding-left: 0;
+  }
+}

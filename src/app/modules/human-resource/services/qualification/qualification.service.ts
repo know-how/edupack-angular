@@ -10,10 +10,13 @@ export class QualificationService extends BaseCrudService<any, any, any> { // Yo
 
     protected override endpoint = '/v1/hr';
     protected override actions = {
-        ...super.actions,
+        getPage: 'pageable',
+        findAll: 'all',
+        findById: 'qualification',
         create: 'qualification/create',
         update: 'qualification/update',
-        findById: 'qualification',
+        activate: 'activate',
+        softDelete: 'soft-delete',
         delete: 'qualification/delete',
     };
 

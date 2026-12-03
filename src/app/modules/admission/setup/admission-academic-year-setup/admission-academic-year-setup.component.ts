@@ -17,7 +17,7 @@ import { TableColumnHeader } from '../../../../utilities/interfaces/TableColumnH
 import { TableActionInterface } from '../../../../utilities/interfaces/TableActionInterface';
 import { CreateButtonInterface } from '../../../../utilities/interfaces/CreateButtonInterface';
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
 import { WindowModalComponent } from '../../../../utilities/components/window-modal/window-modal.component';
 import { FiltableSelectInputComponent } from '../../../../utilities/components/filtable-select-input/filtable-select-input.component';
@@ -64,7 +64,7 @@ export const YEAR_MODE_FORMATS = {
     MatIconModule,
     MatDatepickerModule,
     MatNativeDateModule,
-    SearchableTableComponent,
+    DataGridComponent,
     BreadcrumbComponent,
     WindowModalComponent,
     FiltableSelectInputComponent

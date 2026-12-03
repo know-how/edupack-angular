@@ -1,27 +1,21 @@
-import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatIconModule } from '@angular/material/icon';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatRippleModule } from '@angular/material/core';
+import { forkJoin, timeout } from 'rxjs';
+import { WindowInteractionService } from '../../../../../core/layout/services/window-interaction.service';
+import { AccessControlService } from '../../services/access-control.service';
 import { UserAnalytics, UserService } from '../../services/user.service';
 
 @Component({
     selector: 'app-user-management-dashboard',
-    standalone: false,
+    standalone: true,
+    imports: [CommonModule, MatButtonModule, MatIconModule, MatProgressSpinnerModule, MatRippleModule],
     template: `
     <main class="pageWrapper">
-        <!-- Header -->
-        <div class="page-header">
-            <div class="header-left">
-                <div class="header-icon">
-                    <mat-icon>admin_panel_settings</mat-icon>
-                </div>
-                <div>
-                    <h2>Users Management</h2>
-                    <p class="subtitle">Overview & system metrics</p>
-                </div>
-            </div>
-            <button mat-icon-button (click)="load()" matTooltip="Refresh" [disabled]="loading">
-                <mat-icon [class.spin]="loading">refresh</mat-icon>
-            </button>
-        </div>
-
         <!-- Stat Cards -->
         <div class="stats-grid" *ngIf="!loading && analytics">
             <div class="stat-card stat-blue">
@@ -52,12 +46,12 @@ import { UserAnalytics, UserService } from '../../services/user.service';
             </div>
 
             <div class="stat-card stat-amber">
-                <div class="stat-icon"><mat-icon>badge</mat-icon></div>
+                <div class="stat-icon"><mat-icon>groups</mat-icon></div>
                 <div class="stat-body">
-                    <div class="stat-value">{{ analytics.totalRoles | number }}</div>
-                    <div class="stat-label">Total Roles</div>
+                    <div class="stat-value">{{ analytics.totalGroups | number }}</div>
+                    <div class="stat-label">User Groups</div>
                 </div>
-                <div class="stat-bg-icon"><mat-icon>badge</mat-icon></div>
+                <div class="stat-bg-icon"><mat-icon>groups</mat-icon></div>
             </div>
         </div>
 
@@ -89,8 +83,8 @@ import { UserAnalytics, UserService } from '../../services/user.service';
                 <span>Provision User</span>
             </div>
             <div class="action-card" matRipple>
-                <mat-icon class="action-icon purple">badge</mat-icon>
-                <span>Roles Registry</span>
+                <mat-icon class="action-icon purple">grid_on</mat-icon>
+                <span>Permission Matrix</span>
             </div>
             <div class="action-card" matRipple>
                 <mat-icon class="action-icon amber">groups</mat-icon>
@@ -237,18 +231,62 @@ export class UserManagementDashboardComponent implements OnInit {
     loading = false;
     error = '';
 
-    constructor(private userService: UserService) {}
+    private readonly windowInteractionService = inject(WindowInteractionService);
+    private readonly destroyRef = inject(DestroyRef);
+    private readonly cdr = inject(ChangeDetectorRef);
+
+    constructor(
+        private userService: UserService,
+        private accessControlService: AccessControlService
+    ) {}
 
     ngOnInit(): void {
+        this.windowInteractionService.updateConfig({
+            showSearch: false,
+            showRefresh: true,
+            showExport: false,
+            primaryButtons: []
+        });
+
+        this.windowInteractionService.action$
+            .pipe(takeUntilDestroyed(this.destroyRef))
+            .subscribe(action => {
+                if (action === 'refresh') this.load();
+            });
+
+        this.destroyRef.onDestroy(() => this.windowInteractionService.resetConfig());
+
         this.load();
     }
 
     load(): void {
         this.loading = true;
         this.error = '';
-        this.userService.getAnalytics().subscribe({
-            next: (data) => { this.analytics = data; this.loading = false; },
-            error: () => { this.error = 'Failed to load analytics. Check backend connection.'; this.loading = false; }
+        forkJoin({
+            users: this.userService.getAllUsers(),
+            groups: this.accessControlService.getAllGroups()
+        }).pipe(timeout(15000)).subscribe({
+            next: ({ users, groups }) => {
+                const recentCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+                this.analytics = {
+                    totalUsers: users.length,
+                    activeUsers: users.filter(user => user.enabled).length,
+                    newUsersLast7Days: users.filter(user => {
+                        const createdAt = user.createdDate
+                            ? Date.parse(user.createdDate.replace(' ', 'T'))
+                            : Number.NaN;
+                        return Number.isFinite(createdAt) && createdAt >= recentCutoff;
+                    }).length,
+                    totalGroups: groups.length
+                };
+                this.loading = false;
+                this.cdr.detectChanges();
+            },
+            error: () => {
+                this.error = 'Failed to load analytics. Check backend connection.';
+                this.loading = false;
+                this.cdr.detectChanges();
+            }
         });
     }
 }

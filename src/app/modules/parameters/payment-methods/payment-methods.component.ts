@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../utilities/components/window-modal/window-modal.component';
 import { PaymentMethodService, PaymentMethod } from '../services/payment-method.service';
 import { CurrencyService, SystemCurrency } from '../services/currency.service';
@@ -25,7 +25,7 @@ import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButto
     CommonModule,
     FormsModule,
     ReactiveFormsModule,
-    SearchableTableComponent,
+    DataGridComponent,
     WindowModalComponent,
     BreadcrumbComponent,
     MatFormFieldModule,

@@ -1,13 +1,14 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Currencies'"></app-breadcrumb>
-    <app-searchable-table [data]="currencies" [columnHeaders]="tableColumns" [actions]="tableActions"
+    <app-data-grid [data]="currencies" [columnHeaders]="tableColumns" [actions]="tableActions"
         (openCreateModal)="openCreateModal()" (search)="loadCurrencies()" [createButton]="createButtonConfig"
-        [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)">
-    </app-searchable-table>
+        [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)"
+        [totalElements]="currencies.length">
+    </app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()"
-    [title]="isEditing ? 'Edit Currency' : 'Add Currency'">
+    [title]="isEditing ? 'Edit Currency' : 'Add Currency'" subtitle="Parameters · Currencies">
     <form [formGroup]="currencyForm" class="p-6">
         <div class="row g-3">
             <div class="col-md-8">

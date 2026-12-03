@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../utilities/components/window-modal/window-modal.component';
 import { CountryService, Country } from '../services/country.service';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
@@ -21,7 +21,7 @@ import { TableFilterField } from '../../../utilities/interfaces/TableFilterField
         CommonModule,
         FormsModule,
         ReactiveFormsModule,
-        SearchableTableComponent,
+        DataGridComponent,
         WindowModalComponent,
         BreadcrumbComponent,
         MatFormFieldModule,

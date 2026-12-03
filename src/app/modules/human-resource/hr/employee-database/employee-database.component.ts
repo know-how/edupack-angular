@@ -10,7 +10,7 @@ import { HttpErrorResponse } from "@angular/common/http";
 import { TableColumnHeader } from "../../../../utilities/interfaces/TableColumnHeader";
 import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
 import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
-import { SearchableTableComponent } from "../../../../utilities/components/searchable-table/searchable-table.component";
+import { DataGridComponent } from "../../../../shared/ui/data-grid/data-grid.component";
 import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
@@ -22,7 +22,7 @@ import { MatInput } from "@angular/material/input";
   standalone: true,
   imports: [
     BreadcrumbComponent,
-    SearchableTableComponent,
+    DataGridComponent,
     ReactiveFormsModule,
     MatCard,
     MatCardContent,

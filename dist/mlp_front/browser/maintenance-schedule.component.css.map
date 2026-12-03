@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/fleet-management/maintenance/maintenance-schedule.component.scss"],
+  "sourcesContent": [":host {\n    display: block;\n    height: 100%;\n}\n\n.ms-summary {\n    display: flex;\n    align-items: center;\n    gap: 10px;\n    padding: 10px 14px;\n    margin-bottom: 12px;\n    border-radius: var(--radius-md, 12px);\n    border: 1px solid rgba(22, 163, 74, 0.25);\n    background: rgba(22, 163, 74, 0.08);\n    color: var(--text-primary, #1f2937);\n    font-size: 13px;\n\n    &.ms-summary-warn {\n        border-color: rgba(217, 119, 6, 0.35);\n        background: rgba(217, 119, 6, 0.10);\n    }\n}\n\n.ms-summary-icon {\n    font-size: 20px;\n    color: #16a34a;\n    flex-shrink: 0;\n}\n\n.ms-summary-warn .ms-summary-icon {\n    color: #d97706;\n}\n\n.ms-urgent {\n    color: #dc2626;\n}\n"],
+  "mappings": ";AAAA;AACI,WAAA;AACA,UAAA;;AAGJ,CAAA;AACI,WAAA;AACA,eAAA;AACA,OAAA;AACA,WAAA,KAAA;AACA,iBAAA;AACA,iBAAA,IAAA,WAAA,EAAA;AACA,UAAA,IAAA,MAAA,KAAA,EAAA,EAAA,GAAA,EAAA,EAAA,EAAA;AACA,cAAA,KAAA,EAAA,EAAA,GAAA,EAAA,EAAA,EAAA;AACA,SAAA,IAAA,cAAA,EAAA;AACA,aAAA;;AAEA,CAZJ,UAYI,CAAA;AACI,gBAAA,KAAA,GAAA,EAAA,GAAA,EAAA,CAAA,EAAA;AACA,cAAA,KAAA,GAAA,EAAA,GAAA,EAAA,CAAA,EAAA;;AAIR,CAAA;AACI,aAAA;AACA,SAAA;AACA,eAAA;;AAGJ,CAZI,gBAYJ,CANA;AAOI,SAAA;;AAGJ,CAAA;AACI,SAAA;;",
+  "names": []
+}

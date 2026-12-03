@@ -6,7 +6,7 @@ import { PaginationSearchAndSort } from '../../../../utilities/PaginationSearchA
 import { TableColumnHeader } from '../../../../utilities/interfaces/TableColumnHeader';
 import { TableActionInterface } from '../../../../utilities/interfaces/TableActionInterface';
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
-import { SearchableTableComponent } from '../../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
 import { Router } from '@angular/router';
 
@@ -14,7 +14,7 @@ import { Router } from '@angular/router';
     selector: 'app-applicant-list',
     templateUrl: './applicant-list.component.html',
     standalone: true,
-    imports: [CommonModule, SearchableTableComponent, BreadcrumbComponent]
+    imports: [CommonModule, DataGridComponent, BreadcrumbComponent]
 })
 export class ApplicantListComponent extends PaginationSearchAndSort implements OnInit {
 

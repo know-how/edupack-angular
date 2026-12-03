@@ -1,0 +1,57 @@
+@if (isOpen()) {
+<div class="wd-backdrop" (click)="close()" (contextmenu)="$event.preventDefault(); close()"></div>
+
+<aside
+  class="wd-drawer"
+  role="dialog"
+  aria-modal="true"
+  [attr.aria-label]="(group()?.title ?? 'Workflows') + ' workflows'"
+>
+  <header class="wd-header">
+    <div class="wd-title">
+      <span class="material-icons wd-icon" aria-hidden="true">{{ group()?.icon ?? 'bolt' }}</span>
+      <div>
+        <div class="wd-eyebrow">Workflows</div>
+        <h3 class="wd-heading">{{ group()?.title ?? 'Module workflows' }}</h3>
+      </div>
+    </div>
+    <button class="wd-close" (click)="close()" aria-label="Close workflows drawer">
+      <span class="material-icons">close</span>
+    </button>
+  </header>
+
+  <div class="wd-body">
+    @if (group(); as grp) {
+      @if (grp.actions.length === 0) {
+      <p class="wd-empty">No workflows registered for this module yet.</p>
+      } @else {
+      <ul class="wd-list">
+        @for (action of grp.actions; track action.id) {
+        <li>
+          <button class="wd-item" (click)="run(action)">
+            <span class="wd-item-icon" aria-hidden="true">
+              <span class="material-icons">{{ action.icon }}</span>
+            </span>
+            <span class="wd-item-text">
+              <span class="wd-item-label">{{ action.label }}</span>
+              @if (action.description) {
+              <span class="wd-item-desc">{{ action.description }}</span>
+              }
+            </span>
+            <span class="material-icons wd-item-arrow" aria-hidden="true">chevron_right</span>
+          </button>
+        </li>
+        }
+      </ul>
+      }
+    } @else {
+      <p class="wd-empty">No workflows available here yet.</p>
+    }
+  </div>
+
+  <footer class="wd-footer">
+    <span class="material-icons" aria-hidden="true">lightbulb</span>
+    <span>Shortcuts are contextual to the open module window.</span>
+  </footer>
+</aside>
+}

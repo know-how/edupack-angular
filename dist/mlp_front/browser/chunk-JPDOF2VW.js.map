@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/financials/services/financial-currency/financial-currency.service.ts"],
+  "sourcesContent": ["import { Injectable } from '@angular/core';\r\nimport {BaseCrudService, CrudActions} from \"../../../../utilities/services/base-crud.service\";\r\nimport {FinancialCurrencyInterface} from \"../../interfaces/FinancialCurrencyInterface\";\r\n\r\n@Injectable({\r\n  providedIn: 'root'\r\n})\r\nexport class FinancialCurrencyService extends BaseCrudService<FinancialCurrencyInterface, {}, { }>{\r\n  protected override endpoint: string ='/v1/financials';\r\n\r\n  protected override actions: CrudActions = {\r\n    ...this.actions, // Start with the defaults\r\n    getPage: 'all-currencies-pageable',\r\n    create: 'create-currency',\r\n    update: 'update-currency',\r\n    findById: 'get-currency-by-id',\r\n    findAll: 'all-currencies',\r\n    softDelete: 'soft-delete-currency',\r\n    delete: 'permenantly-delete-currency',\r\n    activate: 'activate-currency',\r\n  };\r\n\r\n  constructor() {\r\n    super();\r\n  }\r\n}\r\n"],
+  "mappings": ";;;;;;;;;;;;;;AAOM,IAAO,4BAAP,MAAO,kCAAiC,gBAAoD;EAehG,cAAA;AACE,UAAK;AAfY,SAAA,WAAkB;AAElB,SAAA,UAAuB,iCACrC,KAAK,UADgC;;MAExC,SAAS;MACT,QAAQ;MACR,QAAQ;MACR,UAAU;MACV,SAAS;MACT,YAAY;MACZ,QAAQ;MACR,UAAU;;EAKZ;;;mCAjBW,2BAAwB;AAAA;6FAAxB,2BAAwB,SAAxB,0BAAwB,WAAA,YAFvB,OAAM,CAAA;AAEd,IAAO,2BAAP;;sEAAO,0BAAwB,CAAA;UAHpC;WAAW;MACV,YAAY;KACb;;;",
+  "names": []
+}

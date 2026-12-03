@@ -1,0 +1,116 @@
+:host {
+  --cm-text: var(--text-primary, #1f2937);
+  --cm-muted: var(--text-secondary, #6b7280);
+  --cm-border: var(--border-color, rgba(0, 0, 0, 0.08));
+  --cm-primary: var(--accent-primary, #0078d4);
+  --cm-gold: var(--gold, #f7c948);
+  --cm-surface: var(--surface, #ffffff);
+  position: fixed;
+  z-index: 1200;
+}
+
+.cm-menu {
+  min-width: 200px;
+  max-width: 280px;
+  padding: 6px;
+  border-radius: var(--radius-sm, 8px);
+  border: 1px solid var(--cm-border);
+  background: var(--cm-surface);
+  backdrop-filter: var(--blur-acrylic, blur(60px) saturate(125%));
+  -webkit-backdrop-filter: var(--blur-acrylic, blur(60px) saturate(125%));
+  box-shadow: var(--elev-3, 0 10px 40px rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08));
+  outline: none;
+  animation: cm-pop 0.14s ease-out;
+}
+
+.cm-title {
+  padding: 6px 12px 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--cm-muted);
+}
+
+.cm-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-sm, 8px);
+  background: transparent;
+  color: var(--cm-text);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+  transition: background var(--dur-fast, 120ms) ease;
+}
+
+.cm-item:hover,
+.cm-item:focus-visible {
+  background: var(--surface-active, rgba(0, 120, 212, 0.08));
+  outline: none;
+}
+
+.cm-item:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.cm-item-danger:hover,
+.cm-item-danger:focus-visible {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.cm-item-accent:hover,
+.cm-item-accent:focus-visible {
+  background: rgba(247, 201, 72, 0.14);
+}
+
+.cm-item-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  color: var(--cm-muted);
+  flex-shrink: 0;
+}
+
+.cm-item-icon .material-icons {
+  font-size: 17px;
+}
+
+.cm-item:hover .cm-item-icon {
+  color: var(--cm-primary);
+}
+
+.cm-item-label {
+  flex: 1;
+}
+
+.cm-separator {
+  height: 1px;
+  margin: 4px 8px;
+  background: var(--cm-border);
+}
+
+@keyframes cm-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-3px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cm-menu {
+    animation: none;
+  }
+}

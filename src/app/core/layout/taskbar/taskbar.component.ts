@@ -1,14 +1,16 @@
-import { Component, inject, Output, EventEmitter, HostListener } from '@angular/core';
+import { Component, inject, Output, EventEmitter, HostListener, OnInit, ChangeDetectionStrategy, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { TranslateService } from '@ngx-translate/core';
 import { WindowService } from '../../services/window.service';
 import { ThemeService } from '../../services/theme.service';
-import { THEMES } from '../../services/theme.types';
+import { THEMES, Theme } from '../../services/theme.types';
+import { QuickSettingsComponent } from './quick-settings/quick-settings.component';
 
 @Component({
     selector: 'app-taskbar',
     standalone: true,
-    imports: [CommonModule],
+    changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [CommonModule, QuickSettingsComponent],
     template: `
     <div class="taskbar" (click)="closeMenus()">
 
@@ -73,6 +75,17 @@ import { THEMES } from '../../services/theme.types';
                 <span class="badge">3</span>
             </button>
 
+            <button class="tray-icon" title="Quick Settings" [class.active]="isSettingsOpen"
+                    (click)="toggleSettings(); $event.stopPropagation()">
+                <span class="material-icons">settings</span>
+            </button>
+
+            <button class="tray-icon auto-hide-btn" [class.active]="isAutoHide"
+                    [title]="isAutoHide ? 'Auto-hide taskbar: ON (hover the bottom edge to reveal)' : 'Auto-hide taskbar: OFF'"
+                    (click)="toggleAutoHide(); $event.stopPropagation()">
+                <span class="material-icons">{{ isAutoHide ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</span>
+            </button>
+
             <div class="clock" title="{{ currentTime | date:'fullDate' }}">
                 <span class="clock-time">{{ currentTime | date: 'HH:mm' }}</span>
                 <span class="clock-date">{{ currentTime | date: 'dd/MM/yyyy' }}</span>
@@ -83,6 +96,17 @@ import { THEMES } from '../../services/theme.types';
             </button>
         </div>
     </div>
+
+    @if (isSettingsOpen) {
+        <app-quick-settings
+            class="qs-flyout"
+            (click)="$event.stopPropagation()"
+            [autoHide]="isAutoHide"
+            [theme]="themeService.theme()"
+            (autoHideChange)="setAutoHide($event)"
+            (themeChange)="setTheme($event)">
+        </app-quick-settings>
+    }
   `,
     styles: [`
     :host {
@@ -94,6 +118,21 @@ import { THEMES } from '../../services/theme.types';
         max-width: 1440px;
         z-index: 10000;
         pointer-events: none;  /* let clicks through host padding */
+    }
+
+    /* ── Auto-hide taskbar (Net Metering parity) ──
+       windowManager toggles body[data-taskbar-hidden]. The bar slides below the
+       viewport leaving only the 14px hot-edge; body[data-taskbar-reveal] slides
+       it back up as an overlay (no workspace reflow). */
+    :host-context(body[data-taskbar-hidden]) {
+        transform: translateX(-50%) translateY(110%);
+        pointer-events: none;
+        transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    :host-context(body[data-taskbar-hidden][data-taskbar-reveal]) {
+        transform: translateX(-50%) translateY(0);
+        pointer-events: auto;
     }
 
     .taskbar {
@@ -111,7 +150,6 @@ import { THEMES } from '../../services/theme.types';
             0 8px 24px rgba(0, 0, 0, 0.35),
             0 20px 60px rgba(0, 0, 0, 0.25),
             inset 0 1px 0 rgba(255, 255, 255, 0.08);
-        overflow: hidden;
     }
 
     /* ── Left zone (start button) ────────────────────────────── */
@@ -257,6 +295,12 @@ import { THEMES } from '../../services/theme.types';
     .tray-icon:hover {
         background: rgba(255, 255, 255, 0.09);
         color: rgba(255, 255, 255, 0.95);
+    }
+    .tray-icon.auto-hide-btn.active,
+    .tray-icon.active {
+        background: rgba(0, 120, 212, 0.20);
+        color: #0078d4;
+        box-shadow: inset 0 0 0 1px rgba(0, 120, 212, 0.35);
     }
     .tray-icon .material-icons {
         font-size: 18px;
@@ -452,12 +496,21 @@ import { THEMES } from '../../services/theme.types';
     }
   `]
 })
-export class TaskbarComponent {
+export class TaskbarComponent implements OnInit {
     windowService = inject(WindowService);
     themeService = inject(ThemeService);
     translate = inject(TranslateService);
+    private cdr = inject(ChangeDetectorRef);
 
     currentTime = new Date();
+
+    /** Auto-hide taskbar state (Net Metering parity). */
+    isAutoHide = false;
+
+    /** Reveal thresholds (reference windowManager.initAutoHide). */
+    private readonly AUTO_HIDE_ZONE = 58; // 50px bar + 6px margin + 2px slack
+    private readonly HOT_EDGE = 14;       // reveal trigger strip at the very bottom
+    private readonly FLYOUT_ZONE = 400;   // extended keep-open zone while a tray flyout is open
 
     @Output() toggleStart = new EventEmitter<void>();
     @Output() toggleChat = new EventEmitter<void>();
@@ -469,22 +522,91 @@ export class TaskbarComponent {
     ];
 
     isLangMenuOpen = false;
+    isSettingsOpen = false;
     currentLang = 'en';
 
     constructor() {
         setInterval(() => {
             this.currentTime = new Date();
+            this.cdr.markForCheck();
         }, 30000);
 
         this.currentLang = this.translate.currentLang || this.translate.defaultLang || 'en';
         this.translate.onLangChange.subscribe((event) => {
             this.currentLang = event.lang;
+            this.cdr.markForCheck();
         });
+    }
+
+    ngOnInit() {
+        // Restore persisted auto-hide preference (reference w11-taskbar-hidden)
+        let saved = '0';
+        try { saved = localStorage.getItem('w11-taskbar-hidden') || '0'; } catch { /* ignore */ }
+        if (saved === '1') {
+            this.setAutoHide(true);
+        }
+
+        // Two-threshold reveal/retract: when hidden, the bottom 14px hot-edge
+        // reveals the bar; while revealed it stays up until the pointer leaves
+        // the taskbar zone (so Start / tray buttons remain clickable). While a
+        // flyout (lang menu / quick settings) is open, the zone is extended so
+        // the panel stays reachable.
+        document.addEventListener('mousemove', (e) => {
+            if (!this.isAutoHide) return;
+            const body = document.body;
+            const revealed = body.getAttribute('data-taskbar-reveal') === 'true';
+            const zone = (this.isLangMenuOpen || this.isSettingsOpen) ? this.FLYOUT_ZONE : this.AUTO_HIDE_ZONE;
+            if (revealed) {
+                if (e.clientY < window.innerHeight - zone) {
+                    body.removeAttribute('data-taskbar-reveal');
+                }
+            } else if (e.clientY >= window.innerHeight - this.HOT_EDGE) {
+                body.setAttribute('data-taskbar-reveal', 'true');
+            }
+        });
+    }
+
+    toggleSettings() {
+        this.isSettingsOpen = !this.isSettingsOpen;
+        if (this.isSettingsOpen) {
+            this.isLangMenuOpen = false;
+        }
+        this.cdr.markForCheck();
+    }
+
+    setTheme(theme: Theme) {
+        this.themeService.setTheme(theme);
+    }
+
+    @HostListener('document:keydown.escape')
+    onEscape() {
+        this.isLangMenuOpen = false;
+        this.isSettingsOpen = false;
+        this.cdr.markForCheck();
+    }
+
+    toggleAutoHide() {
+        this.setAutoHide(!this.isAutoHide);
+    }
+
+    setAutoHide(on: boolean) {
+        this.isAutoHide = on;
+        const body = document.body;
+        if (on) {
+            body.setAttribute('data-taskbar-hidden', 'true');
+        } else {
+            body.removeAttribute('data-taskbar-hidden');
+            body.removeAttribute('data-taskbar-reveal');
+        }
+        try { localStorage.setItem('w11-taskbar-hidden', on ? '1' : '0'); } catch { /* ignore */ }
+        this.cdr.markForCheck();
     }
 
     @HostListener('document:click')
     closeMenus() {
         this.isLangMenuOpen = false;
+        this.isSettingsOpen = false;
+        this.cdr.markForCheck();
     }
 
     toggleLangMenu() {

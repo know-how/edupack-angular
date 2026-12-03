@@ -1,12 +1,18 @@
 import { Component, inject, OnInit } from '@angular/core';
+import { ReactiveFormsModule, FormGroup, Validators } from "@angular/forms";
 import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
-import { FormGroup, Validators } from "@angular/forms";
 import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
 import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
 import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
 import { TranslateService } from "@ngx-translate/core";
 import { ToastrService } from "ngx-toastr";
 import { MatDialog } from "@angular/material/dialog";
+import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
+import { MatError, MatFormField, MatLabel } from "@angular/material/form-field";
+import { MatInput } from "@angular/material/input";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
+import { BreadcrumbComponent } from "../../../core/layout/breadcrumb/breadcrumb.component";
+import { WorkflowRegistryService } from "../../../core/workflows/workflow-registry.service";
 import { debounceTime, distinctUntilChanged, map } from "rxjs";
 import { HttpErrorResponse } from "@angular/common/http";
 import {
@@ -19,10 +25,25 @@ import { FinancialCurrencyService } from "../services/financial-currency/financi
   selector: 'app-financial-currency',
   templateUrl: './financial-currency.component.html',
   styleUrl: './financial-currency.component.scss',
-  standalone: false
+  standalone: true,
+  imports: [
+    ReactiveFormsModule,
+    MatCard,
+    MatCardContent,
+    MatCardFooter,
+    MatCardHeader,
+    MatCardTitle,
+    MatFormField,
+    MatLabel,
+    MatError,
+    MatInput,
+    DataGridComponent,
+    BreadcrumbComponent,
+  ]
 })
 export class FinancialCurrencyComponent extends PaginationSearchAndSort implements OnInit {
   private readonly financialCurrencyService = inject(FinancialCurrencyService);
+  private readonly workflows = inject(WorkflowRegistryService);
 
   financialCurrencyForm!: FormGroup;
 
@@ -91,6 +112,7 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
   }
 
   ngOnInit(): void {
+    this.registerWorkflows();
     this.loadData()
     // Subscribe to searchSubject for debounced search
     this.searchSubject.pipe(
@@ -101,6 +123,23 @@ export class FinancialCurrencyComponent extends PaginationSearchAndSort implemen
       this.pageIndex = 0; // Reset to first page on new search
       this.loadData();
     });
+  }
+
+  private registerWorkflows(): void {
+    this.workflows.register('financial-management', [
+      {
+        id: 'fin-open',
+        label: 'Open Financials',
+        icon: 'account_balance_wallet',
+        run: () => this.workflows.openModule('/financial-management'),
+      },
+      {
+        id: 'fin-currency',
+        label: 'System Currencies',
+        icon: 'currency_bitcoin',
+        run: () => this.workflows.openModule('/financial-management', '/financial-management/system-currencies'),
+      },
+    ]);
   }
 
   override loadData() {

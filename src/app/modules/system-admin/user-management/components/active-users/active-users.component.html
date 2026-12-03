@@ -1,45 +1,4 @@
-﻿<main class="pageWrapper">
-    <!-- Page Header -->
-    <div class="page-header">
-        <div class="header-left">
-            <div class="header-icon">
-                <mat-icon>manage_accounts</mat-icon>
-            </div>
-            <div>
-                <h2>Active Users</h2>
-                <p class="subtitle">Manage and monitor user accounts</p>
-            </div>
-        </div>
-        <button mat-icon-button (click)="loadUsers()" matTooltip="Refresh" [disabled]="loading">
-            <mat-icon [class.spin]="loading">refresh</mat-icon>
-        </button>
-    </div>
-
-    <!-- Filter Bar -->
-    <div class="filter-bar">
-        <mat-form-field appearance="outline" class="filter-field">
-            <mat-label>Search</mat-label>
-            <mat-icon matPrefix>search</mat-icon>
-            <input matInput [(ngModel)]="searchQuery" placeholder="username, email..." (keyup.enter)="search()" />
-            <button *ngIf="searchQuery" matSuffix mat-icon-button (click)="clearSearch()">
-                <mat-icon>close</mat-icon>
-            </button>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline" class="filter-status">
-            <mat-label>Status</mat-label>
-            <mat-select [(ngModel)]="filterStatus" (selectionChange)="search()">
-                <mat-option value="">All</mat-option>
-                <mat-option value="active">Active</mat-option>
-                <mat-option value="inactive">Inactive</mat-option>
-            </mat-select>
-        </mat-form-field>
-
-        <button mat-flat-button color="primary" class="search-btn" (click)="search()">
-            <mat-icon>search</mat-icon> Search
-        </button>
-    </div>
-
+<main class="pageWrapper">
     <!-- Error banner -->
     <div class="error-banner" *ngIf="error">
         <mat-icon>error_outline</mat-icon>
@@ -50,108 +9,20 @@
     <!-- Table Card -->
     <mat-card class="table-card">
         <mat-card-content class="p-0">
-
-            <!-- Loading -->
-            <div class="loading-overlay" *ngIf="loading">
-                <mat-spinner diameter="36"></mat-spinner>
-            </div>
-
-            <table mat-table [dataSource]="users" class="users-table" [class.loading]="loading">
-                <!-- Avatar -->
-                <ng-container matColumnDef="avatar">
-                    <th mat-header-cell *matHeaderCellDef></th>
-                    <td mat-cell *matCellDef="let u">
-                        <div class="avatar" [class.inactive]="!u.enabled">{{ getInitials(u) }}</div>
-                    </td>
-                </ng-container>
-
-                <!-- Username -->
-                <ng-container matColumnDef="username">
-                    <th mat-header-cell *matHeaderCellDef>Username</th>
-                    <td mat-cell *matCellDef="let u">
-                        <div class="user-name">{{ u.username }}</div>
-                    </td>
-                </ng-container>
-
-                <!-- Email -->
-                <ng-container matColumnDef="email">
-                    <th mat-header-cell *matHeaderCellDef>Email</th>
-                    <td mat-cell *matCellDef="let u" class="email-cell">{{ u.email }}</td>
-                </ng-container>
-
-                <!-- Role -->
-                <ng-container matColumnDef="role">
-                    <th mat-header-cell *matHeaderCellDef>Role</th>
-                    <td mat-cell *matCellDef="let u">
-                        <span class="role-chip" *ngIf="u.role?.name">{{ u.role.name }}</span>
-                        <span class="no-value" *ngIf="!u.role?.name">—</span>
-                    </td>
-                </ng-container>
-
-                <!-- Group -->
-                <ng-container matColumnDef="group">
-                    <th mat-header-cell *matHeaderCellDef>Group</th>
-                    <td mat-cell *matCellDef="let u">
-                        <span class="group-chip" *ngIf="u.userGroup?.name">{{ u.userGroup.name }}</span>
-                        <span class="no-value" *ngIf="!u.userGroup?.name">—</span>
-                    </td>
-                </ng-container>
-
-                <!-- Status -->
-                <ng-container matColumnDef="status">
-                    <th mat-header-cell *matHeaderCellDef>Status</th>
-                    <td mat-cell *matCellDef="let u">
-                        <span class="status-badge" [class.active]="u.enabled" [class.inactive]="!u.enabled">
-                            <span class="dot"></span>
-                            {{ u.enabled ? 'Active' : 'Inactive' }}
-                        </span>
-                    </td>
-                </ng-container>
-
-                <!-- Actions -->
-                <ng-container matColumnDef="actions">
-                    <th mat-header-cell *matHeaderCellDef>Actions</th>
-                    <td mat-cell *matCellDef="let u">
-                        <button mat-icon-button [matMenuTriggerFor]="actionsMenu" matTooltip="Actions">
-                            <mat-icon>more_vert</mat-icon>
-                        </button>
-                        <mat-menu #actionsMenu="matMenu">
-                            <button mat-menu-item (click)="toggleStatus(u)">
-                                <mat-icon [style.color]="u.enabled ? '#ef4444' : '#22c55e'">
-                                    {{ u.enabled ? 'person_off' : 'person_check' }}
-                                </mat-icon>
-                                <span>{{ u.enabled ? 'Deactivate' : 'Activate' }}</span>
-                            </button>
-                            <button mat-menu-item (click)="resetPassword(u)">
-                                <mat-icon style="color:#f59e0b">password</mat-icon>
-                                <span>Reset Password</span>
-                            </button>
-                        </mat-menu>
-                    </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns;"
-                    class="user-row" [class.disabled-row]="!row.enabled"></tr>
-
-                <tr class="mat-row" *matNoDataRow>
-                    <td class="mat-cell" [attr.colspan]="displayedColumns.length">
-                        <div class="empty-state">
-                            <mat-icon>manage_accounts</mat-icon>
-                            <p>No users found.</p>
-                        </div>
-                    </td>
-                </tr>
-            </table>
-
-            <mat-paginator
-                #paginator
-                [length]="totalElements"
+            <app-data-grid
+                [columnHeaders]="tableColumns"
+                [data]="users"
+                [actions]="tableActions"
+                [totalElements]="totalElements"
                 [pageSize]="pageSize"
-                [pageSizeOptions]="[10, 20, 50]"
-                (page)="onPageChange($event)"
-                showFirstLastButtons>
-            </mat-paginator>
+                [pageIndex]="currentPage"
+                [loading]="loading"
+                [serverSideFiltering]="true"
+                (pageChange)="onPageChange($event)"
+                (searchInput)="onSearch($event)"
+                emptyTitle="No users found"
+                emptyMessage="No user accounts match the current filters.">
+            </app-data-grid>
         </mat-card-content>
     </mat-card>
 </main>

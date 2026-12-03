@@ -11,10 +11,13 @@ export class NextOfKinService extends BaseCrudService<any, any, any> { // You sh
 
     protected override endpoint = '/v1/hr';
     protected override actions = {
-        ...super.actions,
+        getPage: 'pageable',
+        findAll: 'all',
+        findById: 'next-of-kin',
         create: 'next-of-kin/create',
         update: 'next-of-kin/update',
-        findById: 'next-of-kin',
+        activate: 'activate',
+        softDelete: 'soft-delete',
         delete: 'next-of-kin/delete',
     };
 

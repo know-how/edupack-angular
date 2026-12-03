@@ -11,7 +11,7 @@ import {
 import { MatError, MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput, MatInputModule } from "@angular/material/input";
 import { CommonModule, DatePipe, DecimalPipe, NgClass, NgForOf, NgIf, NgSwitch, NgSwitchCase, TitleCasePipe } from "@angular/common";
-import { SearchableTableComponent } from "../../../utilities/components/searchable-table/searchable-table.component";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
 import { ReactiveFormsModule } from "@angular/forms";
 import { MatOption, MatSelect } from "@angular/material/select";
 import {
@@ -56,7 +56,7 @@ import {
     MatInput,
     MatLabel,
     NgIf,
-    SearchableTableComponent,
+    DataGridComponent,
     ReactiveFormsModule,
     MatSelect,
     MatOption,

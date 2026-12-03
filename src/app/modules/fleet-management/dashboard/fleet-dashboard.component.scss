@@ -1,0 +1,112 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.charts-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 16px;
+}
+
+.type-list,
+.request-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.type-row,
+.request-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 13px;
+}
+
+.type-row:nth-child(even),
+.request-row:nth-child(even) {
+    background: rgba(15, 98, 254, 0.04);
+}
+
+.type-name {
+    font-weight: 500;
+    color: var(--edupack-text-primary, #0f172a);
+}
+
+.type-count {
+    font-weight: 600;
+    color: #0f62fe;
+}
+
+.request-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+
+.request-ref {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--edupack-text-primary, #0f172a);
+}
+
+.request-purpose {
+    font-size: 12px;
+    color: var(--edupack-text-secondary, #64748b);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.request-status {
+    flex-shrink: 0;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    background: rgba(100, 116, 139, 0.12);
+    color: #64748b;
+}
+
+.request-status.requested {
+    background: rgba(247, 201, 72, 0.15);
+    color: #b7791f;
+}
+
+.request-status.approved {
+    background: rgba(15, 98, 254, 0.12);
+    color: #0f62fe;
+}
+
+.request-status.assigned {
+    background: rgba(139, 92, 246, 0.12);
+    color: #7c3aed;
+}
+
+.request-status.completed {
+    background: rgba(16, 185, 129, 0.12);
+    color: #059669;
+}
+
+.request-status.rejected,
+.request-status.cancelled {
+    background: rgba(239, 68, 68, 0.12);
+    color: #dc2626;
+}

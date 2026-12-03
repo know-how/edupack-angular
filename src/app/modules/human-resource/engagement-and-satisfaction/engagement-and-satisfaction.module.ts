@@ -16,17 +16,8 @@ import { BreadcrumbComponent } from "../../../core/layout/breadcrumb/breadcrumb.
 import { MatError, MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput, MatInputModule } from "@angular/material/input";
 import { DatePipe, DecimalPipe, NgClass, NgForOf, NgIf, TitleCasePipe } from "@angular/common";
-import { FiltableSelectInputComponent, RowReorderTableComponent, SearchableTableComponent } from "../../../utilities";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
 import { MatOption, MatSelect } from "@angular/material/select";
-import {
-  MatCell, MatCellDef,
-  MatColumnDef,
-  MatHeaderCell,
-  MatHeaderCellDef,
-  MatHeaderRow, MatHeaderRowDef,
-  MatRow, MatRowDef,
-  MatTable
-} from "@angular/material/table";
 import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatDatepicker, MatDatepickerInput, MatDatepickerModule } from "@angular/material/datepicker";
 import { MatNativeDateModule } from "@angular/material/core";
@@ -60,24 +51,12 @@ import { SurveySectionManagementComponent } from "./survey-section-management/su
     MatInput,
     MatLabel,
     NgIf,
-    SearchableTableComponent,
+    DataGridComponent,
     ReactiveFormsModule,
     MatSelect,
     MatOption,
     NgForOf,
-    FiltableSelectInputComponent,
-    RowReorderTableComponent,
-    MatTable,
-    MatHeaderCell,
-    MatHeaderRow,
-    MatColumnDef,
-    MatCell,
-    MatRow,
-    MatHeaderCellDef,
-    MatCellDef,
     MatButton,
-    MatHeaderRowDef,
-    MatRowDef,
     MatError,
     MatDatepickerInput,
     MatDatepicker,

@@ -6,8 +6,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
-import { NextOfKinService } from '../../services/next-of-kin/next-of-kin.service';
-import { NotificationService } from '../../../../utilities/services/notification.service';
+import { NextOfKinService } from '../../../services/next-of-kin/next-of-kin.service';
+import { NotificationService } from '../../../../../core/services/notification.service';
+import { PhoneNumberInputComponent } from '../../../../../core/phone/phone-number-input.component';
 
 @Component({
     selector: 'app-add-next-of-kin-modal',
@@ -19,7 +20,8 @@ import { NotificationService } from '../../../../utilities/services/notification
         MatFormFieldModule,
         MatInputModule,
         MatSelectModule,
-        MatButtonModule
+        MatButtonModule,
+        PhoneNumberInputComponent
     ],
     template: `
     <h2 mat-dialog-title>Add Next of Kin</h2>
@@ -57,10 +59,10 @@ import { NotificationService } from '../../../../utilities/services/notification
         </div>
 
         <div class="row">
-             <mat-form-field class="col-md-6">
-                <mat-label>Phone Number</mat-label>
-                <input matInput formControlName="phoneNumber">
-            </mat-form-field>
+             <div class="col-md-6">
+                <app-phone-number-input formControlName="phoneNumber" [required]="true"
+                    label="Phone Number"></app-phone-number-input>
+            </div>
              <mat-form-field class="col-md-6">
                 <mat-label>Email</mat-label>
                 <input matInput formControlName="email">

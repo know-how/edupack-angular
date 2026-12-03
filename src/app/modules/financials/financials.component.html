@@ -1,3 +1,133 @@
-<p>financials works!</p>
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Finance Dashboard'"></app-breadcrumb>
 
-<span class="material-symbols-outlined">search</span>
+    <div class="dashboard-container">
+        <!-- Stats Cards Row (shared StatsCardComponent) -->
+        <div class="stats-row">
+            <app-stats-card
+                label="Posted Journals"
+                [value]="metrics.journalCount"
+                icon="ti-wallet"
+                variant="blue"
+                trendText="Total Posted"
+                trendIcon="ti-check"
+                trendTone="positive">
+            </app-stats-card>
+
+            <app-stats-card
+                label="Ledger Accounts"
+                [value]="metrics.ledgerAccountCount"
+                icon="ti-layout-grid2"
+                variant="purple"
+                trendText="Chart of Accounts"
+                trendIcon="ti-arrow-up"
+                trendTone="positive">
+            </app-stats-card>
+
+            <app-stats-card
+                label="Net Ledger Balance"
+                [value]="metrics.netLedgerBalance"
+                icon="ti-credit-card"
+                variant="green"
+                trendText="{{ metrics.currentOpenYear ?? 'No open year' }}"
+                trendIcon="ti-calendar"
+                trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card
+                label="Cost Centers"
+                [value]="metrics.costCenterCount"
+                icon="ti-layers"
+                variant="orange"
+                trendText="{{ metrics.openFiscalYearCount }} Open · {{ metrics.closedFiscalYearCount }} Closed"
+                trendIcon="ti-folder"
+                trendTone="neutral">
+            </app-stats-card>
+        </div>
+
+        <!-- Balance + Account Type Breakdown (shared DashboardCardComponent) -->
+        <div class="charts-row">
+            <app-dashboard-card title="Ledger Health" subtitle="Posted journals must balance">
+                <div class="ledger-health">
+                    <div class="health-grid">
+                        <div class="health-cell" [class.good]="balanced">
+                            <span class="health-label">Total Debits</span>
+                            <span class="health-value">{{ formatMoney(metrics.totalDebits) }}</span>
+                        </div>
+                        <div class="health-cell" [class.good]="balanced">
+                            <span class="health-label">Total Credits</span>
+                            <span class="health-value">{{ formatMoney(metrics.totalCredits) }}</span>
+                        </div>
+                        <div class="health-cell health-net">
+                            <span class="health-label">Net Ledger Balance</span>
+                            <span class="health-value">{{ formatMoney(metrics.netLedgerBalance) }}</span>
+                        </div>
+                    </div>
+                    <div class="health-status" [class.ok]="balanced">
+                        <span class="material-icons" aria-hidden="true">{{ balanced ? 'verified_user' : 'warning' }}</span>
+                        @if (balanced) {
+                            <span>Balanced — debits equal credits across {{ metrics.journalCount }} posted journal(s).</span>
+                        } @else {
+                            <span>Unbalanced — check pending postings for missing legs.</span>
+                        }
+                    </div>
+                </div>
+            </app-dashboard-card>
+
+            <app-dashboard-card title="Accounts by Type">
+                <div class="type-list">
+                    @if (accountTypes.length > 0) {
+                        @for (type of accountTypes; track type.accountType) {
+                        <div class="type-row">
+                            <span class="type-name">{{ type.accountType }}</span>
+                            <span class="type-count">{{ type.accountCount }} accounts</span>
+                            <span class="type-balance">{{ formatCompact(type.totalBalance) }}</span>
+                        </div>
+                        }
+                    } @else {
+                        <app-empty-state
+                            icon="ti-layout-grid2"
+                            title="No ledger accounts yet"
+                            message="Ledger accounts appear here once they are created for an open fiscal year.">
+                        </app-empty-state>
+                    }
+                </div>
+            </app-dashboard-card>
+        </div>
+
+        <!-- Recent Journal Activity (shared DashboardCardComponent + EmptyStateComponent) -->
+        <app-dashboard-card title="Recent Journal Activity">
+            <div class="table-responsive">
+                <table class="styled-table">
+                    <thead>
+                        <tr>
+                            <th>Entry</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <th>Date</th>
+                            <th>When</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (activity of activities; track activity.id) {
+                        <tr>
+                            <td class="mono">{{ activity.entryNumber }}</td>
+                            <td>{{ activity.description }}</td>
+                            <td><span class="badge" [class]="statusClass(activity.status)">{{ activity.status }}</span></td>
+                            <td>{{ activity.entryDate }}</td>
+                            <td>{{ activity.timeAgo }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+                @if (activities.length === 0) {
+                <app-empty-state
+                    icon="ti-receipt"
+                    title="No journal activity yet"
+                    message="Posted journal entries will appear here as the finance team records transactions.">
+                </app-empty-state>
+                }
+            </div>
+        </app-dashboard-card>
+    </div>
+</main>

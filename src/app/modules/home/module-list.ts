@@ -270,11 +270,11 @@ export const moduleList: ModuleList[] = [
     description: 'Authentication settings, audit logs and security policies'
   },
   {
-    displayName: 'Users Management',
-    iconName: 'admin_panel_settings',
+    displayName: 'System Settings',
+    iconName: 'settings',
     category: 'IT & Settings',
     route: '/system-settings',
-    color: 'linear-gradient(135deg, #6366f1, #4338ca)',
-    description: 'User provisioning, roles, group assignments and permissions matrix'
+    color: 'linear-gradient(135deg, #8b5cf6, #6d28d9)',
+    description: 'Manage AI, users, roles, groups and system access'
   },
 ];

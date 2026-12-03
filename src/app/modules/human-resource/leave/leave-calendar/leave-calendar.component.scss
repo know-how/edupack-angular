@@ -1,19 +1,527 @@
-// Custom styles to make events look distinct
-.cal-event-cell .cal-event {
-  padding: 3px 5px;
-  border-radius: 3px;
-  color: white;
+@use 'sass:color';
+
+// ============================================================================
+// LEAVE CALENDAR – Glassmorphism Theme
+// ============================================================================
+// Uses the project's dark-theme CSS custom properties and glass-container
+// pattern from _dashboards.scss for a cohesive look.
+
+// ---------------------------------------------------------------------------
+// 1. WRAPPER – Glass container around the entire calendar
+// ---------------------------------------------------------------------------
+.calendar-wrapper {
+  position: relative;
+  padding: 24px;
+  min-height: calc(100vh - 64px);
 }
 
-// Ensure proper spacing for the header
+.calendar-container {
+  background: var(--glass-bg, rgba(21, 28, 41, 0.65));
+  backdrop-filter: blur(var(--glass-blur, 12px));
+  -webkit-backdrop-filter: blur(var(--glass-blur, 12px));
+  border: 1px solid var(--glass-border, rgba(0, 74, 153, 0.5));
+  border-radius: 16px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
+  padding: 24px;
+  color: var(--light-text, #EBF0F5);
+}
+
+// ---------------------------------------------------------------------------
+// 2. HEADER – Navigation & view switcher row
+// ---------------------------------------------------------------------------
 .calendar-header {
-  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--glass-border, rgba(0, 74, 153, 0.5));
+
+  .calendar-nav {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    .btn-nav {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border, rgba(0, 74, 153, 0.3));
+      color: var(--light-text, #EBF0F5);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      &:hover {
+        background: rgba(0, 74, 153, 0.35);
+        border-color: var(--primary, #004A99);
+        transform: translateY(-1px);
+      }
+
+      &:active {
+        transform: translateY(0);
+      }
+
+      &.btn-today {
+        background: var(--primary, #004A99);
+        border-color: var(--primary, #004A99);
+        &:hover {
+          background: color.adjust(#004A99, $lightness: 8%);
+        }
+      }
+    }
+
+    .calendar-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--light-text, #EBF0F5);
+      margin: 0 12px;
+      min-width: 180px;
+      text-align: center;
+    }
+  }
+
+  .calendar-view-switcher {
+    display: flex;
+    gap: 4px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 3px;
+    border-radius: 50px;
+
+    .btn-view {
+      background: transparent;
+      border: none;
+      color: var(--muted-text, #9fa8b9);
+      border-radius: 50px;
+      padding: 6px 18px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+
+      &:hover {
+        color: var(--light-text, #EBF0F5);
+      }
+
+      &.active {
+        background: var(--primary, #004A99);
+        color: var(--light-text, #EBF0F5);
+        box-shadow: 0 2px 8px rgba(0, 74, 153, 0.4);
+      }
+    }
+  }
 }
 
+// ---------------------------------------------------------------------------
+// 3. LEGEND – Color indicator key
+// ---------------------------------------------------------------------------
+.calendar-legend {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    color: var(--muted-text, #9fa8b9);
+
+    .legend-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+
+      &.holiday {
+        background: #ad2121;
+      }
+
+      &.leave {
+        background: #1e90ff;
+      }
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 4. ANGULAR-CALENDAR – Month view overrides
+// ---------------------------------------------------------------------------
+::ng-deep {
+  .cal-month-view {
+    background-color: transparent;
+
+    .cal-header {
+      border-bottom: 1px solid var(--glass-border, rgba(0, 74, 153, 0.3));
+
+      .cal-cell {
+        color: var(--accent, #FFD200);
+        font-weight: 700;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        padding: 12px 0;
+      }
+    }
+
+    .cal-days {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.3));
+
+      .cal-cell-row {
+        border-color: var(--glass-border, rgba(0, 74, 153, 0.15));
+
+        &:hover {
+          background-color: rgba(255, 255, 255, 0.03);
+        }
+      }
+    }
+
+    .cal-cell {
+      &:hover {
+        background-color: rgba(0, 74, 153, 0.12);
+      }
+    }
+
+    .cal-day-cell {
+      min-height: 100px;
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.15));
+      transition: background-color 0.2s ease;
+
+      &.cal-weekend {
+        .cal-day-number {
+          color: var(--accent, #FFD200);
+          opacity: 0.7;
+        }
+      }
+
+      &.cal-today {
+        background-color: rgba(0, 74, 153, 0.15);
+        border-radius: 4px;
+
+        .cal-day-number {
+          background: var(--primary, #004A99);
+          color: var(--light-text, #EBF0F5);
+          border-radius: 50%;
+          width: 28px;
+          height: 28px;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          margin-top: 2px;
+        }
+      }
+    }
+
+    .cal-day-number {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--light-text, #EBF0F5);
+      margin-right: 6px;
+      margin-top: 4px;
+    }
+
+    .cal-day-badge {
+      background-color: var(--primary, #004A99);
+      color: var(--light-text, #EBF0F5);
+      font-size: 0.7rem;
+      font-weight: 700;
+      border-radius: 50px;
+      padding: 2px 8px;
+      margin-top: 2px;
+    }
+
+    // Event pills inside cells
+    .cal-event {
+      background-color: transparent !important;
+      border-radius: 50px !important;
+      padding: 2px 10px !important;
+      margin: 2px 6px !important;
+      font-size: 0.75rem !important;
+      font-weight: 600 !important;
+      color: #fff !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: scale(1.03);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .cal-event-title {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+
+    .cal-cell-top {
+      min-height: 56px;
+    }
+
+    // Selected day (when a day is clicked and activeDayIsOpen === true)
+    .cal-open-day-events {
+      background: rgba(21, 28, 41, 0.85);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid var(--glass-border, rgba(0, 74, 153, 0.5));
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      padding: 12px 16px;
+
+      .cal-event {
+        background: transparent !important;
+        padding: 8px 12px !important;
+        margin: 4px 0 !important;
+        border-radius: 8px !important;
+        font-size: 0.85rem !important;
+        border-left: 4px solid;
+
+        &:hover {
+          background: rgba(255, 255, 255, 0.06) !important;
+        }
+      }
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 5. ANGULAR-CALENDAR – Week view overrides
+  // ---------------------------------------------------------------------------
+  .cal-week-view {
+    background-color: transparent;
+
+    .cal-header {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.3));
+
+      .cal-cell {
+        color: var(--accent, #FFD200);
+        font-weight: 700;
+        font-size: 0.8rem;
+        text-transform: uppercase;
+
+        &:hover {
+          background-color: rgba(0, 74, 153, 0.1);
+        }
+      }
+    }
+
+    .cal-day-headers {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.3));
+
+      .cal-weekend {
+        .cal-header-day-label {
+          color: var(--accent, #FFD200);
+          opacity: 0.7;
+        }
+      }
+    }
+
+    .cal-day-column {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.15));
+    }
+
+    .cal-time-label-column {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.15));
+
+      span {
+        color: var(--muted-text, #9fa8b9);
+        font-weight: 600;
+      }
+    }
+
+    .cal-hour {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.1));
+
+      &:hover {
+        background-color: rgba(255, 255, 255, 0.03);
+      }
+    }
+
+    .cal-hour-odd {
+      background-color: rgba(0, 0, 0, 0.15);
+    }
+
+    .cal-hour-segment {
+      &:hover {
+        background-color: rgba(0, 74, 153, 0.08);
+      }
+    }
+
+    .cal-event {
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: scale(1.02);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .cal-event-title {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+
+    .cal-drag-over .cal-hour-segment {
+      background-color: rgba(0, 74, 153, 0.15);
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6. ANGULAR-CALENDAR – Day view overrides
+  // ---------------------------------------------------------------------------
+  .cal-day-view {
+    background-color: transparent;
+
+    .cal-hour-odd {
+      background-color: rgba(0, 0, 0, 0.15);
+    }
+
+    .cal-hour-segment {
+      &:hover {
+        background-color: rgba(0, 74, 153, 0.08);
+      }
+    }
+
+    .cal-event {
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        transform: scale(1.02);
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+      }
+    }
+
+    .cal-event-title {
+      color: inherit !important;
+      text-decoration: none !important;
+    }
+
+    .cal-day-column {
+      border-color: var(--glass-border, rgba(0, 74, 153, 0.15));
+    }
+  }
+
+  // ---------------------------------------------------------------------------
+  // 7. TOOLTIP – Glassmorphism tooltip
+  // ---------------------------------------------------------------------------
+  .cal-tooltip {
+    background: var(--glass-bg, rgba(21, 28, 41, 0.95));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border, rgba(0, 74, 153, 0.5));
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+    padding: 12px 16px;
+
+    .cal-tooltip-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--light-text, #EBF0F5);
+      margin-bottom: 4px;
+    }
+
+    .cal-tooltip-content {
+      font-size: 0.8rem;
+      color: var(--muted-text, #9fa8b9);
+    }
+
+    // Tooltip arrow
+    &::before {
+      border-top-color: var(--glass-border, rgba(0, 74, 153, 0.5));
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 8. LOADING SPINNER
+// ---------------------------------------------------------------------------
 .loading-spinner {
   display: flex;
   justify-content: center;
   align-items: center;
   height: 300px;
   flex-direction: column;
+  gap: 16px;
+  color: var(--muted-text, #9fa8b9);
+
+  .spinner-text {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 9. CALENDAR CELL EVENT BASE RULES
+// ---------------------------------------------------------------------------
+.cal-event-cell .cal-event {
+  padding: 3px 10px;
+  border-radius: 50px;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+// ---------------------------------------------------------------------------
+// 10. RESPONSIVE ADJUSTMENTS
+// ---------------------------------------------------------------------------
+@media (max-width: 768px) {
+  .calendar-header {
+    flex-direction: column;
+    align-items: stretch;
+
+    .calendar-nav {
+      justify-content: center;
+      flex-wrap: wrap;
+
+      .calendar-title {
+        min-width: unset;
+        order: -1;
+        width: 100%;
+        text-align: center;
+        margin-bottom: 4px;
+      }
+    }
+
+    .calendar-view-switcher {
+      justify-content: center;
+    }
+  }
+
+  .calendar-legend {
+    justify-content: center;
+  }
+
+  .calendar-container {
+    padding: 12px;
+  }
+
+  ::ng-deep {
+    .cal-month-view {
+      .cal-day-cell {
+        min-height: 64px;
+      }
+
+      .cal-day-number {
+        font-size: 0.85rem;
+      }
+
+      .cal-event {
+        font-size: 0.65rem !important;
+        padding: 1px 6px !important;
+      }
+    }
+  }
 }

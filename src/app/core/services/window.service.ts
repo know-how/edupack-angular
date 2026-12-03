@@ -15,6 +15,8 @@ export class WindowService {
 
     private baseZIndex = 100;
     private readonly STORAGE_KEY = 'edupack_windows_state';
+    /** Keep the desktop responsive: beyond this, the oldest inactive window is suspended (minimized). */
+    private readonly MAX_VISIBLE_WINDOWS = 6;
 
     constructor() {
         // Load saved window state on initialization
@@ -31,6 +33,9 @@ export class WindowService {
             return id;
         }
 
+        const width = Math.min(options.width || 800, window.innerWidth - 40);
+        const height = Math.min(options.height || 600, window.innerHeight - 80);
+
         const newWindow: WindowInstance = {
             id,
             title: options.title || 'Window',
@@ -40,26 +45,38 @@ export class WindowService {
             minimizable: options.minimizable ?? true,
             maximizable: options.maximizable ?? true,
             closable: options.closable ?? true,
-            width: Math.min(options.width || 800, window.innerWidth - 40),
-            height: Math.min(options.height || 600, window.innerHeight - 80),
+            width,
+            height,
             zIndex: this.getNextZIndex(),
             state: 'open',
             isActive: true,
-            position: options.position || this.calculateStaggeredPosition(options.width || 800, options.height || 600),
+            position: options.position || this.calculateStaggeredPosition(width, height),
             parentId: options.parentId,
             isModal: options.isModal ?? false,
         };
 
         this.windowsSigs.update(windows => {
+            const visible = windows.filter(w =>
+                !w.isModal && w.state !== 'minimized' && w.state !== 'closing'
+            );
+            const suspendedId = !newWindow.isModal && visible.length >= this.MAX_VISIBLE_WINDOWS
+                ? visible
+                    .filter(w => !w.isActive)
+                    .sort((first, second) => first.zIndex - second.zIndex)[0]?.id
+                : undefined;
+
             // If this is a modal, mark parent as blocked
-            let updated = windows;
-            if (newWindow.isModal && newWindow.parentId) {
-                updated = windows.map(w =>
-                    w.id === newWindow.parentId ? { ...w, blockedBy: id, isActive: false } : { ...w, isActive: false }
-                );
-            } else {
-                updated = windows.map(w => ({ ...w, isActive: false }));
-            }
+            let updated = windows.map(w => {
+                if (w.id === suspendedId) {
+                    return { ...w, state: 'minimized' as const, isActive: false };
+                }
+                if (newWindow.isModal && newWindow.parentId) {
+                    return w.id === newWindow.parentId
+                        ? { ...w, blockedBy: id, isActive: false }
+                        : { ...w, isActive: false };
+                }
+                return { ...w, isActive: false };
+            });
             return [...updated, newWindow];
         });
 
@@ -85,25 +102,88 @@ export class WindowService {
             childWindows.forEach(child => this.close(child.id));
         }
 
-        this.windowsSigs.update(windows => {
-            const filtered = windows.filter(w => w.id !== id);
+        // Animated close (Net Metering parity): mark the window as 'closing' so the
+        // frame plays its fade/scale-out animation, then remove it from the registry
+        // after the animation duration (~190ms) and hand focus to the next window.
+        this.windowsSigs.update(windows =>
+            windows.map(w => w.id === id ? { ...w, state: 'closing', isActive: false } : w)
+        );
 
-            // If this was a modal blocking a parent, unblock the parent
-            if (window.isModal && window.parentId) {
-                return filtered.map(w =>
-                    w.id === window.parentId ? { ...w, blockedBy: undefined, isActive: true, zIndex: this.getNextZIndex() } : w
-                );
-            }
+        const wasActive = window.isActive;
+        const wasModal = window.isModal;
+        const parentId = window.parentId;
 
-            return filtered;
-        });
+        setTimeout(() => {
+            this.windowsSigs.update(windows => {
+                const filtered = windows.filter(w => w.id !== id);
+                let result = filtered;
+
+                // If this was a modal blocking a parent, unblock the parent
+                if (wasModal && parentId) {
+                    result = filtered.map(w =>
+                        w.id === parentId ? { ...w, blockedBy: undefined, isActive: true, zIndex: this.getNextZIndex() } : w
+                    );
+                } else if (wasActive) {
+                    // The active window closed: activate the remaining window with the
+                    // highest z-index (matches Windows 11 / Net Metering focus hand-off).
+                    const next = filtered.reduce<WindowInstance | null>(
+                        (acc, w) => (!acc || w.zIndex > acc.zIndex ? w : acc),
+                        null
+                    );
+                    if (next) {
+                        result = filtered.map(w =>
+                            w.id === next.id ? { ...w, isActive: true } : w
+                        );
+                    }
+                }
+
+                return result;
+            });
+        }, 190);
 
         return true;
+    }
+
+    /** Updates a window's inputs (re-renders content via the ngComponentOutlet inputs binding). */
+    setWindowInputs(id: string, inputs: Record<string, any>) {
+        this.windowsSigs.update(windows =>
+            windows.map(w => w.id === id ? { ...w, inputs: { ...w.inputs, ...inputs } } : w)
+        );
     }
 
     updatePosition(id: string, position: { x: number; y: number }) {
         const updated = this.windowsSigs().map(w =>
             w.id === id ? { ...w, position } : w
+        );
+        this.windowsSigs.set(updated);
+        this.saveWindowState(updated);
+    }
+
+    /** Sets a window's full bounds (position + size) — used by snap assist. */
+    setBounds(id: string, bounds: { x: number; y: number; width: number; height: number }) {
+        const updated = this.windowsSigs().map(w =>
+            w.id === id ? { ...w, position: { x: bounds.x, y: bounds.y }, width: bounds.width, height: bounds.height } : w
+        );
+        this.windowsSigs.set(updated);
+        this.saveWindowState(updated);
+    }
+
+    /** Snap a window into a layout zone and persist its resulting bounds. */
+    setSnap(id: string, zone: WindowInstance['snapZone'], bounds: { x: number; y: number; width: number; height: number }) {
+        const updated: WindowInstance[] = this.windowsSigs().map(w =>
+            w.id === id
+                ? { ...w, snapZone: zone, state: 'open' as const, position: { x: bounds.x, y: bounds.y }, width: bounds.width, height: bounds.height }
+                : w
+        );
+        this.windowsSigs.set(updated);
+        this.saveWindowState(updated);
+    }
+
+    clearSnap(id: string, bounds: { x: number; y: number; width: number; height: number }) {
+        const updated: WindowInstance[] = this.windowsSigs().map(w =>
+            w.id === id
+                ? { ...w, snapZone: undefined, position: { x: bounds.x, y: bounds.y }, width: bounds.width, height: bounds.height }
+                : w
         );
         this.windowsSigs.set(updated);
         this.saveWindowState(updated);
@@ -131,6 +211,11 @@ export class WindowService {
         this.windowsSigs.update(windows => {
             const target = windows.find(w => w.id === id);
             if (!target) return windows;
+
+            // Already focused and on top — avoid re-creating every window object.
+            if (target.isActive && target.state !== 'minimized' && !target.blockedBy) {
+                return windows;
+            }
 
             // Check if target is blocked by a child modal
             if (target.blockedBy) {
@@ -164,14 +249,18 @@ export class WindowService {
     }
 
     private calculateStaggeredPosition(width: number, height: number): { x: number, y: number } {
-        // Center the window
-        const centerX = Math.max(0, (window.innerWidth - width) / 2);
-        const centerY = Math.max(0, (window.innerHeight - height) / 2);
+        // Net Metering parity: cascade new windows diagonally from the top-left,
+        // offset by 30px per already-open window so title bars stay visible.
+        const openCount = this.windowsSigs().length;
+        const step = 30;
+        const base = 24;
+        const x = base + openCount * step;
+        const y = base + openCount * step;
 
-        // Add slight randomness or staggering if multiple windows are open, 
-        // but user asked for "center", so maybe strict center is better for the *active* one.
-        // Let's just strictly center it for now as requested.
-        return { x: centerX, y: centerY };
+        // Clamp so the window never goes off-screen or under the taskbar
+        const maxX = Math.max(0, window.innerWidth - (width || 800) - 10);
+        const maxY = Math.max(0, window.innerHeight - (height || 600) - 70);
+        return { x: Math.min(x, maxX), y: Math.min(y, maxY) };
     }
 
     openModal(component: Type<any>, parentId: string, options: Partial<WindowInstance> = {}) {

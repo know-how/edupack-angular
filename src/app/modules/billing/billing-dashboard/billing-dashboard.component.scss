@@ -1,0 +1,46 @@
+.dashboard-container {
+  padding: 4px 0;
+}
+
+.stats-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.charts-grid {
+  display: grid;
+  gap: 14px;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.dg-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.dg-table th {
+  text-align: left;
+  padding: 10px 12px;
+  font-weight: 600;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+  opacity: 0.6;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.2);
+}
+
+.dg-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid rgba(127, 127, 127, 0.1);
+}
+
+.status-chip {
+  color: #0f62fe;
+  font-weight: 600;
+}

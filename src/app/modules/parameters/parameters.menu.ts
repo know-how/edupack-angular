@@ -1,5 +1,4 @@
 import { NavItem } from "../../core/layout/sidenav/nav-item/nav-item";
-import { ParametersComponent } from "./parameters.component";
 
 export const parametersMenu: NavItem[] = [
     {
@@ -9,6 +8,6 @@ export const parametersMenu: NavItem[] = [
         displayName: 'Dashboard',
         iconName: 'settings',
         route: '/parameters',
-        component: ParametersComponent
+        componentLoader: () => import('./parameters.component').then(m => m.ParametersComponent)
     }
 ];

@@ -23,8 +23,8 @@ export class ExamListComponent extends PaginationSearchAndSort implements OnInit
     private readonly dialog = inject(MatDialog);
 
     examForm!: FormGroup;
-    modalOpen = false;
-    modalMode: 'create' | 'edit' = 'create';
+    override modalOpen = false;
+    override modalMode: 'create' | 'edit' = 'create';
 
     tableColumnHeaders: TableColumnHeader[] = [
         { header: 'Title', value: 'title' },
@@ -36,25 +36,28 @@ export class ExamListComponent extends PaginationSearchAndSort implements OnInit
         { header: 'Status', value: 'status' },
     ];
 
-    tableData: TableDataItemInterface[] = [];
-
     tableActions: TableActionInterface[] = [
         {
-            action: 'Edit',
+            label: 'Edit',
             icon: 'ti-pencil',
-            actionToPerform: (data: ExamManagementExamInterface) => this.editExam(data)
+            color: 'primary',
+            function: (data: any) => this.editExam(data)
         },
         {
-            action: 'Delete',
+            label: 'Delete',
             icon: 'ti-trash',
-            actionToPerform: (data: ExamManagementExamInterface) => this.deleteExam(data)
+            color: 'warn',
+            function: (data: any) => this.deleteExam(data)
         }
     ];
 
-    createButton: CreateButtonInterface = {
-        buttonText: 'Create Exam',
-        icon: 'ti-plus'
-    };
+    createButton: CreateButtonInterface[] = [
+        {
+            label: 'Create Exam',
+            icon: 'ti-plus',
+            function: () => this.openModal()
+        }
+    ];
 
     ngOnInit(): void {
         this.initializeForm();
@@ -131,7 +134,7 @@ export class ExamListComponent extends PaginationSearchAndSort implements OnInit
                 }
             });
         } else {
-            this.examService.update(examData).subscribe({
+            this.examService.update(examData.id, examData).subscribe({
                 next: () => {
                     this.toastr.success('Exam updated successfully', 'Success');
                     this.closeModal();

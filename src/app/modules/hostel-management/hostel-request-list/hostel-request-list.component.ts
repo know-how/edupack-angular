@@ -2,20 +2,20 @@ import { Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { HostelService } from '../services/hostel.service';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
-import { SearchableTableComponent } from '../../../utilities/components/searchable-table/searchable-table.component';
+import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 
 @Component({
   selector: 'app-hostel-request-list',
   standalone: true,
-  imports: [CommonModule, BreadcrumbComponent, SearchableTableComponent],
+  imports: [CommonModule, BreadcrumbComponent, DataGridComponent],
   template: `
     <app-breadcrumb [title]="'Hostel Requests'" [breadcrumb]="['Hostel Management', 'Requests']"></app-breadcrumb>
-    <app-searchable-table
+    <app-data-grid
       [title]="'Requests'"
       [data]="tableData"
       [columnHeaders]="tableColumnHeaders">
-    </app-searchable-table>
+    </app-data-grid>
   `
 })
 export class HostelRequestListComponent implements OnInit {

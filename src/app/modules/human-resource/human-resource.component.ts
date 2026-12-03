@@ -11,7 +11,7 @@ import {hrModuleList} from "./human-resource-module-list";
 import {MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle} from "@angular/material/card";
 import {MatFormField, MatLabel} from "@angular/material/form-field";
 import {MatInput} from "@angular/material/input";
-import {SearchableTableComponent} from "../../utilities/components/searchable-table/searchable-table.component";
+import {DataGridComponent} from "../../shared/ui/data-grid/data-grid.component";
 import {NavigationEnd, Router} from "@angular/router";
 
 const MOBILE_VIEW = 'screen and (max-width: 768px)';

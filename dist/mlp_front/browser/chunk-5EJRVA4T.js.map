@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["src/app/modules/human-resource/time-attendance/time-attendance.routes.ts"],
+  "sourcesContent": ["import { Routes } from '@angular/router';\r\n\r\nexport const TIME_ATTENDANCE_ROUTES: Routes = [\r\n    {\r\n        path: '',\r\n        loadComponent: () => import('./time-attendance-list/time-attendance-list.component').then(m => m.TimeAttendanceListComponent)\r\n    }\r\n];\r\n"],
+  "mappings": ";;;AAEO,IAAM,yBAAiC;EAC1C;IACI,MAAM;IACN,eAAe,MAAM,OAAO,qBAAuD,EAAE,KAAK,OAAK,EAAE,2BAA2B;;;",
+  "names": []
+}

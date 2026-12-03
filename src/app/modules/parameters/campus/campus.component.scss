@@ -2,3 +2,82 @@
     display: block;
     height: 100%;
 }
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    app-form-card {
+        width: 100%;
+        max-width: 720px;
+        max-height: 90vh;
+        overflow: auto;
+    }
+}
+
+.campus-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.details-section {
+    .details-title {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0 0 12px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.4px;
+        color: var(--text-secondary, #5f6368);
+
+        i {
+            color: var(--accent-primary, #0078d4);
+        }
+    }
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.06));
+
+    &:last-child {
+        border-bottom: none;
+    }
+
+    .detail-label {
+        flex-shrink: 0;
+        font-size: 12.5px;
+        color: var(--text-secondary, #5f6368);
+    }
+
+    .detail-value {
+        text-align: right;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--text-primary, #202124);
+        overflow-wrap: anywhere;
+    }
+}
+
+.campus-logo {
+    max-width: 72px;
+    max-height: 40px;
+    border-radius: 6px;
+    object-fit: contain;
+    background: rgba(0, 0, 0, 0.04);
+}

@@ -1,0 +1,65 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+
+    app-form-card {
+        width: 100%;
+        max-width: 680px;
+        max-height: 90vh;
+        overflow: auto;
+    }
+}
+
+.log-details {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.details-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.details-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--edupack-text-secondary, #64748b);
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 13px;
+}
+
+.detail-label {
+    color: var(--edupack-text-secondary, #64748b);
+}
+
+.detail-value {
+    text-align: right;
+    font-weight: 500;
+    color: var(--edupack-text-primary, #0f172a);
+}

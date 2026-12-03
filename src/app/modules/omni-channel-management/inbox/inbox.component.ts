@@ -123,11 +123,15 @@ export class InboxComponent implements OnInit {
 
     selectThread(thread: UnifiedThread) {
         this.selectedThread = thread;
+        if (thread.id == null) return; // id is optional on BaseEntity
         this.omniService.getMessages(thread.id).subscribe(data => this.messages = data);
     }
 
     sendMessage() {
         if (!this.selectedThread || !this.newMessageText.trim()) return;
+
+        const threadId = this.selectedThread.id;
+        if (threadId == null) return; // id is optional on BaseEntity
 
         const content = this.newMessageText;
         this.newMessageText = ''; // Clear input immediately for UX
@@ -135,7 +139,7 @@ export class InboxComponent implements OnInit {
         // Optimistic UI Update (Mock)
         const mockMsg: UnifiedMessage = {
             id: 0,
-            threadId: this.selectedThread.id,
+            threadId: threadId,
             direction: 'OUTBOUND',
             contentType: 'TEXT',
             contentBody: content,
@@ -144,7 +148,7 @@ export class InboxComponent implements OnInit {
         };
         this.messages.push(mockMsg);
 
-        this.omniService.sendMessage(this.selectedThread.id, content).subscribe({
+        this.omniService.sendMessage(threadId, content).subscribe({
             next: (serverMsg) => {
                 // Replace mock with server response
                 Object.assign(mockMsg, serverMsg);

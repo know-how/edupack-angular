@@ -11,7 +11,7 @@ import { BreadcrumbComponent } from "../../core/layout/breadcrumb/breadcrumb.com
 import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
-import { SearchableTableComponent } from "../../utilities/components/searchable-table/searchable-table.component";
+import { DataGridComponent } from "../../shared/ui/data-grid/data-grid.component";
 
 
 @NgModule({
@@ -34,7 +34,7 @@ import { SearchableTableComponent } from "../../utilities/components/searchable-
     MatFormField,
     MatInput,
     MatLabel,
-    SearchableTableComponent
+    DataGridComponent
   ],
   providers: [
     { provide: NAV_ITEMS, useValue: admissionMenu }
