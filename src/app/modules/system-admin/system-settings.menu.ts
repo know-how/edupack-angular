@@ -51,6 +51,18 @@ export const systemSettingsMenu: NavItem[] = [
     componentLoader: () => import('./user-management/components/user-sessions/user-sessions.component').then(m => m.UserSessionsComponent)
   },
   {
+    displayName: 'Students',
+    iconName: 'school',
+    route: '/system-settings/directory/students',
+    componentLoader: () => import('../admission/processing/applicant-list/applicant-list.component').then(m => m.ApplicantListComponent)
+  },
+  {
+    displayName: 'Staff',
+    iconName: 'badge',
+    route: '/system-settings/directory/staff',
+    componentLoader: () => import('../human-resource/hr/employee-database/employee-database.component').then(m => m.EmployeeDatabaseComponent)
+  },
+  {
     navCap: 'Access Control',
   },
   {

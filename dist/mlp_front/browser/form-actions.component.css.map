@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/shared/ui/form-actions/form-actions.component.scss"],
-  "sourcesContent": [":host {\n  --fa-border: var(--border-color, rgba(0, 0, 0, 0.08));\n  display: block;\n}\n\n.fa-bar {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  padding-top: 14px;\n  margin-top: 4px;\n  border-top: 1px solid var(--fa-border);\n}\n\n.fa-spacer {\n  flex: 1;\n}\n"],
-  "mappings": ";AAAA;AACE,eAAA,IAAA,cAAA,EAAA,KAAA,CAAA,EAAA,CAAA,EAAA,CAAA,EAAA;AACA,WAAA;;AAGF,CAAA;AACE,WAAA;AACA,eAAA;AACA,OAAA;AACA,eAAA;AACA,cAAA;AACA,cAAA,IAAA,MAAA,IAAA;;AAGF,CAAA;AACE,QAAA;;",
-  "names": []
-}

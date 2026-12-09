@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/human-resource/leave/leave.component.ts", "src/app/modules/human-resource/leave/leave.component.html"],
-  "sourcesContent": ["import { Component } from '@angular/core';\r\n\r\n@Component({\r\n    selector: 'app-leave',\r\n    standalone: true,\r\n    imports: [],\r\n    templateUrl: './leave.component.html',\r\n    styleUrl: './leave.component.scss'\r\n})\r\nexport class LeaveComponent {\r\n\r\n}\r\n", "<p>leave works!</p>\r\n"],
-  "mappings": ";;;;;;;;;;;AASM,IAAO,kBAAP,MAAO,gBAAc;;;mCAAd,iBAAc;AAAA;gFAAd,iBAAc,WAAA,CAAA,CAAA,WAAA,CAAA,GAAA,OAAA,GAAA,MAAA,GAAA,UAAA,SAAA,wBAAA,IAAA,KAAA;AAAA,MAAA,KAAA,GAAA;ACT3B,IAAA,4BAAA,GAAA,GAAA;AAAG,IAAA,iBAAA,GAAA,cAAA;AAAY,IAAA,0BAAA;;;ADST,IAAO,iBAAP;;sEAAO,gBAAc,CAAA;UAP1B;uBACa,aAAW,YACT,MAAI,SACP,CAAA,GAAE,UAAA,0BAAA,CAAA;;;;6EAIF,gBAAc,EAAA,WAAA,kBAAA,UAAA,uDAAA,YAAA,GAAA,CAAA;AAAA,GAAA;",
-  "names": []
-}

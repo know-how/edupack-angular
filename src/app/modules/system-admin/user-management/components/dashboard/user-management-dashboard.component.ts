@@ -7,6 +7,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatRippleModule } from '@angular/material/core';
 import { forkJoin, timeout } from 'rxjs';
 import { WindowInteractionService } from '../../../../../core/layout/services/window-interaction.service';
+import { WorkflowRegistryService } from '../../../../../core/workflows/workflow-registry.service';
 import { AccessControlService } from '../../services/access-control.service';
 import { UserAnalytics, UserService } from '../../services/user.service';
 
@@ -81,6 +82,14 @@ import { UserAnalytics, UserService } from '../../services/user.service';
             <div class="action-card" matRipple>
                 <mat-icon class="action-icon green">person_add_alt</mat-icon>
                 <span>Provision User</span>
+            </div>
+            <div class="action-card" matRipple (click)="openStudents()">
+                <mat-icon class="action-icon green">school</mat-icon>
+                <span>Manage Students</span>
+            </div>
+            <div class="action-card" matRipple (click)="openStaff()">
+                <mat-icon class="action-icon blue">badge</mat-icon>
+                <span>Manage Staff</span>
             </div>
             <div class="action-card" matRipple>
                 <mat-icon class="action-icon purple">grid_on</mat-icon>
@@ -232,6 +241,7 @@ export class UserManagementDashboardComponent implements OnInit {
     error = '';
 
     private readonly windowInteractionService = inject(WindowInteractionService);
+    private readonly workflowRegistry = inject(WorkflowRegistryService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly cdr = inject(ChangeDetectorRef);
 
@@ -257,6 +267,16 @@ export class UserManagementDashboardComponent implements OnInit {
         this.destroyRef.onDestroy(() => this.windowInteractionService.resetConfig());
 
         this.load();
+    }
+
+    /** Opens the admissions screens where applicant records are reviewed/admitted. */
+    openStudents(): void {
+        this.workflowRegistry.openModule('/admissions', '/admissions/applications/list');
+    }
+
+    /** Opens the HR employee database for staff records and permissions. */
+    openStaff(): void {
+        this.workflowRegistry.openModule('/human-resource', '/human-resource/hr/employee-management');
     }
 
     load(): void {

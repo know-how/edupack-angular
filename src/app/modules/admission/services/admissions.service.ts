@@ -60,7 +60,7 @@ export class AdmissionsService {
     }
 
     updateApplicationStatus(id: number, status: string): Observable<void> {
-        return this.http.patch<void>(`${this.apiUrl}/application/${id}/status`, status);
+        return this.http.patch<void>(`${this.apiUrl}/application/${id}/status`, { status });
     }
 
     // Setup: Stages

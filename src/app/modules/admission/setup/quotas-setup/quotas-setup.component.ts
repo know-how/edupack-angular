@@ -55,7 +55,7 @@ export class QuotasSetupComponent extends PaginationSearchAndSort implements OnI
     sessions: AdmissionSession[] = [];
 
     tableColumnHeaders: TableColumnHeader[] = [
-        { header: 'Program', value: 'program.name' },
+        { header: 'Program', value: 'program.program.name' },
         { header: 'Session', value: 'session.name' },
         { header: 'Total Seats', value: 'totalSeats' },
         { header: 'Reserved', value: 'reservedSeats' },

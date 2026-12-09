@@ -230,7 +230,10 @@ export class CampusComponent implements OnInit {
   }
 
   saveCampus() {
-    if (this.campusForm.invalid) return;
+    if (this.campusForm.invalid) {
+      this.campusForm.markAllAsTouched();
+      return;
+    }
 
     const campus = this.campusForm.value;
     const request = this.isEditing

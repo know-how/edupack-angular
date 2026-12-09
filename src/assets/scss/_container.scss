@@ -19,15 +19,16 @@ html .mat-drawer-container {
 
 .mainWrapper {
   display: flex;
-  min-height: 100vh;
+  min-height: 100%;
   width: 100%;
   flex: 1;
   height: 100%;
 }
 
 .pageWrapper {
+  width: 100%;
   padding: 16px;
-  min-height: calc(100vh - 70px);
+  min-height: 100%;
   margin: 0 auto;
   max-width: variables.$boxedWidth;
 }

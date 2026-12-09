@@ -53,7 +53,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['category']);
       },
     },
   ];
@@ -121,14 +121,21 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
       this.toastr.error(this.translateService.instant("Failed to validate curriculum category data"));
       return;
     }
-    this.categoryService.create(this.categoryForm.value)
+    const request = this.modalMode === 'edit' && this.currentCategoryId
+      ? this.categoryService.update(this.currentCategoryId, this.categoryForm.value)
+      : this.categoryService.create(this.categoryForm.value);
+
+    request
       .subscribe({
         next: (category) => {
           if (category) {
-            this.toastr.success(this.translateService.instant("Category successfully created"), undefined, {
+            this.toastr.success(this.translateService.instant(
+              this.modalMode === 'edit' ? "Category successfully updated" : "Category successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
+            this.categoryForm.reset();
+            this.closeModal();
           }
           this.loadData();
         },
@@ -204,6 +211,7 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
     this.categoryForm.reset();
+    this.currentCategoryId = data ? data['id'] : null;
 
     if (data) {
       this.modalMode = 'edit';
@@ -212,6 +220,8 @@ export class CurriculumCategoryComponent extends PaginationSearchAndSort impleme
       this.modalMode = 'create';
     }
   }
+
+  currentCategoryId: number | null = null;
 
   closeModal() {
     this.modalOpen = false;

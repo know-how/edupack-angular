@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/core/layout/navbar/components/language-select/language-select.component.scss"],
-  "sourcesContent": ["#languages {\n  display: none !important;\n}\n"],
-  "mappings": ";AAAA,CAAA;AACE,WAAA;;",
-  "names": []
-}

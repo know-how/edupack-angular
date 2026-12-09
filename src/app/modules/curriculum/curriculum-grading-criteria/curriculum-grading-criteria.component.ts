@@ -55,7 +55,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['title']);
       },
     },
   ];
@@ -77,6 +77,7 @@ export class CurriculumGradingCriteriaComponent extends PaginationSearchAndSort 
   ) {
     super();
     this.gradingCriteriaForm = this.formBuilder.group({
+      id: [null],
       title: ['', [Validators.required]],
       weight: ['', [Validators.required]],
       description: ['', [Validators.required]]

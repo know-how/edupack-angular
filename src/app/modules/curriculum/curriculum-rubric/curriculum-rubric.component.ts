@@ -1,6 +1,7 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
 import { CurriculumRubricService } from "../services/curriculum-rubric/curriculum-rubric.service";
+import { CurriculumGradingCriteriaService } from "../services/curriculum-grading-criteria/grading-criteria.service";
 import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
 import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
 import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
@@ -22,12 +23,16 @@ import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndS
 })
 export class CurriculumRubricComponent extends PaginationSearchAndSort implements OnInit {
   private readonly rubricService = inject(CurriculumRubricService);
+  private readonly gradingCriteriaService = inject(CurriculumGradingCriteriaService);
 
   private readonly destroyRef = inject(DestroyRef);
 
+  gradingCriterias: any[] = [];
 
   tableColumnHeaders: TableColumnHeader[] = [
-    { header: 'Rubric', value: 'rubic' },
+    { header: 'Title', value: 'title' },
+    { header: 'Level', value: 'level' },
+    { header: 'Grading Criteria', value: 'gradingCriteria.title' },
     { header: 'Description', value: 'description' },
     { header: 'Status', value: 'active' },
   ];
@@ -54,7 +59,7 @@ export class CurriculumRubricComponent extends PaginationSearchAndSort implement
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['title']);
       },
     },
   ];
@@ -76,13 +81,24 @@ export class CurriculumRubricComponent extends PaginationSearchAndSort implement
   ) {
     super();
     this.rubricForm = this.formBuilder.group({
-      rubic: ['', [Validators.required]],
-      description: ['', [Validators.required]]
+      id: [null],
+      title: ['', [Validators.required]],
+      description: ['', [Validators.required]],
+      level: [1, [Validators.required]],
+      gradingCriteria: [null, [Validators.required]]
     });
   }
 
   ngOnInit(): void {
     this.loadData();
+    this.loadGradingCriterias();
+  }
+
+  loadGradingCriterias() {
+    this.gradingCriteriaService.getPage(0, 100, '', ['id', 'asc'])
+      .subscribe((response: any) => {
+        this.gradingCriterias = (response?.content || []).filter((criteria: any) => criteria.active);
+      });
   }
 
   override loadData() {
@@ -216,11 +232,14 @@ export class CurriculumRubricComponent extends PaginationSearchAndSort implement
 
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
-    this.rubricForm.reset();
+    this.rubricForm.reset({ level: 1 });
 
     if (data) {
       this.modalMode = 'edit';
-      this.rubricForm.patchValue(data);
+      this.rubricForm.patchValue({
+        ...data,
+        gradingCriteria: (data['gradingCriteria'] as any)?.id ?? data['gradingCriteria']
+      });
     } else {
       this.modalMode = 'create';
     }

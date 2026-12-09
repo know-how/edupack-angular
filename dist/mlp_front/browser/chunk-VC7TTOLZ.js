@@ -1,0 +1,1 @@
+import{Bc as a,Zb as s,_b as i,wb as o}from"./chunk-4AZ5TSGJ.js";var l=(()=>{let e=class e{};e.\u0275fac=function(n){return new(n||e)},e.\u0275cmp=o({type:e,selectors:[["app-select-scheme"]],standalone:!1,decls:2,vars:0,template:function(n,p){n&1&&(s(0,"p"),a(1,"select-scheme works!"),i())},encapsulation:2});let t=e;return t})();export{l as a};

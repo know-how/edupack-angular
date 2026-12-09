@@ -158,16 +158,16 @@ export class AdmissionSessionSetupComponent extends PaginationSearchAndSort impl
 
         if (data) {
             this.modalMode = 'edit';
-            const session = this.sessions.find(s => s.id === data['id']);
+            const session = this.tableData.find(s => s['id'] === data['id']);
             if (session) {
                 this.sessionForm.patchValue({
-                    id: session.id,
-                    name: session.name,
-                    academicYearId: session.academicYear?.id,
-                    startDate: session.startDate,
-                    endDate: session.endDate,
-                    applicationFeeAmount: session.applicationFeeAmount,
-                    status: session.status
+                    id: session['id'],
+                    name: session['name'],
+                    academicYearId: (session['academicYear'] as any)?.id,
+                    startDate: this.parseDate(session['startDate']),
+                    endDate: this.parseDate(session['endDate']),
+                    applicationFeeAmount: session['applicationFeeAmount'],
+                    status: session['status']
                 });
             }
         } else {
@@ -206,6 +206,18 @@ export class AdmissionSessionSetupComponent extends PaginationSearchAndSort impl
 
     deleteSession(id: number) {
         this.admissionService.deleteSession(id).subscribe(() => this.loadData());
+    }
+
+    private parseDate(value: any): Date | null {
+        if (!value) return null;
+        if (value instanceof Date) return value;
+        const parts = String(value).split('/');
+        if (parts.length === 3) {
+            const [day, month, year] = parts.map(Number);
+            return new Date(year, month - 1, day);
+        }
+        const parsed = new Date(value);
+        return isNaN(parsed.getTime()) ? null : parsed;
     }
 
     private formatDate(date: any): string {

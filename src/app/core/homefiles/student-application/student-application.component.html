@@ -55,11 +55,13 @@
                         <mat-form-field appearance="outline">
                             <mat-label>First Name</mat-label>
                             <input matInput formControlName="firstName" placeholder="John">
+                            <mat-error *ngIf="applicationForm.get('firstName')?.hasError('required')">First name is required.</mat-error>
                         </mat-form-field>
 
                         <mat-form-field appearance="outline">
                             <mat-label>Last Name</mat-label>
                             <input matInput formControlName="lastName" placeholder="Doe">
+                            <mat-error *ngIf="applicationForm.get('lastName')?.hasError('required')">Last name is required.</mat-error>
                         </mat-form-field>
                     </div>
 
@@ -67,8 +69,8 @@
                         <mat-form-field appearance="outline" class="full-width">
                             <mat-label>Email Address</mat-label>
                             <input matInput formControlName="email" type="email" placeholder="john.doe@example.com">
-                            <mat-error *ngIf="applicationForm.get('email')?.hasError('email')">Invalid email
-                                address</mat-error>
+                            <mat-error *ngIf="applicationForm.get('email')?.hasError('required')">Email address is required.</mat-error>
+                            <mat-error *ngIf="applicationForm.get('email')?.hasError('email')">Invalid email address</mat-error>
                         </mat-form-field>
                     </div>
 
@@ -76,6 +78,7 @@
                         <mat-form-field appearance="outline">
                             <mat-label>National ID</mat-label>
                             <input matInput formControlName="nationalId" placeholder="XX-123456-X-12">
+                            <mat-error *ngIf="applicationForm.get('nationalId')?.hasError('required')">National ID is required.</mat-error>
                         </mat-form-field>
 
                         <mat-form-field appearance="outline">
@@ -84,11 +87,18 @@
                                 <mat-option value="MALE">Male</mat-option>
                                 <mat-option value="FEMALE">Female</mat-option>
                             </mat-select>
+                            <mat-error *ngIf="applicationForm.get('gender')?.hasError('required')">Gender is required.</mat-error>
                         </mat-form-field>
                     </div>
                 </div>
 
                 <div class="actions">
+                    <button mat-button type="button" (click)="cancel()" [disabled]="isSubmitting">
+                        Cancel
+                    </button>
+                    <button mat-stroked-button type="button" (click)="saveDraft()" [disabled]="isSubmitting">
+                        Save Draft
+                    </button>
                     <button mat-raised-button color="primary" type="submit"
                         [disabled]="!applicationForm.valid || isSubmitting">
                         {{ isSubmitting ? 'Submitting...' : 'Submit Application' }}

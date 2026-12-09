@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/hostel-management/hostel-dashboard/hostel-dashboard.component.ts"],
-  "sourcesContent": ["\n    .dashboard-card {\n      margin-bottom: 20px;\n    }\n    .card-value {\n      font-size: 24px;\n      font-weight: bold;\n    }\n    .card-title {\n      font-size: 14px;\n      opacity: 0.8;\n    }\n    .card-icon {\n      font-size: 32px;\n      opacity: 0.5;\n    }\n    .primary { border-left: 4px solid #007bff; }\n    .accent { border-left: 4px solid #6c757d; }\n    .warn { border-left: 4px solid #ffc107; }\n  "],
-  "mappings": ";AACI,CAAA;AACE,iBAAA;;AAEF,CAAA;AACE,aAAA;AACA,eAAA;;AAEF,CAAA;AACE,aAAA;AACA,WAAA;;AAEF,CAAA;AACE,aAAA;AACA,WAAA;;AAEF,CAAA;AAAW,eAAA,IAAA,MAAA;;AACX,CAAA;AAAU,eAAA,IAAA,MAAA;;AACV,CAAA;AAAQ,eAAA,IAAA,MAAA;;",
-  "names": []
-}

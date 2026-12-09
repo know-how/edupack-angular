@@ -4,7 +4,7 @@ import { Observable, of, tap, throwError } from "rxjs";
 import { environment } from "../../../../../environments/environment.development";
 import { catchError } from "rxjs/operators";
 import { Router } from "@angular/router";
-import { CurriculumProgramInterface } from "../../interfaces";
+import { CurriculumCourseInterface, CurriculumProgramInterface } from "../../interfaces";
 import { BaseCrudService, CrudActions } from "../../../../utilities/services/base-crud.service";
 
 @Injectable({
@@ -28,6 +28,10 @@ export class CurriculumProgramService extends BaseCrudService<CurriculumProgramI
 
   constructor() {
     super();
+  }
+
+  getCourses(id: number): Observable<CurriculumCourseInterface[]> {
+    return this.http.get<CurriculumCourseInterface[]>(`${environment.apiUrl}${this.endpoint}/${id}/courses`);
   }
 
 }

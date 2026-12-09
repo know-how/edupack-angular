@@ -25,21 +25,21 @@
             </app-stats-card>
 
             <app-stats-card
-                label="Staff Utilization"
-                [value]="metrics.staffUtilization + '%'"
+                label="Instructors"
+                [value]="metrics.staffUtilization"
                 icon="ti-user"
                 variant="orange"
-                trendText="Across Departments"
+                trendText="On Staff"
                 trendIcon="ti-minus"
                 trendTone="neutral">
             </app-stats-card>
 
             <app-stats-card
-                label="Rooms Occupied"
+                label="Classes"
                 [value]="metrics.roomsOccupied"
                 icon="ti-home"
                 variant="purple"
-                trendText="In Use"
+                trendText="Configured"
                 trendIcon="ti-arrow-up"
                 trendTone="positive">
             </app-stats-card>

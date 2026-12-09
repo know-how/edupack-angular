@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/environments/environment.development.ts"],
-  "sourcesContent": ["export const environment = {\n  appTitle: 'Edupack',\n  apiUrl: 'http://127.0.0.1:8181',\n  publicUrl: 'https://127.0.0.1:8000'\n};\n"],
-  "mappings": ";AAAO,IAAM,cAAc;EACzB,UAAU;EACV,QAAQ;EACR,WAAW;;",
-  "names": []
-}

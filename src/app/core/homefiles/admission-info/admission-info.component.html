@@ -156,9 +156,17 @@
                     <div class="form-row">
                         <div class="form-group">
                             <input type="text" formControlName="fullName" placeholder="Full Name*" required>
+                            <div class="field-error"
+                                *ngIf="contactForm.get('fullName')?.touched && contactForm.get('fullName')?.hasError('required')">
+                                Full name is required.
+                            </div>
                         </div>
                         <div class="form-group">
                             <input type="email" formControlName="email" placeholder="Email Address*" required>
+                            <div class="field-error" *ngIf="contactForm.get('email')?.touched">
+                                <ng-container *ngIf="contactForm.get('email')?.hasError('required')">Email address is required.</ng-container>
+                                <ng-container *ngIf="contactForm.get('email')?.hasError('email')">Enter a valid email address.</ng-container>
+                            </div>
                         </div>
                     </div>
                     <div class="form-row">
@@ -173,13 +181,22 @@
                                 <option value="grad">Graduate</option>
                                 <option value="phd">PhD</option>
                             </select>
+                            <div class="field-error"
+                                *ngIf="contactForm.get('program')?.touched && contactForm.get('program')?.hasError('required')">
+                                Select a program of interest.
+                            </div>
                         </div>
                     </div>
                     <div class="form-group">
                         <textarea formControlName="message" placeholder="Tell us about your interests and goals..."
                             rows="4"></textarea>
                     </div>
-                    <button type="submit" [disabled]="contactForm.invalid" class="submit-btn">Send Inquiry</button>
+                    <div class="contact-form-actions">
+                        <button type="button" class="clear-btn" (click)="resetForm()" [disabled]="contactForm.pristine">
+                            Cancel
+                        </button>
+                        <button type="submit" [disabled]="contactForm.invalid" class="submit-btn">Send Inquiry</button>
+                    </div>
                 </form>
             </div>
 

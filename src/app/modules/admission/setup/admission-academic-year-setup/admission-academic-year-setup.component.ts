@@ -213,10 +213,10 @@ export class AdmissionAcademicYearSetupComponent extends PaginationSearchAndSort
       if (yearRecord) {
         this.yearForm.patchValue({
           id: yearRecord.id,
-          year: yearRecord.year,
+          year: new Date(Number(yearRecord.year), 0, 1),
           semester: yearRecord.semester?.id,
-          semesterStart: yearRecord.semesterStart,
-          semesterEnd: yearRecord.semesterEnd
+          semesterStart: this.parseDate(yearRecord.semesterStart),
+          semesterEnd: this.parseDate(yearRecord.semesterEnd)
         });
       }
     } else {
@@ -264,8 +264,19 @@ export class AdmissionAcademicYearSetupComponent extends PaginationSearchAndSort
     this.admissionService.deleteAcademicYear(id).subscribe(() => this.loadData());
   }
 
-  private formatDate(date: any): string {
-    if (!date) return '';
+  private parseDate(value: any): Date | null {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const parts = String(value).split('/');
+    if (parts.length === 3) {
+      const [day, month, year] = parts.map(Number);
+      return new Date(year, month - 1, day);
+    }
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  private formatDate(date: any): string {    if (!date) return '';
     const d = new Date(date);
     const day = (`0${d.getDate()}`).slice(-2);
     const month = (`0${d.getMonth() + 1}`).slice(-2);

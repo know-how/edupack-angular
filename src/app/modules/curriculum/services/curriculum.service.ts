@@ -1,6 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, of } from 'rxjs';
+import { Observable, catchError, map, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 export interface CurriculumMetricsDTO {
@@ -25,31 +25,46 @@ export class CurriculumService {
   constructor() { }
 
   getDashboardMetrics(): Observable<CurriculumMetricsDTO> {
-    // Mock data for now until backend endpoint is ready
-    return of({
-      activePrograms: 24,
-      totalCourses: 145,
-      staffUtilization: 78,
-      roomsOccupied: 12
-    });
-    // return this.http.get<CurriculumMetricsDTO>(`${this.apiUrl}/dashboard/metrics`);
+    return this.http.get<any>(`${this.apiUrl}/analytics`).pipe(
+      map(analytics => ({
+        activePrograms: analytics.activePrograms ?? 0,
+        totalCourses: analytics.activeCourses ?? 0,
+        staffUtilization: analytics.totalInstructors ?? 0,
+        roomsOccupied: analytics.totalClasses ?? 0
+      })),
+      catchError(() => of({
+        activePrograms: 0,
+        totalCourses: 0,
+        staffUtilization: 0,
+        roomsOccupied: 0
+      }))
+    );
   }
 
   getDepartmentDistribution(): Observable<DepartmentDistributionDTO[]> {
-    // Mock data
-    return of([
-      { label: 'Computer Science', count: 45 },
-      { label: 'Engineering', count: 30 },
-      { label: 'Business', count: 50 },
-      { label: 'Arts', count: 20 }
-    ]);
+    return this.http.get<any[]>(`${this.apiUrl}/programs/all`).pipe(
+      map(programs => {
+        const counts = new Map<string, number>();
+        (programs || []).forEach(program => {
+          const label = program.subDepartment?.name || 'Unassigned';
+          counts.set(label, (counts.get(label) || 0) + 1);
+        });
+        return Array.from(counts, ([label, count]) => ({ label, count }));
+      }),
+      catchError(() => of([]))
+    );
   }
 
   getUpcomingClasses(): Observable<any[]> {
-    return of([
-      { code: 'CS101', name: 'Intro to Programming', time: '08:00 - 10:00', room: 'Lab 1', lecturer: 'Dr. Smith' },
-      { code: 'MATH202', name: 'Linear Algebra', time: '10:00 - 12:00', room: 'Hall A', lecturer: 'Prof. Jones' },
-      { code: 'ENG101', name: 'Communication Skills', time: '13:00 - 15:00', room: 'Room 204', lecturer: 'Mrs. Dube' }
-    ]);
+    return this.http.get<any[]>(`${this.apiUrl}/timetable/all`).pipe(
+      map(entries => (entries || []).slice(0, 5).map(entry => ({
+        code: entry.curriculumClass?.course?.code || 'N/A',
+        name: entry.curriculumClass?.name || 'Class',
+        time: `${(entry.startTime || '').substring(0, 5)} - ${(entry.endTime || '').substring(0, 5)}`,
+        room: entry.venue || '',
+        lecturer: entry.curriculumClass?.course?.instructor?.firstname || ''
+      }))),
+      catchError(() => of([]))
+    );
   }
 }

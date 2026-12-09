@@ -1,9 +1,19 @@
 <!-- Loading State -->
-<div class="flex items-center justify-center h-full min-h-[400px]" *ngIf="isLoading">
-    <div class="animate-spin rounded-full h-12 w-12 border-b-2" [style.borderColor]="'#6d213c'"></div>
+<div class="loading-state" *ngIf="isLoading">
+    <div class="loading-spinner"></div>
 </div>
 
-<div class="profile-container" *ngIf="!isLoading && selectedInstitute">
+<div class="load-error" *ngIf="!isLoading && loadError">
+    <span class="material-icons">cloud_off</span>
+    <h3>Institute profile unavailable</h3>
+    <p>{{ loadError }}</p>
+    <button type="button" class="btn btn--primary" (click)="loadData()">
+        <span class="material-icons">refresh</span>
+        Retry
+    </button>
+</div>
+
+<div class="profile-container" *ngIf="!isLoading && !loadError && selectedInstitute">
     <div class="main-grid">
         <!-- Left Column -->
         <div class="left-column">
@@ -157,7 +167,7 @@
     </div>
 </div>
 
-<div class="welcome-screen" *ngIf="!isLoading && !selectedInstitute">
+<div class="welcome-screen" *ngIf="!isLoading && !loadError && !selectedInstitute">
     <div class="welcome-card shadow-2xl">
         <div class="icon-wrapper">
             <span class="material-icons">business</span>
@@ -175,7 +185,7 @@
 
 <!-- Modal -->
 <app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Institution Profile' : 'Setup Your Institution'"
-    subtitle="Institution setup" [width]="'960px'" (closeEvent)="closeModal()">
+    subtitle="Institution setup" [width]="'min(920px, calc(100vw - 48px))'" (closeEvent)="closeModal()">
     <form [formGroup]="form" (ngSubmit)="save()" class="institute-form">
 
         <!-- Section: Identity -->
@@ -192,6 +202,9 @@
                     <label for="institute-name">Institute Name</label>
                     <input id="institute-name" type="text" formControlName="name"
                         placeholder="Official registered name" />
+                    <div class="field-error" *ngIf="form.get('name')?.touched && form.get('name')?.hasError('required')">
+                        Institute name is required.
+                    </div>
                 </div>
                 <div class="field">
                     <label for="institute-type">Type of Institution</label>
@@ -203,6 +216,9 @@
                             <option value="TERTIARY_LEVEL">Tertiary Level</option>
                         </select>
                         <span class="material-icons">expand_more</span>
+                    </div>
+                    <div class="field-error" *ngIf="form.get('type')?.touched && form.get('type')?.hasError('required')">
+                        Select the institution type.
                     </div>
                 </div>
             </div>
@@ -222,6 +238,10 @@
                     <label for="institute-email">Official Email</label>
                     <input id="institute-email" type="email" formControlName="email"
                         placeholder="contact@institute.edu" />
+                    <div class="field-error" *ngIf="form.get('email')?.touched">
+                        <ng-container *ngIf="form.get('email')?.hasError('required')">Official email is required.</ng-container>
+                        <ng-container *ngIf="form.get('email')?.hasError('email')">Enter a valid email address.</ng-container>
+                    </div>
                 </div>
                 <div class="field">
                     <label>Reception Phone</label>
@@ -232,6 +252,10 @@
                     <label for="institute-address">Physical Address</label>
                     <textarea id="institute-address" formControlName="address" rows="2"
                         placeholder="Full street address, city, country"></textarea>
+                    <div class="field-error"
+                        *ngIf="form.get('address')?.touched && form.get('address')?.hasError('required')">
+                        Physical address is required.
+                    </div>
                 </div>
             </div>
         </section>
@@ -250,11 +274,17 @@
                     <label for="institute-motto">Motto</label>
                     <input id="institute-motto" type="text" formControlName="moto"
                         placeholder="e.g. Excellence in Education" />
+                    <div class="field-error" *ngIf="form.get('moto')?.touched && form.get('moto')?.hasError('required')">
+                        Motto is required.
+                    </div>
                 </div>
                 <div class="field">
                     <label for="institute-vision">Vision</label>
                     <input id="institute-vision" type="text" formControlName="vision"
                         placeholder="Future aspiration of the institute" />
+                    <div class="field-error" *ngIf="form.get('vision')?.touched && form.get('vision')?.hasError('required')">
+                        Vision is required.
+                    </div>
                 </div>
                 <div class="field field--full">
                     <label for="institute-mission">Mission Statement</label>
@@ -269,6 +299,10 @@
             <button type="button" class="btn btn--ghost" (click)="closeModal()">
                 <span class="material-icons">close</span>
                 Discard
+            </button>
+            <button type="button" class="btn btn--draft" *ngIf="!isEditing" (click)="saveDraft()">
+                <span class="material-icons">save</span>
+                Save Draft
             </button>
             <button type="submit" class="btn btn--primary" [disabled]="form.invalid">
                 <span class="material-icons">check_circle</span>

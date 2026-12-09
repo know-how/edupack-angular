@@ -1,0 +1,1 @@
+import{Bc as a,ac as i,bc as r,wb as o}from"./chunk-4AZ5TSGJ.js";var c=(()=>{let e=class e{};e.\u0275fac=function(n){return new(n||e)},e.\u0275cmp=o({type:e,selectors:[["app-leave-request"]],decls:2,vars:0,template:function(n,p){n&1&&(i(0,"p"),a(1,"leave-request works!"),r())},encapsulation:2});let t=e;return t})();export{c as a};

@@ -2,6 +2,7 @@ import { Component, OnInit, ElementRef, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { TranslateService } from '@ngx-translate/core';
+import { finalize, timeout } from 'rxjs';
 import { WindowModalComponent } from '../../../../../utilities/components/window-modal/window-modal.component';
 import { InstituteService } from '../../services/institute.service';
 import { Institute } from '../../interfaces/institute.interface';
@@ -16,11 +17,14 @@ import { PhoneNumberInputComponent } from '../../../../../core/phone/phone-numbe
     styleUrl: './institute-profile.component.scss'
 })
 export class InstituteProfileComponent implements OnInit {
+    private readonly draftKey = 'edupack.institute-profile.draft';
+
     isModalOpen = false;
     selectedInstitute: Institute | null = null;
     form: FormGroup;
     isEditing = false;
     isLoading = false;
+    loadError: string | null = null;
 
     // Metrics for the "Institutional Status" bars
     metrics = [
@@ -61,18 +65,19 @@ export class InstituteProfileComponent implements OnInit {
 
     loadData() {
         this.isLoading = true;
-        this.service.findAll().subscribe({
+        this.loadError = null;
+        this.service.findAll().pipe(
+            timeout(15000),
+            finalize(() => this.isLoading = false)
+        ).subscribe({
             next: (data: Institute[]) => {
-                if (data.length > 0) {
-                    this.selectedInstitute = data[0];
-                } else {
-                    this.selectedInstitute = null;
-                }
-                this.isLoading = false;
+                this.selectedInstitute = Array.isArray(data) && data.length > 0 ? data[0] : null;
             },
             error: (err: any) => {
                 console.error('Failed to load institutes', err);
-                this.isLoading = false;
+                this.loadError = err?.name === 'TimeoutError'
+                    ? 'The institute service did not respond. Please retry.'
+                    : 'Could not load the institute profile. Please retry.';
                 this.notificationService.error(this.translateService.instant('Error loading data'));
             }
         });
@@ -95,6 +100,7 @@ export class InstituteProfileComponent implements OnInit {
             instagram: '',
             logoUrl: ''
         });
+        this.restoreDraft();
         this.isModalOpen = true;
     }
 
@@ -108,8 +114,43 @@ export class InstituteProfileComponent implements OnInit {
         this.isModalOpen = false;
     }
 
+    saveDraft() {
+        try {
+            localStorage.setItem(this.draftKey, JSON.stringify({
+                savedAt: new Date().toISOString(),
+                values: this.form.getRawValue()
+            }));
+            this.notificationService.success(this.translateService.instant('Draft saved locally'));
+        } catch {
+            this.notificationService.error(this.translateService.instant('Could not save draft'));
+        }
+    }
+
+    private restoreDraft() {
+        try {
+            const raw = localStorage.getItem(this.draftKey);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed?.values) {
+                this.form.patchValue(parsed.values);
+                this.notificationService.info(this.translateService.instant('Draft restored'));
+            }
+        } catch {
+            localStorage.removeItem(this.draftKey);
+        }
+    }
+
+    private clearDraft() {
+        try {
+            localStorage.removeItem(this.draftKey);
+        } catch {
+            // Storage unavailable — nothing to clear.
+        }
+    }
+
     save() {
         if (this.form.invalid) {
+            this.form.markAllAsTouched();
             this.notificationService.error(this.translateService.instant('Please check the form for errors'));
             return;
         }
@@ -131,6 +172,7 @@ export class InstituteProfileComponent implements OnInit {
         } else {
             this.service.create(command).subscribe({
                 next: (res) => {
+                    this.clearDraft();
                     this.closeModal();
                     this.loadData();
                     this.notificationService.success(this.translateService.instant('Saved successfully'));

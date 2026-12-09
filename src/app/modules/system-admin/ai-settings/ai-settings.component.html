@@ -38,19 +38,25 @@
 
         <label class="ai-settings__field">
           <span>Provider name</span>
-          <input name="name" [(ngModel)]="settings.name" required maxlength="80" placeholder="OpenAI">
+          <input name="name" [(ngModel)]="settings.name" required maxlength="80" placeholder="OpenAI"
+                 #providerName="ngModel">
+          <small class="field-error" *ngIf="providerName.invalid && providerName.touched">Provider name is required.</small>
         </label>
 
         <label class="ai-settings__field ai-settings__field--wide">
           <span>OpenAI-compatible base URL</span>
           <input name="baseUrl" [(ngModel)]="settings.baseUrl" required maxlength="500"
-                 type="url" placeholder="https://api.openai.com/v1">
+                 type="url" placeholder="https://api.openai.com/v1" #baseUrl="ngModel">
+          <small class="field-error" *ngIf="baseUrl.invalid && baseUrl.touched">
+            <ng-container *ngIf="baseUrl.errors?.['required']">Base URL is required.</ng-container>
+            <ng-container *ngIf="baseUrl.errors?.['url']">Enter a valid URL.</ng-container>
+          </small>
           <small>Use the API base URL, without credentials or a trailing endpoint path.</small>
         </label>
 
         <label class="ai-settings__field" *ngIf="chatModels.length; else chatModelInput">
           <span>Chat model</span>
-          <select name="chatModel" [(ngModel)]="settings.chatModel" required>
+          <select name="chatModel" [(ngModel)]="settings.chatModel" required #chatModel="ngModel">
             <option *ngIf="settings.chatModel && !currentChatModelIsRegistered" [value]="settings.chatModel">
               {{ settings.chatModel }} (not in catalog)
             </option>
@@ -58,18 +64,20 @@
               {{ model.name }} ({{ model.id }})
             </option>
           </select>
+          <small class="field-error" *ngIf="chatModel.invalid && chatModel.touched">Select a chat model.</small>
         </label>
         <ng-template #chatModelInput>
           <label class="ai-settings__field">
             <span>Chat model</span>
             <input name="chatModel" [(ngModel)]="settings.chatModel" required maxlength="120"
-                   placeholder="gpt-4o-mini">
+                   placeholder="gpt-4o-mini" #chatModelText="ngModel">
+            <small class="field-error" *ngIf="chatModelText.invalid && chatModelText.touched">Chat model is required.</small>
           </label>
         </ng-template>
 
         <label class="ai-settings__field" *ngIf="embeddingModels.length; else embeddingModelInput">
           <span>Embedding model</span>
-          <select name="embeddingModel" [(ngModel)]="settings.embeddingModel" required>
+          <select name="embeddingModel" [(ngModel)]="settings.embeddingModel" required #embeddingModel="ngModel">
             <option *ngIf="settings.embeddingModel && !currentEmbeddingModelIsRegistered" [value]="settings.embeddingModel">
               {{ settings.embeddingModel }} (not in catalog)
             </option>
@@ -77,12 +85,14 @@
               {{ model.name }} ({{ model.id }})
             </option>
           </select>
+          <small class="field-error" *ngIf="embeddingModel.invalid && embeddingModel.touched">Select an embedding model.</small>
         </label>
         <ng-template #embeddingModelInput>
           <label class="ai-settings__field">
             <span>Embedding model</span>
             <input name="embeddingModel" [(ngModel)]="settings.embeddingModel" required maxlength="120"
-                   placeholder="text-embedding-3-small">
+                   placeholder="text-embedding-3-small" #embeddingModelText="ngModel">
+            <small class="field-error" *ngIf="embeddingModelText.invalid && embeddingModelText.touched">Embedding model is required.</small>
           </label>
         </ng-template>
 
@@ -109,7 +119,7 @@
 
       <div class="ai-settings__actions">
         <button type="button" class="ai-settings__secondary" (click)="loadSettings()" [disabled]="saving">
-          Reload
+          Cancel
         </button>
         <button type="submit" class="ai-settings__primary"
                 [disabled]="settingsForm.invalid || saving">

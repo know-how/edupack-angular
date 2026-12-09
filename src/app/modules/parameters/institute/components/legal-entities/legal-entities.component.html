@@ -1,38 +1,79 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Legal Entities'"></app-breadcrumb>
     <app-data-grid [data]="legalEntities" [columnHeaders]="tableColumns" [actions]="tableActions"
-        [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
-        (pageChange)="loadData()" [totalElements]="legalEntities.length"></app-data-grid>
+        [createButton]="createButton" [rowClass]="expiryRowClass" (openCreateModal)="openCreateModal()"
+        (searchInput)="loadData()" (pageChange)="loadData()" [totalElements]="legalEntities.length"></app-data-grid>
 </main>
 
-<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Entity' : 'New Entity'" (closeModal)="closeModal()">
-    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 p-2">
+<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Legal Entity' : 'New Legal Entity'"
+    subtitle="Institute · Legal entities" (closeEvent)="closeModal()" width="620px">
+    <form id="legalEntityForm" [formGroup]="form" (ngSubmit)="save()" class="legal-entity-form">
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Name</mat-label>
-            <input matInput formControlName="name" placeholder="Entity Name">
+            <mat-label>Legal entity name</mat-label>
+            <input matInput formControlName="name" placeholder="e.g. Edupack Holdings (Pvt) Ltd">
+            <mat-error *ngIf="form.get('name')?.hasError('required')">Entity name is required.</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Registration Number</mat-label>
-            <input matInput formControlName="registrationNumber" placeholder="Reg. Number">
+            <mat-label>Registration number</mat-label>
+            <input matInput formControlName="registrationNumber" placeholder="Company registration number">
+            <mat-error *ngIf="form.get('registrationNumber')?.hasError('required')">Registration number is required.</mat-error>
         </mat-form-field>
 
-        <div class="grid grid-cols-2 gap-4">
+        <div class="legal-entity-grid">
             <mat-form-field appearance="outline" class="w-full">
                 <mat-label>Tax ID</mat-label>
-                <input matInput formControlName="taxId" placeholder="Tax Identification">
+                <input matInput formControlName="taxId" placeholder="Tax identification number">
             </mat-form-field>
             <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Date Registered</mat-label>
+                <mat-label>Date registered</mat-label>
                 <input matInput type="date" formControlName="dateRegistered">
             </mat-form-field>
         </div>
 
+        <mat-checkbox formControlName="hasExpiration" (change)="onExpirationToggle($event.checked)">
+            This entity has an expiration date
+        </mat-checkbox>
+
+        @if (form.get('hasExpiration')?.value) {
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Expiration date</mat-label>
+            <input matInput type="date" formControlName="expirationDate">
+            <mat-error *ngIf="form.get('expirationDate')?.hasError('required')">
+                Choose the expiration date.
+            </mat-error>
+            <mat-hint>Entities expiring within 60 days are highlighted in the table.</mat-hint>
+        </mat-form-field>
+        }
+
+        <div class="legal-document-field">
+            <span class="legal-document-label">Legal document</span>
+            <div class="legal-document-control">
+                <input #documentInput type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                    (change)="onDocumentSelected($event)" />
+                <button mat-button type="button" *ngIf="selectedDocumentName"
+                    (click)="clearSelectedDocument(documentInput)">
+                    Remove
+                </button>
+            </div>
+            <small class="legal-document-hint">PDF, Word or image file up to 10 MB.</small>
+            @if (selectedDocumentName) {
+            <small class="legal-document-selected">Selected: {{ selectedDocumentName }}</small>
+            }
+            @if (existingDocumentUrl) {
+            <button mat-button color="primary" type="button" class="legal-document-link"
+                (click)="openDocumentUrl(existingDocumentUrl)">
+                <span class="material-icons">description</span>
+                View current document{{ existingDocumentName ? ' (' + existingDocumentName + ')' : '' }}
+            </button>
+            }
+        </div>
     </form>
 
     <div footer>
         <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || isLoading">
+        <button mat-flat-button color="primary" type="submit" form="legalEntityForm"
+            [disabled]="form.invalid || isLoading">
             <span *ngIf="!isLoading">Save</span>
             <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
         </button>

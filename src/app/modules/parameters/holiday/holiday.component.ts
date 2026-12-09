@@ -115,7 +115,10 @@ export class HolidayComponent implements OnInit {
     }
 
     saveHoliday() {
-        if (this.holidayForm.invalid) return;
+        if (this.holidayForm.invalid) {
+            this.holidayForm.markAllAsTouched();
+            return;
+        }
 
         const holiday = this.holidayForm.value;
         // The save method handles both create and update based on ID presence
@@ -129,7 +132,7 @@ export class HolidayComponent implements OnInit {
     }
 
     deleteHoliday(holiday: Holiday) {
-        if (confirm(`Are you sure you want to delete \${holiday.name}?`) && holiday.id) {
+        if (confirm(`Are you sure you want to delete ${holiday.name}?`) && holiday.id) {
             this.holidayService.delete(holiday.id).subscribe({
                 next: () => this.loadHolidays(),
                 error: (err: unknown) => console.error('Failed to delete holiday', err)

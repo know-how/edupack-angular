@@ -316,6 +316,25 @@
   box-shadow: inset 3px 0 0 var(--dg-primary);
 }
 
+/* Expiry warning rows (e.g. legal entities approaching their end date) */
+.dg-row.row-expiring {
+  background: rgba(217, 119, 6, 0.08);
+  box-shadow: inset 3px 0 0 #d97706;
+}
+
+.dg-row.row-expiring:hover {
+  background: rgba(217, 119, 6, 0.13);
+}
+
+.dg-row.row-expired {
+  background: rgba(220, 38, 38, 0.08);
+  box-shadow: inset 3px 0 0 #dc2626;
+}
+
+.dg-row.row-expired:hover {
+  background: rgba(220, 38, 38, 0.13);
+}
+
 .dg-td {
   padding: 0 14px;
   color: var(--dg-text);
@@ -368,9 +387,20 @@
 
 .dg-badge.pending,
 .dg-badge.under-review,
-.dg-badge.processing {
+.dg-badge.processing,
+.dg-badge.expiring-soon {
   background: rgba(217, 119, 6, 0.12);
   color: #d97706;
+}
+
+.dg-badge.expired {
+  background: rgba(220, 38, 38, 0.1);
+  color: #dc2626;
+}
+
+.dg-badge.no-expiry {
+  background: rgba(100, 116, 139, 0.12);
+  color: #64748b;
 }
 
 .dg-badge.draft {

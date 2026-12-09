@@ -1,6 +1,6 @@
 <div class="modal-backdrop" [class.closing]="isClosing" [class.minimized-backdrop]="isMinimized">
-  <div class="window-modal-container" [style.width]="isMaximized ? '100vw' : width"
-    [style.height]="isMaximized ? '100vh' : height" [class.maximized]="isMaximized" [class.minimized]="isMinimized"
+  <div class="window-modal-container" [style.width]="isMaximized ? '100%' : width"
+    [style.height]="isMaximized ? '100%' : height" [class.maximized]="isMaximized" [class.minimized]="isMinimized"
     [class.closing]="isClosing" cdkDrag [cdkDragDisabled]="isMaximized" cdkDragBoundary=".modal-backdrop">
     <div class="window-header" cdkDragHandle>
       <div class="window-title">

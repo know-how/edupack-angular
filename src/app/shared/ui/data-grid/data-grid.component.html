@@ -138,6 +138,7 @@
             <tr
               *cdkVirtualFor="let row of filteredData; trackBy: trackById"
               class="dg-row"
+              [ngClass]="rowClass ? rowClass(row) : ''"
               [class.dg-selected]="selection.isSelected(row)"
               tabindex="0"
               (click)="onRowClick(row)"
@@ -235,6 +236,7 @@
           @for (row of filteredData; track trackById($index, row)) {
           <tr
             class="dg-row"
+            [ngClass]="rowClass ? rowClass(row) : ''"
             [class.dg-selected]="selection.isSelected(row)"
             tabindex="0"
             (click)="onRowClick(row)"

@@ -1214,3 +1214,73 @@ body.dark-theme .mat-mdc-checkbox label,
 body.dark-theme .mat-mdc-progress-spinner {
   color: inherit;
 }
+
+/* ============================================================
+   CONTENT SECTION CONTAINMENT
+   The desktop module window renders pages inside `.main-view`.
+   Keep every page, form and table inside that box instead of
+   letting viewport-sized or over-wide content spill out.
+   ============================================================ */
+.main-view {
+  min-width: 0;
+  overscroll-behavior: contain;
+}
+
+.main-view > * {
+  max-width: 100%;
+}
+
+.main-view img,
+.main-view video,
+.main-view canvas,
+.main-view svg {
+  max-width: 100%;
+}
+
+.main-view .pageWrapper,
+.main-view .page-container,
+.main-view .content-container {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 0;
+}
+
+.main-view .table-wrap,
+.main-view .table-responsive,
+.main-view .table-container,
+.main-view div.styled-table {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.main-view table {
+  max-width: 100%;
+}
+
+/* ============================================================
+   MODAL SAFETY (form-card based overlays)
+   Keeps create/edit forms inset from the viewport edges and
+   scrollable inside the dialog instead of pushing off-screen.
+   ============================================================ */
+.modal-overlay {
+  box-sizing: border-box;
+  padding: clamp(16px, 3vw, 32px);
+  overflow: auto;
+}
+
+.modal-overlay app-form-card {
+  width: min(760px, 100%);
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.modal-overlay app-form-card .fc-card {
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100vh - 2 * clamp(16px, 3vw, 32px));
+}
+
+.modal-overlay app-form-card .fc-body {
+  min-height: 0;
+  overflow-y: auto;
+}

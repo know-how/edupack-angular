@@ -106,8 +106,8 @@ export const routes: Routes = [
   },
   {
     path: 'job-application',
-    loadComponent: () => import('./core/homefiles/job-application/job-application.component').then(m => m.JobApplicationComponent),
-    canActivate: [accountGuard]
+    redirectTo: 'job-list',
+    pathMatch: 'full'
   },
   {
     path: 'job-list',

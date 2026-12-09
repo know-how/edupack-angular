@@ -108,7 +108,10 @@ export class InstituteValuesComponent implements OnInit {
     }
 
     save() {
-        if (this.form.invalid || this.isLoading) return;
+        if (this.form.invalid || this.isLoading) {
+            this.form.markAllAsTouched();
+            return;
+        }
         this.isLoading = true;
         const item = this.form.value;
         const request = this.isEditing ? this.service.update(item.id, item) : this.service.create(item);

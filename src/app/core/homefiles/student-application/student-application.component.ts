@@ -27,6 +27,8 @@ import { Router, RouterModule } from '@angular/router';
     styleUrls: ['./student-application.component.scss']
 })
 export class StudentApplicationComponent implements OnInit {
+    private readonly draftKey = 'edupack.student-application.draft';
+
     programs: PublicProgramDTO[] = [];
     applicationForm: FormGroup;
     isSubmitting = false;
@@ -48,6 +50,7 @@ export class StudentApplicationComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadPrograms();
+        this.restoreDraft();
     }
 
     loadPrograms() {
@@ -63,31 +66,76 @@ export class StudentApplicationComponent implements OnInit {
     }
 
     onSubmit() {
-        if (this.applicationForm.valid) {
-            this.isSubmitting = true;
-            const formValue = this.applicationForm.value;
+        if (this.applicationForm.invalid) {
+            this.applicationForm.markAllAsTouched();
+            return;
+        }
 
-            const dto: PublicApplicationDTO = {
-                admissionProgramId: formValue.programId,
-                firstName: formValue.firstName,
-                lastName: formValue.lastName,
-                email: formValue.email,
-                nationalId: formValue.nationalId,
-                gender: formValue.gender
-            };
+        this.isSubmitting = true;
+        const formValue = this.applicationForm.value;
 
-            this.admissionService.submitApplication(dto).subscribe({
-                next: () => {
-                    this.isSubmitting = false;
-                    alert('Application Submitted Successfully!');
-                    this.router.navigate(['/']); // Redirect to home or success page
-                },
-                error: (err) => {
-                    this.isSubmitting = false;
-                    console.error('Submission failed', err);
-                    alert('Failed to submit application. Please try again.');
-                }
-            });
+        const dto: PublicApplicationDTO = {
+            admissionProgramId: formValue.programId,
+            firstName: formValue.firstName,
+            lastName: formValue.lastName,
+            email: formValue.email,
+            nationalId: formValue.nationalId,
+            gender: formValue.gender
+        };
+
+        this.admissionService.submitApplication(dto).subscribe({
+            next: () => {
+                this.isSubmitting = false;
+                this.clearDraft();
+                alert('Application Submitted Successfully!');
+                this.router.navigate(['/']); // Redirect to home or success page
+            },
+            error: (err) => {
+                this.isSubmitting = false;
+                console.error('Submission failed', err);
+                alert('Failed to submit application. Please try again.');
+            }
+        });
+    }
+
+    saveDraft() {
+        try {
+            localStorage.setItem(this.draftKey, JSON.stringify({
+                savedAt: new Date().toISOString(),
+                values: this.applicationForm.getRawValue()
+            }));
+            alert('Draft saved locally. You can continue later on this device.');
+        } catch {
+            alert('Could not save the draft in this browser.');
+        }
+    }
+
+    cancel() {
+        if (this.applicationForm.dirty && !confirm('Discard your application changes?')) {
+            return;
+        }
+        this.clearDraft();
+        this.router.navigate(['/landing-page']);
+    }
+
+    private restoreDraft() {
+        try {
+            const raw = localStorage.getItem(this.draftKey);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed?.values) {
+                this.applicationForm.patchValue(parsed.values);
+            }
+        } catch {
+            localStorage.removeItem(this.draftKey);
+        }
+    }
+
+    private clearDraft() {
+        try {
+            localStorage.removeItem(this.draftKey);
+        } catch {
+            // Storage unavailable — nothing to clear.
         }
     }
 }

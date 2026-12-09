@@ -132,7 +132,10 @@ export class CurrencyComponent implements OnInit {
     }
 
     saveCurrency() {
-        if (this.currencyForm.invalid) return;
+        if (this.currencyForm.invalid) {
+            this.currencyForm.markAllAsTouched();
+            return;
+        }
 
         if (this.currencyForm.get('defaultCurrency')?.value) {
             this.currencyForm.patchValue({ exchangeRate: 1.0 });

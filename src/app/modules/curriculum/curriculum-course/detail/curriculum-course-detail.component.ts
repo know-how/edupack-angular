@@ -48,8 +48,8 @@ export class CurriculumCourseDetailComponent implements OnInit {
     resourceTableData: any[] = [];
     resourceTableColumnHeaders: TableColumnHeader[] = [
         { header: 'Resource Name', value: 'name' },
-        { header: 'Type', value: 'type' },
-        { header: 'URL/Link', value: 'url' },
+        { header: 'Video Link', value: 'courseVideoLink' },
+        { header: 'eLibrary Link', value: 'elibraryLink' },
         { header: 'Status', value: 'active' },
     ];
 
@@ -91,8 +91,8 @@ export class CurriculumCourseDetailComponent implements OnInit {
     constructor() {
         this.resourceForm = this.fb.group({
             name: ['', [Validators.required]],
-            type: ['', [Validators.required]],
-            url: ['', [Validators.required]],
+            courseVideoLink: [''],
+            elibraryLink: [''],
             active: [true]
         });
     }
@@ -115,9 +115,8 @@ export class CurriculumCourseDetailComponent implements OnInit {
     loadResources(id: number) {
         this.resourceService.findAll().subscribe(resources => {
             if (resources) {
-                // Filter by course if linked. Assuming resource has courseId.
-                // If not, this is a placeholder. Standarded backend usually links them.
-                this.resourceTableData = resources.filter((r: any) => r.courseId === id || !r.courseId);
+                this.resourceTableData = resources.filter((resource: any) =>
+                    resource.curriculumCourse?.id === id);
             }
         });
     }
@@ -140,7 +139,8 @@ export class CurriculumCourseDetailComponent implements OnInit {
 
     saveResource() {
         if (this.resourceForm.invalid) return;
-        const payload = { ...this.resourceForm.value, courseId: this.courseId };
+        const payload = { ...this.resourceForm.value, curriculumCourseId: this.courseId };
+        delete (payload as any).active;
 
         if (this.modalMode === 'edit' && this.currentResourceId) {
             this.resourceService.update(this.currentResourceId, payload).subscribe(() => this.handleSuccess());

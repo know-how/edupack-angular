@@ -1,20 +1,21 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Currencies'"></app-breadcrumb>
     <app-data-grid [data]="currencies" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (search)="loadCurrencies()" [createButton]="createButtonConfig"
+        (openCreateModal)="openCreateModal()" (searchInput)="loadCurrencies()" [createButton]="createButtonConfig"
         [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)"
         [totalElements]="currencies.length">
     </app-data-grid>
 </main>
 
-<app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()"
+<app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()"
     [title]="isEditing ? 'Edit Currency' : 'Add Currency'" subtitle="Parameters · Currencies">
-    <form [formGroup]="currencyForm" class="p-6">
+    <form id="currencyForm" [formGroup]="currencyForm" (ngSubmit)="saveCurrency()" class="p-6">
         <div class="row g-3">
             <div class="col-md-8">
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Currency Name</mat-label>
                     <input matInput formControlName="name" placeholder="e.g. US Dollar">
+                    <mat-error *ngIf="currencyForm.get('name')?.hasError('required')">Currency name is required.</mat-error>
                 </mat-form-field>
             </div>
 
@@ -22,6 +23,8 @@
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Code (ISO)</mat-label>
                     <input matInput formControlName="code" placeholder="e.g. USD">
+                    <mat-error *ngIf="currencyForm.get('code')?.hasError('required')">Currency code is required.</mat-error>
+                    <mat-error *ngIf="currencyForm.get('code')?.hasError('maxlength')">Use up to 3 characters.</mat-error>
                 </mat-form-field>
             </div>
 
@@ -29,6 +32,7 @@
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Symbol</mat-label>
                     <input matInput formControlName="symbol" placeholder="e.g. $">
+                    <mat-error *ngIf="currencyForm.get('symbol')?.hasError('required')">Currency symbol is required.</mat-error>
                 </mat-form-field>
             </div>
 
@@ -88,7 +92,7 @@
 
     <div footer>
         <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" (click)="saveCurrency()" [disabled]="currencyForm.invalid || isLoading">
+        <button mat-flat-button color="primary" type="submit" form="currencyForm" [disabled]="currencyForm.invalid || isLoading">
             <span *ngIf="!isLoading">Save</span>
             <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
         </button>

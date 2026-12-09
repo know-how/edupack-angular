@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/parameters/country/country.component.scss"],
-  "sourcesContent": [":host {\r\n    display: block;\r\n    height: 100%;\r\n}"],
-  "mappings": ";AAAA;AACI,WAAA;AACA,UAAA;;",
-  "names": []
-}

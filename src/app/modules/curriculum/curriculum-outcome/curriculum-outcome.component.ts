@@ -41,7 +41,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
     { header: 'Level', value: 'level' },
     { header: 'Assessment Method', value: 'assessmentMethod' },
     { header: 'Category', value: 'category.category' },
-    { header: 'Grading Criteria', value: 'category.gradingCriterias' },
+    { header: 'Grading Criteria', value: 'grading.title' },
     { header: 'Description', value: 'description' },
     { header: 'Status', value: 'active' },
   ];
@@ -68,7 +68,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['title']);
       },
     },
   ];
@@ -125,6 +125,7 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
               description: outcome.description,
               assessmentMethod: outcome.assessmentMethod,
               category: outcome.category,
+              grading: outcome.grading,
               active: outcome.active
             }));
           } else {
@@ -141,73 +142,15 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
   }
 
   loadCategories() {
-    this.categoryService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((categories) => {
-          if (categories && categories.content) {
-            this.totalElements = categories.totalElements;
-            this.pageSize = categories.size;
-            this.pageIndex = categories.number;
-            return categories.content
-              .filter((category) => category.active)
-              .map((category) => ({
-                id: category.id,
-                category: category.category,
-                description: category.description,
-                active: category.active
-              }));
-          } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
-            return [];
-          }
-        })
-      )
-      .subscribe((data) => {
-        this.categories = data;
-      });
+    this.categoryService.findAll().subscribe(categories => {
+      this.categories = (categories || []).filter(category => category.active);
+    });
   }
 
   loadGradingCriterias() {
-    this.gradingCriteriaService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((gradingCriterias) => {
-          if (gradingCriterias && gradingCriterias.content) {
-            this.totalElements = gradingCriterias.totalElements;
-            this.pageSize = gradingCriterias.size;
-            this.pageIndex = gradingCriterias.number;
-            return gradingCriterias.content
-              .filter((gradingCriteria) => gradingCriteria.active)
-              .map((gradingCriteria) => ({
-                id: gradingCriteria.id,
-                title: gradingCriteria.title,
-                description: gradingCriteria.description,
-                weight: gradingCriteria.weight,
-                rubrics: gradingCriteria.rubrics,
-                active: gradingCriteria.active
-              }));
-          } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
-            return [];
-          }
-        })
-      )
-      .subscribe((data) => {
-        this.gradingCriterias = data;
-      });
+    this.gradingCriteriaService.findAll().subscribe(gradingCriterias => {
+      this.gradingCriterias = (gradingCriterias || []).filter(criteria => criteria.active);
+    });
   }
 
   createOutcome() {
@@ -215,14 +158,21 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
       this.toastr.error(this.translateService.instant("Failed to validate curriculum outcome data"));
       return;
     }
-    this.outcomeService.create(this.outcomeForm.value)
+    const request = this.modalMode === 'edit' && this.currentOutcomeId
+      ? this.outcomeService.update(this.currentOutcomeId, this.outcomeForm.value)
+      : this.outcomeService.create(this.outcomeForm.value);
+
+    request
       .subscribe({
         next: (outcome) => {
           if (outcome) {
-            this.toastr.success(this.translateService.instant("Outcome successfully created"), undefined, {
+            this.toastr.success(this.translateService.instant(
+              this.modalMode === 'edit' ? "Outcome successfully updated" : "Outcome successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
+            this.outcomeForm.reset();
+            this.closeModal();
           }
           this.loadData();
         },
@@ -298,14 +248,21 @@ export class CurriculumOutcomeComponent extends PaginationSearchAndSort implemen
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
     this.outcomeForm.reset();
+    this.currentOutcomeId = data ? data['id'] : null;
 
     if (data) {
       this.modalMode = 'edit';
-      this.outcomeForm.patchValue(data);
+      this.outcomeForm.patchValue({
+        ...data,
+        category: (data['category'] as any)?.id ?? data['category'],
+        gradingCriteria: (data['grading'] as any)?.id ?? data['gradingCriteria']
+      });
     } else {
       this.modalMode = 'create';
     }
   }
+
+  currentOutcomeId: number | null = null;
 
   closeModal() {
     this.modalOpen = false;

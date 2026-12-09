@@ -39,7 +39,7 @@ export class ApplicantListComponent extends PaginationSearchAndSort implements O
             icon: "visibility",
             color: "primary",
             function: (data: TableDataItemInterface) => {
-                this.router.navigate(['/admissions/applicants', data['id']]);
+                this.router.navigate(['/admissions/applications', data['id']]);
             },
         }
     ];

@@ -55,10 +55,24 @@ export class AdmissionInfoComponent implements OnInit {
     }
 
     onSubmit(): void {
-        if (this.contactForm.valid) {
-            console.log('Form submitted:', this.contactForm.value);
-            alert('Inquiry sent successfully!');
-            this.contactForm.reset();
+        if (this.contactForm.invalid) {
+            this.contactForm.markAllAsTouched();
+            return;
         }
+        console.log('Form submitted:', this.contactForm.value);
+        alert('Inquiry sent successfully!');
+        this.resetForm();
+    }
+
+    resetForm(): void {
+        this.contactForm.reset({
+            fullName: '',
+            email: '',
+            phone: '',
+            program: '',
+            message: ''
+        });
+        this.contactForm.markAsPristine();
+        this.contactForm.markAsUntouched();
     }
 }

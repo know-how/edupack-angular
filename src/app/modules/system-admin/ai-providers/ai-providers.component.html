@@ -28,12 +28,17 @@
           <span>Provider ID</span>
           <input name="id" [(ngModel)]="form.id" required maxlength="64"
                  pattern="[a-zA-Z0-9][a-zA-Z0-9_-]*" [readonly]="!!editingId"
-                 placeholder="openai">
+                 placeholder="openai" #providerId="ngModel">
+          <small class="field-error" *ngIf="providerId.invalid && providerId.touched">
+            <ng-container *ngIf="providerId.errors?.['required']">Provider ID is required.</ng-container>
+            <ng-container *ngIf="providerId.errors?.['pattern']">Use letters, numbers, hyphens, or underscores.</ng-container>
+          </small>
           <small>Use letters, numbers, hyphens, or underscores. This ID cannot be changed later.</small>
         </label>
         <label class="ai-catalog__field">
           <span>Display name</span>
-          <input name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="OpenAI">
+          <input name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="OpenAI" #providerName="ngModel">
+          <small class="field-error" *ngIf="providerName.invalid && providerName.touched">Display name is required.</small>
         </label>
         <label class="ai-catalog__field">
           <span>Vendor</span>
@@ -42,7 +47,11 @@
         <label class="ai-catalog__field ai-catalog__field--wide">
           <span>OpenAI-compatible base URL</span>
           <input name="baseUrl" [(ngModel)]="form.baseUrl" required maxlength="500"
-                 type="url" placeholder="https://api.openai.com/v1">
+                 type="url" placeholder="https://api.openai.com/v1" #providerBaseUrl="ngModel">
+          <small class="field-error" *ngIf="providerBaseUrl.invalid && providerBaseUrl.touched">
+            <ng-container *ngIf="providerBaseUrl.errors?.['required']">Base URL is required.</ng-container>
+            <ng-container *ngIf="providerBaseUrl.errors?.['url']">Enter a valid URL.</ng-container>
+          </small>
           <small>Enter the API base URL, not the /chat/completions or /embeddings path.</small>
         </label>
         <label class="ai-catalog__field ai-catalog__field--wide">

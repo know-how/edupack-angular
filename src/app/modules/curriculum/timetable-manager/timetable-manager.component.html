@@ -1,6 +1,12 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Timetable Management'"></app-breadcrumb>
 
+    <div class="d-flex justify-content-end mb-2">
+        <button mat-flat-button color="primary" (click)="openModal()">
+            <mat-icon>add</mat-icon> Add Entry
+        </button>
+    </div>
+
     <div class="calendar-container">
         <div class="calendar-header">
             <div class="time-header">Time</div>
@@ -15,10 +21,10 @@
                 <div class="time-label">{{ hour }}:00</div>
                 @for (day of days; track day) {
                 <div class="time-cell">
-                    <!-- Check for entry starting at this hour -->
                     @if (getEntryforSlot(day, hour); as entry) {
                     <div class="class-card" [style.height.px]="entry.duration * 60"
-                        [style.background-color]="entry.color">
+                        [style.background-color]="entry.color" (click)="openModal(entry)"
+                        style="cursor: pointer;">
                         <div class="class-code">{{ entry.courseCode }}</div>
                         <div class="class-room">{{ entry.room }}</div>
                     </div>
@@ -29,4 +35,63 @@
             }
         </div>
     </div>
+
+    @if (modalOpen) {
+    <div class="modal-overlay">
+        <app-window-modal [title]="modalMode === 'create' ? 'Add Timetable Entry' : 'Edit Timetable Entry'"
+            [icon]="'ti-calendar'" (closeEvent)="closeModal()">
+            <form [formGroup]="entryForm" id="timetableForm" (ngSubmit)="saveEntry()" style="padding: 16px;">
+                <div class="row g-3">
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Class</mat-label>
+                            <mat-select formControlName="curriculumClassId">
+                                @for (cls of classes; track cls.id) {
+                                <mat-option [value]="cls.id">{{ cls.name }} ({{ cls.course?.code }})</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Day</mat-label>
+                            <mat-select formControlName="dayOfWeek">
+                                @for (day of days; track day) {
+                                <mat-option [value]="day">{{ day }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Start Time</mat-label>
+                            <input matInput type="time" formControlName="startTime" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>End Time</mat-label>
+                            <input matInput type="time" formControlName="endTime" />
+                        </mat-form-field>
+                    </div>
+                    <div class="col-12">
+                        <mat-form-field appearance="outline" class="w-100">
+                            <mat-label>Venue</mat-label>
+                            <input matInput formControlName="venue" />
+                        </mat-form-field>
+                    </div>
+                </div>
+            </form>
+            <div footer>
+                <button mat-button type="button" color="warn" *ngIf="modalMode === 'edit'" (click)="deleteEntry()">
+                    <mat-icon>delete</mat-icon> Delete
+                </button>
+                <span class="flex-spacer"></span>
+                <button mat-button type="button" (click)="closeModal()">Cancel</button>
+                <button mat-flat-button color="primary" type="submit" form="timetableForm"
+                    [disabled]="entryForm.invalid">Save</button>
+            </div>
+        </app-window-modal>
+    </div>
+    }
 </main>

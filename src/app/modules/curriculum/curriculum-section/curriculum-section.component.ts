@@ -36,8 +36,8 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Code', value: 'code' },
     { header: 'Title', value: 'title' },
-    { header: 'Program', value: 'code' },
-    { header: 'Outcome', value: 'title' },
+    { header: 'Program', value: 'curriculumProgram.name' },
+    { header: 'Outcome', value: 'curriculumOutcome.title' },
     { header: 'Status', value: 'active' },
   ];
 
@@ -63,7 +63,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['title']);
       },
     },
   ];
@@ -136,80 +136,15 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   }
 
   loadPrograms() {
-    this.programService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((programs) => {
-          if (programs && programs.content) {
-            this.totalElements = programs.totalElements;
-            this.pageSize = programs.size;
-            this.pageIndex = programs.number;
-
-            return programs.content
-              .filter(program => program.active)
-              .map((program) => ({
-                id: program.id,
-                code: program.code,
-                name: program.name,
-                duration: program.duration,
-                studyMode: program.studyMode,
-                curriculumOutcome: program.curriculumOutcome,
-                description: program.description,
-                subDepartment: program.subDepartment,
-                active: program.active
-              }));
-          } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
-            return [];
-          }
-        })
-      )
-      .subscribe((data) => {
-        this.programs = data;
-      });
+    this.programService.findAll().subscribe(programs => {
+      this.programs = (programs || []).filter(program => program.active);
+    });
   }
 
   loadOutcomes() {
-    this.outcomeService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((outcomes) => {
-          if (outcomes && outcomes.content) {
-            this.totalElements = outcomes.totalElements;
-            this.pageSize = outcomes.size;
-            this.pageIndex = outcomes.number;
-            return outcomes.content
-              .filter(outcome => outcome.active)
-              .map((outcome) => ({
-                id: outcome.id,
-                title: outcome.title,
-                level: outcome.level,
-                description: outcome.description,
-                assessmentMethod: outcome.assessmentMethod,
-                category: outcome.category,
-                active: outcome.active
-              }));
-          } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
-            return [];
-          }
-        })
-      )
-      .subscribe((data) => {
-        this.outcomes = data;
-      });
+    this.outcomeService.findAll().subscribe(outcomes => {
+      this.outcomes = (outcomes || []).filter(outcome => outcome.active);
+    });
   }
 
   createSection() {
@@ -217,14 +152,21 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       this.toastr.error(this.translateService.instant("Failed to validate curriculum section data"));
       return;
     }
-    this.sectionService.create(this.sectionForm.value)
+    const request = this.modalMode === 'edit' && this.currentSectionId
+      ? this.sectionService.update(this.currentSectionId, this.sectionForm.value)
+      : this.sectionService.create(this.sectionForm.value);
+
+    request
       .subscribe({
         next: (section) => {
           if (section) {
-            this.toastr.success(this.translateService.instant("Section successfully created"), undefined, {
+            this.toastr.success(this.translateService.instant(
+              this.modalMode === 'edit' ? "Section successfully updated" : "Section successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
+            this.sectionForm.reset();
+            this.closeModal();
           }
           this.loadData();
         },
@@ -300,14 +242,21 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
     this.sectionForm.reset();
+    this.currentSectionId = data ? data['id'] : null;
 
     if (data) {
       this.modalMode = 'edit';
-      this.sectionForm.patchValue(data);
+      this.sectionForm.patchValue({
+        ...data,
+        curriculumProgram: (data['curriculumProgram'] as any)?.id ?? data['curriculumProgram'],
+        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome']
+      });
     } else {
       this.modalMode = 'create';
     }
   }
+
+  currentSectionId: number | null = null;
 
   closeModal() {
     this.modalOpen = false;

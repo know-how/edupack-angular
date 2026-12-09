@@ -79,46 +79,24 @@ export class CurriculumProgramDetailComponent implements OnInit {
     }
 
     loadStructure(id: number) {
-        // Mock Data for Structure - Replace with actual API call later
-        const TREE_DATA: StructureNode[] = [
-            {
-                name: 'Year 1',
-                type: 'Year',
-                children: [
+        this.service.getCourses(id).subscribe({
+            next: courses => {
+                this.dataSource.data = [
                     {
-                        name: 'Semester 1',
-                        type: 'Semester',
-                        children: [
-                            { name: 'CS101: Introduction to Computer Science', type: 'Course' },
-                            { name: 'MATH101: Calculus I', type: 'Course' },
-                        ]
-                    },
-                    {
-                        name: 'Semester 2',
-                        type: 'Semester',
-                        children: [
-                            { name: 'CS102: Data Structures', type: 'Course' }
-                        ]
-                    },
-                ]
-            },
-            {
-                name: 'Year 2',
-                type: 'Year',
-                children: [
-                    {
-                        name: 'Semester 1',
-                        type: 'Semester',
-                        children: [
-                            { name: 'CS201: Algorithms', type: 'Course' }
-                        ]
+                        name: this.program?.name || 'Program courses',
+                        type: 'Year',
+                        children: (courses || []).map(course => ({
+                            name: `${course.code}: ${course.title}`,
+                            type: 'Course' as const
+                        }))
                     }
-                ]
+                ];
+                this.treeControl.expandAll();
+            },
+            error: () => {
+                this.dataSource.data = [];
             }
-        ];
-        this.dataSource.data = TREE_DATA;
-        // Expand all by default for visibility
-        this.treeControl.expandAll();
+        });
     }
 
     hasChild = (_: number, node: FlatNode) => node.expandable;

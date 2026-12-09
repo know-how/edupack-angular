@@ -69,17 +69,25 @@
         <label class="ai-catalog__field">
           <span>Model ID</span>
           <input name="id" [(ngModel)]="form.id" required maxlength="120" [readonly]="!!editingModelId"
-                 placeholder="gpt-4o-mini">
+                 placeholder="gpt-4o-mini" #modelId="ngModel">
+          <small class="field-error" *ngIf="modelId.invalid && modelId.touched">Model ID is required.</small>
           <small>Use the exact model ID sent to the provider API.</small>
         </label>
         <label class="ai-catalog__field">
           <span>Display name</span>
-          <input name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="GPT-4o mini">
+          <input name="name" [(ngModel)]="form.name" required maxlength="120" placeholder="GPT-4o mini" #modelName="ngModel">
+          <small class="field-error" *ngIf="modelName.invalid && modelName.touched">Display name is required.</small>
         </label>
         <label class="ai-catalog__field">
           <span>Context window (tokens)</span>
           <input name="contextWindow" [(ngModel)]="form.contextWindow" required type="number"
-                 min="1" max="2000000">
+                 min="1" max="2000000" #contextWindow="ngModel">
+          <small class="field-error" *ngIf="contextWindow.invalid && contextWindow.touched">
+            <ng-container *ngIf="contextWindow.errors?.['required']">Context window is required.</ng-container>
+            <ng-container *ngIf="contextWindow.errors?.['min'] || contextWindow.errors?.['max']">
+              Enter a value between 1 and 2,000,000.
+            </ng-container>
+          </small>
         </label>
       </div>
       <fieldset class="ai-models__capability-fieldset">

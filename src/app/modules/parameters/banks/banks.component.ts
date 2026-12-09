@@ -134,7 +134,10 @@ export class BanksComponent implements OnInit {
   }
 
   saveBank() {
-    if (this.bankForm.invalid) return;
+    if (this.bankForm.invalid) {
+      this.bankForm.markAllAsTouched();
+      return;
+    }
 
     const bank = this.bankForm.value;
     const request = this.isEditing

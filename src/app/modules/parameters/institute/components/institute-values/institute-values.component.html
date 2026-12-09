@@ -1,27 +1,29 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Institute Values'"></app-breadcrumb>
     <app-data-grid [data]="values" [columnHeaders]="tableColumns" [actions]="tableActions"
-        [createButton]="createButton" (openCreateModal)="openCreateModal()" (search)="loadData()"
+        [createButton]="createButton" (openCreateModal)="openCreateModal()" (searchInput)="loadData()"
         (pageChange)="loadData()" [totalElements]="values.length"></app-data-grid>
 </main>
 
-<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Value' : 'New Value'" (closeModal)="closeModal()">
-    <form [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 p-2">
+<app-window-modal *ngIf="isModalOpen" [title]="isEditing ? 'Edit Value' : 'New Value'" (closeEvent)="closeModal()">
+    <form id="instituteValueForm" [formGroup]="form" (ngSubmit)="save()" class="flex flex-col gap-4 p-2">
         <mat-form-field appearance="outline" class="w-full">
             <mat-label>Title</mat-label>
             <input matInput formControlName="title" placeholder="Value Title">
+            <mat-error *ngIf="form.get('title')?.hasError('required')">Title is required.</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
             <mat-label>Description</mat-label>
             <textarea matInput formControlName="description" rows="4" class="resize-none"></textarea>
+            <mat-error *ngIf="form.get('description')?.hasError('required')">Description is required.</mat-error>
         </mat-form-field>
 
     </form>
 
     <div footer>
         <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" (click)="save()" [disabled]="form.invalid || isLoading">
+        <button mat-flat-button color="primary" type="submit" form="instituteValueForm" [disabled]="form.invalid || isLoading">
             <span *ngIf="!isLoading">Save</span>
             <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
         </button>

@@ -3,7 +3,7 @@
   <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
     [createButton]="createButton" (openCreateModal)="openModal()"
     [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
-    (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)" (searchInput)="onSearch($event)">
     ></app-data-grid>
 
   @if (modalOpen) {

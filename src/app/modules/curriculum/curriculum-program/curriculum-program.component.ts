@@ -42,8 +42,8 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
     { header: 'Name', value: 'name' },
     { header: 'Duration', value: 'duration' },
     { header: 'Study Mode', value: 'studyMode' },
-    { header: 'Sub Department', value: 'name' },
-    { header: 'Curriculum Outcome', value: 'title' },
+    { header: 'Sub Department', value: 'subDepartment.name' },
+    { header: 'Curriculum Outcome', value: 'curriculumOutcome.title' },
     { header: 'Description', value: 'description' },
     { header: 'Status', value: 'active' },
   ];
@@ -78,7 +78,7 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['name']);
       },
     },
   ];
@@ -158,76 +158,15 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   }
 
   loadCategories() {
-    this.outcomeService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort,
-    )
-      .pipe(
-        map((outcomes) => {
-          if (outcomes && outcomes.content) {
-            this.totalElements = outcomes.totalElements;
-            this.pageSize = outcomes.size;
-            this.pageIndex = outcomes.number;
-            return outcomes.content
-              .filter((outcome) => outcome.active)
-              .map((outcome) => ({
-                id: outcome.id,
-                title: outcome.title,
-                level: outcome.level,
-                description: outcome.description,
-                assessmentMethod: outcome.assessmentMethod,
-                category: outcome.category,
-                active: outcome.active
-              }));
-          } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
-            return [];
-          }
-        })
-      )
-      .subscribe((data) => {
-        this.outcomes = data;
-      });
+    this.outcomeService.findAll().subscribe(outcomes => {
+      this.outcomes = (outcomes || []).filter(outcome => outcome.active);
+    });
   }
 
   loadSubDepartments() {
-    this.subDepartmentService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((subDepartments) => {
-          if (subDepartments && subDepartments.content) {
-            this.totalElements = subDepartments.totalElements;
-            this.pageSize = subDepartments.size;
-            this.pageIndex = subDepartments.number;
-            return subDepartments.content
-              .filter(subDepartment => subDepartment.active)
-              .map((subDepartment) => ({
-                id: subDepartment.id,
-                name: subDepartment.name,
-                code: subDepartment.code,
-                description: subDepartment.description,
-                department: subDepartment.department,
-                active: subDepartment.active
-              }));
-          } else {
-            this.totalElements = 0;
-            this.pageSize = 10;
-            this.pageIndex = 0;
-            return [];
-          }
-        })
-      )
-      .subscribe((data) => {
-        this.subDepartments = data;
-      });
+    this.subDepartmentService.findAll().subscribe(subDepartments => {
+      this.subDepartments = (subDepartments || []).filter(subDepartment => subDepartment.active);
+    });
   }
 
   createProgram() {
@@ -235,11 +174,17 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
       this.toastr.error(this.translateService.instant("Failed to validate curriculum program data"));
       return;
     }
-    this.programService.create(this.programForm.value)
+    const formValue = this.programForm.value;
+    const request = this.modalMode === 'edit' && this.currentProgramId
+      ? this.programService.update(this.currentProgramId, formValue)
+      : this.programService.create(formValue);
+
+    request
       .subscribe({
         next: (program) => {
           if (program) {
-            this.toastr.success(this.translateService.instant("Program successfully created"), undefined, {
+            this.toastr.success(this.translateService.instant(
+              this.modalMode === 'edit' ? "Program successfully updated" : "Program successfully created"), undefined, {
               progressBar: true,
               positionClass: 'toast-top-right',
             });
@@ -320,14 +265,21 @@ export class CurriculumProgramComponent extends PaginationSearchAndSort implemen
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
     this.programForm.reset();
+    this.currentProgramId = data ? data['id'] : null;
 
     if (data) {
       this.modalMode = 'edit';
-      this.programForm.patchValue(data);
+      this.programForm.patchValue({
+        ...data,
+        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome'],
+        subDepartment: (data['subDepartment'] as any)?.id ?? data['subDepartment']
+      });
     } else {
       this.modalMode = 'create';
     }
   }
+
+  currentProgramId: number | null = null;
 
   closeModal() {
     this.modalOpen = false;

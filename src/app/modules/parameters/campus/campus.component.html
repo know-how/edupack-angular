@@ -12,19 +12,21 @@
 @if (isModalOpen) {
 <div class="modal-overlay">
     <app-form-card [title]="isEditing ? 'Edit Campus' : 'Add Campus'" icon="ti-building" accent="blue">
-        <form [formGroup]="campusForm" (ngSubmit)="saveCampus()">
+        <form id="campusForm" [formGroup]="campusForm" (ngSubmit)="saveCampus()">
             <app-form-section title="Campus Information" icon="ti-id-badge" description="Core identification details">
                 <div class="row g-3">
                     <div class="col-md-8">
                         <mat-form-field appearance="outline" class="w-full">
                             <mat-label>Campus Name</mat-label>
                             <input matInput formControlName="name" placeholder="Name">
+                            <mat-error *ngIf="campusForm.get('name')?.hasError('required')">Campus name is required.</mat-error>
                         </mat-form-field>
                     </div>
                     <div class="col-md-4">
                         <mat-form-field appearance="outline" class="w-full">
                             <mat-label>Code</mat-label>
                             <input matInput formControlName="code" placeholder="CODE">
+                            <mat-error *ngIf="campusForm.get('code')?.hasError('required')">Campus code is required.</mat-error>
                         </mat-form-field>
                     </div>
                     <div class="col-12">
@@ -111,7 +113,7 @@
         <div actions>
             <app-form-actions>
                 <button mat-button type="button" (click)="closeModal()">Cancel</button>
-                <button mat-flat-button color="primary" (click)="saveCampus()"
+                <button mat-flat-button color="primary" type="submit" form="campusForm"
                     [disabled]="campusForm.invalid || isLoading">
                     <span *ngIf="!isLoading">Save</span>
                     <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>

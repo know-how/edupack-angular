@@ -98,6 +98,8 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
   @Input() emptyTitle: string = 'No records found';
   @Input() emptyMessage: string = 'There is nothing to display here yet.';
   @Input() emptyIcon: string = 'ti-inbox';
+  /** Optional row CSS class resolver (e.g. expiry warnings). */
+  @Input() rowClass?: (row: any) => string;
 
   // --- Outputs (API-compatible) ---
   @Output() openCreateModal = new EventEmitter<string>();

@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/procurement/procurement-dashboard/procurement-dashboard.component.scss"],
-  "sourcesContent": ["// Card visuals live in the shared StatsCardComponent / DashboardCardComponent —\r\n// these styles are layout-only.\r\n.dashboard-container {\r\n    padding: 24px;\r\n    min-height: 100%;\r\n}\r\n\r\n.stats-row {\r\n    display: grid;\r\n    grid-template-columns: repeat(4, 1fr);\r\n    gap: 20px;\r\n    margin-bottom: 24px;\r\n\r\n    @media (max-width: 1200px) {\r\n        grid-template-columns: repeat(2, 1fr);\r\n    }\r\n\r\n    @media (max-width: 768px) {\r\n        grid-template-columns: 1fr;\r\n    }\r\n}\r\n\r\n.quick-actions {\r\n    display: flex;\r\n    gap: 12px;\r\n    flex-wrap: wrap;\r\n\r\n    .quick-action {\r\n        mat-icon {\r\n            margin-right: 4px;\r\n            font-size: 16px;\r\n            height: 16px;\r\n            width: 16px;\r\n            vertical-align: middle;\r\n        }\r\n    }\r\n}"],
-  "mappings": ";AAEA,CAAA;AACI,WAAA;AACA,cAAA;;AAGJ,CAAA;AACI,WAAA;AACA,yBAAA,OAAA,CAAA,EAAA;AACA,OAAA;AACA,iBAAA;;AAEA,OAAA,CAAA,SAAA,EAAA;AANJ,GAAA;AAOQ,2BAAA,OAAA,CAAA,EAAA;;;AAGJ,OAAA,CAAA,SAAA,EAAA;AAVJ,GAAA;AAWQ,2BAAA;;;AAIR,CAAA;AACI,WAAA;AACA,OAAA;AACA,aAAA;;AAGI,CANR,cAMQ,CAAA,aAAA;AACI,gBAAA;AACA,aAAA;AACA,UAAA;AACA,SAAA;AACA,kBAAA;;",
-  "names": []
-}

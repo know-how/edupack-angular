@@ -134,7 +134,10 @@ export class PaymentMethodsComponent implements OnInit {
   }
 
   savePaymentMethod() {
-    if (this.paymentMethodForm.invalid) return;
+    if (this.paymentMethodForm.invalid) {
+      this.paymentMethodForm.markAllAsTouched();
+      return;
+    }
 
     const method = this.paymentMethodForm.value;
     const request = this.isEditing

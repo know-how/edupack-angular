@@ -105,7 +105,10 @@ export class CountryComponent implements OnInit {
     }
 
     saveCountry() {
-        if (this.countryForm.invalid) return;
+        if (this.countryForm.invalid) {
+            this.countryForm.markAllAsTouched();
+            return;
+        }
 
         const country = this.countryForm.value;
         const request = this.isEditing

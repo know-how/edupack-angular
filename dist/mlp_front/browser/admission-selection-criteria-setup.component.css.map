@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/admission/setup/admission-selection-criteria-setup/admission-selection-criteria-setup.component.scss"],
-  "sourcesContent": ["mat-card {\r\n    background-color: var(--bg-glass, rgba(30, 30, 30, 0.75)) !important;\r\n    color: var(--text-primary, #ffffff) !important;\r\n    border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.15));\r\n    border-radius: 12px;\r\n    backdrop-filter: blur(20px) saturate(180%);\r\n}\r\n\r\n.card-no-shadow {\r\n    box-shadow: none !important;\r\n}"],
-  "mappings": ";AAAA;AACI,oBAAA,IAAA,UAAA,EAAA,KAAA,EAAA,EAAA,EAAA,EAAA,EAAA,EAAA;AACA,SAAA,IAAA,cAAA,EAAA;AACA,UAAA,IAAA,MAAA,IAAA,cAAA,EAAA,KAAA,GAAA,EAAA,GAAA,EAAA,GAAA,EAAA;AACA,iBAAA;AACA,2BAAA,KAAA,MAAA,SAAA;AAAA,mBAAA,KAAA,MAAA,SAAA;;AAGJ,CAAA;AACI,cAAA;;",
-  "names": []
-}

@@ -58,19 +58,14 @@
                     </div>
                     <div class="col-sm-6">
                         <mat-form-field appearance="outline" class="w-100" color="primary">
-                            <mat-label>Resource Type</mat-label>
-                            <mat-select formControlName="type">
-                                <mat-option value="PDF">PDF Document</mat-option>
-                                <mat-option value="VIDEO">Video Link</mat-option>
-                                <mat-option value="LINK">External Link</mat-option>
-                                <mat-option value="FILE">General File</mat-option>
-                            </mat-select>
+                            <mat-label>Video Link</mat-label>
+                            <input type="text" matInput placeholder="https://..." formControlName="courseVideoLink" />
                         </mat-form-field>
                     </div>
                     <div class="col-sm-6">
                         <mat-form-field appearance="outline" class="w-100" color="primary">
-                            <mat-label>URL / Link</mat-label>
-                            <input type="text" matInput placeholder="Please enter URL" formControlName="url" />
+                            <mat-label>eLibrary Link</mat-label>
+                            <input type="text" matInput placeholder="https://..." formControlName="elibraryLink" />
                         </mat-form-field>
                     </div>
                 </div>

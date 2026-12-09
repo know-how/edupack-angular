@@ -41,4 +41,15 @@ export class AccreditationService {
     delete(id: number): Observable<void> {
         return this.http.delete<void>(`${this.apiUrl}/${id}`);
     }
+
+    uploadDocument(id: number, file: File): Observable<Accreditation> {
+        const formData = new FormData();
+        formData.append('file', file);
+        return this.http.post<Accreditation>(`${this.apiUrl}/${id}/document`, formData);
+    }
+
+    downloadDocument(url: string): Observable<Blob> {
+        const absoluteUrl = url.startsWith('http') ? url : `${environment.apiUrl}${url}`;
+        return this.http.get(absoluteUrl, { responseType: 'blob' });
+    }
 }

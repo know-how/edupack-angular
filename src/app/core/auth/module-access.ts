@@ -51,6 +51,8 @@ export const ROUTE_ACCESS: Record<string, AccessSpec> = {
     '/system-settings/directory/active': { paths: ['/v1/user'] },
     '/system-settings/directory/provision': { paths: ['/v1/user'] },
     '/system-settings/directory/sessions': { paths: ['/v1/user'] },
+    '/system-settings/directory/students': { paths: ['/v1/admission', '/api/v1/admissions'] },
+    '/system-settings/directory/staff': { paths: ['/v1/hr'] },
     '/system-settings/access/permission-matrix': { paths: ['/v1/access-control'] },
     '/system-settings/groups/manage': { paths: ['/v1/groups', '/v1/access-control'] },
 

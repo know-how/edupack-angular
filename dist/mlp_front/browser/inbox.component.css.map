@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/omni-channel-management/inbox/inbox.component.ts"],
-  "sourcesContent": ["\n    .inbox-container { height: calc(100vh - 120px); } /* Adjust based on layout header */\n    .thread-list { overflow-y: auto; height: 100%; }\n    .message-bubble { max-width: 70%; word-wrap: break-word; }\n    .small-icon { font-size: 18px; width: 18px; height: 18px; }\n    .active { background-color: #e3f2fd; } /* Light Blue Selection */\n  "],
-  "mappings": ";AACI,CAAA;AAAmB,UAAA,KAAA,MAAA,EAAA;;AACnB,CAAA;AAAe,cAAA;AAAkB,UAAA;;AACjC,CAAA;AAAkB,aAAA;AAAgB,aAAA;;AAClC,CAAA;AAAc,aAAA;AAAiB,SAAA;AAAa,UAAA;;AAC5C,CAAA;AAAU,oBAAA;;",
-  "names": []
-}

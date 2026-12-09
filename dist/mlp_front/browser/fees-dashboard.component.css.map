@@ -1,7 +1,0 @@
-{
-  "version": 3,
-  "sources": ["src/app/modules/fees-management/fees-dashboard/fees-dashboard.component.ts"],
-  "sourcesContent": ["\n    .metric-card { border-radius: 12px; }\n    .metric-icon {\n      width: 52px; height: 52px; border-radius: 12px;\n      display: flex; align-items: center; justify-content: center;\n      mat-icon { color: #fff; font-size: 28px; }\n    }\n    .metric-value { font-size: 28px; font-weight: 700; }\n    .metric-label { font-size: 13px; color: var(--text-secondary, #666); }\n  "],
-  "mappings": ";AACI,CAAA;AAAe,iBAAA;;AACf,CAAA;AACE,SAAA;AAAa,UAAA;AAAc,iBAAA;AAC3B,WAAA;AAAe,eAAA;AAAqB,mBAAA;;AACpC,CAHF,YAGE;AAAW,SAAA;AAAa,aAAA;;AAE1B,CAAA;AAAgB,aAAA;AAAiB,eAAA;;AACjC,CAAA;AAAgB,aAAA;AAAiB,SAAA,IAAA,gBAAA,EAAA;;",
-  "names": []
-}

@@ -1,28 +1,34 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Banks'"></app-breadcrumb>
     <app-data-grid [data]="banks" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (search)="loadBanks()" [createButton]="createButtonConfig"
+        (openCreateModal)="openCreateModal()" (searchInput)="loadBanks()" [createButton]="createButtonConfig"
         [totalElements]="banks.length">
     </app-data-grid>
 </main>
 
-<app-window-modal *ngIf="isModalOpen" (closeModal)="closeModal()" [title]="isEditing ? 'Edit Bank' : 'Add Bank'"
+<app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()" [title]="isEditing ? 'Edit Bank' : 'Add Bank'"
     width="500px">
 
-    <form [formGroup]="bankForm" class="flex flex-col gap-4 p-6">
+    <form id="bankForm" [formGroup]="bankForm" (ngSubmit)="saveBank()" class="flex flex-col gap-4 p-6">
         <mat-form-field appearance="outline" class="w-full">
             <mat-label>Bank Name</mat-label>
             <input matInput formControlName="name" placeholder="Name">
+            <mat-error *ngIf="bankForm.get('name')?.hasError('required')">Bank name is required.</mat-error>
         </mat-form-field>
 
         <div class="grid grid-cols-2 gap-4">
             <mat-form-field appearance="outline" class="w-full">
                 <mat-label>Short Code</mat-label>
                 <input matInput formControlName="code" placeholder="Code">
+                <mat-error *ngIf="bankForm.get('code')?.hasError('required')">Short code is required.</mat-error>
             </mat-form-field>
             <mat-form-field appearance="outline" class="w-full">
                 <mat-label>SWIFT / BIC</mat-label>
                 <input matInput formControlName="swiftCode" placeholder="SWIFT Code" maxlength="11">
+                <mat-error *ngIf="bankForm.get('swiftCode')?.hasError('required')">SWIFT/BIC is required.</mat-error>
+                <mat-error *ngIf="bankForm.get('swiftCode')?.hasError('minlength') || bankForm.get('swiftCode')?.hasError('maxlength')">
+                    SWIFT/BIC must be 8–11 characters.
+                </mat-error>
             </mat-form-field>
         </div>
 
@@ -44,6 +50,7 @@
                     {{ currency.code }} - {{ currency.name }}
                 </mat-option>
             </mat-select>
+            <mat-error *ngIf="bankForm.get('currencyId')?.hasError('required')">Select a currency.</mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline" class="w-full">
@@ -63,7 +70,7 @@
 
     <div footer>
         <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" (click)="saveBank()" [disabled]="bankForm.invalid || isLoading">
+        <button mat-flat-button color="primary" type="submit" form="bankForm" [disabled]="bankForm.invalid || isLoading">
             <span *ngIf="!isLoading">Save</span>
             <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
         </button>

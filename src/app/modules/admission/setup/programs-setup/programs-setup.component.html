@@ -15,7 +15,7 @@
         <app-form-card [title]="modalMode === 'create' ? 'Link Program' : 'Edit Program'" icon="ti-pie-chart"
             accent="blue">
 
-            <form [formGroup]="programForm" (ngSubmit)="saveProgram()">
+            <form [formGroup]="programForm" id="programForm" (ngSubmit)="saveProgram()">
                 <app-form-section title="Admission Window" icon="ti-calendar"
                     description="Program and application dates">
                     <div class="row g-3">
@@ -65,7 +65,7 @@
             <div actions>
                 <app-form-actions>
                     <button mat-button type="button" (click)="closeModal()">Cancel</button>
-                    <button mat-flat-button color="primary" type="submit" [disabled]="programForm.invalid">
+                    <button mat-flat-button color="primary" type="submit" form="programForm" [disabled]="programForm.invalid">
                         <mat-icon>save</mat-icon> Save
                     </button>
                 </app-form-actions>

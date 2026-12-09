@@ -42,9 +42,9 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
     { header: 'Code', value: 'code' },
     { header: 'Title', value: 'title' },
     { header: 'Syllabus', value: 'syllabus' },
-    { header: 'Curriculum Program', value: 'name' },
-    { header: 'Curriculum Outcome', value: 'title' },
-    { header: 'Curriculum Instructor', value: 'name' },
+    { header: 'Curriculum Program', value: 'curriculumProgram.name' },
+    { header: 'Curriculum Outcome', value: 'curriculumOutcome.title' },
+    { header: 'Curriculum Instructor', value: 'instructor.firstname' },
     { header: 'Description', value: 'description' },
     { header: 'Status', value: 'active' },
   ];
@@ -79,7 +79,7 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['grade']);
+        this.openDeleteConfirmationDialog(data['id'], data['title']);
       },
     },
   ];
@@ -154,73 +154,15 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
   }
 
   loadPrograms() {
-    this.programService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((programs: any) => {
-          if (programs && programs.content) {
-            this.totalElements = programs.totalElements;
-            this.pageSize = programs.size;
-            this.pageIndex = programs.number;
-            return programs.content
-              .filter((program: any) => program.active)
-              .map((program: any) => ({
-                id: program.id,
-                code: program.code,
-                name: program.name,
-                duration: program.duration,
-                studyMode: program.studyMode,
-                curriculumOutcome: program.curriculumOutcome,
-                description: program.description,
-                subDepartment: program.subDepartment,
-                active: program.active
-              }));
-          } else {
-            return [];
-          }
-        })
-      )
-      .subscribe((data: any[]) => {
-        this.curriculumPrograms = data;
-      });
+    this.programService.findAll().subscribe(programs => {
+      this.curriculumPrograms = (programs || []).filter(program => program.active);
+    });
   }
 
   loadOutcomes() {
-    this.outcomeService.getPage(
-      this.pageIndex,
-      this.pageSize,
-      this.searchQuery,
-      this.currentSort
-    )
-      .pipe(
-        map((outcomes: any) => {
-          if (outcomes && outcomes.content) {
-            this.totalElements = outcomes.totalElements;
-            this.pageSize = outcomes.size;
-            this.pageIndex = outcomes.number;
-            return outcomes.content
-              .filter((outcome: any) => outcome.active)
-              .map((outcome: any) => ({
-                id: outcome.id,
-                title: outcome.title,
-                level: outcome.level,
-                description: outcome.description,
-                assessmentMethod: outcome.assessmentMethod,
-                category: outcome.category,
-                active: outcome.active
-              }));
-          } else {
-            return [];
-          }
-        })
-      )
-      .subscribe((data: any[]) => {
-        this.curriculumOutcomes = data;
-      });
+    this.outcomeService.findAll().subscribe(outcomes => {
+      this.curriculumOutcomes = (outcomes || []).filter(outcome => outcome.active);
+    });
   }
 
   saveCourse() {
@@ -234,6 +176,7 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       ...formValue,
       prerequisiteIds: formValue.prerequisites ? formValue.prerequisites.map((p: any) => p.id) : []
     };
+    delete (payload as any).prerequisites;
 
     // Remove the original 'prerequisites' array if backend doesn't want it, though it will likely ignore it.
     // Ensure we send 'id' for updates
@@ -349,7 +292,11 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
 
     if (data) {
       this.modalMode = 'edit';
-      this.courseForm.patchValue(data);
+      this.courseForm.patchValue({
+        ...data,
+        curriculumProgram: (data['curriculumProgram'] as any)?.id ?? data['curriculumProgram'],
+        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome']
+      });
     } else {
       this.modalMode = 'create';
     }

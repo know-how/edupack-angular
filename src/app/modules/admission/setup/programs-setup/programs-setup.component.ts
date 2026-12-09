@@ -169,8 +169,8 @@ export class ProgramsSetupComponent extends PaginationSearchAndSort implements O
         this.programForm.patchValue({
           id: program.id,
           program: program.program.id,
-          applicationStartDate: program.applicationStartDate,
-          applicationClosingDate: program.applicationClosingDate
+          applicationStartDate: this.parseDate(program.applicationStartDate),
+          applicationClosingDate: this.parseDate(program.applicationClosingDate)
         });
       }
     } else {
@@ -208,6 +208,18 @@ export class ProgramsSetupComponent extends PaginationSearchAndSort implements O
 
   deleteProgram(id: number) {
     this.admissionService.deleteProgram(id).subscribe(() => this.loadData());
+  }
+
+  private parseDate(value: any): Date | null {
+    if (!value) return null;
+    if (value instanceof Date) return value;
+    const parts = String(value).split('/');
+    if (parts.length === 3) {
+      const [day, month, year] = parts.map(Number);
+      return new Date(year, month - 1, day);
+    }
+    const parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
   }
 
   private formatDate(date: any): string {
