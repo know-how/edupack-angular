@@ -17,12 +17,12 @@
     </div>
 
     <!-- Options -->
-    <mat-option *ngFor="let item of options" [value]="item[valueKey]">
+    <mat-option *ngFor="let item of filteredOptions" [value]="item[valueKey]">
       {{ item[displayKey] }}
     </mat-option>
 
     <!-- Empty State -->
-    <mat-option *ngIf="options.length === 0 && !loading" disabled>
+    <mat-option *ngIf="filteredOptions.length === 0 && !loading" disabled>
       No results found
     </mat-option>
 

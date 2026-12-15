@@ -1,0 +1,65 @@
+<main class="pageWrapper">
+  <app-breadcrumb [name]="'Cost Centres'"></app-breadcrumb>
+
+  <app-data-grid [data]="rows" [columnHeaders]="columns" [actions]="actions"
+    [createButton]="createButton" (openCreateModal)="openCreate()" [loading]="loading"
+    [totalElements]="rows.length">
+  </app-data-grid>
+</main>
+
+@if (modalOpen) {
+<app-window-modal [title]="form.id != null ? 'Edit Cost Centre' : 'Add Cost Centre'" icon="ti-wallet"
+  subtitle="Cost collection point linked to one department and module" width="720px" (closeEvent)="closeModal()">
+  <div class="modal-body">
+    <div class="nm-grid nm-grid-2">
+      <div class="nm-field">
+        <label class="nm-label" for="ccCode">Cost centre code<span class="nm-required">*</span></label>
+        <input id="ccCode" class="nm-input" [(ngModel)]="form.code" placeholder="e.g. CC-ACA-EXM" maxlength="50">
+      </div>
+      <div class="nm-field">
+        <label class="nm-label" for="ccName">Cost centre name<span class="nm-required">*</span></label>
+        <input id="ccName" class="nm-input" [(ngModel)]="form.name" placeholder="e.g. Examinations Cost Center" maxlength="255">
+      </div>
+      <div class="nm-field">
+        <label class="nm-label" for="ccDepartment">Department<span class="nm-required">*</span></label>
+        <select id="ccDepartment" class="nm-select" [(ngModel)]="form.departmentId" (ngModelChange)="onDepartmentChange()">
+          <option [ngValue]="null">Select department</option>
+          @for (dept of departments; track dept.id ?? $index) {
+          <option [ngValue]="dept.id">{{ dept.code }} - {{ dept.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="nm-field">
+        <label class="nm-label" for="ccSubDepartment">Sub-department</label>
+        <select id="ccSubDepartment" class="nm-select" [(ngModel)]="form.subDepartmentId"
+          [disabled]="form.departmentId == null">
+          <option [ngValue]="null">None</option>
+          @for (sub of filteredSubDepartments(); track sub.id ?? $index) {
+          <option [ngValue]="sub.id">{{ sub.code }} - {{ sub.name }}</option>
+          }
+        </select>
+      </div>
+      <div class="nm-field nm-span-2">
+        <label class="nm-label" for="ccRoute">Linked module route</label>
+        <select id="ccRoute" class="nm-select" [(ngModel)]="form.moduleRoute">
+          <option [ngValue]="''">None</option>
+          @for (route of moduleRoutes; track route.value) {
+          <option [ngValue]="route.value">{{ route.label }} ({{ route.value }})</option>
+          }
+        </select>
+      </div>
+      <div class="nm-field nm-span-2">
+        <label class="nm-label" for="ccDescription">Description</label>
+        <textarea id="ccDescription" class="nm-textarea" rows="2" [(ngModel)]="form.description"
+          placeholder="What this cost centre collects"></textarea>
+      </div>
+    </div>
+  </div>
+  <div footer class="footer-actions">
+    <button type="button" class="btn ghost" (click)="closeModal()">Cancel</button>
+    <button type="button" class="btn primary" [disabled]="saving" (click)="save()">
+      {{ form.id != null ? 'Update' : 'Save' }}
+    </button>
+  </div>
+</app-window-modal>
+}

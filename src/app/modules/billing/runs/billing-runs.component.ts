@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
@@ -19,7 +19,9 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 import { NotificationService } from '../../../core/services/notification.service';
+import { FinanceReferenceService, FiscalYearOption } from '../../finance-shared/finance-reference.service';
 
 @Component({
     selector: 'app-billing-runs',
@@ -27,13 +29,16 @@ import { NotificationService } from '../../../core/services/notification.service
     imports: [
         CommonModule, FormsModule, ReactiveFormsModule,
         DataGridComponent, FormCardComponent, FormSectionComponent, FormActionsComponent,
-        BreadcrumbComponent, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule
+        BreadcrumbComponent, MatFormFieldModule, MatInputModule, MatButtonModule, MatSelectModule, MatIconModule
     ],
     templateUrl: './billing-runs.component.html',
     styleUrl: './billing-runs.component.scss'
 })
 export class BillingRunsComponent implements OnInit {
     private readonly cdr = inject(ChangeDetectorRef);
+    private readonly reference = inject(FinanceReferenceService);
+
+    fiscalYears: FiscalYearOption[] = [];
 
     isModalOpen = false;
     runs: BillingRun[] = [];
@@ -92,10 +97,18 @@ export class BillingRunsComponent implements OnInit {
 
     ngOnInit(): void {
         this.loadData();
+        this.loadFiscalYears();
         this.searchSubject.pipe(debounceTime(300), distinctUntilChanged()).subscribe(query => {
             this.searchQuery = query;
             this.pageIndex = 0;
             this.loadData();
+        });
+    }
+
+    loadFiscalYears(): void {
+        this.reference.getFiscalYears().subscribe({
+            next: rows => { this.fiscalYears = rows ?? []; this.cdr.markForCheck(); },
+            error: () => { this.fiscalYears = []; }
         });
     }
 
@@ -135,8 +148,11 @@ export class BillingRunsComponent implements OnInit {
     }
 
     openCreateModal(): void {
+        const openYear = this.fiscalYears.find(fy => (fy.status || '').toUpperCase() === 'OPEN')
+            ?? this.fiscalYears[0];
         this.runForm.reset({
-            runType: 'TUITION', runDate: new Date().toISOString().slice(0, 10)
+            runType: 'TUITION', runDate: new Date().toISOString().slice(0, 10),
+            fiscalYearId: openYear?.id ?? null
         });
         this.isModalOpen = true;
         this.cdr.markForCheck();
@@ -147,15 +163,41 @@ export class BillingRunsComponent implements OnInit {
         this.cdr.markForCheck();
     }
 
-    saveRun(): void {
-        if (this.runForm.invalid) return;
+    saveRun(executeAfter = false): void {
+        if (this.runForm.invalid) {
+            this.runForm.markAllAsTouched();
+            this.notificationService.showError('Please complete the required billing run fields');
+            return;
+        }
+        this.isLoading = true;
         this.service.create(this.runForm.value).subscribe({
-            next: () => {
-                this.notificationService.showSuccess('Billing run created as DRAFT');
+            next: (created) => {
+                if (executeAfter && created?.id) {
+                    this.service.execute(created.id).subscribe({
+                        next: (updated) => {
+                            this.isLoading = false;
+                            this.notificationService.showSuccess(
+                                `Run ${updated.runNumber} ${updated.status}: ${updated.summaryJson?.['generated'] ?? 0} invoices`);
+                            this.loadData();
+                            this.closeModal();
+                        },
+                        error: (err: unknown) => {
+                            this.isLoading = false;
+                            console.error('Failed to execute billing run', err);
+                            this.notificationService.showError('Draft saved, but execution failed');
+                            this.loadData();
+                            this.closeModal();
+                        }
+                    });
+                    return;
+                }
+                this.isLoading = false;
+                this.notificationService.showSuccess('Billing run saved as DRAFT');
                 this.loadData();
                 this.closeModal();
             },
             error: (err: unknown) => {
+                this.isLoading = false;
                 console.error('Failed to create billing run', err);
                 this.notificationService.showError('Could not create billing run');
             }
@@ -188,3 +230,4 @@ export class BillingRunsComponent implements OnInit {
         }
     }
 }
+

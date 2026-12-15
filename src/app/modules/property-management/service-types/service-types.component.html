@@ -1,0 +1,18 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Service Types'"></app-breadcrumb>
+
+    <form class="pm-add-bar" (ngSubmit)="addServiceType()">
+        <div class="pm-add-field">
+            <label for="pm-service-type-name">New Service Type</label>
+            <input id="pm-service-type-name" class="pm-input" name="serviceTypeName"
+                [(ngModel)]="newName" placeholder="e.g. Water, Sewer, Refuse" required>
+        </div>
+        <button type="submit" class="pm-btn pm-btn-primary" [disabled]="isSaving || !newName.trim()">
+            <i class="ti-plus"></i> {{ isSaving ? 'Adding…' : 'Add Service Type' }}
+        </button>
+    </form>
+
+    <app-data-grid [data]="serviceTypes" [columnHeaders]="tableColumns" [totalElements]="serviceTypes.length"
+        [pageSize]="10" [loading]="isLoading">
+    </app-data-grid>
+</main>

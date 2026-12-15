@@ -1,11 +1,15 @@
 <div class="qs-panel" role="dialog" aria-label="Quick settings">
     <div class="qs-header">
         <span class="qs-title">Quick Settings</span>
+        <button type="button" class="qs-reset" (click)="resetAppearance()" title="Reset appearance defaults">
+            <span class="material-icons">restart_alt</span>
+        </button>
     </div>
 
     <!-- Appearance -->
     <div class="qs-section">
         <div class="qs-section-title">Appearance</div>
+
         <div class="qs-row">
             <span class="material-icons qs-row-icon" aria-hidden="true">dark_mode</span>
             <div class="qs-row-text">
@@ -25,6 +29,122 @@
                     <span class="material-icons" aria-hidden="true">light_mode</span>
                     <span>Light</span>
                 </button>
+            </div>
+        </div>
+
+        <div class="qs-row qs-row-stack">
+            <div class="qs-row-head">
+                <span class="material-icons qs-row-icon" aria-hidden="true">palette</span>
+                <div class="qs-row-text">
+                    <span class="qs-row-label">Accent colour</span>
+                    <span class="qs-row-desc">Tints buttons, focus rings and accents across Edupack</span>
+                </div>
+            </div>
+            <div class="qs-accents">
+                @for (accent of accents; track accent.value) {
+                    <button type="button" class="qs-accent" [class.active]="themeService.accent() === accent.value"
+                            [style.background]="accentToHsl(accent.value)"
+                            (click)="setAccent(accent.value)" [title]="accent.name"
+                            [attr.aria-label]="accent.name + ' accent'">
+                        @if (themeService.accent() === accent.value) {
+                            <span class="material-icons">check</span>
+                        }
+                    </button>
+                }
+                <label class="qs-accent-custom" title="Custom accent colour">
+                    <input type="color" [value]="accentInputColor" (input)="setAccent($any($event.target).value)" />
+                    <span class="material-icons">colorize</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background -->
+    <div class="qs-section">
+        <div class="qs-section-title">Background</div>
+        <div class="qs-row qs-row-stack">
+            <div class="qs-row-head">
+                <span class="material-icons qs-row-icon" aria-hidden="true">image</span>
+                <div class="qs-row-text">
+                    <span class="qs-row-label">Wallpaper image</span>
+                    <span class="qs-row-desc">A photo behind the desktop; cards turn frosted glass over it</span>
+                </div>
+            </div>
+
+            @if (themeService.background()) {
+                <div class="qs-bg-preview">
+                    <img [src]="themeService.background()" alt="Current wallpaper" />
+                </div>
+            }
+
+            <div class="qs-inline-form">
+                <input type="url" class="qs-text-input" [value]="backgroundDraft"
+                       (input)="backgroundDraft = $any($event.target).value"
+                       placeholder="https://example.com/wallpaper.jpg" />
+                <button type="button" class="qs-mini-btn" (click)="applyBackground()">
+                    <span class="material-icons">check</span>
+                    Apply
+                </button>
+                <button type="button" class="qs-mini-btn ghost" (click)="clearBackground()" title="Clear wallpaper">
+                    <span class="material-icons">close</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Glass -->
+    <div class="qs-section">
+        <div class="qs-section-title">Glassmorphism</div>
+        <div class="qs-row qs-row-stack">
+            <div class="qs-glass-preview">
+                <div class="qs-glass-card" [ngStyle]="glassPreviewStyle()">
+                    <span>Glass Card</span>
+                </div>
+            </div>
+
+            <div class="qs-slider-grid">
+                <label class="qs-slider-row">
+                    <span class="qs-slider-label">Blur</span>
+                    <input type="range" min="0" max="30" step="1" [value]="themeService.glass().blur"
+                           (input)="setGlassValue('blur', $event)" />
+                    <span class="qs-slider-value">{{ themeService.glass().blur }}px</span>
+                </label>
+                <label class="qs-slider-row">
+                    <span class="qs-slider-label">Transparency</span>
+                    <input type="range" min="0" max="1" step="0.05" [value]="themeService.glass().alpha"
+                           (input)="setGlassValue('alpha', $event)" />
+                    <span class="qs-slider-value">{{ themeService.glass().alpha.toFixed(2) }}</span>
+                </label>
+                <label class="qs-slider-row">
+                    <span class="qs-slider-label">Saturation</span>
+                    <input type="range" min="100" max="200" step="5" [value]="themeService.glass().saturation"
+                           (input)="setGlassValue('saturation', $event)" />
+                    <span class="qs-slider-value">{{ themeService.glass().saturation }}%</span>
+                </label>
+                <label class="qs-slider-row">
+                    <span class="qs-slider-label">Border</span>
+                    <input type="range" min="0" max="1" step="0.05" [value]="themeService.glass().borderOpacity"
+                           (input)="setGlassValue('borderOpacity', $event)" />
+                    <span class="qs-slider-value">{{ themeService.glass().borderOpacity.toFixed(2) }}</span>
+                </label>
+                <label class="qs-slider-row">
+                    <span class="qs-slider-label">Radius</span>
+                    <input type="range" min="0" max="32" step="1" [value]="themeService.glass().radius"
+                           (input)="setGlassValue('radius', $event)" />
+                    <span class="qs-slider-value">{{ themeService.glass().radius }}px</span>
+                </label>
+            </div>
+
+            <div class="qs-tint-row">
+                <span class="qs-slider-label">Tint</span>
+                <input type="color" class="qs-color-input"
+                       [value]="themeService.glass().tint === 'theme' ? '#aab2d5' : themeService.glass().tint"
+                       (input)="setGlassTint($event)" title="Glass tint colour" />
+                @if (themeService.glass().tint !== 'theme') {
+                    <button type="button" class="qs-link" (click)="useThemeTint()">Use theme surface</button>
+                }
+                <span class="qs-slider-value">{{ themeService.glass().tint === 'theme' ? 'theme' : themeService.glass().tint }}</span>
+                <button type="button" class="qs-link qs-reset-glass" (click)="resetGlass()">Reset glass</button>
             </div>
         </div>
     </div>

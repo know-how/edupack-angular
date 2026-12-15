@@ -113,11 +113,8 @@ export class CurriculumCourseDetailComponent implements OnInit {
     }
 
     loadResources(id: number) {
-        this.resourceService.findAll().subscribe(resources => {
-            if (resources) {
-                this.resourceTableData = resources.filter((resource: any) =>
-                    resource.curriculumCourse?.id === id);
-            }
+        this.resourceService.getByCourse(id).subscribe(resources => {
+            this.resourceTableData = resources ?? [];
         });
     }
 

@@ -26,6 +26,11 @@ export interface ActivityLogDTO {
     timeAgo: string;
 }
 
+export interface TrendPointDTO {
+    label: string;
+    count: number;
+}
+
 export interface PipelineCardDTO {
     id: number;
     applicantName: string;
@@ -53,6 +58,10 @@ export class AdmissionsService {
 
     getRecentActivity(): Observable<ActivityLogDTO[]> {
         return this.http.get<ActivityLogDTO[]>(`${this.apiUrl}/dashboard/activity`);
+    }
+
+    getTrendData(): Observable<TrendPointDTO[]> {
+        return this.http.get<TrendPointDTO[]>(`${this.apiUrl}/dashboard/trend`);
     }
 
     getPipelineData(): Observable<PipelineCardDTO[]> {

@@ -11,8 +11,9 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTable, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { timeout } from 'rxjs';
+import { from, switchMap, timeout } from 'rxjs';
 import { AccessControlService, ModuleRoutes, RouteView, UserGroup } from '../../services/access-control.service';
+import { ModuleRegistryService } from '../../../../../core/services/module-registry.service';
 import { WindowInteractionService } from '../../../../../core/layout/services/window-interaction.service';
 
 @Component({
@@ -563,6 +564,7 @@ export class UserGroupsComponent implements OnInit {
     private readonly collapsedModules = new Set<string>();
 
     private readonly accessControlService = inject(AccessControlService);
+    private readonly moduleRegistry = inject(ModuleRegistryService);
     private readonly windowInteractionService = inject(WindowInteractionService);
     private readonly destroyRef = inject(DestroyRef);
     private readonly cdr = inject(ChangeDetectorRef);
@@ -623,9 +625,21 @@ export class UserGroupsComponent implements OnInit {
 
     loadRouteCatalogue(): void {
         this.loadingRoutes = true;
-        this.accessControlService.getRouteCatalogue().pipe(timeout(15000)).subscribe({
+        from(this.moduleRegistry.load()).pipe(
+            switchMap(() => this.accessControlService.getRouteCatalogue()),
+            timeout(15000)
+        ).subscribe({
             next: (data) => {
-                this.routeCatalogue = data ?? [];
+                this.routeCatalogue = (data ?? [])
+                    .map(module => ({
+                        module: module.module,
+                        routes: module.routes.filter(route =>
+                            this.moduleRegistry.isFunctionAllowed({ module: module.module, path: route.path })
+                            && route.status !== 'DISABLED'
+                            && route.enabled !== false
+                        )
+                    }))
+                    .filter(module => module.routes.length > 0);
                 this.routeModuleById.clear();
                 this.routeFunctionNameById.clear();
                 this.collapsedModules.clear();

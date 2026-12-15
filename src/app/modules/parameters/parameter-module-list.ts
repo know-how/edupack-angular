@@ -47,4 +47,10 @@ export const parametersModuleList: ModuleList[] = [
         category: 'Parameters',
         route: '/parameters/currency',
     },
+    {
+        displayName: 'Units of Measurement',
+        iconName: 'straighten',
+        category: 'Parameters',
+        route: '/parameters/units-of-measurement',
+    },
 ]

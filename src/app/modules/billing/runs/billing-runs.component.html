@@ -36,8 +36,13 @@
                     </div>
                     <div class="col-md-6">
                         <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>Fiscal Year ID</mat-label>
-                            <input matInput type="number" formControlName="fiscalYearId" placeholder="Fiscal year id">
+                            <mat-label>Fiscal Year</mat-label>
+                            <mat-select formControlName="fiscalYearId">
+                                <mat-option [value]="null">Select fiscal year</mat-option>
+                                @for (fy of fiscalYears; track fy.id ?? $index) {
+                                <mat-option [value]="fy.id">{{ fy.yearName }}{{ fy.status ? ' (' + fy.status + ')' : '' }}</mat-option>
+                                }
+                            </mat-select>
                         </mat-form-field>
                     </div>
                     <div class="col-md-6">
@@ -63,9 +68,14 @@
         </form>
         <div actions>
             <app-form-actions>
-                <button mat-button type="button" (click)="closeModal()">Cancel</button>
-                <button mat-flat-button color="primary" (click)="saveRun()" [disabled]="runForm.invalid || isLoading">
-                    Create Run
+                <button mat-button type="button" (click)="closeModal()">
+                    <mat-icon>close</mat-icon> Cancel
+                </button>
+                <button mat-stroked-button color="primary" type="button" (click)="saveRun(false)" [disabled]="isLoading">
+                    <mat-icon>save</mat-icon> Save as Draft
+                </button>
+                <button mat-flat-button color="primary" type="button" (click)="saveRun(true)" [disabled]="isLoading">
+                    <mat-icon>play_arrow</mat-icon> Save & Execute
                 </button>
             </app-form-actions>
         </div>

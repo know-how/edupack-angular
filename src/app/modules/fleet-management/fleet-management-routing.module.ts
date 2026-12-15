@@ -27,6 +27,22 @@ const routes: Routes = [
             {
                 path: 'maintenance',
                 loadComponent: () => import('./maintenance/maintenance-schedule.component').then(m => m.MaintenanceScheduleComponent)
+            },
+            {
+                path: 'drivers',
+                loadComponent: () => import('./drivers/driver-list.component').then(m => m.DriverListComponent)
+            },
+            {
+                path: 'expenses',
+                loadComponent: () => import('./expenses/expense-list.component').then(m => m.ExpenseListComponent)
+            },
+            {
+                path: 'licenses',
+                loadComponent: () => import('./licenses/license-list.component').then(m => m.LicenseListComponent)
+            },
+            {
+                path: 'managers',
+                loadComponent: () => import('./managers/manager-list.component').then(m => m.ManagerListComponent)
             }
         ]
     }

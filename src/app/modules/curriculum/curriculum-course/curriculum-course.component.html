@@ -41,10 +41,11 @@
           </div>
           <div class="col-sm-6">
             <mat-form-field appearance="outline" class="w-100" color="primary">
-              <mat-label>Prerequisites</mat-label>
-              <mat-select formControlName="prerequisites" multiple>
-                @for (course of availablePrerequisites; track course) {
-                <mat-option [value]="course">{{ course['title'] }} ({{ course['code'] }})</mat-option>
+              <mat-label>Instructor</mat-label>
+              <mat-select formControlName="instructor">
+                <mat-option [value]="null">Unassigned</mat-option>
+                @for (instructor of instructors; track instructor.id) {
+                <mat-option [value]="instructor.id">{{ instructor.firstname }} {{ instructor.lastname }} ({{ instructor.ecnumber }})</mat-option>
                 }
               </mat-select>
             </mat-form-field>

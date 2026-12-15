@@ -1,79 +1,131 @@
-<main class="pageWrapper">
-<div class="calendar-container">
-  <!-- Header for Navigation and View Switching -->
-  <div class="row text-center calendar-header">
-    <div class="col-md-4">
-      <div class="btn-group">
-        <div class="btn btn-primary" mwlCalendarPreviousView [view]="view" [(viewDate)]="viewDate" (viewDateChange)="closeOpenMonthViewDay()">
-          Previous
-        </div>
-        <div class="btn btn-outline-secondary" mwlCalendarToday [(viewDate)]="viewDate">
-          Today
-        </div>
-        <div class="btn btn-primary" mwlCalendarNextView [view]="view" [(viewDate)]="viewDate" (viewDateChange)="closeOpenMonthViewDay()">
-          Next
-        </div>
-      </div>
+<main class="pageWrapper leave-calendar-page">
+  <div class="calendar-toolbar">
+    <div class="cal-nav">
+      <button type="button" class="cal-icon-btn" (click)="previousMonth()" title="Previous month">
+        <span class="material-icons">chevron_left</span>
+      </button>
+      <button type="button" class="cal-today-btn" (click)="goToday()">Today</button>
+      <button type="button" class="cal-icon-btn" (click)="nextMonth()" title="Next month">
+        <span class="material-icons">chevron_right</span>
+      </button>
     </div>
-    <div class="col-md-4">
-      <h3>{{ viewDate | calendarDate:(view + 'ViewTitle'):'en' }}</h3>
-    </div>
-    <div class="col-md-4">
-      <div class="btn-group">
-        <div class="btn btn-primary" (click)="setView(CalendarView.Month)" [class.active]="view === CalendarView.Month">
-          Month
-        </div>
-        <div class="btn btn-primary" (click)="setView(CalendarView.Week)" [class.active]="view === CalendarView.Week">
-          Week
-        </div>
-        <div class="btn btn-primary" (click)="setView(CalendarView.Day)" [class.active]="view === CalendarView.Day">
-          Day
-        </div>
-      </div>
+
+    <h2 class="cal-title">{{ monthTitle }}</h2>
+
+    <div class="cal-actions">
+      <button type="button" class="cal-add-btn" (click)="openAddLeave()">
+        <span class="material-icons">add</span>
+        New Leave
+      </button>
     </div>
   </div>
 
-  <!-- FIX: Use ngSwitch instead of @switch for NgModule-based components -->
-  <div [ngSwitch]="view">
-    <mwl-calendar-month-view
-      *ngSwitchCase="'month'"
-      [viewDate]="viewDate"
-      [events]="$any(events)"
-      [refresh]="refresh"
-      [activeDayIsOpen]="activeDayIsOpen"
-      (dayClicked)="dayClicked($any($event.day))"
-      (eventClicked)="eventClicked($any($event))"
-      [tooltipTemplate]="eventTooltip">
-    </mwl-calendar-month-view>
-
-    <mwl-calendar-week-view
-      *ngSwitchCase="'week'"
-      [viewDate]="viewDate"
-      [events]="$any(events)"
-      [refresh]="refresh"
-      (eventClicked)="eventClicked($any($event))"
-      [tooltipTemplate]="eventTooltip">
-    </mwl-calendar-week-view>
-
-    <mwl-calendar-day-view
-      *ngSwitchCase="'day'"
-      [viewDate]="viewDate"
-      [events]="$any(events)"
-      [refresh]="refresh"
-      (eventClicked)="eventClicked($any($event))"
-      [tooltipTemplate]="eventTooltip">
-    </mwl-calendar-day-view>
-  </div>
-
-  <!-- Template for the event tooltip (hover) -->
-  <ng-template #eventTooltip let-event="event" let-placement="placement">
-    <div class="event-tooltip" [ngClass]="'cal-tooltip-' + placement">
-      <div class="cal-tooltip-arrow"></div>
-      <div class="cal-tooltip-inner">
-        <b>{{ event.title }}</b>
-        <p class="mb-0">Type: {{ event.meta.type | titlecase }}</p>
+  <div class="calendar-layout" [class.with-panel]="selectedDate">
+    <section class="calendar-surface">
+      <div class="calendar-legend">
+        <span class="legend-item"><i class="legend-dot holiday"></i> Public holidays</span>
+        <span class="legend-item"><i class="legend-dot pending"></i> Pending leave</span>
+        <span class="legend-item"><i class="legend-dot approved"></i> Approved leave</span>
+        <span class="legend-item"><i class="legend-dot rejected"></i> Rejected leave</span>
       </div>
-    </div>
-  </ng-template>
-</div>
+
+      <div class="leave-month-grid">
+        <div class="month-weekdays">
+          @for (label of weekDayLabels; track label) {
+            <span>{{ label }}</span>
+          }
+        </div>
+
+        <div class="month-days">
+          @for (cell of monthDays; track cell.date.getTime()) {
+            <button
+              type="button"
+              class="month-day"
+              [class.out-month]="!cell.inMonth"
+              [class.today]="cell.isToday"
+              [class.selected]="selectedDate && (cell.date | date: 'yyyy-MM-dd') === (selectedDate | date: 'yyyy-MM-dd')"
+              (click)="selectDay(cell)"
+            >
+              <span class="day-number">{{ cell.date | date: 'd' }}</span>
+
+              <div class="day-events">
+                @for (event of cell.events.slice(0, 3); track event.meta.id + '-' + event.meta.type + '-' + event.title) {
+                  <span class="day-event" [style.--event-accent]="event.color?.primary" [title]="event.title">
+                    {{ event.title }}
+                  </span>
+                }
+                @if (cell.events.length > 3) {
+                  <span class="day-more">+{{ cell.events.length - 3 }} more</span>
+                }
+              </div>
+            </button>
+          }
+        </div>
+      </div>
+    </section>
+
+    @if (selectedDate) {
+      <aside class="calendar-side-panel">
+        <header class="side-panel-header">
+          <div>
+            <span class="side-kicker">Selected date</span>
+            <h3>{{ selectedDate | date: 'EEEE, dd MMM yyyy' }}</h3>
+          </div>
+          <button type="button" class="cal-icon-btn" (click)="closeSidePanel()" title="Close">
+            <span class="material-icons">close</span>
+          </button>
+        </header>
+
+        <div class="side-panel-body">
+          @if (selectedEvents.length === 0) {
+            <div class="side-empty">
+              <span class="material-icons">event_available</span>
+              <p>No leave or holiday recorded for this date.</p>
+              <button type="button" class="cal-add-btn" (click)="openAddLeave(selectedDate)">
+                <span class="material-icons">add</span> Add leave
+              </button>
+            </div>
+          } @else {
+            @for (event of selectedEvents; track event.meta.id + '-' + event.meta.type + '-' + event.title) {
+              <article class="side-event" [style.--event-accent]="event.color?.primary">
+                <div class="side-event-top">
+                  <span class="side-event-type">
+                    {{ event.meta.type === 'holiday' ? 'Public Holiday' : 'Leave' }}
+                  </span>
+                  @if (event.meta.type === 'leave') {
+                    <span class="side-status" [class]="'status-' + ($any(event.meta.source).status || 'PENDING').toLowerCase()">
+                      {{ $any(event.meta.source).status || 'PENDING' }}
+                    </span>
+                  }
+                </div>
+
+                @if (event.meta.type === 'holiday') {
+                  <h4>{{ event.title }}</h4>
+                  <p class="side-muted">Country holiday configured in Parameters.</p>
+                  <button type="button" class="side-link" (click)="manageHolidays()">
+                    <span class="material-icons">settings</span> Manage holidays
+                  </button>
+                } @else {
+                  <h4>{{ employeeName($any(event.meta.source)) }}</h4>
+                  <dl class="side-details">
+                    <div><dt>Leave type</dt><dd>{{ $any(event.meta.source).leaveType?.name || 'Leave' }}</dd></div>
+                    <div><dt>Period</dt><dd>{{ $any(event.meta.source).startDate | date: 'dd MMM yyyy' }} → {{ $any(event.meta.source).endDate | date: 'dd MMM yyyy' }}</dd></div>
+                    <div><dt>Days</dt><dd>{{ daysTaken($any(event.meta.source)) }}</dd></div>
+                    <div><dt>Reason</dt><dd>{{ $any(event.meta.source).reason || '—' }}</dd></div>
+                  </dl>
+                  <button type="button" class="side-link" (click)="editLeave($any(event.meta.source))">
+                    <span class="material-icons">edit</span> Manage leave
+                  </button>
+                }
+              </article>
+            }
+
+            <button type="button" class="cal-add-btn full" (click)="openAddLeave(selectedDate)">
+              <span class="material-icons">add</span> Add another leave
+            </button>
+          }
+        </div>
+      </aside>
+    }
+  </div>
 </main>

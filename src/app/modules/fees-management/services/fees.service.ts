@@ -1,16 +1,19 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, of } from 'rxjs';
+import { Observable, catchError, forkJoin, map, of } from 'rxjs';
 import { environment } from '../../../../environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class FeesService {
   private http = inject(HttpClient);
   private base = `${environment.apiUrl}/v1/fees-management`;
-  private analyticsUrl = `${environment.apiUrl}/api/v1/fees/analytics`;
 
   getAnalytics(): Observable<any> {
-    return this.http.get<any>(this.analyticsUrl).pipe(catchError(() => of({ totalFeeItems: 0, totalFeeStructures: 0, totalStructureItems: 0 })));
+    return forkJoin({
+      totalFeeItems: this.count(`${this.base}/fee-item/all`),
+      totalFeeStructures: this.count(`${this.base}/fee-structure/all`),
+      totalStructureItems: this.count(`${this.base}/fee-structure-item/all`)
+    }).pipe(catchError(() => of({ totalFeeItems: 0, totalFeeStructures: 0, totalStructureItems: 0 })));
   }
 
   getFeeStructures(): Observable<any[]> {
@@ -46,10 +49,17 @@ export class FeesService {
   }
 
   getDiscounts(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.base}/discount/all`).pipe(catchError(() => of([])));
+    return this.http.get<any[]>(`${this.base}/fee-discount/all`).pipe(catchError(() => of([])));
   }
 
   createDiscount(data: any): Observable<any> {
-    return this.http.post<any>(`${this.base}/discount/create`, data);
+    return this.http.post<any>(`${this.base}/fee-discount/create`, data);
+  }
+
+  private count(url: string): Observable<number> {
+    return this.http.get<any>(url).pipe(
+      map(data => Array.isArray(data) ? data.length : (data?.totalElements ?? 0)),
+      catchError(() => of(0))
+    );
   }
 }

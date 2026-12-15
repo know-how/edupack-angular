@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { Chart, registerables } from 'chart.js';
-import { AdmissionsService, DashboardMetricsDTO, ActivityLogDTO } from '../services/admissions.service';
+import { AdmissionsService, DashboardMetricsDTO, ActivityLogDTO, TrendPointDTO } from '../services/admissions.service';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
 import { WorkflowRegistryService } from '../../../core/workflows/workflow-registry.service';
 import { StatsCardComponent } from '../../../shared/ui/stats-card/stats-card.component';
@@ -31,6 +31,9 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
     };
 
     activities: ActivityLogDTO[] = [];
+    trendData: TrendPointDTO[] = [];
+    private trendChart?: Chart;
+    private funnelChart?: Chart;
 
     constructor() {
         Chart.register(...registerables);
@@ -41,6 +44,7 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
         this.loadMetrics();
         this.loadActivity();
         this.loadFunnelData();
+        this.loadTrendData();
     }
 
     /** Admissions owns its workflow shortcuts — they navigate to the module's real screens. */
@@ -127,19 +131,31 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
         });
     }
 
+    loadTrendData() {
+        this.service.getTrendData().subscribe({
+            next: (data) => {
+                this.trendData = data;
+                this.initTrendChart();
+                this.cdr.markForCheck();
+            },
+            error: () => console.warn('Could not load application trend')
+        });
+    }
+
     initTrendChart() {
         const canvas = document.getElementById('applicationsTrendChart') as HTMLCanvasElement;
         if (!canvas) return;
 
         const ctx = canvas.getContext('2d');
         if (ctx) {
-            new Chart(ctx, {
+            this.trendChart?.destroy();
+            this.trendChart = new Chart(ctx, {
                 type: 'line',
                 data: {
-                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    labels: this.trendData.map(point => point.label),
                     datasets: [{
                         label: 'New Applications',
-                        data: [12, 19, 3, 5, 2, 3], // Mock data for trend
+                        data: this.trendData.map(point => point.count),
                         borderColor: '#3b82f6',
                         backgroundColor: 'rgba(59, 130, 246, 0.1)',
                         tension: 0.4,
@@ -168,7 +184,8 @@ export class AdmissionDashboardComponent implements OnInit, AfterViewInit {
         const counts = data.map(d => d.count);
 
         if (ctx) {
-            new Chart(ctx, {
+            this.funnelChart?.destroy();
+            this.funnelChart = new Chart(ctx, {
                 type: 'bar',
                 data: {
                     labels: labels,

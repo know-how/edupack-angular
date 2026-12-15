@@ -10,6 +10,6 @@ export interface CurriculumCourseInterface extends BaseInterface {
   syllabus: string,
   curriculumProgram: CurriculumProgramInterface,
   curriculumOutcome: CurriculumOutcomeInterface,
-  instructor: EmployeeInterface,
+  instructor?: EmployeeInterface,
   prerequisites?: CurriculumCourseInterface[]
 }

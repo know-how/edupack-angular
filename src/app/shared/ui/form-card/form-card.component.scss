@@ -116,3 +116,29 @@
     flex-wrap: wrap;
   }
 }
+
+.fc-draft-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-right: auto;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid var(--fc-border);
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--fc-muted);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+
+  .material-icons {
+    font-size: 15px;
+  }
+
+  &:hover {
+    background: rgba(120, 190, 255, 0.1);
+    color: var(--fc-text);
+    border-color: var(--accent-primary, #0078d4);
+  }
+}

@@ -19,7 +19,7 @@ export interface PaymentMethod {
     providedIn: 'root'
 })
 export class PaymentMethodService extends BaseCrudService<PaymentMethod, PaymentMethod, PaymentMethod> {
-    protected override endpoint = '/v1/settings/payment-method';
+    protected override endpoint = '/v1/settings/bank';
 
     protected override actions: CrudActions = {
         ...this.actions,

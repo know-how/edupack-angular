@@ -1,0 +1,15 @@
+<main class="pageWrapper">
+  <app-breadcrumb [name]="'Asset Management'"></app-breadcrumb>
+
+  <app-data-grid
+    [columnHeaders]="tableColumnHeaders"
+    [data]="tableData"
+    [actions]="tableActions"
+    [createButton]="createButton"
+    [loading]="loading"
+    [totalElements]="tableData.length"
+    [pageSize]="tableData.length || 10"
+    [pageIndex]="0"
+    (openCreateModal)="openAssetDialog()">
+  </app-data-grid>
+</main>

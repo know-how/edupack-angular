@@ -10,8 +10,19 @@ import { UserGroupsComponent } from './user-management/components/user-groups/us
 import { adminGuard } from '../../core/auth/guards';
 
 export const systemSettingRoutes: Routes = [
-  { path: "", redirectTo: "directory/active", pathMatch: "full" },
-  { path: "dashboard", redirectTo: "directory/active", pathMatch: "full" },
+  { path: "", redirectTo: "dashboard", pathMatch: "full" },
+  {
+    path: "dashboard",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./user-management/components/dashboard/user-management-dashboard.component')
+      .then(m => m.UserManagementDashboardComponent)
+  },
+  {
+    path: "modules",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./module-management/module-management.component')
+      .then(m => m.ModuleManagementComponent)
+  },
   {
     path: "ai",
     canActivate: [adminGuard],
@@ -26,6 +37,26 @@ export const systemSettingRoutes: Routes = [
     path: "ai/models",
     canActivate: [adminGuard],
     loadComponent: () => import('./ai-models/ai-models.component').then(m => m.AiModelsComponent)
+  },
+  {
+    path: "ai/assistant",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./ai-assistant/ai-assistant.component').then(m => m.AiAssistantComponent)
+  },
+  {
+    path: "ai/routing",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./ai-routing/ai-routing.component').then(m => m.AiRoutingComponent)
+  },
+  {
+    path: "ai/runtime",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./ai-runtime-settings/ai-runtime-settings.component').then(m => m.AiRuntimeSettingsComponent)
+  },
+  {
+    path: "ai/observability",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./ai-observability/ai-observability.component').then(m => m.AiObservabilityComponent)
   },
   {
     path: "directory",

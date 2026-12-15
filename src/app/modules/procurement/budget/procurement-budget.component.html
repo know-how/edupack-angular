@@ -1,0 +1,98 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Procurement Budget'"></app-breadcrumb>
+
+    <div class="budget-summary">
+        <div>
+            <span>Available procurement budget (from Financials)</span>
+            <strong>{{ totalAvailable() | number: '1.2-2' }}</strong>
+        </div>
+        <div>
+            <span>Budget lines</span>
+            <strong>{{ rows.length }}</strong>
+        </div>
+        <div>
+            <span>Total budget</span>
+            <strong>{{ totalBudget() | number: '1.2-2' }}</strong>
+        </div>
+    </div>
+
+    <app-data-grid [data]="rows" [columnHeaders]="columns" [actions]="actions"
+        [createButton]="createButton" [totalElements]="rows.length" [pageSize]="100"
+        [pageIndex]="0" [loading]="loading">
+    </app-data-grid>
+
+    <p class="budget-note">
+        Procurement budgets are created and maintained in the Financial module
+        (Financials &gt; Budgets &gt; Procurement Budgets). Procurement picks them here for
+        requisition calculations, commitments and balance viewing.
+    </p>
+</main>
+
+@if (allocationsOpen && selectedBudget) {
+<app-window-modal [title]="'Budget Allocations - ' + (selectedBudget.name || '')" icon="ti-wallet"
+    [subtitle]="'Budget ' + (selectedBudget.budgetAmount | number: '1.2-2') + ' ' + (selectedBudget.currency || '')"
+    width="860px" height="auto" (closeEvent)="closeAllocations()">
+    <div class="modal-body">
+        <div class="detail-grid">
+            <div class="detail-item">
+                <span class="label">Budget</span>
+                <span class="value">{{ selectedBudget.budgetAmount | number: '1.2-2' }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">Consumed</span>
+                <span class="value">{{ selectedBudget.consumedAmount | number: '1.2-2' }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">Available</span>
+                <span class="value">{{ selectedBudget.availableAmount | number: '1.2-2' }}</span>
+            </div>
+            <div class="detail-item">
+                <span class="label">Fiscal year</span>
+                <span class="value">{{ selectedBudget.fiscalYearId ?? '-' }}</span>
+            </div>
+        </div>
+
+        @if (allocationsLoading) {
+        <div class="empty-note">Loading budget allocations...</div>
+        } @else {
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Unit Type</th>
+                        <th>Unit</th>
+                        <th>Parent Unit</th>
+                        <th>Amount</th>
+                        <th>Allocation %</th>
+                        <th>Notes</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (item of allocations; track item.id ?? $index) {
+                    <tr>
+                        <td>{{ item.unitType || '-' }}</td>
+                        <td>{{ item.unitName || '-' }}{{ item.unitCode ? ' (' + item.unitCode + ')' : '' }}</td>
+                        <td>{{ item.parentUnitName || '-' }}</td>
+                        <td>{{ item.amount | number: '1.2-2' }}</td>
+                        <td>{{ item.allocationPercent != null ? (item.allocationPercent | number: '1.2-2') + '%' : '-' }}</td>
+                        <td>{{ item.notes || '-' }}</td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="6" class="empty-note">No department allocations recorded for this budget line.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="budget-summary">
+            <span>Allocated to departments / sections</span>
+            <strong>{{ allocationTotal() | number: '1.2-2' }}</strong>
+        </div>
+        }
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeAllocations()">Close</button>
+    </div>
+</app-window-modal>
+}

@@ -1,5 +1,15 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { CommonModule } from "@angular/common";
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatOption } from "@angular/material/select";
+import { MatSelectModule } from "@angular/material/select";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
+import { BreadcrumbComponent } from "../../../core/layout/breadcrumb/breadcrumb.component";
+import { WindowModalComponent } from "../../../utilities/components/window-modal/window-modal.component";
+import { FiltableSelectInputComponent } from "../../../utilities/components/filtable-select-input/filtable-select-input.component";
 import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
 import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
 import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
@@ -15,23 +25,40 @@ import { CurriculumCourseSectionService } from "../services/curriculum-section/c
 import { CurriculumOutcomeInterface, CurriculumProgramInterface } from "../interfaces";
 import { CurriculumProgramService } from "../services/curriculum-program/curriculum-program.service";
 import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
+import { EmployeeService } from "../../human-resource/services/employee/employee.service";
+import { EmployeeInterface } from "../../human-resource/hr/interfaces";
 import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-section',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatOption,
+    DataGridComponent,
+    BreadcrumbComponent,
+    WindowModalComponent,
+    FiltableSelectInputComponent,
+  ],
   templateUrl: './curriculum-section.component.html',
-  styleUrl: './curriculum-section.component.scss',
-  standalone: false
+  styleUrl: './curriculum-section.component.scss'
 })
 export class CurriculumSectionComponent extends PaginationSearchAndSort implements OnInit {
   private readonly sectionService = inject(CurriculumCourseSectionService);
   private readonly programService = inject(CurriculumProgramService);
   private readonly outcomeService = inject(CurriculumOutcomeService);
+  private readonly employeeService = inject(EmployeeService);
 
   private readonly destroyRef = inject(DestroyRef);
 
   programs: CurriculumProgramInterface[] = [];
   outcomes: CurriculumOutcomeInterface[] = [];
+  employees: EmployeeInterface[] = [];
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Code', value: 'code' },
@@ -89,7 +116,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       code: ['', [Validators.required]],
       curriculumOutcome: ['', [Validators.required]],
       curriculumProgram: ['', [Validators.required]],
-      description: ['', [Validators.required]]
+      employee: [[]]
     });
   }
 
@@ -97,6 +124,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
     this.loadData();
     this.loadOutcomes();
     this.loadPrograms();
+    this.loadEmployees();
   }
 
   override loadData() {
@@ -118,7 +146,7 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
               code: section.code,
               curriculumProgram: section.curriculumProgram,
               curriculumOutcome: section.curriculumOutcome,
-              employees: section.employees,
+              employee: section.employee,
               active: section.active
             }));
           } else {
@@ -144,6 +172,12 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
   loadOutcomes() {
     this.outcomeService.findAll().subscribe(outcomes => {
       this.outcomes = (outcomes || []).filter(outcome => outcome.active);
+    });
+  }
+
+  loadEmployees() {
+    this.employeeService.findAll().subscribe(employees => {
+      this.employees = (employees || []).filter(employee => employee.active);
     });
   }
 
@@ -249,7 +283,8 @@ export class CurriculumSectionComponent extends PaginationSearchAndSort implemen
       this.sectionForm.patchValue({
         ...data,
         curriculumProgram: (data['curriculumProgram'] as any)?.id ?? data['curriculumProgram'],
-        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome']
+        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome'],
+        employee: ((data['employee'] as any[]) ?? []).map(employee => employee.id)
       });
     } else {
       this.modalMode = 'create';

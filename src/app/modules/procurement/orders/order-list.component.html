@@ -1,0 +1,181 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Procurement Purchase Orders'"></app-breadcrumb>
+
+    <app-data-grid [data]="rows" [columnHeaders]="columns" [actions]="actions"
+        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+        [currentSort]="currentSort" [loading]="loading" (pageChange)="onPageChange($event)"
+        (sortChange)="onSortChange($event)">
+    </app-data-grid>
+</main>
+
+@if (modalOpen) {
+<app-window-modal [title]="modalTitle()" icon="ti-shopping-cart"
+    [subtitle]="selectedOrder?.orderNumber || 'Purchase order'" width="1000px" height="80vh"
+    (closeEvent)="closeOrderModal()">
+    <div class="modal-body">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-info-alt"></i> Order summary</h4>
+                </div>
+                <span [class]="statusClass(selectedOrder?.status)">{{ selectedOrder?.status || 'PENDING' }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="label">Order number</span>
+                    <span class="value">{{ selectedOrder?.orderNumber || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Order date</span>
+                    <span class="value">{{ selectedOrder?.orderDate | date: 'dd MMM yyyy' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Supplier</span>
+                    <span class="value">{{ selectedOrder?.supplier?.name || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Total amount</span>
+                    <span class="value">{{ selectedOrder?.totalAmount | number: '1.2-2' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Payment status</span>
+                    <span class="value">{{ selectedOrder?.paymentStatus || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Delivery status</span>
+                    <span class="value">{{ selectedOrder?.deliveryStatus || '-' }}</span>
+                </div>
+            </div>
+        </div>
+
+        @if (modalLoading) {
+        <div class="empty-note">Loading {{ modalMode }}...</div>
+        } @else {
+        @if (modalMode === 'conditions') {
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-rule"></i> Conditions</h4>
+                    <p class="section-subtitle">Terms attached to this purchase order.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Condition</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (condition of conditions; track condition.id ?? $index) {
+                        <tr>
+                            <td>{{ condition.conditionText || '-' }}</td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td class="empty-note">No conditions recorded for this order.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="nm-field">
+                <label class="nm-label">New condition</label>
+                <input class="nm-input" [(ngModel)]="conditionForm.conditionText"
+                    placeholder="Delivery, warranty or payment condition">
+            </div>
+            <div class="actions-row">
+                <button type="button" class="btn primary small" [disabled]="conditionSaving"
+                    (click)="addCondition()">Add Condition</button>
+            </div>
+        </div>
+        }
+
+        @if (modalMode === 'attachments') {
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-clip"></i> Attachments</h4>
+                    <p class="section-subtitle">Supporting documents linked to this order.</p>
+                </div>
+            </div>
+            @if (attachmentsError) {
+            <div class="warning-note">{{ attachmentsError }}</div>
+            }
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Path</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (attachment of attachments; track attachment.id ?? $index) {
+                        <tr>
+                            <td>{{ attachment.name || '-' }}</td>
+                            <td>
+                                <a [href]="attachment.path || '#'" target="_blank" rel="noopener">
+                                    {{ attachment.path || '-' }}
+                                </a>
+                            </td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="2" class="empty-note">No attachments recorded for this order.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="nm-grid">
+                <div class="nm-field">
+                    <label class="nm-label">Attachment name<span class="nm-required">*</span></label>
+                    <input class="nm-input" [(ngModel)]="attachmentForm.name" placeholder="Signed contract">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Path / URL<span class="nm-required">*</span></label>
+                    <input class="nm-input" [(ngModel)]="attachmentForm.path" placeholder="https://...">
+                </div>
+            </div>
+            <div class="actions-row">
+                <button type="button" class="btn primary small" [disabled]="attachmentSaving"
+                    (click)="addAttachment()">Add Attachment</button>
+            </div>
+        </div>
+        }
+
+        @if (modalMode === 'history') {
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-time"></i> Order history</h4>
+                    <p class="section-subtitle">Workflow events recorded against this order.</p>
+                </div>
+            </div>
+            @for (entry of history; track entry.id ?? $index) {
+            <div class="history-row">
+                <div>
+                    <strong>{{ entry.stage || 'STAGE' }}</strong>
+                    <span [class]="statusClass(entry.outcome)">{{ entry.outcome || '-' }}</span>
+                </div>
+                <div class="muted">
+                    {{ entry.actionedBy || 'System' }} &middot;
+                    {{ entry.createdDate | date: 'dd MMM yyyy HH:mm' }}
+                </div>
+                @if (entry.comments) {
+                <div>{{ entry.comments }}</div>
+                }
+            </div>
+            } @empty {
+            <div class="empty-note">No history recorded for this order.</div>
+            }
+        </div>
+        }
+        }
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeOrderModal()">Close</button>
+    </div>
+</app-window-modal>
+}

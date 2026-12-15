@@ -5,7 +5,7 @@
         [filterFields]="filterFields" [selectable]="true" [contextMenuOnly]="true"
         [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort"
         [loading]="isLoading" (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
-        (searchInput)="onSearchInput($event)" (rowClick)="openDetailsDrawer($event)">
+        (searchInput)="onSearchInput($event)">
     </app-data-grid>
 </main>
 
@@ -23,8 +23,13 @@
                     </div>
                     <div class="col-md-6">
                         <mat-form-field appearance="outline" class="w-full">
-                            <mat-label>Fiscal Year ID</mat-label>
-                            <input matInput type="number" formControlName="fiscalYearId" placeholder="Fiscal year id">
+                            <mat-label>Fiscal Year</mat-label>
+                            <mat-select formControlName="fiscalYearId">
+                                <mat-option [value]="null">Select fiscal year</mat-option>
+                                @for (fy of fiscalYears; track fy.id ?? $index) {
+                                <mat-option [value]="fy.id">{{ fy.yearName }}{{ fy.status ? ' (' + fy.status + ')' : '' }}</mat-option>
+                                }
+                            </mat-select>
                         </mat-form-field>
                     </div>
                     <div class="col-md-6">
@@ -82,6 +87,17 @@
                         <mat-form-field appearance="outline" class="w-full">
                             <mat-label>Description</mat-label>
                             <input matInput formControlName="lineDescription" placeholder="e.g. Semester 1 tuition">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-3">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Cost Centre</mat-label>
+                            <mat-select formControlName="lineCostCenterId">
+                                <mat-option [value]="null">None</mat-option>
+                                @for (center of costCenters; track center.id ?? $index) {
+                                <mat-option [value]="center.id">{{ center.code }} - {{ center.name }}</mat-option>
+                                }
+                            </mat-select>
                         </mat-form-field>
                     </div>
                     <div class="col-md-2">

@@ -1,0 +1,166 @@
+<main class="pageWrapper ai-routing">
+  <header class="head">
+    <div class="head-title">
+      <span class="material-icons">alt_route</span>
+      <div>
+        <h2>AI Routing &amp; Health</h2>
+        <p>Route chat, embeddings and vision to specific models, and monitor provider availability.</p>
+      </div>
+    </div>
+    <button type="button" class="ghost-btn" (click)="load()" [disabled]="loading">
+      <span class="material-icons">refresh</span>Reload
+    </button>
+  </header>
+
+  @if (errorMessage) { <div class="alert error">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="alert success">{{ successMessage }}</div> }
+
+  @if (loading) {
+    <div class="loading">Loading AI model management…</div>
+  } @else {
+    <section class="card">
+      <div class="card-head">
+        <h3>Task routing</h3>
+        <span class="hint">Falls back to the default model, then any active model for the capability.</span>
+      </div>
+
+      <div class="task-grid">
+        @for (task of taskTypes; track task) {
+          <div class="task-row">
+            <div class="task-label">
+              <strong>{{ task }}</strong>
+              <span>{{ capabilityLabel(task) }}</span>
+              @if (mappingFor(task); as mapping) {
+                <span class="mapped">→ {{ mapping.providerName }} · {{ mapping.modelName }}</span>
+              } @else {
+                <span class="unmapped">Not routed (fallback chain)</span>
+              }
+            </div>
+            <select class="ai-select" [(ngModel)]="selections[task]">
+              <option value="">Select a model…</option>
+              @for (model of modelsForTask(task); track model.providerId + '|' + model.modelId) {
+                <option [value]="model.providerId + '|' + model.modelId">
+                  {{ model.providerName }} · {{ model.displayName }}
+                </option>
+              }
+            </select>
+            <div class="task-actions">
+              <button type="button" class="primary-btn" [disabled]="busy || !selections[task]"
+                      (click)="saveTask(task)">Save</button>
+              <button type="button" class="ghost-btn" [disabled]="busy || !mappingFor(task)"
+                      (click)="clearTask(task)">Clear</button>
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>Provider health</h3>
+        <span class="hint">Last 20 pings; scheduled every 5 minutes.</span>
+      </div>
+
+      @if (view.health.length === 0) {
+        <div class="empty">No providers registered yet.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Status</th>
+                <th>Latency</th>
+                <th>Success rate</th>
+                <th>Samples</th>
+                <th>Last checked</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of view.health; track row.providerId) {
+                <tr>
+                  <td>
+                    <strong>{{ row.providerName }}</strong>
+                    <div class="muted">{{ row.providerId }}</div>
+                  </td>
+                  <td>
+                    <span class="status-chip" [class.up]="row.connected" [class.down]="!row.connected">
+                      {{ row.lastStatus || 'UNKNOWN' }}
+                    </span>
+                  </td>
+                  <td>{{ row.latencyMs != null ? row.latencyMs + ' ms' : '—' }}</td>
+                  <td>{{ successRateLabel(row.successRate) }}</td>
+                  <td>{{ row.samples }}</td>
+                  <td>{{ row.lastChecked ? (row.lastChecked | date: 'dd MMM HH:mm') : '—' }}</td>
+                  <td>
+                    <button type="button" class="ghost-btn small" [disabled]="pingInFlight[row.providerId]"
+                            (click)="ping(row.providerId)">
+                      <span class="material-icons">network_ping</span>
+                      {{ pingInFlight[row.providerId] ? 'Pinging…' : 'Ping' }}
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>Model catalogue</h3>
+        <span class="hint">State, visibility, default flag and role restrictions.</span>
+      </div>
+
+      @if (view.models.length === 0) {
+        <div class="empty">No models registered yet. Add providers and models first.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Model</th>
+                <th>State</th>
+                <th>Visible</th>
+                <th>Default</th>
+                <th>Allowed roles / authorities</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (model of view.models; track model.providerId + '|' + model.modelId) {
+                <tr>
+                  <td>{{ model.providerName }}</td>
+                  <td>
+                    <strong>{{ model.displayName }}</strong>
+                    <div class="muted">{{ model.modelId }}</div>
+                  </td>
+                  <td>
+                    <select class="ai-select tiny" [(ngModel)]="model.state">
+                      @for (state of states; track state) {
+                        <option [value]="state">{{ state }}</option>
+                      }
+                    </select>
+                  </td>
+                  <td class="center"><input type="checkbox" [(ngModel)]="model.visibleToUsers" /></td>
+                  <td class="center"><input type="checkbox" [(ngModel)]="model.isDefault" /></td>
+                  <td>
+                    <input class="ai-input tiny" [(ngModel)]="model.allowedRoles"
+                           placeholder="e.g. ROLE_ADMIN, HR (empty = everyone)" />
+                  </td>
+                  <td>
+                    <button type="button" class="primary-btn small" [disabled]="busy"
+                            (click)="saveModel(model)">Save</button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

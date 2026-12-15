@@ -1,5 +1,15 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { CommonModule } from "@angular/common";
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatOption } from "@angular/material/select";
+import { MatSelectModule } from "@angular/material/select";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
+import { BreadcrumbComponent } from "../../../core/layout/breadcrumb/breadcrumb.component";
+import { WindowModalComponent } from "../../../utilities/components/window-modal/window-modal.component";
+import { FiltableSelectInputComponent } from "../../../utilities/components/filtable-select-input/filtable-select-input.component";
 import { CurriculumCourseService } from "../services/curriculum-course/curriculum-course.service";
 import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
 import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
@@ -16,20 +26,35 @@ import {
 import { CurriculumProgramComponent } from "../curriculum-program/curriculum-program.component";
 import { CurriculumOutcomeInterface, CurriculumProgramInterface } from "../interfaces";
 import { EmployeeInterface } from "../../human-resource/hr/interfaces";
+import { EmployeeService } from "../../human-resource/services/employee/employee.service";
 import { CurriculumProgramService } from "../services/curriculum-program/curriculum-program.service";
 import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
 import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndSort";
 
 @Component({
   selector: 'app-curriculum-course',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatOption,
+    DataGridComponent,
+    BreadcrumbComponent,
+    WindowModalComponent,
+    FiltableSelectInputComponent,
+  ],
   templateUrl: './curriculum-course.component.html',
-  styleUrl: './curriculum-course.component.scss',
-  standalone: false
+  styleUrl: './curriculum-course.component.scss'
 })
 export class CurriculumCourseComponent extends PaginationSearchAndSort implements OnInit {
   private readonly courseService = inject(CurriculumCourseService);
   private readonly programService = inject(CurriculumProgramService);
   private readonly outcomeService = inject(CurriculumOutcomeService);
+  private readonly employeeService = inject(EmployeeService);
 
   private readonly destroyRef = inject(DestroyRef);
 
@@ -107,9 +132,8 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       syllabus: ['', [Validators.required]],
       curriculumProgram: ['', [Validators.required]],
       curriculumOutcome: ['', [Validators.required]],
-
-      description: ['', [Validators.required]],
-      prerequisites: [[]]
+      instructor: [null],
+      description: ['', [Validators.required]]
     });
   }
 
@@ -117,6 +141,7 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
     this.loadData();
     this.loadPrograms();
     this.loadOutcomes();
+    this.loadInstructors();
   }
 
   override loadData() {
@@ -165,21 +190,20 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
     });
   }
 
+  loadInstructors() {
+    this.employeeService.findAll().subscribe(employees => {
+      this.instructors = (employees || []).filter(employee => employee.active);
+    });
+  }
+
   saveCourse() {
     if (!this.courseForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate curriculum course data"));
       return;
     }
 
-    const formValue = this.courseForm.value;
-    const payload = {
-      ...formValue,
-      prerequisiteIds: formValue.prerequisites ? formValue.prerequisites.map((p: any) => p.id) : []
-    };
-    delete (payload as any).prerequisites;
+    const payload = this.courseForm.value;
 
-    // Remove the original 'prerequisites' array if backend doesn't want it, though it will likely ignore it.
-    // Ensure we send 'id' for updates
     if (this.modalMode === 'edit' && this.currentCourseId) {
       payload.id = this.currentCourseId;
       this.courseService.update(this.currentCourseId, payload).subscribe({
@@ -273,16 +297,6 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
 
   }
 
-  get availablePrerequisites() {
-    const currentId = this.courseForm.get('id')?.value; // Assuming 'id' is patched or I can get it from modalMode context if I stored the edit ID.
-    // Actually, 'id' is not in the form group usually.
-    // I should check 'this.modalMode' and the data passed to 'openModal'.
-    // But 'openModal' patches 'data' to 'programForm'. 'data' has 'id'.
-    // 'courseForm' doesn't have 'id' control defined in constructor.
-    // I should add 'id' control or store 'currentCourseId'.
-    return this.tableData.filter(c => c['id'] !== this.currentCourseId);
-  }
-
   currentCourseId: number | null = null;
 
   openModal(data?: TableDataItemInterface) {
@@ -295,7 +309,8 @@ export class CurriculumCourseComponent extends PaginationSearchAndSort implement
       this.courseForm.patchValue({
         ...data,
         curriculumProgram: (data['curriculumProgram'] as any)?.id ?? data['curriculumProgram'],
-        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome']
+        curriculumOutcome: (data['curriculumOutcome'] as any)?.id ?? data['curriculumOutcome'],
+        instructor: (data['instructor'] as any)?.id ?? data['instructorId']
       });
     } else {
       this.modalMode = 'create';

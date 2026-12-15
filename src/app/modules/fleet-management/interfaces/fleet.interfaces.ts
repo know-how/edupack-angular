@@ -84,6 +84,47 @@ export interface FleetDashboardStats {
     vehiclesByType: Record<string, number>;
 }
 
+export interface VehicleDriver {
+    id?: number;
+    name: string;
+    licenseClass?: string;
+    licenseNumber?: string;
+    licenseCopyUrl?: string;
+}
+
+export interface VehicleExpense {
+    id?: number;
+    expenseDate: string;
+    vehicleId?: number;
+    vehicle?: Vehicle;
+    lastClosingMileage?: number;
+    expenseType?: string;
+    description?: string;
+    expenseCost?: number;
+    notes?: string;
+}
+
+export interface VehicleExpenseSummary {
+    totalCost: number;
+    count: number;
+}
+
+export interface CurrentVehicleLicense {
+    id?: number;
+    vehicleId?: number;
+    vehicle?: Vehicle;
+    licenseType?: string;
+    validFrom?: string;
+    validUntil?: string;
+}
+
+export interface VehicleManagerDetail {
+    id?: number;
+    name: string;
+    email?: string;
+    phoneNumber?: string;
+}
+
 export const VEHICLE_TYPES = ['SEDAN', 'SUV', 'VAN', 'MINIBUS', 'BUS', 'TRUCK', 'PICKUP'] as const;
 export const VEHICLE_FUELS = ['PETROL', 'DIESEL', 'ELECTRIC', 'HYBRID'] as const;
 export const VEHICLE_STATUSES = ['AVAILABLE', 'IN_USE', 'MAINTENANCE', 'RETIRED'] as const;

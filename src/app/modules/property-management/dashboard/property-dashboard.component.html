@@ -1,0 +1,58 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Property Management'"></app-breadcrumb>
+
+    <div class="dashboard-container">
+        <div class="stats-row">
+            <app-stats-card label="Properties" [value]="stats?.propertyCount ?? 0" icon="ti-home" variant="blue"
+                trendText="Registered properties" trendIcon="ti-home" trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card label="Active Disconnections" [value]="stats?.activeDisconnectionCount ?? 0"
+                icon="ti-unlink" variant="orange" trendText="Services currently disconnected" trendIcon="ti-alert"
+                trendTone="negative">
+            </app-stats-card>
+
+            <app-stats-card label="Documents" [value]="stats?.documentCount ?? 0" icon="ti-files" variant="green"
+                trendText="Attached property documents" trendIcon="ti-paperclip" trendTone="neutral">
+            </app-stats-card>
+        </div>
+
+        <div class="content-row">
+            <app-dashboard-card title="Property Register" subtitle="Municipal property portfolio overview">
+                <div class="summary-list">
+                    <div class="summary-row">
+                        <span class="summary-label">Total properties</span>
+                        <span class="summary-value">{{ formatNumber(stats?.propertyCount) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Active service disconnections</span>
+                        <span class="summary-value">{{ formatNumber(stats?.activeDisconnectionCount) }}</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="summary-label">Stored documents</span>
+                        <span class="summary-value">{{ formatNumber(stats?.documentCount) }}</span>
+                    </div>
+                </div>
+            </app-dashboard-card>
+
+            <app-dashboard-card title="Quick Actions" subtitle="Jump straight into the register">
+                <div class="quick-actions">
+                    <a class="quick-link" routerLink="/property-management/properties">
+                        <i class="ti-home"></i>
+                        <span>
+                            <strong>Properties</strong>
+                            <small>Search, capture and maintain property records</small>
+                        </span>
+                    </a>
+                    <a class="quick-link" routerLink="/property-management/service-types">
+                        <i class="ti-list"></i>
+                        <span>
+                            <strong>Service Types</strong>
+                            <small>Maintain the catalogue of utility service types</small>
+                        </span>
+                    </a>
+                </div>
+            </app-dashboard-card>
+        </div>
+    </div>
+</main>

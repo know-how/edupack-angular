@@ -1,4 +1,4 @@
-:host {
+:host, .modal-backdrop {
   --modal-bg: var(--bg-glass, rgba(255, 255, 255, 0.95));
   --modal-header-bg: var(--bg-secondary, rgba(243, 243, 243, 0.8));
   --modal-border: var(--border-glass, rgba(255, 255, 255, 0.6));
@@ -32,7 +32,7 @@
   display: flex;
   flex-direction: column;
   margin: auto;
-  max-height: 100%;
+  max-height: calc(100dvh - 24px);
   max-width: 100%;
   background: var(--modal-bg);
   backdrop-filter: blur(20px) saturate(180%);
@@ -228,6 +228,17 @@
     ::ng-deep button {
       margin-left: 0;
     }
+
+    // Components that provide their own footer already include Cancel/Save.
+    // Keep the shared draft action, but suppress the duplicate auto buttons.
+    &:has(> :not(.wm-auto)) > .wm-auto-cancel,
+    &:has(> :not(.wm-auto)) > .wm-auto-save {
+      display: none !important;
+    }
+
+    &:has(> :not(.wm-auto)) > .wm-auto-draft {
+      order: 10;
+    }
   }
 }
 
@@ -303,5 +314,33 @@
 
   to {
     opacity: 1;
+  }
+}
+.window-footer .wm-draft-btn {
+  margin-right: auto;
+}
+
+/* Consistent action order for modals that still project their own footer:
+   Cancel/other secondary actions, then Save as Draft, then the primary Save. */
+.window-footer.wm-footer-custom {
+  .wm-custom-footer {
+    display: contents;
+  }
+
+  .wm-custom-footer > [footer] {
+    display: contents;
+  }
+
+  .wm-custom-footer > [footer] > * {
+    order: 0;
+  }
+
+  .wm-custom-footer > [footer] > *:last-child {
+    order: 2;
+  }
+
+  .wm-auto-draft {
+    order: 1 !important;
+    margin-right: 0 !important;
   }
 }

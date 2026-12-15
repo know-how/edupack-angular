@@ -1,0 +1,132 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Properties'"></app-breadcrumb>
+    <app-data-grid [data]="properties" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" (complexSearch)="loadProperties()" [createButton]="createButtonConfig"
+        [selectable]="false" [contextMenuOnly]="true" [totalElements]="totalElements" [pageSize]="pageSize"
+        [pageIndex]="pageIndex" [currentSort]="currentSort" [loading]="isLoading"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+        (searchInput)="onSearchInput($event)">
+    </app-data-grid>
+</main>
+
+@if (isFormOpen) {
+<app-window-modal [title]="isEditing ? 'Edit Property' : 'Add Property'" icon="ti-home"
+    [subtitle]="isEditing ? 'Update property attributes' : 'Capture a new property record'" [width]="'780px'"
+    (closeEvent)="closeForm()">
+
+    <form id="propertyForm" class="pm-form" (ngSubmit)="saveProperty()">
+        @if (!isEditing) {
+        <section class="pm-section">
+            <h4 class="pm-section-title">Property Identity</h4>
+            <div class="pm-grid">
+                <div class="pm-field">
+                    <label for="pm-account-number">Account Number *</label>
+                    <input id="pm-account-number" class="pm-input" name="accountNumber"
+                        [(ngModel)]="formModel.accountNumber" placeholder="Unique account number" required>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-ownership-type">Ownership Type</label>
+                    <input id="pm-ownership-type" class="pm-input" name="ownershipType"
+                        [(ngModel)]="formModel.ownershipType" placeholder="Freehold, leasehold…">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-meter-status">Meter Status</label>
+                    <input id="pm-meter-status" class="pm-input" name="meterStatus"
+                        [(ngModel)]="formModel.meterStatus" placeholder="Active, disconnected…">
+                </div>
+            </div>
+            <p class="pm-note">
+                The file number and barcode are generated automatically from the account number.
+            </p>
+        </section>
+        } @else {
+        <section class="pm-section">
+            <h4 class="pm-section-title">Stand &amp; Location</h4>
+            <p class="pm-account-hint">Account {{ formModel.accountNumber }}</p>
+            <div class="pm-grid">
+                <div class="pm-field">
+                    <label for="pm-house-number">House Number</label>
+                    <input id="pm-house-number" class="pm-input" name="houseNumber"
+                        [(ngModel)]="formModel.houseNumber" placeholder="House number">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-stand-number">Stand Number</label>
+                    <input id="pm-stand-number" class="pm-input" name="standNumber"
+                        [(ngModel)]="formModel.standNumber" placeholder="Stand number">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-stand-size">Stand Size</label>
+                    <input id="pm-stand-size" class="pm-input" type="number" step="any" name="standSize"
+                        [(ngModel)]="formModel.standSize" placeholder="e.g. 850">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-establishment-year">Establishment Year</label>
+                    <input id="pm-establishment-year" class="pm-input" type="number" name="establishmentYear"
+                        [(ngModel)]="formModel.establishmentYear" placeholder="e.g. 1998">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-property-value">Property Value</label>
+                    <input id="pm-property-value" class="pm-input" type="number" step="0.01" name="propertyValue"
+                        [(ngModel)]="formModel.propertyValue" placeholder="0.00">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-ownership-type-edit">Ownership Type</label>
+                    <input id="pm-ownership-type-edit" class="pm-input" name="ownershipType"
+                        [(ngModel)]="formModel.ownershipType" placeholder="Freehold, leasehold…">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-latitude">Latitude</label>
+                    <input id="pm-latitude" class="pm-input" type="number" step="any" name="latitude"
+                        [(ngModel)]="formModel.latitude" placeholder="-17.8252">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-longitude">Longitude</label>
+                    <input id="pm-longitude" class="pm-input" type="number" step="any" name="longitude"
+                        [(ngModel)]="formModel.longitude" placeholder="31.0335">
+                </div>
+            </div>
+        </section>
+
+        <section class="pm-section">
+            <h4 class="pm-section-title">Connections &amp; Metering</h4>
+            <div class="pm-grid">
+                <div class="pm-field">
+                    <label for="pm-meter-number">Meter Number</label>
+                    <input id="pm-meter-number" class="pm-input" type="number" name="meterNumber"
+                        [(ngModel)]="formModel.meterNumber" placeholder="Meter number">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-meter-status-edit">Meter Status</label>
+                    <input id="pm-meter-status-edit" class="pm-input" name="meterStatus"
+                        [(ngModel)]="formModel.meterStatus" placeholder="Active, disconnected…">
+                </div>
+            </div>
+            <div class="pm-check-row">
+                <label class="pm-check">
+                    <input type="checkbox" name="waterConnection" [(ngModel)]="formModel.waterConnection">
+                    <span>Water connection</span>
+                </label>
+                <label class="pm-check">
+                    <input type="checkbox" name="sewerConnection" [(ngModel)]="formModel.sewerConnection">
+                    <span>Sewer connection</span>
+                </label>
+            </div>
+        </section>
+        }
+    </form>
+
+    <div footer>
+        <button type="button" class="pm-btn" (click)="closeForm()">Cancel</button>
+        <button type="submit" class="pm-btn pm-btn-primary" form="propertyForm"
+            [disabled]="isSaving || !canSave()">
+            {{ isSaving ? 'Saving…' : 'Save Property' }}
+        </button>
+    </div>
+</app-window-modal>
+}
+
+@if (isDetailOpen && selectedProperty) {
+<app-property-detail-modal [property]="selectedProperty" (closed)="closeDetails()"
+    (changed)="loadProperties()">
+</app-property-detail-modal>
+}

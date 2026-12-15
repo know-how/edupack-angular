@@ -59,16 +59,14 @@ export class HomeComponent implements OnInit {
   ngOnInit(): void {
     // NEW: Add the grouping logic here.
     // Define the desired order
-    const categoryOrder = ['Administration', 'Academics', 'Financial', 'Fleet', 'IT & Settings'];
+    const categoryOrder = ['Administration', 'Academics', 'Financial', 'Fleet', 'IT & Settings', 'Other'];
 
     this.groupedModules = this.modules.reduce((acc, module) => {
-      const category = module.category;
-      if (category) {
-        if (!acc[category]) {
-          acc[category] = [];
-        }
-        acc[category].push(module);
+      const category = module.category || 'Other';
+      if (!acc[category]) {
+        acc[category] = [];
       }
+      acc[category].push(module);
       return acc;
     }, {} as { [key: string]: any[] });
 

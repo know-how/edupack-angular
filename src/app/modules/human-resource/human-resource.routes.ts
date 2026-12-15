@@ -40,6 +40,10 @@ export const humanResourceRoutes: Routes = [
     loadChildren: () => import('./time-attendance/time-attendance.routes').then(m => m.TIME_ATTENDANCE_ROUTES)
   },
   {
+    path: "asset-management",
+    loadComponent: () => import('./asset-management/asset-management.component').then(m => m.AssetManagementComponent)
+  },
+  {
     path: "engagement-and-satisfaction",
     data: { menu: engagementAndSatisfactionMenu },
     loadChildren: () => import('./engagement-and-satisfaction/engagement-and-satisfaction.module').then(m => m.EngagementAndSatisfactionModule)

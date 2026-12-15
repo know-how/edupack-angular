@@ -220,7 +220,11 @@ export class VehicleRequestListComponent implements OnInit {
 
   openEditModal(request: VehicleRequest) {
     this.isEditing = true;
-    this.requestForm.patchValue(request);
+    this.requestForm.patchValue({
+      ...request,
+      dateNeeded: this.toDate(request.dateNeeded),
+      returnDate: this.toDate(request.returnDate)
+    });
     this.isModalOpen = true;
     this.cdr.markForCheck();
   }
@@ -257,7 +261,11 @@ export class VehicleRequestListComponent implements OnInit {
   saveRequest() {
     if (this.requestForm.invalid) return;
 
-    const payload = this.requestForm.value;
+    const payload = {
+      ...this.requestForm.value,
+      dateNeeded: this.toIsoDate(this.requestForm.value.dateNeeded),
+      returnDate: this.toIsoDate(this.requestForm.value.returnDate)
+    };
     const request = this.isEditing
       ? this.requestService.update(payload.id, payload)
       : this.requestService.create(payload);
@@ -380,5 +388,17 @@ export class VehicleRequestListComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private toIsoDate(value: unknown): string | null {
+    if (!value) return null;
+    const date = value instanceof Date ? value : new Date(String(value));
+    return isNaN(date.getTime()) ? null : date.toISOString().substring(0, 10);
+  }
+
+  private toDate(value: unknown): Date | null {
+    if (!value) return null;
+    const date = value instanceof Date ? value : new Date(String(value));
+    return isNaN(date.getTime()) ? null : date;
   }
 }

@@ -43,7 +43,17 @@ import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
   ]
 })
 export class FiltableSelectInputComponent implements ControlValueAccessor, OnInit, OnChanges, OnDestroy {
-  @Input() options: any[] = [];
+  private _options: any[] = [];
+
+  @Input()
+  get options(): any[] {
+    return this._options;
+  }
+  set options(value: any[]) {
+    this._options = value || [];
+    this.setLocalData(this._options);
+  }
+
   @Input() label: string = '';
   @Input() displayKey: string = 'name';
   @Input() valueKey: string = 'id';
@@ -59,8 +69,7 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
 
   // Internal storage for client-side filtering
   private _allData: any[] = [];
-
-
+  filteredOptions: any[] = [];
 
   @Output() search = new EventEmitter<string>();
   @Output() selectionChange = new EventEmitter<any>();
@@ -100,21 +109,25 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
       });
   }
 
+  private setLocalData(data: any[]): void {
+    this._allData = data || [];
+    this.filteredOptions = [...this._allData];
+  }
+
   private filterLocalData(term: string | null) {
     if (!term) {
-      this.options = [...this._allData];
-    } else {
-      const lowerTerm = term.toLowerCase();
-      this.options = this._allData.filter(item =>
-        item[this.displayKey] && item[this.displayKey].toString().toLowerCase().includes(lowerTerm)
-      );
+      this.filteredOptions = [...this._allData];
+      return;
     }
+    const lowerTerm = term.toLowerCase();
+    this.filteredOptions = this._allData.filter(item =>
+      item[this.displayKey] && item[this.displayKey].toString().toLowerCase().includes(lowerTerm)
+    );
   }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['data']) {
-      this._allData = this.data || [];
-      this.options = [...this._allData];
+      this.setLocalData(this.data || []);
     }
     if (changes['dataDisplay']) {
       this.displayKey = this.dataDisplay;
@@ -152,7 +165,8 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
 
   onOpenedChange(opened: boolean) {
     if (opened) {
-      this.searchControl.setValue(''); // Reset search when opening
+      this.searchControl.setValue('', { emitEvent: false });
+      this.filterLocalData('');
       // Focus search input? Needs ViewChild logic
     }
   }

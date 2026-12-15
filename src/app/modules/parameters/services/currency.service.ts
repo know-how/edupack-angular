@@ -1,4 +1,5 @@
 import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
 import { BaseCrudService, CrudActions } from '../../../utilities/services/base-crud.service';
 
 export interface SystemCurrency {
@@ -6,13 +7,34 @@ export interface SystemCurrency {
     name: string;
     code: string;
     symbol: string;
-    symbolPosition?: string; // 'Before' | 'After'
+    symbolPosition?: string; // 'BEFORE' | 'AFTER'
     decimalPrecision?: number;
     subUnitName?: string;
     defaultCurrency?: boolean;
     exchangeRate?: number;
-    effectiveDate?: string; // or Date
+    effectiveDate?: string; // ISO date
     active: boolean;
+}
+
+export interface CurrencyExchangeRateVersion {
+    id: number;
+    currencyId: number;
+    currencyCode: string;
+    currencyName: string;
+    baseCurrencyCode: string;
+    rate: number;
+    effectiveDate: string;
+    versionLabel: string;
+    status: string;
+    notes?: string;
+    createdDate?: string;
+}
+
+export interface CreateCurrencyExchangeRate {
+    rate: number;
+    effectiveDate: string;
+    baseCurrencyCode?: string;
+    notes?: string;
 }
 
 @Injectable({
@@ -35,5 +57,18 @@ export class CurrencyService extends BaseCrudService<SystemCurrency, SystemCurre
 
     constructor() {
         super();
+    }
+
+    getExchangeRates(currencyId: number): Observable<CurrencyExchangeRateVersion[]> {
+        return this.http.get<CurrencyExchangeRateVersion[]>(
+            `${this.getUrl('currencies')}/${currencyId}/exchange-rates`
+        );
+    }
+
+    createExchangeRate(currencyId: number, command: CreateCurrencyExchangeRate): Observable<CurrencyExchangeRateVersion> {
+        return this.http.post<CurrencyExchangeRateVersion>(
+            `${this.getUrl('currencies')}/${currencyId}/exchange-rates`,
+            command
+        );
     }
 }

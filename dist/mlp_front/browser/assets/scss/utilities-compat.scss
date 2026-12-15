@@ -16,8 +16,61 @@
 .flex-wrap { flex-wrap: wrap !important; }
 .flex-1 { flex: 1 1 0% !important; }
 .grid { display: grid !important; }
+.grid-cols-1 { grid-template-columns: minmax(0, 1fr) !important; }
 .grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
 .grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+
+/* Bootstrap grid compatibility used by legacy modal forms. */
+form .row,
+.window-modal-container .row,
+.mat-mdc-dialog-container .row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 14px !important;
+  margin: 0 !important;
+}
+
+form .row > [class*='col-'],
+.window-modal-container .row > [class*='col-'],
+.mat-mdc-dialog-container .row > [class*='col-'] {
+  flex: 1 1 calc(50% - 7px);
+  min-width: 0;
+  padding: 0 !important;
+}
+
+form .row > .col-12,
+.window-modal-container .row > .col-12,
+.mat-mdc-dialog-container .row > .col-12 {
+  flex: 0 0 100% !important;
+  max-width: 100% !important;
+}
+
+form .row > .col-md-4,
+.window-modal-container .row > .col-md-4,
+.mat-mdc-dialog-container .row > .col-md-4 {
+  flex-basis: calc(33.333% - 10px) !important;
+}
+
+form .row > .col-md-6,
+.window-modal-container .row > .col-md-6,
+.mat-mdc-dialog-container .row > .col-md-6 {
+  flex-basis: calc(50% - 7px) !important;
+}
+
+form .row > .col-md-8,
+.window-modal-container .row > .col-md-8,
+.mat-mdc-dialog-container .row > .col-md-8 {
+  flex-basis: calc(66.666% - 5px) !important;
+}
+
+@media (max-width: 760px) {
+  form .row > [class*='col-'],
+  .window-modal-container .row > [class*='col-'],
+  .mat-mdc-dialog-container .row > [class*='col-'] {
+    flex: 0 0 100% !important;
+    max-width: 100% !important;
+  }
+}
 .items-center { align-items: center !important; }
 .items-start { align-items: flex-start !important; }
 .items-end { align-items: flex-end !important; }

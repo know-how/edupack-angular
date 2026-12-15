@@ -1,0 +1,74 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Procurement Variations'"></app-breadcrumb>
+
+    <app-data-grid [data]="rows" [columnHeaders]="columns" [actions]="actions"
+        [createButton]="createButton" (openCreateModal)="openCreate()" [totalElements]="totalElements"
+        [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort" [loading]="loading"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    </app-data-grid>
+</main>
+
+@if (modalOpen) {
+<app-window-modal title="New Order Variation" icon="ti-exchange-vertical"
+    subtitle="Adjust the value of an existing purchase order" width="900px" (closeEvent)="closeModal()">
+    <div class="modal-body">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-shopping-cart"></i> Variation details</h4>
+                    <p class="section-subtitle">Select the order and capture the revised amount.</p>
+                </div>
+            </div>
+            <div class="nm-grid nm-grid-3">
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label" for="variationOrder">Purchase order<span class="nm-required">*</span></label>
+                    <select id="variationOrder" class="nm-select" [(ngModel)]="variationForm.orderId"
+                        [disabled]="ordersLoading">
+                        <option [ngValue]="null">Select purchase order</option>
+                        @for (order of orders; track order.id ?? $index) {
+                        <option [ngValue]="order.id">
+                            {{ order.orderNumber }} - {{ order.supplier?.name || 'No supplier' }}
+                            ({{ order.totalAmount | number: '1.2-2' }})
+                        </option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="variationAmount">Amount<span class="nm-required">*</span></label>
+                    <input id="variationAmount" class="nm-input" type="number" min="0" step="0.01"
+                        [(ngModel)]="variationForm.amount">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="variationDate">Variation date</label>
+                    <input id="variationDate" class="nm-input" type="date" [(ngModel)]="variationForm.variationDate">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="variationType">Type</label>
+                    <input id="variationType" class="nm-input" [(ngModel)]="variationForm.type"
+                        placeholder="Increase, reduction, scope change">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="variationRequestedBy">Requested by</label>
+                    <input id="variationRequestedBy" class="nm-input" [(ngModel)]="variationForm.requestedBy"
+                        placeholder="Full name">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Variance preview</label>
+                    <input class="nm-input" [value]="(variancePreview() ?? 0) | number: '1.2-2'" disabled>
+                </div>
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label" for="variationNotes">Notes</label>
+                    <textarea id="variationNotes" class="nm-textarea" [(ngModel)]="variationForm.notes"
+                        rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeModal()">Cancel</button>
+        <button type="button" class="btn primary" [disabled]="saving" (click)="saveVariation()">
+            Create Variation
+        </button>
+    </div>
+</app-window-modal>
+}

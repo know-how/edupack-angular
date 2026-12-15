@@ -1,1 +1,15 @@
-<p>leave-request works!</p>
+<main class="pageWrapper">
+  <app-breadcrumb [name]="'Leave Requests'"></app-breadcrumb>
+
+  <app-data-grid
+    [columnHeaders]="tableColumnHeaders"
+    [data]="tableData"
+    [actions]="tableActions"
+    [createButton]="createButton"
+    [loading]="loading"
+    [totalElements]="tableData.length"
+    [pageSize]="tableData.length || 10"
+    [pageIndex]="0"
+    (openCreateModal)="openDialog()">
+  </app-data-grid>
+</main>

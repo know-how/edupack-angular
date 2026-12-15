@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { authGuard, accountGuard } from "./core/auth/guards";
+import { moduleStatusGuard } from "./core/auth/module-status.guard";
 import { authRedirectResolver } from "./core/auth/auth-redirect.resolver";
 import { AuthRedirectPlaceholderComponent } from "./core/auth/auth-redirect-placeholder.component";
 import { admissionMenu } from "./modules/admission/admission.menu";
@@ -8,6 +9,22 @@ import { hostelManagementMenu } from "./modules/hostel-management/hostel-managem
 import { financialsMenu } from "./modules/financials/financials.menu";
 import { systemSettingsMenu } from "./modules/system-admin/system-settings.menu";
 import { procurementMenu } from "./modules/procurement/procurement.menu";
+import { securityMenu } from "./modules/security/security.menu";
+import { feesMenu } from "./modules/fees-management/fees.menu";
+import { fiscalizationMenu } from "./modules/fiscalization/fiscalization.menu";
+import { inventoryMenu } from "./modules/inventory-management/inventory.menu";
+import { assetManagementMenu } from "./modules/asset-management/asset-management.menu";
+import { paymentGatewayMenu } from "./modules/payment-gateway/payment-gateway.menu";
+import { paymentPlanMenu } from "./modules/payment-plan/payment-plan.menu";
+import { supplierMenu } from "./modules/supplier-portal/supplier.menu";
+import { voucherMenu } from "./modules/voucher-management/voucher.menu";
+import { receiptingMenu } from "./modules/receipting/receipting.menu";
+import { fileMovementMenu } from "./modules/file-movement/file-movement.menu";
+import { propertyManagementMenu } from "./modules/property-management/property-management.menu";
+import { grcMenu } from "./modules/grc/grc.menu";
+import { lecturerPortalMenu } from "./modules/lecturer-portal/lecturer-portal.menu";
+import { projectManagementMenu } from "./modules/project-management/project-management.menu";
+import { studentPortalMenu } from "./modules/student-portal/student-portal.menu";
 
 
 export const routes: Routes = [
@@ -30,7 +47,7 @@ export const routes: Routes = [
   },
   {
     path: '',
-    canActivate: [authGuard],
+    canActivate: [authGuard, moduleStatusGuard],
     loadComponent: () => import('./core/layout/desktop-layout/desktop-layout.component').then(m => m.DesktopLayoutComponent),
     children: [
       {
@@ -58,13 +75,77 @@ export const routes: Routes = [
         loadChildren: () => import('./modules/hostel-management/hostel-management.module').then(m => m.HostelManagementModule)
       },
       {
+        path: 'billing',
+        loadChildren: () => import('./modules/billing/billing.module').then(m => m.BillingModule)
+      },
+      {
         path: 'billing-management',
         loadChildren: () => import('./modules/billing/billing.module').then(m => m.BillingModule)
+      },
+      {
+        path: 'fees',
+        data: { menu: feesMenu },
+        loadComponent: () => import('./modules/finance-shared/finance-pages').then(m => m.FeesDashboardComponent)
+      },
+      {
+        path: 'fiscalization',
+        data: { menu: fiscalizationMenu },
+        loadComponent: () => import('./modules/finance-shared/finance-pages').then(m => m.FiscalizationDashboardComponent)
+      },
+      {
+        path: 'inventory',
+        data: { menu: inventoryMenu },
+        loadChildren: () => import('./modules/inventory-management/inventory.routes').then(m => m.inventoryRoutes)
+      },
+      {
+        path: 'assets',
+        data: { menu: assetManagementMenu },
+        loadChildren: () => import('./modules/asset-management/asset-management.routes').then(m => m.assetManagementRoutes)
+      },
+      {
+        path: 'payment-gateway',
+        data: { menu: paymentGatewayMenu },
+        loadComponent: () => import('./modules/finance-shared/finance-pages').then(m => m.GatewayDashboardComponent)
+      },
+      {
+        path: 'payment-plans',
+        data: { menu: paymentPlanMenu },
+        loadChildren: () => import('./modules/payment-plan/payment-plan.routes').then(m => m.paymentPlanRoutes)
+      },
+      {
+        path: 'receipts',
+        data: { menu: receiptingMenu },
+        loadChildren: () => import('./modules/receipting/receipting.routes').then(m => m.receiptingRoutes)
+      },
+      {
+        path: 'suppliers',
+        data: { menu: supplierMenu },
+        loadComponent: () => import('./modules/finance-shared/finance-pages').then(m => m.SuppliersDashboardComponent)
+      },
+      {
+        path: 'vouchers',
+        data: { menu: voucherMenu },
+        loadChildren: () => import('./modules/voucher-management/voucher-management.routes').then(m => m.voucherManagementRoutes)
       },
       {
         path: 'financial-management',
         data: { menu: financialsMenu },
         loadChildren: () => import('./modules/financials/financials.module').then(m => m.FinancialsModule)
+      },
+      {
+        path: 'fleet',
+        redirectTo: 'fleet-management',
+        pathMatch: 'full'
+      },
+      {
+        path: 'vehicle-logs',
+        redirectTo: 'fleet-management/daily-logs',
+        pathMatch: 'full'
+      },
+      {
+        path: 'vehicle-requests',
+        redirectTo: 'fleet-management/requests',
+        pathMatch: 'full'
       },
       {
         path: 'fleet-management',
@@ -75,11 +156,46 @@ export const routes: Routes = [
         loadChildren: () => import('./modules/file-management/file-management.module').then(m => m.FileManagementModule)
       },
       {
+        path: 'file-movement',
+        data: { menu: fileMovementMenu },
+        loadChildren: () => import('./modules/file-movement/file-movement.routes').then(m => m.fileMovementRoutes)
+      },
+      {
+        path: 'property-management',
+        data: { menu: propertyManagementMenu },
+        loadChildren: () => import('./modules/property-management/property-management.routes').then(m => m.propertyManagementRoutes)
+      },
+      {
+        path: 'grc',
+        data: { menu: grcMenu },
+        loadChildren: () => import('./modules/grc/grc.routes').then(m => m.grcRoutes)
+      },
+      {
+        path: 'lecturers',
+        data: { menu: lecturerPortalMenu },
+        loadChildren: () => import('./modules/lecturer-portal/lecturer-portal.routes').then(m => m.lecturerPortalRoutes)
+      },
+      {
+        path: 'projects',
+        data: { menu: projectManagementMenu },
+        loadChildren: () => import('./modules/project-management/project-management.routes').then(m => m.projectManagementRoutes)
+      },
+      {
         path: 'parameters',
         loadChildren: () => import('./modules/parameters/parameter.routes').then(m => m.parametersRoutes)
       },
       {
+        path: 'security',
+        data: { menu: securityMenu },
+        loadChildren: () => import('./modules/security/security.routes').then(m => m.securityRoutes)
+      },
+      {
         path: 'student-portal',
+        loadChildren: () => import('./modules/student-portal/student-portal.module').then(m => m.StudentPortalModule)
+      },
+      {
+        path: 'students',
+        data: { menu: studentPortalMenu },
         loadChildren: () => import('./modules/student-portal/student-portal.module').then(m => m.StudentPortalModule)
       },
       {
@@ -122,6 +238,16 @@ export const routes: Routes = [
   {
     path: 'student-application',
     loadComponent: () => import('./core/homefiles/student-application/student-application.component').then(mod => mod.StudentApplicationComponent)
+  },
+  {
+    path: 'module-maintenance',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/components/module-status-page/module-status-page.component').then(m => m.ModuleStatusPageComponent)
+  },
+  {
+    path: 'module-unavailable',
+    canActivate: [authGuard],
+    loadComponent: () => import('./core/components/module-status-page/module-status-page.component').then(m => m.ModuleStatusPageComponent)
   },
   {
     path: '**',

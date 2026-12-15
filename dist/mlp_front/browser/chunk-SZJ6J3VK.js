@@ -1,0 +1,1 @@
+import{e}from"./chunk-CQ6WPBGZ.js";import{d as r}from"./chunk-R6G23NUT.js";import{ja as t}from"./chunk-EJFIVRCY.js";var a=(o,i)=>t(e).isAdmin()?!0:(t(r).navigate(["/"]),!1);var d=(o,i)=>t(e).isAuthenticated()?!0:(t(r).navigate(["/login"]),!1);var g=(o,i)=>t(e).isAuthenticated()?(t(r).navigate(["/"]),!1):!0;export{d as a,a as b,g as c};

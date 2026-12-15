@@ -1,0 +1,12 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.modal-form {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 20px 24px;
+    color: var(--text-primary, #1f2937);
+}

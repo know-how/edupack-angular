@@ -1,0 +1,37 @@
+:host {
+    display: block;
+    height: 100%;
+}
+
+.dashboard-container {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.stats-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+}
+
+.dashboard-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: rgba(15, 98, 254, 0.06);
+    color: var(--edupack-text-secondary, #64748b);
+    font-size: 13px;
+}
+
+.dashboard-note i {
+    color: #0f62fe;
+    font-size: 16px;
+    line-height: 1.4;
+}
+
+.dashboard-note p {
+    margin: 0;
+}

@@ -65,14 +65,33 @@ export class AuthService {
         catchError((error: HttpErrorResponse) => {
           return throwError(() => error);
         }),
-        tap(data => {
-          const loginSuccessData = data as LoginSuccess;
-          this.storeTokens(loginSuccessData);
-          this.scheduleTokenRefresh(loginSuccessData.jwtToken);
-          this.saveDecodedTokenToLocalStorage(loginSuccessData.jwtToken); // Save decoded token
-          this.router.navigate(['/home']);
-        })
+        tap(data => this.handleLoginSuccess(data))
       );
+  }
+
+  /** Complete a pending two-factor challenge and store the issued tokens. */
+  verifyTwoFactor(challengeToken: string, code: string): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${environment.apiUrl}/auth/2fa/verify`,
+      { challengeToken, code }, this.CONTEXT)
+      .pipe(
+        catchError((error: HttpErrorResponse) => throwError(() => error)),
+        tap(data => this.handleLoginSuccess(data))
+      );
+  }
+
+  private handleLoginSuccess(data: LoginResponse): void {
+    const loginSuccessData = data as LoginSuccess;
+    if (loginSuccessData?.twoFactorRequired || !loginSuccessData?.jwtToken) {
+      return;
+    }
+    this.storeTokens(loginSuccessData);
+    this.scheduleTokenRefresh(loginSuccessData.jwtToken!);
+    this.saveDecodedTokenToLocalStorage(loginSuccessData.jwtToken!);
+    if (loginSuccessData.twoFactorSetupRequired) {
+      this.router.navigate(['/security/two-factor']);
+      return;
+    }
+    this.router.navigate(['/home']);
   }
 
   refreshToken(): Observable<LoginResponse | null> {
@@ -93,17 +112,19 @@ export class AuthService {
           console.log('RefreshToken success', data);
           if (data) {
             const loginSuccessData = data as LoginSuccess;
-            this.storeTokens(loginSuccessData);
-            this.scheduleTokenRefresh(loginSuccessData.jwtToken);
-            this.saveDecodedTokenToLocalStorage(loginSuccessData.jwtToken); // Save decoded token
+            if (loginSuccessData.jwtToken && loginSuccessData.refreshToken) {
+              this.storeTokens(loginSuccessData);
+              this.scheduleTokenRefresh(loginSuccessData.jwtToken);
+              this.saveDecodedTokenToLocalStorage(loginSuccessData.jwtToken);
+            }
           }
         })
       );
   }
 
   storeTokens(data: LoginSuccess): void {
-    localStorage.setItem('token', data.jwtToken);
-    localStorage.setItem('refresh_token', data.refreshToken);
+    if (data.jwtToken) localStorage.setItem('token', data.jwtToken);
+    if (data.refreshToken) localStorage.setItem('refresh_token', data.refreshToken);
   }
 
   getAccessToken(): string | null {
@@ -166,7 +187,21 @@ export class AuthService {
   private getDecodedToken(token: string): User | null {
     try {
       const decodedTokenString = localStorage.getItem('decoded_token');
-      return decodedTokenString ? JSON.parse(decodedTokenString) : null;
+      if (!decodedTokenString) {
+        return null;
+      }
+      const decoded = JSON.parse(decodedTokenString) as Record<string, any>;
+      const details = decoded?.['userDetails'] ?? {};
+      const firstname = details?.firstname ?? decoded?.['firstname'] ?? '';
+      const lastname = details?.lastname ?? decoded?.['lastname'] ?? '';
+      const username = decoded?.['username'] ?? details?.username ?? decoded?.['sub'] ?? '';
+      return {
+        username,
+        firstname,
+        lastname,
+        fullname: `${firstname} ${lastname}`.trim() || username,
+        roles: decoded?.['roles'] ?? decoded?.['authorities'] ?? []
+      };
     } catch (error) {
       console.error('Error retrieving and parsing decoded token:', error);
       return null;

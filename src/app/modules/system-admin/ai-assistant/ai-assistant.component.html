@@ -1,0 +1,205 @@
+<main class="pageWrapper ai-assistant">
+  <header class="ai-head">
+    <div class="ai-title">
+      <span class="material-icons">smart_toy</span>
+      <div>
+        <h2>AI Assistant</h2>
+        <p>Read-only reports across the modules you are allowed to see, plus grounded answers.</p>
+      </div>
+    </div>
+    <div class="ai-modules">
+      @for (module of modules; track module.module) {
+        <span class="module-chip" [class.off]="!module.readable">
+          {{ module.module }} <b>{{ module.entities }}</b>
+        </span>
+      }
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="ai-alert">{{ errorMessage }}</div>
+  }
+
+  <section class="ai-grid">
+    <!-- Builder -->
+    <section class="ai-card builder">
+      <div class="card-head">
+        <h3>Report builder</h3>
+        <div class="mode-toggle">
+          <button type="button" [class.active]="mode === 'records'" (click)="mode = 'records'">Records</button>
+          <button type="button" [class.active]="mode === 'report'" (click)="mode = 'report'">Report</button>
+        </div>
+      </div>
+
+      <label class="field-label">Entity</label>
+      <select class="ai-select" [ngModel]="selectedEntity" (ngModelChange)="onEntityChange($event)"
+              [disabled]="loadingSystem || entityOptions.length === 0">
+        @for (entity of entityOptions; track entity.name) {
+          <option [value]="entity.name">{{ entity.name }} — {{ entity.module }}</option>
+        }
+      </select>
+      @if (selectedEntitySummary) {
+        <p class="hint">{{ selectedEntitySummary.entity }} · {{ selectedEntitySummary.fields }} fields exposed</p>
+      }
+
+      @if (mode === 'records') {
+        <label class="field-label">Fields
+          <span class="hint">(empty = all non-sensitive)</span>
+        </label>
+        <div class="chip-list">
+          @for (field of fieldOptions; track field.name) {
+            <label class="field-chip" [class.on]="selectedFields.includes(field.name)">
+              <input type="checkbox"
+                     [checked]="selectedFields.includes(field.name)"
+                     (change)="toggleField(field.name, $any($event.target).checked)" />
+              {{ field.name }}
+            </label>
+          }
+        </div>
+      } @else {
+        <label class="field-label">Group by</label>
+        <select class="ai-select" [(ngModel)]="groupBy">
+          <option value="">No grouping (grand total)</option>
+          @for (field of fieldOptions; track field.name) {
+            <option [value]="field.name">{{ field.name }}</option>
+          }
+        </select>
+
+        <label class="field-label">Metrics</label>
+        <div class="metric-rows">
+          @for (metric of metrics; track $index) {
+            <div class="metric-row">
+              <select class="ai-select small" [(ngModel)]="metric.function">
+                @for (fn of functions; track fn) { <option [value]="fn">{{ fn }}</option> }
+              </select>
+              <select class="ai-select small" [(ngModel)]="metric.field">
+                <option value="">*</option>
+                @for (field of fieldOptions; track field.name) {
+                  <option [value]="field.name">{{ field.name }}</option>
+                }
+              </select>
+              <button type="button" class="icon-btn" title="Remove" (click)="removeMetric($index)">
+                <span class="material-icons">remove</span>
+              </button>
+            </div>
+          }
+          <button type="button" class="link-btn" (click)="addMetric()">+ Add metric</button>
+        </div>
+      }
+
+      <label class="field-label">Filters</label>
+      <div class="filter-rows">
+        @for (filter of filters; track $index) {
+          <div class="filter-row">
+            <select class="ai-select small" [(ngModel)]="filter.field">
+              @for (field of fieldOptions; track field.name) {
+                <option [value]="field.name">{{ field.name }}</option>
+              }
+            </select>
+            <select class="ai-select small" [(ngModel)]="filter.operator">
+              @for (op of operators; track op) { <option [value]="op">{{ op }}</option> }
+            </select>
+            <input class="ai-input small" [(ngModel)]="filter.value" [disabled]="filter.operator === 'IS_NULL'"
+                   placeholder="value" />
+            <button type="button" class="icon-btn" title="Remove" (click)="removeFilter($index)">
+              <span class="material-icons">remove</span>
+            </button>
+          </div>
+        }
+        <button type="button" class="link-btn" (click)="addFilter()">+ Add filter</button>
+      </div>
+
+      <div class="row-2">
+        @if (mode === 'records') {
+          <div>
+            <label class="field-label">Sort by</label>
+            <div class="sort-row">
+              <select class="ai-select small" [(ngModel)]="sortField">
+                <option value="">Default</option>
+                @for (field of fieldOptions; track field.name) {
+                  <option [value]="field.name">{{ field.name }}</option>
+                }
+              </select>
+              <button type="button" class="sort-dir" (click)="sortDesc = !sortDesc"
+                      [title]="sortDesc ? 'Descending' : 'Ascending'">
+                <span class="material-icons">{{ sortDesc ? 'south' : 'north' }}</span>
+              </button>
+            </div>
+          </div>
+        }
+        <div>
+          <label class="field-label">Row limit</label>
+          <input class="ai-input" type="number" min="1" max="100" [(ngModel)]="limit" />
+        </div>
+      </div>
+
+      <button type="button" class="primary-btn" [disabled]="running || loadingFields" (click)="run()">
+        <span class="material-icons">{{ running ? 'hourglass_top' : 'play_arrow' }}</span>
+        {{ running ? 'Running…' : 'Run report' }}
+      </button>
+    </section>
+
+    <!-- Results + chat -->
+    <section class="ai-card results">
+      <div class="card-head">
+        <h3>Results</h3>
+        <span class="hint">{{ resultSummary }}</span>
+      </div>
+
+      @if (resultRows.length === 0) {
+        <div class="empty">
+          <span class="material-icons">table_view</span>
+          <p>Run a report to see records here.</p>
+        </div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                @for (column of resultColumns; track column) { <th>{{ column }}</th> }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of resultRows; track $index) {
+                <tr>
+                  @for (column of resultColumns; track column) {
+                    <td>{{ displayValue(row[column]) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="chat">
+        <div class="card-head">
+          <h3>Ask the assistant</h3>
+        </div>
+        <div class="chat-input">
+          <input class="ai-input" [(ngModel)]="chatMessage" placeholder="e.g. How many employees are in each department?"
+                 (keydown.enter)="ask()" />
+          <button type="button" class="primary-btn" [disabled]="chatLoading" (click)="ask()">
+            <span class="material-icons">send</span>{{ chatLoading ? 'Thinking…' : 'Ask' }}
+          </button>
+        </div>
+
+        @if (chatError) { <div class="ai-alert">{{ chatError }}</div> }
+
+        @if (chatAnswer) {
+          <div class="answer">
+            <p>{{ chatAnswer.answer }}</p>
+            <div class="answer-meta">
+              <span>{{ chatAnswer.provider }} · {{ chatAnswer.model }}</span>
+              @for (trace of chatAnswer.toolCalls; track $index) {
+                <span class="tool-chip" [class.failed]="!trace.success">
+                  <span class="material-icons">build</span>{{ trace.tool }}
+                </span>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </section>
+  </section>
+</main>

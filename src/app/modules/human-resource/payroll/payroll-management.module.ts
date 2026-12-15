@@ -142,6 +142,21 @@ import {MatProgressSpinner} from "@angular/material/progress-spinner";
     FormSectionComponent,
     FormActionsComponent,
     // TitleCasePipe,
+  ],
+  exports: [
+    PayrollComponent,
+    PayrollTimeOffTypeComponent,
+    PayrollTimeOffComponent,
+    PayrollPayRateComponent,
+    PayrollItemComponent,
+    PayrollPayComponentComponent,
+    PayrollContributionDeductionManagementComponent,
+    PayrollContributionDeductionAddEmployeesComponent,
+    PayrollContributionDeductionRemoveEmployeeComponent,
+    PayrollPayPeriodComponent,
+    PayrollPayTaxComponent,
+    PayrollPayGradeComponent,
+    PayrollManagementComponent,
   ]
 })
 export class PayrollManagementModule {

@@ -1,0 +1,100 @@
+<main class="pageWrapper">
+    <app-breadcrumb [title]="'Files'" [breadcrumb]="['Administration', 'File Movement', 'Files']"></app-breadcrumb>
+
+    <app-data-grid [data]="files" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" [createButton]="createButtonConfig" [selectable]="true"
+        [contextMenuOnly]="true" [loading]="isLoading" [totalElements]="totalElements" [pageSize]="pageSize"
+        [pageIndex]="pageIndex" [currentSort]="currentSort" detailTitleKey="fileName"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+        (searchInput)="onSearchInput($event)">
+    </app-data-grid>
+</main>
+
+@if (isModalOpen) {
+<app-window-modal [title]="isEditing ? 'Edit File' : 'Register File'" icon="ti-folder" width="640px"
+    (closeEvent)="closeModal()">
+    <form id="fileForm" class="modal-form" [formGroup]="fileForm" (ngSubmit)="saveFile()">
+        <div class="row g-3">
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>File Name</mat-label>
+                    <input matInput formControlName="fileName" placeholder="e.g. Student Admission Register">
+                    @if (fileForm.get('fileName')?.hasError('required')) {
+                    <mat-error>File name is required.</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>File Type</mat-label>
+                    <input matInput formControlName="fileType" placeholder="e.g. Register">
+                </mat-form-field>
+            </div>
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Serial Number</mat-label>
+                    <input matInput formControlName="serialNo" placeholder="e.g. FM-0001">
+                    @if (fileForm.get('serialNo')?.hasError('required')) {
+                    <mat-error>Serial number is required.</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+            <div class="col-12">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Description</mat-label>
+                    <textarea matInput formControlName="description" rows="3"
+                        placeholder="Optional description of the file"></textarea>
+                </mat-form-field>
+            </div>
+        </div>
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" form="fileForm"
+            [disabled]="fileForm.invalid || isSaving">
+            @if (isSaving) {
+            <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+            <span>Save</span>
+            }
+        </button>
+    </div>
+</app-window-modal>
+}
+
+@if (isContentModalOpen) {
+<app-window-modal title="Add Content" icon="ti-file" [subtitle]="selectedFile?.fileName ?? ''" width="640px"
+    (closeEvent)="closeContentModal()">
+    <form id="contentForm" class="modal-form" [formGroup]="contentForm" (ngSubmit)="saveContent()">
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Content</mat-label>
+            <textarea matInput formControlName="content" rows="5"
+                placeholder="Describe the content or pages being added"></textarea>
+            @if (contentForm.get('content')?.hasError('required')) {
+            <mat-error>Content is required.</mat-error>
+            }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="w-full">
+            <mat-label>Pages</mat-label>
+            <input matInput type="number" formControlName="pages" min="0" step="0.5">
+            @if (contentForm.get('pages')?.hasError('min')) {
+            <mat-error>Pages cannot be negative.</mat-error>
+            }
+        </mat-form-field>
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeContentModal()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" form="contentForm"
+            [disabled]="contentForm.invalid || isSaving">
+            @if (isSaving) {
+            <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+            <span>Add Content</span>
+            }
+        </button>
+    </div>
+</app-window-modal>
+}

@@ -1,0 +1,140 @@
+<main class="pageWrapper org-page">
+  <app-breadcrumb [name]="'Organisation Structure'"></app-breadcrumb>
+
+  <section class="org-shell">
+    <header class="org-toolbar">
+      <div class="org-search">
+        <span class="material-icons">search</span>
+        <input type="search" placeholder="Search departments, sub departments or sections..." (input)="onSearch($event)" />
+      </div>
+
+      <div class="org-toolbar-actions">
+        <button type="button" class="org-btn" (click)="loadTree()" title="Refresh">
+          <span class="material-icons">refresh</span>
+          <span>Refresh</span>
+        </button>
+        <button type="button" class="org-btn" (click)="expandAll()" title="Expand all">
+          <span class="material-icons">unfold_more</span>
+          <span>Expand all</span>
+        </button>
+        <button type="button" class="org-btn" (click)="collapseAll()" title="Collapse all">
+          <span class="material-icons">unfold_less</span>
+          <span>Collapse</span>
+        </button>
+        <button type="button" class="org-btn org-btn-primary" (click)="openCreate('department')">
+          <span class="material-icons">add_business</span>
+          <span>Add Department</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="org-summary">
+      <div class="summary-chip">
+        <span class="material-icons">corporate_fare</span>
+        <strong>{{ departmentCount }}</strong>
+        <span>Departments</span>
+      </div>
+      <div class="summary-chip">
+        <span class="material-icons">account_tree</span>
+        <strong>{{ subDepartmentCount }}</strong>
+        <span>Sub Departments</span>
+      </div>
+      <div class="summary-chip">
+        <span class="material-icons">splitscreen</span>
+        <strong>{{ sectionCount }}</strong>
+        <span>Sections</span>
+      </div>
+      <div class="summary-hint">
+        <span class="material-icons">info</span>
+        <span>Hover any row for actions. Departments contain sub departments, which contain sections.</span>
+      </div>
+    </div>
+
+    <div class="org-tree-panel">
+      @if (loading) {
+        <div class="org-loading">
+          <span class="spinner"></span>
+          <span>Loading organisation structure...</span>
+        </div>
+      } @else if (visibleRows.length === 0) {
+        <div class="org-empty">
+          <span class="material-icons">account_tree</span>
+          <h3>{{ searchTerm ? 'No matching units' : 'No organisation structure yet' }}</h3>
+          <p>{{ searchTerm ? 'Try a different search term.' : 'Create your first department to start building the organisation.' }}</p>
+          @if (!searchTerm) {
+            <button type="button" class="org-btn org-btn-primary" (click)="openCreate('department')">
+              <span class="material-icons">add_business</span>
+              <span>Add Department</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="org-tree" role="tree">
+          @for (row of visibleRows; track row.key) {
+            <div class="tree-row"
+                 [class.inactive]="!row.active"
+                 [style.padding-left.px]="12 + row.level * 26"
+                 role="treeitem"
+                 tabindex="0"
+                 [attr.aria-level]="row.level + 1"
+                 (click)="openDetails(row)"
+                 (keydown.enter)="openDetails(row)">
+
+              @if (row.children.length > 0) {
+                <button type="button" class="tree-toggle" (click)="$event.stopPropagation(); toggle(row)" [attr.aria-label]="row.expanded ? 'Collapse' : 'Expand'">
+                  <span class="material-icons">{{ row.expanded ? 'expand_more' : 'chevron_right' }}</span>
+                </button>
+              } @else {
+                <span class="tree-toggle-spacer"></span>
+              }
+
+              <span class="tree-icon" [class]="'tree-icon-' + row.type">
+                <span class="material-icons">{{ typeIcon(row.type) }}</span>
+              </span>
+
+              <span class="tree-name">{{ row.name }}</span>
+              <span class="tree-code">{{ row.code }}</span>
+              <span class="tree-kind">{{ typeLabel(row.type) }}</span>
+              @if (row.children.length > 0) {
+                <span class="tree-count" [attr.title]="row.children.length + ' child unit(s)'">{{ row.children.length }}</span>
+              }
+              <span class="tree-status" [class.off]="!row.active">{{ row.active ? 'Active' : 'Inactive' }}</span>
+
+              <span class="tree-actions" (click)="$event.stopPropagation()">
+                @if (row.type === 'department') {
+                  <button type="button" class="icon-action" title="Add Sub Department" (click)="openCreate('subdepartment', row)">
+                    <span class="material-icons">add</span>
+                  </button>
+                }
+                @if (row.type === 'subdepartment') {
+                  <button type="button" class="icon-action" title="Add Section" (click)="openCreate('section', row)">
+                    <span class="material-icons">add</span>
+                  </button>
+                }
+                @if (row.type !== 'organisation') {
+                  <button type="button" class="icon-action" title="Edit" (click)="openEdit(row)">
+                    <span class="material-icons">edit</span>
+                  </button>
+                  <button type="button" class="icon-action danger" title="Delete" (click)="confirmDelete(row)">
+                    <span class="material-icons">delete</span>
+                  </button>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</main>
+
+<app-row-detail-drawer
+  [open]="!!selectedNode"
+  [title]="selectedNode?.name || 'Organisation unit'"
+  [subtitle]="selectedNode ? typeLabel(selectedNode.type) + (selectedNode.code ? ' - ' + selectedNode.code : '') : ''"
+  icon="account_tree"
+  [fields]="detailFields"
+  [links]="detailLinks"
+  (linkClick)="onLinkClick($event)"
+  (closed)="closeDetails()">
+</app-row-detail-drawer>

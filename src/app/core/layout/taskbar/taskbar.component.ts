@@ -80,10 +80,10 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
                 <span class="material-icons">settings</span>
             </button>
 
-            <button class="tray-icon auto-hide-btn" [class.active]="isAutoHide"
-                    [title]="isAutoHide ? 'Auto-hide taskbar: ON (hover the bottom edge to reveal)' : 'Auto-hide taskbar: OFF'"
+            <button class="tray-icon auto-hide-btn" [class.active]="themeService.autoHide()"
+                    [title]="themeService.autoHide() ? 'Auto-hide taskbar: ON (hover the bottom edge to reveal)' : 'Auto-hide taskbar: OFF'"
                     (click)="toggleAutoHide(); $event.stopPropagation()">
-                <span class="material-icons">{{ isAutoHide ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</span>
+                <span class="material-icons">{{ themeService.autoHide() ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}</span>
             </button>
 
             <div class="clock" title="{{ currentTime | date:'fullDate' }}">
@@ -101,7 +101,7 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
         <app-quick-settings
             class="qs-flyout"
             (click)="$event.stopPropagation()"
-            [autoHide]="isAutoHide"
+            [autoHide]="themeService.autoHide()"
             [theme]="themeService.theme()"
             (autoHideChange)="setAutoHide($event)"
             (themeChange)="setTheme($event)">
@@ -111,11 +111,11 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
     styles: [`
     :host {
         position: fixed;
-        bottom: 10px;
-        left: 50%;
-        transform: translateX(-50%);
-        width: calc(100% - 20px);
-        max-width: 1440px;
+        bottom: 6px;
+        left: 8px;
+        transform: none;
+        width: calc(100% - 16px);
+        max-width: none;
         z-index: 10000;
         pointer-events: none;  /* let clicks through host padding */
     }
@@ -125,31 +125,31 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
        viewport leaving only the 14px hot-edge; body[data-taskbar-reveal] slides
        it back up as an overlay (no workspace reflow). */
     :host-context(body[data-taskbar-hidden]) {
-        transform: translateX(-50%) translateY(110%);
+        transform: translateY(110%);
         pointer-events: none;
         transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1);
     }
 
     :host-context(body[data-taskbar-hidden][data-taskbar-reveal]) {
-        transform: translateX(-50%) translateY(0);
+        transform: translateY(0);
         pointer-events: auto;
     }
 
     .taskbar {
-        height: 50px;
+        height: 48px;
         pointer-events: all;
-        background: rgba(22, 22, 28, 0.82);
-        backdrop-filter: blur(40px) saturate(200%);
-        -webkit-backdrop-filter: blur(40px) saturate(200%);
-        border: 1px solid rgba(255, 255, 255, 0.10);
-        border-radius: 16px;
+        background:
+            linear-gradient(180deg, rgba(18, 34, 62, 0.82), rgba(7, 16, 34, 0.9));
+        backdrop-filter: blur(32px) saturate(180%);
+        -webkit-backdrop-filter: blur(32px) saturate(180%);
+        border: 1px solid rgba(150, 200, 255, 0.18);
+        border-radius: 12px;
         display: flex;
         align-items: center;
         box-shadow:
-            0 2px 6px rgba(0, 0, 0, 0.12),
-            0 8px 24px rgba(0, 0, 0, 0.35),
-            0 20px 60px rgba(0, 0, 0, 0.25),
-            inset 0 1px 0 rgba(255, 255, 255, 0.08);
+            inset 0 1px 0 rgba(255, 255, 255, 0.09),
+            0 8px 24px rgba(0, 4, 14, 0.32),
+            0 20px 60px rgba(0, 4, 14, 0.24);
     }
 
     /* ── Left zone (start button) ────────────────────────────── */
@@ -163,23 +163,24 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
     /* Start button */
     .start-button {
         width: 46px;
-        height: 44px;
-        border-radius: 10px;
+        height: 42px;
+        border-radius: 8px;
         border: none;
         background: transparent;
         cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: center;
-        transition: background 0.15s ease, transform 0.15s ease;
+        transition: background 0.15s ease, transform 0.15s ease, box-shadow 0.2s ease;
         flex-shrink: 0;
     }
     .start-button:hover {
-        background: rgba(255, 255, 255, 0.10);
+        background: rgba(120, 190, 255, 0.12);
+        box-shadow: inset 0 0 0 1px rgba(150, 210, 255, 0.22), 0 0 20px -6px rgba(76, 194, 255, 0.6);
         transform: scale(1.04);
     }
     .start-button:active {
-        background: rgba(255, 255, 255, 0.16);
+        background: rgba(120, 190, 255, 0.2);
         transform: scale(0.97);
     }
     .start-icon {
@@ -235,15 +236,17 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
         pointer-events: none;
     }
     .task-item:hover {
-        background: rgba(255, 255, 255, 0.09);
-        color: rgba(255, 255, 255, 0.95);
+        background: rgba(120, 190, 255, 0.12);
+        color: rgba(255, 255, 255, 0.98);
+        box-shadow: inset 0 0 0 1px rgba(150, 210, 255, 0.16);
     }
     .task-item.active {
-        background: rgba(255, 255, 255, 0.12);
+        background: rgba(120, 190, 255, 0.18);
         color: #fff;
+        box-shadow: inset 0 0 0 1px rgba(150, 210, 255, 0.26), 0 0 22px -8px rgba(76, 194, 255, 0.8);
     }
     .task-item.minimized {
-        color: rgba(255, 255, 255, 0.35);
+        color: rgba(255, 255, 255, 0.4);
     }
 
     /* Active / open indicators */
@@ -256,10 +259,10 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
         pointer-events: none;
     }
     .active-pill {
-        width: 18px;
+        width: 16px;
         height: 3px;
-        background: var(--accent-primary, #0078d4);
-        box-shadow: 0 0 6px var(--accent-primary, #0078d4);
+        background: linear-gradient(90deg, #8fe2ff, #2f86ff);
+        box-shadow: 0 0 10px rgba(76, 194, 255, 0.9);
     }
     .open-dot {
         width: 5px;
@@ -419,13 +422,14 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
 
     /* Light theme overrides */
     :host-context(body.light-theme) .taskbar {
-        background: rgba(236, 236, 240, 0.82);
-        border: 1px solid rgba(0, 0, 0, 0.09);
+        background:
+            linear-gradient(180deg, rgba(255, 255, 255, 0.32), rgba(255, 255, 255, 0.08)),
+            color-mix(in srgb, var(--glass-tint, #f5f9ff) calc(var(--glass-alpha, 0.62) * 100%), transparent);
+        border: 1px solid color-mix(in srgb, var(--glass-tint, #ffffff) calc(var(--glass-border, 0.7) * 100%), transparent);
         box-shadow:
-            0 2px 6px rgba(0, 0, 0, 0.06),
-            0 8px 24px rgba(0, 0, 0, 0.12),
-            0 20px 60px rgba(0, 0, 0, 0.08),
-            inset 0 1px 0 rgba(255, 255, 255, 0.7);
+            inset 0 1px 0 rgba(255, 255, 255, 0.95),
+            0 8px 24px rgba(11, 43, 92, 0.14),
+            0 20px 60px rgba(11, 43, 92, 0.1);
     }
     :host-context(body.light-theme) .start-button:hover {
         background: rgba(0, 0, 0, 0.07);
@@ -504,9 +508,6 @@ export class TaskbarComponent implements OnInit {
 
     currentTime = new Date();
 
-    /** Auto-hide taskbar state (Net Metering parity). */
-    isAutoHide = false;
-
     /** Reveal thresholds (reference windowManager.initAutoHide). */
     private readonly AUTO_HIDE_ZONE = 58; // 50px bar + 6px margin + 2px slack
     private readonly HOT_EDGE = 14;       // reveal trigger strip at the very bottom
@@ -539,20 +540,13 @@ export class TaskbarComponent implements OnInit {
     }
 
     ngOnInit() {
-        // Restore persisted auto-hide preference (reference w11-taskbar-hidden)
-        let saved = '0';
-        try { saved = localStorage.getItem('w11-taskbar-hidden') || '0'; } catch { /* ignore */ }
-        if (saved === '1') {
-            this.setAutoHide(true);
-        }
-
         // Two-threshold reveal/retract: when hidden, the bottom 14px hot-edge
         // reveals the bar; while revealed it stays up until the pointer leaves
         // the taskbar zone (so Start / tray buttons remain clickable). While a
         // flyout (lang menu / quick settings) is open, the zone is extended so
         // the panel stays reachable.
         document.addEventListener('mousemove', (e) => {
-            if (!this.isAutoHide) return;
+            if (!this.themeService.autoHide()) return;
             const body = document.body;
             const revealed = body.getAttribute('data-taskbar-reveal') === 'true';
             const zone = (this.isLangMenuOpen || this.isSettingsOpen) ? this.FLYOUT_ZONE : this.AUTO_HIDE_ZONE;
@@ -586,19 +580,11 @@ export class TaskbarComponent implements OnInit {
     }
 
     toggleAutoHide() {
-        this.setAutoHide(!this.isAutoHide);
+        this.setAutoHide(!this.themeService.autoHide());
     }
 
     setAutoHide(on: boolean) {
-        this.isAutoHide = on;
-        const body = document.body;
-        if (on) {
-            body.setAttribute('data-taskbar-hidden', 'true');
-        } else {
-            body.removeAttribute('data-taskbar-hidden');
-            body.removeAttribute('data-taskbar-reveal');
-        }
-        try { localStorage.setItem('w11-taskbar-hidden', on ? '1' : '0'); } catch { /* ignore */ }
+        this.themeService.setAutoHide(on);
         this.cdr.markForCheck();
     }
 

@@ -2,9 +2,10 @@ import { CommonModule } from '@angular/common';
 import { ChangeDetectorRef, Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { Subject, debounceTime, distinctUntilChanged, finalize, timeout } from 'rxjs';
+import { Subject, debounceTime, distinctUntilChanged, finalize, from, switchMap, timeout } from 'rxjs';
 import { AccessControlService, SystemRoute } from '../../services/access-control.service';
 import { WindowInteractionService } from '../../../../../core/layout/services/window-interaction.service';
+import { ModuleRegistryService } from '../../../../../core/services/module-registry.service';
 
 interface MethodCount {
     method: string;
@@ -667,6 +668,7 @@ export class PermissionMatrixComponent implements OnInit {
     private readonly destroyRef = inject(DestroyRef);
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly windowInteractionService = inject(WindowInteractionService);
+    private readonly moduleRegistry = inject(ModuleRegistryService);
     private readonly previewLimit = PREVIEW_LIMIT;
     private viewDestroyed = false;
 
@@ -719,7 +721,8 @@ export class PermissionMatrixComponent implements OnInit {
         this.syncMessage = '';
         this.detectChanges();
 
-        this.accessControlService.getSystemRoutes().pipe(
+        from(this.moduleRegistry.load()).pipe(
+            switchMap(() => this.accessControlService.getSystemRoutes()),
             timeout(60000),
             takeUntilDestroyed(this.destroyRef),
             finalize(() => {
@@ -729,7 +732,9 @@ export class PermissionMatrixComponent implements OnInit {
             })
         ).subscribe({
             next: (functions) => {
-                this.functions = functions ?? [];
+                this.functions = this.moduleRegistry
+                    .filterFunctions(functions ?? [])
+                    .filter(fn => fn.status !== 'DISABLED' && fn.enabled !== false);
                 this.lastUpdated = new Date();
                 this.applyFilter();
                 this.detectChanges();

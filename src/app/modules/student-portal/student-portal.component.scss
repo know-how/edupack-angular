@@ -1,0 +1,42 @@
+.student-portal-container {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    gap: 10px;
+}
+
+.student-portal-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-glass);
+    background: var(--glass-surface-bg, var(--surface));
+
+    a {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 12px;
+        border-radius: 7px;
+        color: var(--text-secondary);
+        font-size: 12px;
+        font-weight: 600;
+        text-decoration: none;
+
+        .material-icons {
+            font-size: 16px;
+        }
+
+        &:hover {
+            background: var(--bg-hover);
+            color: var(--text-primary);
+        }
+
+        &.active {
+            background: var(--grad-primary);
+            color: #fff;
+        }
+    }
+}

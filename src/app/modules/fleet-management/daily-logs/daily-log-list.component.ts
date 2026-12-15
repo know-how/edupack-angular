@@ -212,6 +212,7 @@ export class DailyLogListComponent implements OnInit {
     this.isEditing = true;
     this.logForm.patchValue({
       ...log,
+      logDate: this.toDate(log.logDate),
       vehicleId: log.vehicle?.id ?? log.vehicleId
     });
     this.isModalOpen = true;
@@ -237,7 +238,10 @@ export class DailyLogListComponent implements OnInit {
   saveLog() {
     if (this.logForm.invalid) return;
 
-    const log = this.logForm.value;
+    const log = {
+      ...this.logForm.value,
+      logDate: this.toIsoDate(this.logForm.value.logDate)
+    };
     const request = this.isEditing
       ? this.logService.update(log.id, log)
       : this.logService.create(log);
@@ -266,5 +270,17 @@ export class DailyLogListComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private toIsoDate(value: unknown): string | null {
+    if (!value) return null;
+    const date = value instanceof Date ? value : new Date(String(value));
+    return isNaN(date.getTime()) ? null : date.toISOString().substring(0, 10);
+  }
+
+  private toDate(value: unknown): Date | null {
+    if (!value) return null;
+    const date = value instanceof Date ? value : new Date(String(value));
+    return isNaN(date.getTime()) ? null : date;
   }
 }

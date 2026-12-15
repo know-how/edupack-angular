@@ -140,6 +140,7 @@
               class="dg-row"
               [ngClass]="rowClass ? rowClass(row) : ''"
               [class.dg-selected]="selection.isSelected(row)"
+              [class.dg-row-clickable]="true"
               tabindex="0"
               (click)="onRowClick(row)"
               (keydown.enter)="onRowClick(row)"
@@ -168,7 +169,7 @@
                   <button
                     class="dg-row-btn"
                     [class.dg-row-btn-danger]="action.color === 'warn'"
-                    (click)="performAction(action, row)"
+                    (click)="performAction(action, row, $event)"
                     [title]="action.label"
                     [attr.aria-label]="action.label"
                   >
@@ -238,6 +239,7 @@
             class="dg-row"
             [ngClass]="rowClass ? rowClass(row) : ''"
             [class.dg-selected]="selection.isSelected(row)"
+            [class.dg-row-clickable]="true"
             tabindex="0"
             (click)="onRowClick(row)"
             (keydown.enter)="onRowClick(row)"
@@ -266,7 +268,7 @@
                 <button
                   class="dg-row-btn"
                   [class.dg-row-btn-danger]="action.color === 'warn'"
-                  (click)="performAction(action, row)"
+                  (click)="performAction(action, row, $event)"
                   [title]="action.label"
                   [attr.aria-label]="action.label"
                 >
@@ -320,6 +322,17 @@
   </app-context-menu>
   }
 </div>
+
+<!-- Built-in row detail drawer (right-side) -->
+<app-row-detail-drawer
+  [open]="!!detailRow"
+  [title]="detailTitle"
+  [subtitle]="detailSubtitle"
+  [fields]="detailFields"
+  [links]="detailLinks"
+  (linkClick)="onDetailLinkClick($event)"
+  (closed)="closeDetails()">
+</app-row-detail-drawer>
 
 <!-- Shared cell renderer -->
 <ng-template #cellTpl let-row let-col="col">

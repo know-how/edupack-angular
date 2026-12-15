@@ -43,10 +43,9 @@ export class TimeAttendanceListComponent {
 
     columns: TableColumnHeader[] = [
         { header: 'Employee', value: 'employeeName' },
-        { header: 'Date', value: 'date' },
-        { header: 'Time In', value: 'timeIn' },
-        { header: 'Time Out', value: 'timeOut' },
-        { header: 'Status', value: 'status' }
+        { header: 'Employee No.', value: 'employeeCode' },
+        { header: 'Hours Worked', value: 'hoursWorked' },
+        { header: 'Recorded', value: 'createdDate' }
     ];
 
     createButtons: CreateButtonInterface[] = [
@@ -63,8 +62,15 @@ export class TimeAttendanceListComponent {
 
     loadData() {
         this.service.findAll().subscribe(res => {
-            // Transform data if needed, assuming backend returns raw list
-            this.data = res;
+            this.data = (res || []).map((record: any) => ({
+                id: record.id,
+                employeeName: record.employee
+                    ? `${record.employee.firstname ?? ''} ${record.employee.lastname ?? ''}`.trim()
+                    : '-',
+                employeeCode: record.employee?.ecnumber ?? '-',
+                hoursWorked: record.hoursWorked,
+                createdDate: record.createdDate
+            }));
         });
     }
 

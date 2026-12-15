@@ -30,4 +30,10 @@ export class CurriculumCourseResourceService extends BaseCrudService<CurriculumC
     super();
   }
 
+  getByCourse(courseId: number): Observable<CurriculumCourseResourcesInterface[]> {
+    return this.http.get<CurriculumCourseResourcesInterface[]>(
+      this.getUrl('by-course', courseId)
+    );
+  }
+
 }

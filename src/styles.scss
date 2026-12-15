@@ -192,6 +192,52 @@ body.light-theme {
   --edupack-cta-to: #4589ff;
 }
 
+/* ============================================================
+   FIELD TOKENS — futuristic glass form fields (system-wide)
+   Dark neon is the default; body.light-theme swaps to brand blue.
+   Every Angular Material form field, select panel, checkbox and
+   radio in the app reads these tokens. Tweak colours here only.
+   ============================================================ */
+:root,
+body.dark-theme {
+  --f-radius: 12px;
+  --f-bg: rgba(255, 255, 255, 0.045);
+  --f-bg-hover: rgba(255, 255, 255, 0.075);
+  --f-border: rgba(140, 175, 255, 0.24);
+  --f-border-hover: rgba(90, 180, 255, 0.55);
+  --f-accent: #3b9cff;
+  --f-cyan: #22d3ee;
+  --f-error: #ff5d73;
+  --f-label: rgba(224, 238, 255, 0.72);
+  --f-text: #eaf1ff;
+  --f-placeholder: rgba(160, 180, 215, 0.4);
+  --f-glow-rgb: 59, 156, 255;
+  --f-error-rgb: 255, 93, 115;
+  --f-cyan-rgb: 34, 211, 238;
+  --f-checkmark: #06101f;
+  --f-panel-bg: rgba(12, 20, 40, 0.92);
+  --f-option-hover: rgba(59, 156, 255, 0.14);
+}
+
+body.light-theme {
+  --f-bg: rgba(255, 255, 255, 0.8);
+  --f-bg-hover: rgba(255, 255, 255, 0.95);
+  --f-border: rgba(10, 60, 130, 0.22);
+  --f-border-hover: rgba(15, 98, 254, 0.5);
+  --f-accent: #0f62fe;
+  --f-cyan: #0f6cbd;
+  --f-error: #d92d4a;
+  --f-label: rgba(10, 35, 70, 0.72);
+  --f-text: #0a1d3a;
+  --f-placeholder: rgba(7, 27, 52, 0.38);
+  --f-glow-rgb: 15, 98, 254;
+  --f-error-rgb: 217, 45, 74;
+  --f-cyan-rgb: 15, 108, 189;
+  --f-checkmark: #ffffff;
+  --f-panel-bg: rgba(255, 255, 255, 0.96);
+  --f-option-hover: rgba(15, 98, 254, 0.08);
+}
+
 html {
   height: 100%;
 
@@ -372,6 +418,50 @@ html {
   margin: 0 !important;
   background: var(--bg-secondary);
   flex: 0 0 auto;
+  gap: 8px;
+}
+
+.mat-mdc-dialog-actions button,
+.mat-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  height: 38px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-weight: 600;
+}
+
+.mat-mdc-dialog-actions .mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-dialog-actions .mat-mdc-flat-button.mat-primary {
+  background: var(--grad-primary) !important;
+  color: #fff !important;
+}
+
+.mat-mdc-dialog-actions .mat-mdc-unelevated-button.mat-primary:disabled,
+.mat-mdc-dialog-actions .mat-mdc-flat-button.mat-primary:disabled {
+  background: var(--grad-primary) !important;
+  color: #fff !important;
+  opacity: 0.55;
+}
+
+.mat-mdc-dialog-actions .mat-mdc-outlined-button {
+  border-color: var(--border-glass) !important;
+  color: var(--text-primary) !important;
+}
+
+.mat-mdc-dialog-actions .mat-mdc-outlined-button:hover {
+  background: var(--bg-hover) !important;
+}
+
+.mat-mdc-dialog-actions .material-icons.action-icon {
+  display: inline-block;
+  font-size: 17px;
+  line-height: 1;
+  margin: 0;
+  vertical-align: middle;
 }
 
 /* Never let oversized headings blow up modal bodies. */
@@ -404,50 +494,277 @@ html {
   font-size: 0.875rem;
 }
 
-/* Angular Material Form Field (Global Minimalist Style) */
-::ng-deep {
-  .mat-mdc-form-field {
-    .mat-mdc-text-field-wrapper {
-      background-color: transparent !important;
-      border-radius: 0 !important;
-      border: none !important;
-      border-bottom: 1px solid var(--border-color) !important;
-      box-shadow: none !important; // Prevent double line from shadow
-      padding-top: 20px !important;
+/* ============================================================
+   FUTURISTIC GLASS FIELDS — system-wide Angular Material form fields
+   Replaces the old "recolour only" rules. Every mat-form-field
+   (input, select, datepicker, textarea, autocomplete) in every
+   module, dialog and window-modal gets the same look. Layout and
+   sizing of the surrounding grid is never touched.
+   ============================================================ */
 
-      transition: all 0.2s ease;
+/* ---------- Material design-token bridge ---------- */
+.mat-mdc-form-field {
+  font-family: var(--font-family);
 
-      &:hover {
-        border-bottom-color: var(--accent-primary) !important;
-      }
-    }
-
-    // Hide Outline notches
-    .mdc-notched-outline__leading,
-    .mdc-notched-outline__notch,
-    .mdc-notched-outline__trailing {
-      border: none !important;
-    }
-
-    // Hide MDC Line Ripple (prevents double focus line)
-    .mdc-line-ripple {
-      display: none !important;
-    }
-
-    // Handle floating label
-    .mdc-floating-label--float-above {
-      transform: translateY(-34px) scale(0.85) !important;
-      color: var(--accent-primary) !important;
-    }
-  }
+  --mdc-outlined-text-field-container-shape: var(--f-radius);
+  --mdc-outlined-text-field-outline-width: 1px;
+  --mdc-outlined-text-field-focus-outline-width: 1px;
+  --mdc-outlined-text-field-caret-color: var(--f-cyan);
+  --mdc-outlined-text-field-error-caret-color: var(--f-error);
+  --mdc-outlined-text-field-input-text-color: var(--f-text);
+  --mdc-outlined-text-field-input-text-placeholder-color: var(--f-placeholder);
+  --mdc-outlined-text-field-label-text-color: var(--f-label);
+  --mdc-outlined-text-field-hover-label-text-color: var(--f-label);
+  --mdc-outlined-text-field-focus-label-text-color: var(--f-cyan);
+  --mdc-outlined-text-field-error-label-text-color: var(--f-error);
+  --mdc-outlined-text-field-error-focus-label-text-color: var(--f-error);
+  --mat-select-enabled-trigger-text-color: var(--f-text);
+  --mat-select-placeholder-text-color: var(--f-placeholder);
+  --mat-select-enabled-arrow-color: var(--f-cyan);
+  --mat-select-focused-arrow-color: var(--f-cyan);
+  --mat-form-field-error-text-color: var(--f-error);
+  --mat-form-field-subscript-text-color: var(--text-tertiary);
 }
 
-.mat-mdc-form-field-label {
-  color: var(--text-secondary) !important;
+/* ---------- Glass container ---------- */
+.mat-mdc-form-field .mdc-text-field--outlined {
+  background: var(--f-bg);
+  border-radius: var(--f-radius);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  transition: background 0.25s ease, box-shadow 0.25s ease;
 }
 
-.mat-mdc-input-element {
-  color: var(--text-primary) !important;
+.mat-mdc-form-field:hover .mdc-text-field--outlined {
+  background: var(--f-bg-hover);
+}
+
+/* ---------- Outline ---------- */
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-color: var(--f-border) !important;
+  border-width: 1px !important;
+  transition: border-color 0.25s ease;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__leading {
+  border-radius: var(--f-radius) 0 0 var(--f-radius) !important;
+  width: 14px !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-radius: 0 var(--f-radius) var(--f-radius) 0 !important;
+}
+
+.mat-mdc-form-field:hover .mdc-notched-outline__leading,
+.mat-mdc-form-field:hover .mdc-notched-outline__notch,
+.mat-mdc-form-field:hover .mdc-notched-outline__trailing {
+  border-color: var(--f-border-hover) !important;
+}
+
+/* ---------- Focus: neon glow ---------- */
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-focused .mdc-notched-outline__trailing {
+  border-color: var(--f-accent) !important;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-text-field--outlined {
+  background: rgba(var(--f-glow-rgb), 0.08);
+  box-shadow:
+    0 0 0 3px rgba(var(--f-glow-rgb), 0.16),
+    0 0 26px rgba(var(--f-glow-rgb), 0.22),
+    inset 0 0 18px rgba(var(--f-glow-rgb), 0.06);
+}
+
+/* ---------- Error: red glow ---------- */
+.mat-mdc-form-field.mat-form-field-invalid .mdc-notched-outline__leading,
+.mat-mdc-form-field.mat-form-field-invalid .mdc-notched-outline__notch,
+.mat-mdc-form-field.mat-form-field-invalid .mdc-notched-outline__trailing {
+  border-color: var(--f-error) !important;
+}
+
+.mat-mdc-form-field.mat-form-field-invalid.mat-focused .mdc-text-field--outlined {
+  background: rgba(var(--f-error-rgb), 0.06);
+  box-shadow:
+    0 0 0 3px rgba(var(--f-error-rgb), 0.16),
+    0 0 24px rgba(var(--f-error-rgb), 0.2);
+}
+
+/* ---------- Disabled ---------- */
+.mat-mdc-form-field.mat-form-field-disabled .mdc-text-field--outlined {
+  opacity: 0.55;
+}
+
+/* ---------- Sizing ---------- */
+.mat-mdc-form-field .mat-mdc-form-field-infix {
+  min-height: 52px !important;
+  padding-top: 14px !important;
+  padding-bottom: 14px !important;
+}
+
+/* Paginator / compact selects keep a slim height */
+.mat-mdc-paginator .mat-mdc-form-field .mat-mdc-form-field-infix {
+  min-height: 40px !important;
+  padding-top: 8px !important;
+  padding-bottom: 8px !important;
+}
+
+/* ---------- Labels: one consistent style everywhere ---------- */
+.mat-mdc-form-field .mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-floating-label,
+.mat-mdc-form-field .mat-mdc-form-field-label {
+  font-family: var(--font-family) !important;
+  font-size: 13px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em !important;
+  text-transform: none !important;
+  text-shadow: none !important;
+  color: var(--f-label) !important;
+}
+
+.mat-mdc-form-field.mat-focused .mdc-floating-label,
+.mat-mdc-form-field.mat-focused .mat-mdc-floating-label {
+  color: var(--f-cyan) !important;
+}
+
+.mat-mdc-form-field.mat-form-field-invalid .mdc-floating-label,
+.mat-mdc-form-field.mat-form-field-invalid .mat-mdc-floating-label {
+  color: var(--f-error) !important;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-required-marker {
+  color: var(--f-accent) !important;
+}
+
+/* ---------- Text, placeholder, caret ---------- */
+.mat-mdc-form-field .mat-mdc-input-element,
+.mat-mdc-form-field input.mat-mdc-input-element,
+.mat-mdc-form-field textarea.mat-mdc-input-element,
+.mat-mdc-form-field .mat-mdc-select-value {
+  font-family: var(--font-family);
+  font-size: 14px !important;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--f-text) !important;
+  caret-color: var(--f-cyan) !important;
+}
+
+.mat-mdc-form-field .mat-mdc-input-element::placeholder {
+  color: var(--f-placeholder) !important;
+  font-weight: 400;
+}
+
+.mat-mdc-form-field .mat-mdc-select-placeholder {
+  color: var(--f-placeholder) !important;
+}
+
+/* Browser autofill must not paint a white box inside the glass field */
+.mat-mdc-form-field input.mat-mdc-input-element:-webkit-autofill,
+.mat-mdc-form-field input.mat-mdc-input-element:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--f-text);
+  caret-color: var(--f-cyan);
+  transition: background-color 9999s ease-out 0s;
+}
+
+/* ---------- Icons: select arrow, datepicker toggle, suffix/prefix ---------- */
+.mat-mdc-form-field .mat-mdc-select-arrow,
+.mat-mdc-form-field .mat-mdc-select-arrow svg {
+  color: var(--f-cyan) !important;
+  fill: var(--f-cyan) !important;
+}
+
+.mat-mdc-form-field .mat-datepicker-toggle .mat-mdc-icon-button,
+.mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+.mat-mdc-form-field .mat-mdc-form-field-icon-prefix {
+  color: var(--f-cyan) !important;
+}
+
+/* ---------- Hints / errors ---------- */
+.mat-mdc-form-field .mat-mdc-form-field-error-wrapper,
+.mat-mdc-form-field .mat-mdc-form-field-hint-wrapper {
+  padding: 0 4px !important;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-error {
+  font-family: var(--font-family);
+  font-size: 11px;
+  letter-spacing: 0.01em;
+  color: var(--f-error) !important;
+}
+
+.mat-mdc-form-field .mat-mdc-form-field-hint {
+  font-family: var(--font-family);
+  font-size: 11px;
+  color: var(--text-tertiary) !important;
+}
+
+/* ---------- Checkbox & radio ---------- */
+.mat-mdc-checkbox {
+  --mdc-checkbox-unselected-icon-color: var(--f-label);
+  --mdc-checkbox-unselected-hover-icon-color: var(--f-cyan);
+  --mdc-checkbox-selected-icon-color: var(--f-cyan);
+  --mdc-checkbox-selected-hover-icon-color: var(--f-cyan);
+  --mdc-checkbox-selected-focus-icon-color: var(--f-cyan);
+  --mdc-checkbox-selected-pressed-icon-color: var(--f-cyan);
+  --mdc-checkbox-selected-checkmark-color: var(--f-checkmark);
+}
+
+.mat-mdc-radio-button {
+  --mdc-radio-unselected-icon-color: var(--f-label);
+  --mdc-radio-unselected-hover-icon-color: var(--f-cyan);
+  --mdc-radio-selected-icon-color: var(--f-cyan);
+  --mdc-radio-selected-hover-icon-color: var(--f-cyan);
+  --mdc-radio-selected-focus-icon-color: var(--f-cyan);
+  --mdc-radio-selected-pressed-icon-color: var(--f-cyan);
+}
+
+/* ---------- Dropdown panels (mat-select, autocomplete) ---------- */
+/* These render in the CDK overlay, outside every component, so they live here. */
+.mat-mdc-select-panel,
+.mat-mdc-autocomplete-panel,
+.nm-select-panel.mat-mdc-select-panel {
+  --mat-option-label-text-color: var(--text-primary);
+  --mat-option-hover-state-layer-color: var(--f-option-hover);
+  --mat-option-focus-state-layer-color: var(--f-option-hover);
+  --mat-option-selected-state-label-text-color: var(--accent-primary);
+  --mat-option-selected-state-layer-color: transparent;
+
+  background: var(--f-panel-bg) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px !important;
+  box-shadow: var(--shadow-lg), 0 0 30px rgba(var(--f-glow-rgb), 0.12);
+}
+
+.mat-mdc-select-panel .mat-mdc-option,
+.mat-mdc-autocomplete-panel .mat-mdc-option {
+  min-height: 40px;
+  font-family: var(--font-family);
+  font-size: 13px;
+  color: var(--text-primary);
+}
+
+.mat-mdc-select-panel .mat-mdc-option .mdc-list-item__primary-text,
+.mat-mdc-autocomplete-panel .mat-mdc-option .mdc-list-item__primary-text {
+  color: var(--text-primary);
+}
+
+.mat-mdc-select-panel .mat-mdc-option:hover:not(.mdc-list-item--disabled),
+.mat-mdc-autocomplete-panel .mat-mdc-option:hover:not(.mdc-list-item--disabled) {
+  background: var(--f-option-hover);
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mdc-list-item--selected,
+.mat-mdc-autocomplete-panel .mat-mdc-option.mdc-list-item--selected {
+  background: linear-gradient(90deg, rgba(var(--f-glow-rgb), 0.22), rgba(139, 92, 246, 0.12));
+}
+
+.mat-mdc-select-panel .mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text,
+.mat-mdc-autocomplete-panel .mat-mdc-option.mdc-list-item--selected .mdc-list-item__primary-text {
+  color: var(--accent-primary);
 }
 
 /* Bootstrap Modal */
@@ -1152,6 +1469,7 @@ tbody td {
    body.dark-theme. These overrides bind Material surfaces to the
    app CSS variables, fixing ALL pages at once instead of patching
    each component's mat-card individually.
+   (Form-field rules moved to the FUTURISTIC GLASS FIELDS section.)
    ============================================================ */
 body.dark-theme .mat-mdc-card,
 body.dark-theme mat-card {
@@ -1173,23 +1491,8 @@ body.dark-theme .mat-mdc-dialog-content {
   color: var(--text-primary);
 }
 
-body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
-body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__notch,
-body.dark-theme .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__trailing {
-  border-color: var(--border-color);
-}
-
-body.dark-theme .mat-mdc-form-field .mat-mdc-floating-label,
-body.dark-theme .mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
-body.dark-theme .mat-mdc-input-element::placeholder {
+body.dark-theme .mat-mdc-form-field .mat-mdc-form-field-icon-suffix {
   color: var(--text-secondary);
-}
-
-body.dark-theme .mat-mdc-input-element,
-body.dark-theme input.mat-mdc-input-element,
-body.dark-theme textarea.mat-mdc-input-element {
-  color: var(--text-primary);
-  caret-color: var(--text-primary);
 }
 
 body.dark-theme .mat-mdc-table,
@@ -1263,24 +1566,246 @@ body.dark-theme .mat-mdc-progress-spinner {
    scrollable inside the dialog instead of pushing off-screen.
    ============================================================ */
 .modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20000;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
   box-sizing: border-box;
   padding: clamp(16px, 3vw, 32px);
-  overflow: auto;
+  overflow-y: auto;
+  background: rgba(1, 6, 18, 0.55);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  animation: overlayFadeIn 0.14s ease;
+}
+
+@keyframes overlayFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .modal-overlay app-form-card {
+  display: flex;
+  flex-direction: column;
   width: min(760px, 100%);
   max-height: 100%;
+  min-height: 0;
   overflow: hidden;
+  margin: auto 0;
 }
 
 .modal-overlay app-form-card .fc-card {
   display: flex;
   flex-direction: column;
-  max-height: calc(100vh - 2 * clamp(16px, 3vw, 32px));
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
 }
 
 .modal-overlay app-form-card .fc-body {
+  flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
+}
+
+.modal-overlay app-form-card .fc-actions {
+  flex: 0 0 auto;
+  position: sticky;
+  bottom: 0;
+  background: var(--surface);
+  z-index: 2;
+}
+
+/* SweetAlert maintenance notice above desktop windows/start menu. */
+.swal2-container {
+  z-index: 1000000 !important;
+}
+
+.edupack-maintenance-alert {
+  border: 1px solid rgba(148, 190, 255, 0.22) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.55) !important;
+}
+
+.edupack-maintenance-title {
+  color: #f8fafc !important;
+  font-size: 20px !important;
+}
+
+.edupack-maintenance-text {
+  color: #cbd5e1 !important;
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+.edupack-maintenance-confirm {
+  border-radius: 8px !important;
+  font-weight: 650 !important;
+  padding: 9px 22px !important;
+}
+
+/* ============================================================
+   Connected workspace forms - shared selector and modal rhythm
+   ============================================================ */
+
+/* Keep modal content away from the window chrome; forms should never sit
+   flush against the rounded border of the modal. */
+.window-content {
+  padding: 16px 18px 20px !important;
+  box-sizing: border-box;
+}
+
+.window-content > .modal-body,
+.window-content > .form-body,
+.window-content > .modal-content-body,
+.window-content > form {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+
+.window-content > .modal-body .nm-grid,
+.window-content > form .nm-grid {
+  margin: 0;
+}
+
+.window-footer {
+  padding: 12px 18px !important;
+}
+
+/* Modals that project a legacy footer still get the shared action order:
+   Cancel/secondary actions, Save as Draft, then the primary Save. */
+.window-footer.wm-footer-custom .wm-custom-footer,
+.window-footer.wm-footer-custom [footer] {
+  display: contents;
+}
+
+.window-footer.wm-footer-custom [footer] > * {
+  order: 0;
+}
+
+.window-footer.wm-footer-custom [footer] > *:last-child {
+  order: 2;
+}
+
+.window-footer.wm-footer-custom .wm-auto-draft {
+  order: 1 !important;
+  margin-right: 0 !important;
+}
+
+/* One dropdown treatment for native selects and the nm-select class. */
+select:not([multiple]),
+.nm-select {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-height: 40px;
+  height: 40px;
+  padding: 0 36px 0 12px;
+  border-radius: 9px !important;
+  border: 1px solid var(--border-color, rgba(255, 255, 255, 0.16));
+  background-color: var(--bg-primary, rgba(10, 24, 48, 0.55));
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  outline: none;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 17px) calc(50% - 2px),
+    calc(100% - 12px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+select:not([multiple]):hover,
+.nm-select:hover {
+  border-color: rgba(120, 190, 255, 0.38);
+}
+
+select:not([multiple]):focus,
+.nm-select:focus {
+  border-color: var(--accent-primary, #0078d4) !important;
+  box-shadow: 0 0 0 3px rgba(0, 120, 212, 0.16);
+}
+
+select:not([multiple]):disabled,
+.nm-select:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+select:not([multiple]) option,
+.nm-select option {
+  background: var(--bg-secondary, #0d1f3a);
+  color: var(--text-primary, #f3f8ff);
+}
+
+/* Compact filter/search controls: never stretch across the whole toolbar. */
+.filter-bar input,
+.filter-bar select,
+.search-bar input,
+.search-bar select,
+.st-search-input {
+  max-width: 320px;
+}
+
+.filter-bar select,
+.search-bar select {
+  flex: 0 1 220px;
+  width: 220px;
+}
+
+/* Consistent label/input spacing inside every modal grid. */
+.nm-grid {
+  gap: 14px 16px !important;
+}
+
+.nm-field {
+  gap: 6px !important;
+  min-width: 0;
+}
+
+.nm-label {
+  line-height: 1.3;
+}
+
+.nm-input,
+.nm-textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.nm-textarea {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+
+.form-actions,
+.footer-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 720px) {
+  .window-content {
+    padding: 12px 12px 16px !important;
+  }
+
+  .filter-bar input,
+  .filter-bar select,
+  .search-bar input,
+  .search-bar select {
+    max-width: 100%;
+    width: 100%;
+    flex: 1 1 100%;
+  }
 }

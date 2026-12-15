@@ -1,0 +1,91 @@
+<main class="pageWrapper">
+    <app-breadcrumb [title]="'File Transfers'" [breadcrumb]="['Administration', 'File Movement', 'Transfers']">
+    </app-breadcrumb>
+
+    <app-data-grid [data]="transfers" [columnHeaders]="tableColumns" [actions]="tableActions"
+        (openCreateModal)="openCreateModal()" [createButton]="createButtonConfig" [selectable]="true"
+        [contextMenuOnly]="true" [loading]="isLoading" [filterFields]="filterFields"
+        (filterChange)="onFilterChange($event)" [totalElements]="totalElements" [pageSize]="pageSize"
+        [pageIndex]="pageIndex" [currentSort]="currentSort" detailTitleKey="fileDetail.fileName"
+        [emptyTitle]="searchQuery ? 'No matching transfers' : 'No transfers found'"
+        [emptyMessage]="searchQuery ? 'No transfers on this page match your search.' : 'File hand-overs between users will appear here once initiated.'"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+        (searchInput)="onSearchInput($event)">
+    </app-data-grid>
+</main>
+
+@if (isModalOpen) {
+<app-window-modal title="New File Transfer" icon="ti-exchange-vertical" width="640px" (closeEvent)="closeModal()">
+    <form id="transferForm" class="modal-form" [formGroup]="transferForm" (ngSubmit)="saveTransfer()">
+        <div class="row g-3">
+            <div class="col-12">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>File</mat-label>
+                    <mat-select formControlName="fileDetailId" placeholder="Select a registered file">
+                        @for (file of files; track file.id) {
+                        <mat-option [value]="file.id">{{ file.fileName }} ({{ file.serialNo }})</mat-option>
+                        }
+                    </mat-select>
+                    @if (transferForm.get('fileDetailId')?.hasError('required')) {
+                    <mat-error>File is required.</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>From User ID</mat-label>
+                    <input matInput type="number" formControlName="fromUser" min="1">
+                    @if (transferForm.get('fromUser')?.hasError('required')) {
+                    <mat-error>From user is required.</mat-error>
+                    }
+                    @if (transferForm.get('fromUser')?.hasError('min')) {
+                    <mat-error>From user must be a positive number.</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>To User ID</mat-label>
+                    <input matInput type="number" formControlName="toUser" min="1">
+                    @if (transferForm.get('toUser')?.hasError('required')) {
+                    <mat-error>To user is required.</mat-error>
+                    }
+                    @if (transferForm.get('toUser')?.hasError('min')) {
+                    <mat-error>To user must be a positive number.</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+            <div class="col-md-6">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Transfer Date</mat-label>
+                    <input matInput [matDatepicker]="transferDatePicker" formControlName="transferDate">
+                    <mat-datepicker-toggle matSuffix [for]="transferDatePicker"></mat-datepicker-toggle>
+                    <mat-datepicker #transferDatePicker></mat-datepicker>
+                    @if (transferForm.get('transferDate')?.hasError('required')) {
+                    <mat-error>Transfer date is required.</mat-error>
+                    }
+                </mat-form-field>
+            </div>
+            <div class="col-12">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Notes</mat-label>
+                    <textarea matInput formControlName="notes" rows="3"
+                        placeholder="Optional notes for the hand-over"></textarea>
+                </mat-form-field>
+            </div>
+        </div>
+    </form>
+
+    <div footer>
+        <button mat-button type="button" (click)="closeModal()">Cancel</button>
+        <button mat-flat-button color="primary" type="submit" form="transferForm"
+            [disabled]="transferForm.invalid || isSaving">
+            @if (isSaving) {
+            <mat-spinner diameter="18"></mat-spinner>
+            } @else {
+            <span>Initiate Transfer</span>
+            }
+        </button>
+    </div>
+</app-window-modal>
+}

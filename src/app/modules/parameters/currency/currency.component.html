@@ -1,16 +1,28 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Currencies'"></app-breadcrumb>
+
+    <div class="currency-page-head">
+        <div>
+            <h2>System Currencies</h2>
+            <p>Manage base currency, currency metadata and historical exchange rates.</p>
+        </div>
+        <button type="button" class="nm-btn primary" (click)="openCreateModal()">
+            <span class="material-icons">add</span>
+            Add Currency
+        </button>
+    </div>
+
     <app-data-grid [data]="currencies" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (searchInput)="loadCurrencies()" [createButton]="createButtonConfig"
+        (openCreateModal)="openCreateModal()" (searchInput)="loadCurrencies()"
         [filterFields]="filterFields" [selectable]="true" (batchAction)="handleBatchAction($event)"
         [totalElements]="currencies.length">
     </app-data-grid>
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()"
-    [title]="isEditing ? 'Edit Currency' : 'Add Currency'" subtitle="Parameters · Currencies">
+    [title]="isEditing ? 'Edit Currency' : 'Add Currency'" subtitle="Parameters > Currencies">
     <form id="currencyForm" [formGroup]="currencyForm" (ngSubmit)="saveCurrency()" class="p-6">
-        <div class="row g-3">
+        <div class="row g-3 currency-form-grid">
             <div class="col-md-8">
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Currency Name</mat-label>
@@ -22,7 +34,7 @@
             <div class="col-md-4">
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Code (ISO)</mat-label>
-                    <input matInput formControlName="code" placeholder="e.g. USD">
+                    <input matInput formControlName="code" placeholder="e.g. USD" maxlength="3" style="text-transform: uppercase">
                     <mat-error *ngIf="currencyForm.get('code')?.hasError('required')">Currency code is required.</mat-error>
                     <mat-error *ngIf="currencyForm.get('code')?.hasError('maxlength')">Use up to 3 characters.</mat-error>
                 </mat-form-field>
@@ -39,7 +51,7 @@
             <div class="col-md-6">
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Symbol Position</mat-label>
-                    <mat-select formControlName="symbolPosition">
+                    <mat-select formControlName="symbolPosition" panelClass="nm-select-panel">
                         <mat-option value="BEFORE">Before Amount ($10)</mat-option>
                         <mat-option value="AFTER">After Amount (10$)</mat-option>
                     </mat-select>
@@ -61,20 +73,29 @@
             </div>
 
             <div class="col-12">
-                <mat-divider></mat-divider>
-                <h3 class="text-sm font-semibold text-gray-500 mt-3 mb-1">Exchange Rate Management</h3>
+                <div class="section-head">
+                    <span class="section-icon material-icons">currency_exchange</span>
+                    <div>
+                        <h3>Exchange Rate Management</h3>
+                        <p class="rate-help">Changing the rate creates a new dated version. Existing transactions keep the version that was active on their transaction date.</p>
+                    </div>
+                </div>
             </div>
 
             <div class="col-12">
-                <mat-checkbox formControlName="defaultCurrency">Is Base Currency (Default)</mat-checkbox>
+                <mat-checkbox class="base-toggle" formControlName="defaultCurrency" (change)="onDefaultCurrencyChange()">
+                    <span class="toggle-title">Is Base Currency (Default)</span>
+                    <span class="toggle-sub">All other currencies are quoted against this one.</span>
+                </mat-checkbox>
             </div>
 
             <ng-container *ngIf="!currencyForm.get('defaultCurrency')?.value">
                 <div class="col-md-6">
                     <mat-form-field appearance="outline" class="w-full">
                         <mat-label>Exchange Rate</mat-label>
-                        <input matInput type="number" formControlName="exchangeRate" placeholder="1.00">
-                        <mat-hint>Relative to Base Currency</mat-hint>
+                        <input matInput type="number" formControlName="exchangeRate" placeholder="1.00" step="0.00000001">
+                        <mat-hint>Units of this currency per 1 {{ baseCurrencyCode }}</mat-hint>
+                        <mat-error *ngIf="currencyForm.get('exchangeRate')?.hasError('min')">Rate must be greater than zero.</mat-error>
                     </mat-form-field>
                 </div>
 
@@ -89,12 +110,94 @@
             </ng-container>
         </div>
     </form>
+</app-window-modal>
+
+<app-window-modal *ngIf="isVersionsModalOpen" (closeEvent)="closeVersionsModal()"
+    [title]="'Exchange Rate Versions'"
+    [subtitle]="selectedCurrency ? 'Parameters > Currencies > ' + selectedCurrency.code : 'Parameters > Currencies'"
+    width="820px" height="auto">
+    <div class="versions-modal-body" *ngIf="selectedCurrency">
+        <div class="version-summary">
+            <div>
+                <span class="summary-label">Currency</span>
+                <strong>{{ selectedCurrency.name }} ({{ selectedCurrency.code }})</strong>
+            </div>
+            <div>
+                <span class="summary-label">Base currency</span>
+                <strong>{{ baseCurrencyCode }}</strong>
+            </div>
+            <div>
+                <span class="summary-label">Current rate</span>
+                <strong>{{ selectedCurrency.defaultCurrency ? '1.00000000 (base)' : formatRate(selectedCurrency.exchangeRate) }}</strong>
+            </div>
+        </div>
+
+        <div class="rate-entry" *ngIf="canAddRate">
+            <div class="entry-title">
+                <span class="material-icons">add_chart</span>
+                <span>Record a new rate version</span>
+            </div>
+            <div class="rate-form">
+                <label>
+                    <span>Rate to {{ baseCurrencyCode }}</span>
+                    <input type="number" min="0.00000001" step="0.00000001" [(ngModel)]="newRate" name="newRate" />
+                </label>
+                <label>
+                    <span>Effective date</span>
+                    <input type="date" [(ngModel)]="newEffectiveDate" name="newEffectiveDate" />
+                </label>
+                <label class="notes-field">
+                    <span>Reason / source (optional)</span>
+                    <input type="text" [(ngModel)]="newRateNotes" name="newRateNotes" placeholder="e.g. RBZ published rate" />
+                </label>
+                <button type="button" class="nm-btn primary" (click)="saveRateVersion()"
+                        [disabled]="isSavingRate || !newRate || !newEffectiveDate">
+                    <span class="material-icons">{{ isSavingRate ? 'hourglass_top' : 'save' }}</span>
+                    {{ isSavingRate ? 'Saving...' : 'Add version' }}
+                </button>
+            </div>
+        </div>
+
+        <div class="rates-empty" *ngIf="!versionsLoading && versions.length === 0">
+            <span class="material-icons">history_toggle_off</span>
+            <h3>No rate versions yet</h3>
+            <p>{{ selectedCurrency.defaultCurrency ? 'The base currency always has a rate of 1.' : 'Add the first dated exchange rate above.' }}</p>
+        </div>
+
+        <div class="rates-table-wrap" *ngIf="versions.length > 0">
+            <table class="rates-table">
+                <thead>
+                    <tr>
+                        <th>Version</th>
+                        <th>Effective date</th>
+                        <th>Rate to {{ baseCurrencyCode }}</th>
+                        <th>Status</th>
+                        <th>Notes</th>
+                        <th>Recorded</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (version of versions; track version.id) {
+                        <tr>
+                            <td><span class="version-chip">{{ version.versionLabel || 'v' + version.id }}</span></td>
+                            <td>{{ version.effectiveDate }}</td>
+                            <td class="rate-value">{{ formatRate(version.rate) }}</td>
+                            <td><span class="status-chip">{{ version.status }}</span></td>
+                            <td class="notes-cell">{{ version.notes || 'N/A' }}</td>
+                            <td class="recorded-cell">{{ version.createdDate | date: 'dd MMM yyyy HH:mm' }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="versions-loading" *ngIf="versionsLoading">
+            <mat-spinner diameter="28"></mat-spinner>
+            <span>Loading rate history...</span>
+        </div>
+    </div>
 
     <div footer>
-        <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" form="currencyForm" [disabled]="currencyForm.invalid || isLoading">
-            <span *ngIf="!isLoading">Save</span>
-            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
-        </button>
+        <button mat-button type="button" (click)="closeVersionsModal()">Close</button>
     </div>
 </app-window-modal>

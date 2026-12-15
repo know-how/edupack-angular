@@ -73,7 +73,7 @@ import { TranslateModule } from '@ngx-translate/core';
         <div class="toolbar-right">
           <div class="command-group" *ngIf="primaryButtons.length > 0">
             @for (btn of primaryButtons; track btn.actionId) {
-              <button class="cmd-btn" (click)="onCustomAction(btn.actionId)">
+              <button class="cmd-btn cmd-btn-primary" (click)="onCustomAction(btn.actionId)">
                 <span class="material-icons">{{ btn.icon }}</span>
                 <span>{{ (btn.label || '') | translate }}</span>
               </button>
@@ -217,22 +217,24 @@ import { TranslateModule } from '@ngx-translate/core';
       display: flex;
       flex-direction: column;
       height: 100%;
-      background: var(--bg-primary);
+      background: var(--explorer-shell-bg, var(--bg-primary));
       color: var(--text-primary);
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      font-family: 'Segoe UI Variable', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    /* Single 44px toolbar row (Net Metering module-base composition) */
+    /* Single command row styled like the Windows 11 Explorer address bar */
     .toolbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 0 12px;
-      background: var(--bg-secondary);
-      border-bottom: 1px solid var(--border-color);
-      height: 44px;
+      gap: 10px;
+      padding: 0 10px;
+      background: var(--explorer-toolbar-bg, var(--bg-secondary));
+      border-bottom: 1px solid var(--explorer-border, var(--border-color));
+      height: 46px;
       flex-shrink: 0;
+      backdrop-filter: blur(24px) saturate(150%);
+      -webkit-backdrop-filter: blur(24px) saturate(150%);
     }
 
     .toolbar-left {
@@ -256,26 +258,37 @@ import { TranslateModule } from '@ngx-translate/core';
     .page-title-block {
       display: flex;
       align-items: center;
-      gap: 4px;
-      border: none;
-      background: transparent;
+      gap: 6px;
+      border: 1px solid var(--explorer-address-border, rgba(150, 200, 255, 0.16));
+      background: var(--explorer-address-bg, rgba(255, 255, 255, 0.05));
       color: inherit;
       font: inherit;
-      padding: 4px 10px;
+      padding: 4px 14px;
       border-radius: 8px;
-      min-width: 0;
-      max-width: 100%;
+      min-width: 260px;
+      max-width: 560px;
       cursor: default;
-      transition: background 0.15s ease, box-shadow 0.15s ease;
+      transition: background 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .page-title-block::before {
+      content: 'folder';
+      font-family: 'Material Icons';
+      font-size: 15px;
+      color: var(--window-icon-color, #8fe2ff);
+      opacity: 0.9;
+      flex-shrink: 0;
     }
 
     /* Breadcrumb home affordance: only when away from the default screen */
     .page-title-block.title-clickable {
       cursor: pointer;
     }
-    .page-title-block.title-clickable:hover {
-      background: var(--bg-hover);
-      box-shadow: inset 0 0 0 1px var(--border-color);
+    .page-title-block.title-clickable:hover,
+    .page-title-block:hover {
+      background: var(--explorer-address-bg-hover, rgba(255, 255, 255, 0.08));
+      border-color: var(--explorer-address-border-hover, rgba(120, 190, 255, 0.4));
+      box-shadow: 0 0 0 3px var(--explorer-focus-ring, rgba(76, 194, 255, 0.12));
     }
     .page-title-block.title-clickable:active {
       background: var(--bg-active, rgba(0, 120, 212, 0.14));
@@ -343,21 +356,26 @@ import { TranslateModule } from '@ngx-translate/core';
     }
 
     .nav-btn {
-      width: 32px;
-      height: 30px;
+      width: 34px;
+      height: 32px;
       border: none;
       background: transparent;
       cursor: pointer;
-      border-radius: 6px;
+      border-radius: 7px;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: background 0.2s;
+      transition: background 0.18s ease, box-shadow 0.18s ease;
       flex-shrink: 0;
     }
 
-    .nav-btn:hover {
-      background: var(--bg-hover);
+    .nav-btn:hover:not(:disabled) {
+      background: var(--explorer-button-hover, rgba(120, 190, 255, 0.14));
+      box-shadow: inset 0 0 0 1px rgba(150, 210, 255, 0.16);
+    }
+
+    .nav-btn:active:not(:disabled) {
+      background: var(--explorer-button-active, rgba(120, 190, 255, 0.22));
     }
 
     .nav-btn:disabled {
@@ -375,19 +393,20 @@ import { TranslateModule } from '@ngx-translate/core';
     .search-box {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 0 10px;
-      width: 200px;
-      height: 30px;
-      background: var(--bg-primary);
-      border: 1px solid var(--border-color);
+      gap: 7px;
+      padding: 0 12px;
+      width: 220px;
+      height: 32px;
+      background: var(--explorer-address-bg, rgba(255, 255, 255, 0.05));
+      border: 1px solid var(--explorer-address-border, rgba(150, 200, 255, 0.16));
       border-radius: 8px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
     }
 
     .search-box:focus-within {
-      border-color: var(--accent-primary, #0078d4);
-      box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.16);
+      background: var(--explorer-address-bg-hover, rgba(255, 255, 255, 0.08));
+      border-color: var(--explorer-address-border-hover, rgba(120, 190, 255, 0.45));
+      box-shadow: 0 0 0 3px var(--explorer-focus-ring, rgba(76, 194, 255, 0.14));
     }
 
     .search-box .material-icons {
@@ -424,7 +443,8 @@ import { TranslateModule } from '@ngx-translate/core';
     }
 
     .cmd-btn:hover {
-      background: var(--bg-hover);
+      background: var(--explorer-button-hover, rgba(120, 190, 255, 0.14));
+      box-shadow: inset 0 0 0 1px rgba(150, 210, 255, 0.14);
     }
 
     .cmd-btn .material-icons {
@@ -436,6 +456,43 @@ import { TranslateModule } from '@ngx-translate/core';
       font-size: 11px;
       margin-top: 2px;
       color: var(--text-secondary);
+    }
+
+    .cmd-btn-primary {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      min-width: 0;
+      padding: 0 13px;
+      border: 1px solid rgba(120, 220, 255, 0.42);
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .cmd-btn-primary .material-icons {
+      color: #fff;
+      font-size: 17px;
+    }
+
+    .cmd-btn-primary span:not(.material-icons) {
+      margin-top: 0;
+      color: #fff;
+      font-size: 11.5px;
+      font-weight: 650;
+      white-space: nowrap;
+    }
+
+    .cmd-btn-primary:hover {
+      background: linear-gradient(135deg, #22d3ee, #3b82f6);
+      box-shadow: 0 6px 20px rgba(34, 211, 238, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .cmd-btn-primary:active {
+      transform: translateY(0);
     }
 
     .cmd-btn-icon {
@@ -478,11 +535,11 @@ import { TranslateModule } from '@ngx-translate/core';
     }
 
     .sidebar {
-      width: 260px;
-      background: var(--bg-secondary);
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border-right: 1px solid var(--border-color);
+      width: 256px;
+      background: var(--explorer-sidebar-bg, var(--bg-secondary));
+      backdrop-filter: blur(26px) saturate(150%);
+      -webkit-backdrop-filter: blur(26px) saturate(150%);
+      border-right: 1px solid var(--explorer-border, var(--border-color));
       overflow-y: auto;
       overflow-x: hidden;
       padding: 0;
@@ -662,14 +719,17 @@ import { TranslateModule } from '@ngx-translate/core';
     }
 
     .menu-item.active {
-      background: rgba(0, 120, 212, 0.12);
-      color: #0078d4;
+      background: var(--explorer-selection-bg, rgba(120, 190, 255, 0.16));
+      color: var(--text-primary);
       font-weight: 600;
-      box-shadow: inset 3px 0 0 #0078d4;
+      box-shadow:
+        inset 0 0 0 1px rgba(150, 210, 255, 0.2),
+        0 0 18px -8px rgba(76, 194, 255, 0.55);
     }
 
     .menu-item.active::before {
-      background: #0078d4;
+      background: linear-gradient(180deg, #8fe2ff, #2f86ff);
+      box-shadow: 0 0 8px rgba(76, 194, 255, 0.8);
     }
 
     .menu-icon {
@@ -708,15 +768,17 @@ import { TranslateModule } from '@ngx-translate/core';
       flex: 1;
       min-width: 0;
       margin: 8px;
-      background: var(--bg-primary);
+      background: var(--explorer-content-bg, var(--bg-primary));
       color: var(--text-primary);
       overflow-y: auto;
       overflow-x: hidden;
-      padding: 12px;
+      padding: 14px 16px 20px;
       box-sizing: border-box;
-      border: 1px solid rgba(128, 128, 128, 0.16);
-      border-radius: 12px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 4px 16px rgba(0, 0, 0, 0.06);
+      border: 1px solid var(--explorer-border, rgba(128, 128, 128, 0.16));
+      border-radius: 10px;
+      box-shadow: var(--explorer-content-shadow,
+        inset 0 1px 0 rgba(255, 255, 255, 0.05),
+        0 10px 28px rgba(0, 4, 14, 0.2));
     }
 
     /* The active page title now lives in the toolbar center — hide the
@@ -913,7 +975,6 @@ export class ModuleWindowComponent implements OnInit {
       this.showSearch = config.showSearch;
       this.showRefresh = config.showRefresh;
       this.showExport = config.showExport;
-      this.primaryButtons = config.primaryButtons;
       this.primaryButtons = config.primaryButtons;
       this.cdr.detectChanges();
     });
@@ -1112,6 +1173,7 @@ export class ModuleWindowComponent implements OnInit {
   }
 
   private navigateToComponent(component: Type<any>, resetConfig: boolean) {
+    const alreadyActive = this.activeComponent === component;
     this.activeComponent = component;
     // History navigation (back/forward) only has the component — re-derive the
     // title so the toolbar center always reflects the active page.
@@ -1120,7 +1182,7 @@ export class ModuleWindowComponent implements OnInit {
       this.activeTitle = match.displayName || this.moduleName;
       this.activeSubtitle = this.subtitleFor(match);
     }
-    if (resetConfig) {
+    if (resetConfig && !alreadyActive) {
       this.windowInteractionService.resetConfig();
     }
     this.cdr.detectChanges();

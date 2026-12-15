@@ -5,6 +5,12 @@ export const receiptingMenu: NavItem[] = [
     navCap: 'Receipting',
   },
   {
+    displayName: 'Dashboard',
+    iconName: 'dashboard',
+    route: '/receipts/dashboard',
+    componentLoader: () => import('../finance-shared/finance-pages').then(m => m.ReceiptingDashboardComponent)
+  },
+  {
     displayName: 'Receipts',
     iconName: 'ti-receipt',
     route: '/receipts',

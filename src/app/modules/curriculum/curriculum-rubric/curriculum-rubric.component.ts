@@ -1,5 +1,14 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { CommonModule } from "@angular/common";
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { MatOption } from "@angular/material/select";
+import { MatSelectModule } from "@angular/material/select";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
+import { BreadcrumbComponent } from "../../../core/layout/breadcrumb/breadcrumb.component";
+import { WindowModalComponent } from "../../../utilities/components/window-modal/window-modal.component";
 import { CurriculumRubricService } from "../services/curriculum-rubric/curriculum-rubric.service";
 import { CurriculumGradingCriteriaService } from "../services/curriculum-grading-criteria/grading-criteria.service";
 import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
@@ -17,9 +26,21 @@ import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndS
 
 @Component({
   selector: 'app-curriculum-rubric',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatOption,
+    DataGridComponent,
+    BreadcrumbComponent,
+    WindowModalComponent,
+  ],
   templateUrl: './curriculum-rubric.component.html',
-  styleUrl: './curriculum-rubric.component.scss',
-  standalone: false
+  styleUrl: './curriculum-rubric.component.scss'
 })
 export class CurriculumRubricComponent extends PaginationSearchAndSort implements OnInit {
   private readonly rubricService = inject(CurriculumRubricService);

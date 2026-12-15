@@ -1,0 +1,412 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Procurement Requisitions'"></app-breadcrumb>
+
+    <div style="display: flex; justify-content: flex-end; margin: 8px 0;">
+        <button type="button" class="btn ghost small" (click)="openStages()">Approval Stages</button>
+    </div>
+
+    <app-data-grid [data]="rows" [columnHeaders]="columns" [actions]="actions"
+        [createButton]="createButton" (openCreateModal)="openCreate()" [totalElements]="totalElements"
+        [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort" [loading]="loading"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    </app-data-grid>
+</main>
+
+@if (createOpen) {
+<app-window-modal title="New Requisition" icon="ti-files" subtitle="Create a requisition with budget lines"
+    width="1100px" height="85vh" (closeEvent)="closeCreate()">
+    <div class="modal-body">
+        <form class="section-card" (ngSubmit)="saveRequisition()">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-info-alt"></i> Requisition header</h4>
+                    <p class="section-subtitle">Date, requesting department and requester details.</p>
+                </div>
+            </div>
+            <div class="nm-grid nm-grid-3">
+                <div class="nm-field">
+                    <label class="nm-label" for="requisitionDate">Requisition date<span class="nm-required">*</span></label>
+                    <input id="requisitionDate" class="nm-input" type="date" name="requisitionDate"
+                        [(ngModel)]="requisitionForm.requisitionDate" required>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="departmentId">Department</label>
+                    <select id="departmentId" class="nm-select" name="departmentId"
+                        [(ngModel)]="requisitionForm.departmentId">
+                        <option [ngValue]="null">Select department</option>
+                        @for (dept of departments; track dept.id ?? $index) {
+                        <option [ngValue]="dept.id">{{ dept.code }} - {{ dept.name }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="requester">Requester</label>
+                    <input id="requester" class="nm-input" name="requester"
+                        [(ngModel)]="requisitionForm.requester" placeholder="Full name">
+                </div>
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label" for="requisitionBudget">Financial budget<span class="nm-required">*</span></label>
+                    <select id="requisitionBudget" class="nm-select" name="budgetId"
+                        [(ngModel)]="requisitionForm.budgetId">
+                        <option [ngValue]="null">Select procurement budget</option>
+                        @for (budget of budgets; track budget.id ?? $index) {
+                        <option [ngValue]="budget.id">{{ budgetLabel(budget) }}</option>
+                        }
+                    </select>
+                </div>
+                @if (selectedBudget(); as budget) {
+                <div class="nm-field nm-span-3">
+                    <div class="selected-budget">
+                        <span><strong>Budget:</strong> {{ budget.name }}</span>
+                        <span><strong>Budgeted:</strong> {{ budget.budgetAmount | number: '1.2-2' }} {{ budget.currency }}</span>
+                        <span><strong>Consumed:</strong> {{ budget.consumedAmount | number: '1.2-2' }}</span>
+                        <span><strong>Available:</strong> {{ budget.availableAmount | number: '1.2-2' }}</span>
+                    </div>
+                </div>
+                }
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label" for="requisitionNotes">Notes</label>
+                    <textarea id="requisitionNotes" class="nm-textarea" name="notes"
+                        [(ngModel)]="requisitionForm.notes" rows="2"></textarea>
+                </div>
+            </div>
+        </form>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-list"></i> Requisition lines</h4>
+                    <p class="section-subtitle">Add each item, quantity, unit of measurement, unit cost and funding information.</p>
+                </div>
+                <button type="button" class="btn ghost small" (click)="addLine()">Add Line</button>
+            </div>
+
+            <div class="line-list">
+                @for (line of lineDrafts; track line.key) {
+                <div class="line-editor">
+                    <div class="line-editor-head">
+                        <span>Line {{ $index + 1 }}</span>
+                        <button type="button" class="btn danger small" [disabled]="lineDrafts.length === 1"
+                            (click)="removeLine(line.key)">Remove</button>
+                    </div>
+                    <div class="nm-grid nm-grid-3">
+                        <div class="nm-field nm-span-3">
+                            <label class="nm-label">Item specification<span class="nm-required">*</span></label>
+                            <input class="nm-input" [name]="'spec-' + line.key"
+                                [(ngModel)]="line.itemSpecification" placeholder="Item description and specification">
+                        </div>
+                        <div class="nm-field">
+                            <label class="nm-label">Quantity</label>
+                            <input class="nm-input" type="number" min="0" step="0.0001"
+                                [name]="'quantity-' + line.key" [(ngModel)]="line.quantity">
+                        </div>
+                        <div class="nm-field">
+                            <label class="nm-label">Unit cost</label>
+                            <input class="nm-input" type="number" min="0" step="0.0001"
+                                [name]="'unitCost-' + line.key" [(ngModel)]="line.unitCost">
+                        </div>
+                        <div class="nm-field">
+                            <label class="nm-label">Unit of measurement</label>
+                            <select class="nm-select" [name]="'uom-' + line.key" [(ngModel)]="line.unitOfMeasureId">
+                                <option [ngValue]="null">Select unit</option>
+                                @for (unit of unitsOfMeasurement; track unit.id ?? $index) {
+                                <option [ngValue]="unit.id">
+                                    {{ unit.name }}{{ unit.code ? ' (' + unit.code + ')' : '' }}
+                                </option>
+                                }
+                            </select>
+                        </div>
+                        <div class="nm-field">
+                            <label class="nm-label">Vote line<span class="nm-required">*</span></label>
+                            <select class="nm-select" [name]="'voteLine-' + line.key" [(ngModel)]="line.voteLineId">
+                                <option [ngValue]="null">Select vote line</option>
+                                @for (vote of voteLines; track vote.id ?? $index) {
+                                <option [ngValue]="vote.id">{{ voteLineLabel(vote) }}</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="nm-field">
+                            <label class="nm-label">Fund type</label>
+                            <input class="nm-input" [name]="'fundType-' + line.key" [(ngModel)]="line.fundType">
+                        </div>
+                        <div class="nm-field">
+                            <label class="nm-label">Line total</label>
+                            <input class="nm-input" [value]="lineTotal(line) | number: '1.2-2'" disabled>
+                        </div>
+                        <div class="nm-field nm-span-3">
+                            <label class="nm-label">Comments</label>
+                            <input class="nm-input" [name]="'comments-' + line.key" [(ngModel)]="line.comments">
+                        </div>
+                    </div>
+                </div>
+                }
+            </div>
+
+            <div class="total-row">
+                <span>Requisition total</span>
+                <strong>{{ createTotal() | number: '1.2-2' }}</strong>
+            </div>
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeCreate()">Cancel</button>
+        <button type="button" class="btn primary" [disabled]="saving" (click)="saveRequisition()">
+            Create Requisition
+        </button>
+    </div>
+</app-window-modal>
+}
+
+@if (viewOpen) {
+<app-window-modal [title]="'Requisition #' + (viewRequisition?.id ?? '')" icon="ti-files"
+    [subtitle]="(viewRequisition?.requester || 'Requisition details')" width="1100px" height="85vh"
+    (closeEvent)="closeView()">
+    <div class="modal-body">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-info-alt"></i> Requisition details</h4>
+                </div>
+                <span [class]="statusClass(viewRequisition?.status)">{{ viewRequisition?.status || 'PENDING' }}</span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="label">Requisition date</span>
+                    <span class="value">{{ viewRequisition?.requisitionDate | date: 'dd MMM yyyy' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Department</span>
+                    <span class="value">{{ departmentName(viewRequisition?.departmentId) }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Requester</span>
+                    <span class="value">{{ viewRequisition?.requester || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Current stage</span>
+                    <span class="value">{{ viewRequisition?.stage?.name || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Financial budget</span>
+                    <span class="value">
+                        @if (viewBudget(); as budget) {
+                        {{ budget.name }} (Available {{ budget.availableAmount | number: '1.2-2' }} {{ budget.currency }})
+                        } @else {
+                        {{ viewRequisition?.budgetId ?? '-' }}
+                        }
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Notes</span>
+                    <span class="value">{{ viewRequisition?.notes || '-' }}</span>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="decisionApprover">Approver (optional)</label>
+                    <input id="decisionApprover" class="nm-input" name="decisionApprover"
+                        [(ngModel)]="decisionApprover" placeholder="Name recorded in approval history">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="decisionComment">Comment (optional)</label>
+                    <input id="decisionComment" class="nm-input" name="decisionComment"
+                        [(ngModel)]="decisionComment" placeholder="Comment recorded with your decision">
+                </div>
+            </div>
+            @if (canDecideRequisition()) {
+            <div class="actions-row">
+                <button type="button" class="btn primary small" [disabled]="headerActionSaving"
+                    (click)="approveRequisition()">Approve Stage</button>
+                <button type="button" class="btn danger small" [disabled]="headerActionSaving"
+                    (click)="rejectRequisition()">Reject</button>
+            </div>
+            }
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-time"></i> Approval history</h4>
+                    <p class="section-subtitle">Stage approvals and line decisions for this requisition.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Stage</th>
+                            <th>Approver</th>
+                            <th>Outcome</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (historyLoading) {
+                        <tr>
+                            <td colspan="5" class="empty-note">Loading approval history...</td>
+                        </tr>
+                        } @else {
+                        @for (item of requisitionHistory; track item.id ?? $index) {
+                        <tr>
+                            <td>{{ (item.actionDate || item.createdDate) | date: 'dd MMM yyyy' }}</td>
+                            <td>{{ stageLabel(item) }}</td>
+                            <td>{{ item.approver || '-' }}</td>
+                            <td>{{ item.outcome || '-' }}</td>
+                            <td>{{ item.comment || '-' }}</td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="5" class="empty-note">No approval history yet.</td>
+                        </tr>
+                        }
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-list"></i> Requisition lines</h4>
+                    <p class="section-subtitle">
+                        @if (isHeaderApproved()) {
+                        Approve or reject pending lines and review their history.
+                        } @else {
+                        Complete all approval stages before deciding on individual lines.
+                        }
+                    </p>
+                </div>
+            </div>
+
+            @if (linesLoading) {
+            <div class="empty-note">Loading requisition lines...</div>
+            } @else {
+            <div class="line-list">
+                @for (line of viewLines; track line.id ?? $index) {
+                <div class="line-card">
+                    <div class="line-top">
+                        <div>
+                            <div class="line-spec">{{ line.itemSpecification || 'Unnamed item' }}</div>
+                            <div class="muted">
+                                Unit: {{ lineUnitLabel(line) }} &middot; Vote: {{ lineVoteLabel(line) }}
+                                &middot; Fund: {{ line.fundType || '-' }}
+                            </div>
+                        </div>
+                        <span [class]="statusClass(line.status)">{{ line.status || 'PENDING' }}</span>
+                    </div>
+                    <div class="detail-grid">
+                        <div class="detail-item">
+                            <span class="label">Quantity</span>
+                            <span class="value">{{ line.quantity | number: '1.0-4' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Unit cost</span>
+                            <span class="value">{{ line.unitCost | number: '1.2-2' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Total cost</span>
+                            <span class="value">{{ line.totalCost | number: '1.2-2' }}</span>
+                        </div>
+                        <div class="detail-item">
+                            <span class="label">Comments</span>
+                            <span class="value">{{ line.comments || '-' }}</span>
+                        </div>
+                    </div>
+                    <div class="actions-row">
+                        <button type="button" class="btn primary small"
+                            [disabled]="lineActionId != null || !isHeaderApproved()"
+                            (click)="approveLine(line)">Approve</button>
+                        <button type="button" class="btn danger small"
+                            [disabled]="lineActionId != null || !isHeaderApproved()"
+                            (click)="rejectLine(line)">Reject</button>
+                        <button type="button" class="btn ghost small" (click)="toggleHistory(line)">
+                            {{ isExpanded(line) ? 'Hide History' : 'History' }}
+                        </button>
+                    </div>
+                    @if (isExpanded(line)) {
+                    <div class="history-panel">
+                        @if (historyLoadingId === line.id) {
+                        <div class="empty-note">Loading history...</div>
+                        } @else {
+                        @for (entry of historyFor(line); track entry.id ?? $index) {
+                        <div class="history-row">
+                            <div>
+                                <strong>{{ stageLabel(entry) }}</strong>
+                                <span [class]="statusClass(entry.outcome)">{{ entry.outcome || '-' }}</span>
+                            </div>
+                            <div class="muted">
+                                {{ entry.approver || 'System' }} &middot;
+                                {{ (entry.actionDate || entry.createdDate) | date: 'dd MMM yyyy HH:mm' }}
+                            </div>
+                            @if (entry.comment) {
+                            <div>{{ entry.comment }}</div>
+                            }
+                        </div>
+                        } @empty {
+                        <div class="empty-note">No history recorded for this line.</div>
+                        }
+                        }
+                    </div>
+                    }
+                </div>
+                } @empty {
+                <div class="empty-note">This requisition has no lines.</div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeView()">Close</button>
+    </div>
+</app-window-modal>
+}
+
+@if (stagesOpen) {
+<app-window-modal title="Requisition Approval Stages" icon="ti-list"
+    subtitle="Stages are processed in ascending priority" width="640px" height="auto"
+    (closeEvent)="closeStages()">
+    <div class="modal-body">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Priority</th>
+                        <th>Stage name</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (stage of stages; track stage.id ?? $index) {
+                    <tr>
+                        <td>{{ stage.priority }}</td>
+                        <td>{{ stage.name }}</td>
+                        <td>
+                            <button type="button" class="btn ghost small" (click)="removeStage(stage)">Delete</button>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="3" class="empty-note">No stages configured. Requisitions skip approval when no stages exist.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="nm-grid nm-grid-2" style="margin-top: 12px;">
+            <div class="nm-field">
+                <label class="nm-label">Stage name</label>
+                <input class="nm-input" [(ngModel)]="newStage.name" placeholder="e.g. Finance Manager" />
+            </div>
+            <div class="nm-field">
+                <label class="nm-label">Priority</label>
+                <input class="nm-input" type="number" min="0" [(ngModel)]="newStage.priority" />
+            </div>
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeStages()">Close</button>
+        <button type="button" class="btn primary" [disabled]="stageSaving" (click)="addStage()">Add stage</button>
+    </div>
+</app-window-modal>
+}

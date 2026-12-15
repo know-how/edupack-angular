@@ -52,12 +52,6 @@ export class FinancialsComponent implements OnInit {
                 run: () => this.workflows.openModule('/financial-management'),
             },
             {
-                id: 'fin-currency',
-                label: 'System Currencies',
-                icon: 'currency_bitcoin',
-                run: () => this.workflows.openModule('/financial-management', '/financial-management/system-currencies'),
-            },
-            {
                 id: 'fin-post',
                 label: 'Post Journal Entry',
                 icon: 'receipt_long',

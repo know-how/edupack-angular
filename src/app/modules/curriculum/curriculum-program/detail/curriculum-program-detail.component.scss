@@ -11,10 +11,11 @@
 }
 
 .structure-container {
-    background: white;
-    border-radius: 8px;
+    background: var(--surface, #0e1f3c);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
     padding: 24px;
-    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+    box-shadow: var(--elev-1);
 }
 
 // Tree Styles
@@ -30,13 +31,13 @@
 
     &.leaf {
         font-size: 14px;
-        color: #334155;
+        color: var(--text-primary);
 
         .node-icon {
             font-size: 18px;
             width: 18px;
             height: 18px;
-            color: #64748b;
+            color: var(--text-secondary);
         }
     }
 
@@ -45,13 +46,13 @@
 
         .group-label.year {
             font-size: 16px;
-            color: #1e293b;
+            color: var(--text-primary);
             font-weight: 700;
         }
 
         .group-label.semester {
             font-size: 15px;
-            color: #475569;
+            color: var(--text-secondary);
         }
     }
 }

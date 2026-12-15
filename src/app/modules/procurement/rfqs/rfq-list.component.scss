@@ -1,0 +1,5 @@
+@use '../procurement-shared';
+
+.comparative-card + .comparative-card {
+  margin-top: 10px;
+}

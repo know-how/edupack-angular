@@ -4,3 +4,4 @@ export * from './section.interface';
 export * from './grade.interface';
 export * from './designation.interface';
 export * from './employee.interface';
+export * from './asset.interface';

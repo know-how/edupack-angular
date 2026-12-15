@@ -1,0 +1,336 @@
+<main class="pageWrapper acct-page">
+  <app-breadcrumb [name]="'Chart of Accounts'"></app-breadcrumb>
+
+  <section class="acct-shell">
+    <header class="acct-toolbar">
+      <div class="acct-search">
+        <span class="material-icons">search</span>
+        <input type="search" placeholder="Search classes, sub-classes, categories or accounts..." (input)="onSearch($event)" />
+      </div>
+
+      <div class="acct-toolbar-actions">
+        <button type="button" class="acct-btn" (click)="loadTree()" title="Refresh">
+          <span class="material-icons">refresh</span>
+          <span>Refresh</span>
+        </button>
+        <button type="button" class="acct-btn" (click)="expandAll()" title="Expand all">
+          <span class="material-icons">unfold_more</span>
+          <span>Expand all</span>
+        </button>
+        <button type="button" class="acct-btn" (click)="collapseAll()" title="Collapse all">
+          <span class="material-icons">unfold_less</span>
+          <span>Collapse</span>
+        </button>
+        <button type="button" class="acct-btn acct-btn-primary" (click)="openCreate('class')">
+          <span class="material-icons">add_business</span>
+          <span>Add Account Class</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="acct-summary">
+      <div class="summary-chip">
+        <span class="material-icons">account_balance</span>
+        <strong>{{ classCount }}</strong>
+        <span>Classes</span>
+      </div>
+      <div class="summary-chip">
+        <span class="material-icons">account_tree</span>
+        <strong>{{ subClassCount }}</strong>
+        <span>Sub-classes</span>
+      </div>
+      <div class="summary-chip">
+        <span class="material-icons">sell</span>
+        <strong>{{ categoryCount }}</strong>
+        <span>Categories</span>
+      </div>
+      <div class="summary-chip">
+        <span class="material-icons">receipt_long</span>
+        <strong>{{ accountCount }}</strong>
+        <span>Accounts</span>
+      </div>
+      <div class="summary-hint">
+        <span class="material-icons">info</span>
+        <span>Classes contain sub-classes, which contain categories and accounts. Hover a row for actions.</span>
+      </div>
+    </div>
+
+    <div class="acct-tree-panel">
+      @if (loading) {
+        <div class="acct-loading">
+          <span class="spinner"></span>
+          <span>Loading account structure...</span>
+        </div>
+      } @else if (visibleRows.length === 0) {
+        <div class="acct-empty">
+          <span class="material-icons">account_tree</span>
+          <h3>{{ searchTerm ? 'No matching items' : 'No account structure yet' }}</h3>
+          <p>{{ searchTerm ? 'Try a different search term.' : 'Create your first account class to start building the chart of accounts.' }}</p>
+          @if (!searchTerm) {
+            <button type="button" class="acct-btn acct-btn-primary" (click)="openCreate('class')">
+              <span class="material-icons">add_business</span>
+              <span>Add Account Class</span>
+            </button>
+          }
+        </div>
+      } @else {
+        <div class="acct-tree" role="tree">
+          @for (row of visibleRows; track row.key) {
+            <div class="tree-row"
+                 [class.inactive]="!row.active"
+                 [class.tree-row-root]="row.type === 'root'"
+                 [style.padding-left.px]="12 + row.level * 26"
+                 role="treeitem"
+                 tabindex="0"
+                 [attr.aria-level]="row.level + 1"
+                 (click)="openDetails(row)"
+                 (keydown.enter)="openDetails(row)">
+
+              @if (row.children.length > 0) {
+                <button type="button" class="tree-toggle" (click)="$event.stopPropagation(); toggle(row)"
+                  [attr.aria-label]="row.expanded ? 'Collapse' : 'Expand'">
+                  <span class="material-icons">{{ row.expanded ? 'expand_more' : 'chevron_right' }}</span>
+                </button>
+              } @else {
+                <span class="tree-toggle-spacer"></span>
+              }
+
+              <span class="tree-icon" [class]="'tree-icon-' + row.type">
+                <span class="material-icons">{{ typeIcon(row.type) }}</span>
+              </span>
+
+              <span class="tree-name">{{ row.name }}</span>
+              @if (row.code) {
+                <span class="tree-code">{{ row.code }}</span>
+              }
+              <span class="tree-kind">{{ typeLabel(row.type) }}</span>
+              @if (row.meta) {
+                <span class="tree-meta">{{ row.meta }}</span>
+              }
+              @if (row.children.length > 0) {
+                <span class="tree-count" [attr.title]="row.children.length + ' child item(s)'">{{ row.children.length }}</span>
+              }
+              <span class="tree-status" [class.off]="!row.active">{{ row.active ? 'Active' : 'Inactive' }}</span>
+
+              <span class="tree-actions" (click)="$event.stopPropagation()">
+                @if (row.type === 'root') {
+                  <button type="button" class="icon-action" title="Add Account Class" (click)="openCreate('class')">
+                    <span class="material-icons">add</span>
+                  </button>
+                }
+                @if (row.type === 'class') {
+                  <button type="button" class="icon-action" title="Add Sub-class" (click)="openCreate('subclass', row)">
+                    <span class="material-icons">add</span>
+                  </button>
+                }
+                @if (row.type === 'subclass') {
+                  <button type="button" class="icon-action" title="Add Category" (click)="openCreate('category', row)">
+                    <span class="material-icons">add</span>
+                  </button>
+                }
+                @if (row.type === 'category') {
+                  <button type="button" class="icon-action" title="Add Account" (click)="openCreate('account', row)">
+                    <span class="material-icons">add</span>
+                  </button>
+                }
+                @if (row.type !== 'root' && row.type !== 'unclassified') {
+                  <button type="button" class="icon-action" title="Edit" (click)="openEdit(row)">
+                    <span class="material-icons">edit</span>
+                  </button>
+                  <button type="button" class="icon-action danger" title="Delete" (click)="confirmDelete(row)">
+                    <span class="material-icons">delete</span>
+                  </button>
+                }
+              </span>
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </section>
+</main>
+
+<app-row-detail-drawer
+  [open]="!!selectedRow"
+  [title]="selectedRow?.name || 'Account structure item'"
+  [subtitle]="selectedRow ? typeLabel(selectedRow.type) + (selectedRow.code ? ' - ' + selectedRow.code : '') : ''"
+  icon="account_tree"
+  [fields]="detailFields"
+  [links]="detailLinks"
+  (linkClick)="onLinkClick($event)"
+  (closed)="closeDetails()">
+</app-row-detail-drawer>
+
+@if (modalOpen) {
+<app-window-modal [title]="modalTitle()" icon="ti-layout-grid2"
+  subtitle="Financials > Chart of Accounts" width="720px" height="auto" (closeEvent)="closeModal()">
+  <div class="modal-body">
+    @if (modalType === 'class') {
+      <div class="nm-grid nm-grid-2">
+        <div class="nm-field nm-span-2">
+          <label class="nm-label" for="acctName">Class name<span class="nm-required">*</span></label>
+          <input id="acctName" class="nm-input" [(ngModel)]="form['name']" placeholder="e.g. Assets" />
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctOrder">Reporting order</label>
+          <input id="acctOrder" class="nm-input" type="number" min="0" [(ngModel)]="form['reportingOrder']" />
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctType">Statement type</label>
+          <select id="acctType" class="nm-select" [(ngModel)]="form['type']">
+            @for (option of classTypes; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctDebit">Debit class</label>
+          <select id="acctDebit" class="nm-select" [(ngModel)]="form['debit']">
+            <option [ngValue]="true">Yes</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctSystem">System class</label>
+          <select id="acctSystem" class="nm-select" [(ngModel)]="form['system']">
+            <option [ngValue]="true">Yes</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+      </div>
+    }
+
+    @if (modalType === 'subclass') {
+      <div class="nm-grid nm-grid-2">
+        <div class="nm-field nm-span-2">
+          <label class="nm-label" for="acctName">Sub-class name<span class="nm-required">*</span></label>
+          <input id="acctName" class="nm-input" [(ngModel)]="form['name']" placeholder="e.g. Current Assets" />
+        </div>
+        <div class="nm-field nm-span-2">
+          <label class="nm-label" for="acctClass">Parent account class<span class="nm-required">*</span></label>
+          <select id="acctClass" class="nm-select" [(ngModel)]="form['categoryClassId']">
+            <option [ngValue]="null">Select account class</option>
+            @for (item of classOptions(); track item.id ?? $index) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    @if (modalType === 'category') {
+      <div class="nm-grid nm-grid-2">
+        <div class="nm-field nm-span-2">
+          <label class="nm-label" for="acctName">Category name<span class="nm-required">*</span></label>
+          <input id="acctName" class="nm-input" [(ngModel)]="form['name']" placeholder="e.g. Cash and Bank" />
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctSubClass">Parent sub-class<span class="nm-required">*</span></label>
+          <select id="acctSubClass" class="nm-select" [(ngModel)]="form['categorySubClassId']">
+            <option [ngValue]="null">Select account sub-class</option>
+            @for (item of subClassOptions(); track item.id ?? $index) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctReporting">Reporting order</label>
+          <select id="acctReporting" class="nm-select" [(ngModel)]="form['reportingOrder']">
+            @for (option of reportingOrders; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+      </div>
+    }
+
+    @if (modalType === 'account') {
+      <div class="nm-grid nm-grid-2">
+        <div class="nm-field">
+          <label class="nm-label" for="acctNumber">Account number<span class="nm-required">*</span></label>
+          <input id="acctNumber" class="nm-input" [(ngModel)]="form['accountNumber']" placeholder="e.g. 5100" />
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctAccountName">Account name<span class="nm-required">*</span></label>
+          <input id="acctAccountName" class="nm-input" [(ngModel)]="form['accountName']" placeholder="e.g. Office Supplies" />
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctAccountType">Account type</label>
+          <select id="acctAccountType" class="nm-select" [(ngModel)]="form['accountType']">
+            @for (option of accountTypes; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctNormalBalance">Normal balance</label>
+          <select id="acctNormalBalance" class="nm-select" [(ngModel)]="form['normalBalance']">
+            @for (option of normalBalances; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctAccountClass">Class</label>
+          <select id="acctAccountClass" class="nm-select" [(ngModel)]="form['financialCategoryClassId']">
+            <option [ngValue]="null">Unclassified</option>
+            @for (item of classOptions(); track item.id ?? $index) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctAccountSubClass">Sub-class</label>
+          <select id="acctAccountSubClass" class="nm-select" [(ngModel)]="form['financialCategorySubClassId']">
+            <option [ngValue]="null">Unclassified</option>
+            @for (item of subClassOptions(); track item.id ?? $index) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctAccountCategory">Category</label>
+          <select id="acctAccountCategory" class="nm-select" [(ngModel)]="form['financialCategoryId']">
+            <option [ngValue]="null">Unclassified</option>
+            @for (item of categoryOptions(); track item.id ?? $index) {
+              <option [ngValue]="item.id">{{ item.name }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctAccountStatus">Status</label>
+          <select id="acctAccountStatus" class="nm-select" [(ngModel)]="form['status']">
+            @for (option of accountStatuses; track option.value) {
+              <option [ngValue]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctBillable">Billable</label>
+          <select id="acctBillable" class="nm-select" [(ngModel)]="form['billable']">
+            <option [ngValue]="true">Yes</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+        <div class="nm-field">
+          <label class="nm-label" for="acctTaxable">Taxable</label>
+          <select id="acctTaxable" class="nm-select" [(ngModel)]="form['taxable']">
+            <option [ngValue]="true">Yes</option>
+            <option [ngValue]="false">No</option>
+          </select>
+        </div>
+        <div class="nm-field nm-span-2">
+          <label class="nm-label" for="acctDescription">Description</label>
+          <textarea id="acctDescription" class="nm-textarea" rows="2" [(ngModel)]="form['description']"></textarea>
+        </div>
+      </div>
+    }
+  </div>
+  <div footer class="acct-footer">
+    <button type="button" class="btn ghost" (click)="closeModal()">Cancel</button>
+    <button type="button" class="btn primary" [disabled]="saving" (click)="save()">
+      {{ saving ? 'Saving...' : (modalMode === 'edit' ? 'Update' : 'Save') }}
+    </button>
+  </div>
+</app-window-modal>
+}

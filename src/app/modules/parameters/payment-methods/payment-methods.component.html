@@ -7,75 +7,83 @@
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()" [title]="isEditing ? 'Edit Method' : 'Add Method'"
-    subtitle="Parameters · Payment Methods" width="500px">
-    <form id="paymentMethodForm" [formGroup]="paymentMethodForm" (ngSubmit)="savePaymentMethod()" class="flex flex-col gap-4 p-6">
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Method Name</mat-label>
-            <input matInput formControlName="name" placeholder="e.g. Visa Card">
-            <mat-error *ngIf="paymentMethodForm.get('name')?.hasError('required')">Method name is required.</mat-error>
-        </mat-form-field>
+    subtitle="Parameters > Payment Methods" width="840px" height="auto">
+    <form id="paymentMethodForm" [formGroup]="paymentMethodForm" (ngSubmit)="savePaymentMethod()"
+          class="nm-form payment-form">
+        <div class="nm-grid nm-grid-3">
+            <div class="nm-field nm-span-3">
+                <label class="nm-label" for="pm-name">Method Name<span class="nm-required">*</span></label>
+                <input id="pm-name" class="nm-input" formControlName="name" placeholder="e.g. Visa Card" />
+                @if (paymentMethodForm.get('name')?.hasError('required') && paymentMethodForm.get('name')?.touched) {
+                    <small class="nm-error">Method name is required.</small>
+                }
+            </div>
 
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Description</mat-label>
-            <textarea matInput formControlName="description" rows="2"></textarea>
-        </mat-form-field>
+            <div class="nm-field nm-span-3">
+                <label class="nm-label" for="pm-description">Description</label>
+                <textarea id="pm-description" class="nm-textarea" rows="2" formControlName="description"
+                          placeholder="Optional payment method description"></textarea>
+            </div>
 
-        <div class="grid grid-cols-2 gap-4">
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Type</mat-label>
-                <mat-select formControlName="type">
-                    <mat-option value="OFFLINE">Offline (Cash/Cheque)</mat-option>
-                    <mat-option value="ONLINE">Online Gateway</mat-option>
-                </mat-select>
-                <mat-error *ngIf="paymentMethodForm.get('type')?.hasError('required')">Select a payment type.</mat-error>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Ledger Code</mat-label>
-                <input matInput formControlName="ledgerCode" placeholder="e.g. GL-1002">
-            </mat-form-field>
-        </div>
+            <div class="nm-field">
+                <label class="nm-label" for="pm-type">Type<span class="nm-required">*</span></label>
+                <select id="pm-type" class="nm-select" formControlName="type">
+                    <option value="OFFLINE">Offline (Cash/Cheque)</option>
+                    <option value="ONLINE">Online Gateway</option>
+                </select>
+            </div>
 
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Currency</mat-label>
-            <mat-select formControlName="currency">
-                <mat-option [value]="null">Select Currency</mat-option>
-                <mat-option *ngFor="let curr of currencies" [value]="curr.id">
-                    {{ curr.name }} ({{ curr.code }})
-                </mat-option>
-            </mat-select>
-            <mat-error *ngIf="paymentMethodForm.get('currency')?.hasError('required')">Select a currency.</mat-error>
-        </mat-form-field>
+            <div class="nm-field">
+                <label class="nm-label" for="pm-ledger">Ledger Code</label>
+                <input id="pm-ledger" class="nm-input" formControlName="ledgerCode" placeholder="e.g. GL-1002" />
+            </div>
 
-        <div class="flex flex-col gap-2">
-            <mat-checkbox formControlName="requiresReference">Requires Referral/Reference No.</mat-checkbox>
-            <mat-checkbox formControlName="requiresUpload">Requires Proof of Payment Upload</mat-checkbox>
-        </div>
+            <div class="nm-field">
+                <label class="nm-label" for="pm-currency">Currency<span class="nm-required">*</span></label>
+                <select id="pm-currency" class="nm-select" formControlName="currency">
+                    <option [ngValue]="null">Select Currency</option>
+                    @for (curr of currencies; track curr.id) {
+                        <option [ngValue]="curr.id">{{ curr.name }} ({{ curr.code }})</option>
+                    }
+                </select>
+                @if (paymentMethodForm.get('currency')?.hasError('required') && paymentMethodForm.get('currency')?.touched) {
+                    <small class="nm-error">Select a currency.</small>
+                }
+            </div>
 
-        <mat-divider></mat-divider>
-        <h3 class="text-sm font-semibold text-gray-500">Transaction Fees</h3>
+            <div class="nm-field nm-span-3">
+                <div class="check-row">
+                    <label class="nm-check">
+                        <input type="checkbox" formControlName="requiresReference" />
+                        <span>Requires Referral / Reference No.</span>
+                    </label>
+                    <label class="nm-check">
+                        <input type="checkbox" formControlName="requiresUpload" />
+                        <span>Requires Proof of Payment Upload</span>
+                    </label>
+                </div>
+            </div>
 
-        <div class="grid grid-cols-2 gap-4">
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Fee Type</mat-label>
-                <mat-select formControlName="transactionFeeType">
-                    <mat-option value="NONE">None</mat-option>
-                    <mat-option value="FIXED">Fixed Amount</mat-option>
-                    <mat-option value="PERCENTAGE">Percentage (%)</mat-option>
-                </mat-select>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Fee Value</mat-label>
-                <input matInput type="number" formControlName="transactionFeeValue" min="0">
-            </mat-form-field>
+            <div class="nm-field nm-span-3">
+                <div class="form-section-title">
+                    <span class="material-icons">receipt_long</span>
+                    <span>Transaction Fees</span>
+                </div>
+            </div>
+
+            <div class="nm-field">
+                <label class="nm-label" for="pm-fee-type">Fee Type</label>
+                <select id="pm-fee-type" class="nm-select" formControlName="transactionFeeType">
+                    <option value="NONE">None</option>
+                    <option value="FIXED">Fixed Amount</option>
+                    <option value="PERCENTAGE">Percentage (%)</option>
+                </select>
+            </div>
+
+            <div class="nm-field">
+                <label class="nm-label" for="pm-fee-value">Fee Value</label>
+                <input id="pm-fee-value" class="nm-input" type="number" formControlName="transactionFeeValue" min="0" />
+            </div>
         </div>
     </form>
-
-    <div footer>
-        <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" form="paymentMethodForm"
-            [disabled]="paymentMethodForm.invalid || isLoading">
-            <span *ngIf="!isLoading">Save</span>
-            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
-        </button>
-    </div>
 </app-window-modal>

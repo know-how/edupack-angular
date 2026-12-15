@@ -1,1 +1,125 @@
-<p>hr works!</p>
+<main class="pageWrapper hr-dashboard">
+  <app-breadcrumb [name]="'Human Resource Dashboard'"></app-breadcrumb>
+
+  <div class="stats-row">
+    <app-stats-card
+      label="Employees"
+      [value]="employees"
+      icon="ti-id-badge"
+      variant="blue"
+      trendText="{{ activeEmployees }} active"
+      trendIcon="ti-user"
+      trendTone="positive">
+    </app-stats-card>
+
+    <app-stats-card
+      label="Departments"
+      [value]="departments"
+      icon="ti-briefcase"
+      variant="purple"
+      trendText="Organisation units"
+      trendIcon="ti-layers"
+      trendTone="neutral">
+    </app-stats-card>
+
+    <app-stats-card
+      label="Grades"
+      [value]="grades"
+      icon="ti-star"
+      variant="orange"
+      trendText="Pay grades"
+      trendIcon="ti-medall"
+      trendTone="neutral">
+    </app-stats-card>
+
+    <app-stats-card
+      label="Designations"
+      [value]="designations"
+      icon="ti-badge"
+      variant="green"
+      trendText="Defined roles"
+      trendIcon="ti-check"
+      trendTone="positive">
+    </app-stats-card>
+  </div>
+
+  <div class="dashboard-grid">
+    <app-dashboard-card title="Recent Employees" subtitle="Latest people added to the HR register">
+      <div cardActions>
+        <button mat-button color="primary" (click)="openModule('/human-resource/hr/employee-management')">
+          View database
+        </button>
+      </div>
+
+      @if (recentEmployees.length > 0) {
+        <div class="employee-list">
+          @for (employee of recentEmployees; track employee.id) {
+            <div class="employee-item">
+              <div class="avatar">{{ employee.firstname.charAt(0) }}{{ employee.lastname.charAt(0) }}</div>
+              <div class="employee-info">
+                <span class="employee-name">{{ employeeName(employee) }}</span>
+                <span class="employee-meta">{{ employee.ecnumber }} · {{ employee.email }}</span>
+              </div>
+              <span class="employee-status" [class.off]="employee.active === false">
+                {{ employee.active === false ? 'Inactive' : 'Active' }}
+              </span>
+            </div>
+          }
+        </div>
+      } @else {
+        <app-empty-state
+          icon="ti-id-badge"
+          title="No employees yet"
+          message="Employees added to the register will appear here.">
+        </app-empty-state>
+      }
+    </app-dashboard-card>
+
+    <app-dashboard-card title="Quick Actions" subtitle="Jump into the most used HR screens">
+      <div class="quick-actions">
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/hr/organisation-structure')">
+          <span class="material-icons">account_tree</span>
+          <span>
+            <strong>Organisation Structure</strong>
+            <small>Departments, sub departments and sections</small>
+          </span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/leave/leave-request')">
+          <span class="material-icons">event_available</span>
+          <span>
+            <strong>Leave Requests</strong>
+            <small>Review and approve employee leave</small>
+          </span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/payroll')">
+          <span class="material-icons">receipt_long</span>
+          <span>
+            <strong>Payroll</strong>
+            <small>Runs, pay periods and payroll items</small>
+          </span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/recruitment/all-applicants')">
+          <span class="material-icons">person_search</span>
+          <span>
+            <strong>Recruitment</strong>
+            <small>Applicants, vacancies and approval stages</small>
+          </span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/time-attendance')">
+          <span class="material-icons">punch_clock</span>
+          <span>
+            <strong>Time &amp; Attendance</strong>
+            <small>Capture hours worked per employee</small>
+          </span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/hr/organisation-structure')">
+          <span class="material-icons">workspaces</span>
+          <span>
+            <strong>Grades &amp; Designations</strong>
+            <small>Manage the organisation setup</small>
+          </span>
+        </button>
+      </div>
+    </app-dashboard-card>
+  </div>
+</main>

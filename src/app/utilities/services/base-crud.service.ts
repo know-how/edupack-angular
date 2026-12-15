@@ -57,11 +57,15 @@ export abstract class BaseCrudService<T extends { id?: number | null }, C, U> {
    * @param params Additional path parameters (e.g., an ID).
    */
   protected getUrl(action: string, ...params: (string | number)[]): string {
-    const pathParams = params.length > 0 ? `/${params.join('/')}` : '';
-    const url = `${environment.apiUrl}${this.endpoint}/${action}${pathParams}`;
-    // Collapse accidental double slashes (empty action + id) — Spring never matches '//',
-    // while preserving the scheme's '://'.
-    return url.replace(/([^:])\/{2,}/g, '$1/');
+    const segments = [action, ...params]
+      .filter(part => part !== null && part !== undefined && `${part}`.length > 0)
+      .join('/');
+    const base = `${environment.apiUrl}${this.endpoint}`;
+    const url = segments ? `${base}/${segments}` : base;
+    // Collapse accidental double slashes while preserving the scheme's '://'.
+    // Never leave a trailing slash: Spring MVC does not match /resource/ to
+    // a @PostMapping("/resource") handler.
+    return url.replace(/([^:])\/{2,}/g, '$1/').replace(/\/+$/, '');
   }
 
   // --- STANDARD CRUD METHODS ---

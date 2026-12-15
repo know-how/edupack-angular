@@ -56,9 +56,14 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
           <button class="control-btn minimize" (click)="minimize($event)" *ngIf="window.minimizable" [disabled]="window.blockedBy">
              <span class="material-icons">remove</span>
           </button>
-          <button class="control-btn maximize" (click)="toggleMaximize($event)" *ngIf="window.maximizable" [disabled]="window.blockedBy">
-             <span class="material-icons">{{ window.state === 'maximized' ? 'filter_none' : 'crop_square' }}</span>
-          </button>
+          <div class="snap-control-wrap" *ngIf="window.maximizable"
+               (mouseenter)="scheduleSnapMenu(true, $event)"
+               (mouseleave)="scheduleSnapMenu(false)">
+            <button class="control-btn maximize" (click)="toggleMaximize($event)" [disabled]="window.blockedBy"
+                    [attr.aria-label]="window.state === 'maximized' ? 'Restore' : 'Maximize'">
+               <span class="material-icons">{{ window.state === 'maximized' ? 'filter_none' : 'crop_square' }}</span>
+            </button>
+          </div>
           <button class="control-btn close" (click)="close($event)" *ngIf="window.closable" [disabled]="window.blockedBy">
              <span class="material-icons">close</span>
           </button>
@@ -84,27 +89,62 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
 
     </div>
 
+    <!-- Snap layouts are rendered outside the window frame so no clipping,
+         stacking context or glass-filter ancestor can hide them. -->
+    @if (snapMenuOpen) {
+      <div class="snap-menu"
+           [style.top.px]="snapMenuTop"
+           [style.left.px]="snapMenuLeft"
+           (mouseenter)="keepSnapMenuOpen()"
+           (mouseleave)="scheduleSnapMenu(false)">
+        <span class="snap-menu-title">Snap layout</span>
+        <div class="snap-menu-grid">
+          <button type="button" class="snap-choice half-left" title="Snap left" (click)="snapTo('left', $event)">
+            <span class="snap-pane"></span><span class="snap-pane"></span>
+          </button>
+          <button type="button" class="snap-choice half-right" title="Snap right" (click)="snapTo('right', $event)">
+            <span class="snap-pane"></span><span class="snap-pane"></span>
+          </button>
+          <button type="button" class="snap-choice quarters" title="Snap to top-left" (click)="snapTo('tl', $event)">
+            <span class="snap-pane"></span><span class="snap-pane"></span><span class="snap-pane"></span><span class="snap-pane"></span>
+          </button>
+          <button type="button" class="snap-choice quarters" title="Snap to bottom-right" (click)="snapTo('br', $event)">
+            <span class="snap-pane"></span><span class="snap-pane"></span><span class="snap-pane"></span><span class="snap-pane"></span>
+          </button>
+        </div>
+        <button type="button" class="snap-full" (click)="snapTo('top', $event)">
+          <span class="material-icons">crop_square</span> Maximize
+        </button>
+      </div>
+    }
+
     <!-- Windows-11-style snap layout preview (drag near an edge/corner) -->
     <div #snapPreviewEl class="snap-preview" style="display:none" aria-hidden="true"></div>
   `,
   styles: [`
     .window-frame {
       position: fixed;
-      background: var(--bg-glass);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border-radius: var(--radius-lg, 14px);
-      box-shadow:
-        0 10px 30px rgba(0, 0, 0, 0.2),
-        0 0 0 1px rgba(0, 0, 0, 0.05),
-        var(--shadow-glass);
+      background: var(--window-shell-bg, var(--bg-glass));
+      backdrop-filter: var(--window-shell-blur, blur(42px) saturate(165%));
+      -webkit-backdrop-filter: var(--window-shell-blur, blur(42px) saturate(165%));
+      border-radius: var(--window-shell-radius, 10px);
+      box-shadow: var(--window-shell-shadow,
+        0 2px 8px rgba(0, 0, 0, 0.18),
+        0 22px 56px rgba(0, 4, 14, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08));
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      border: 1px solid var(--border-glass);
+      border: 1px solid var(--window-shell-border, var(--border-glass));
     }
 
     /* Net Metering close animation: fade + scale down, then removed by the service (~190ms) */
+    /* [hidden] must beat the flex display used for the frame, otherwise the
+       minimize button updates state but the window remains on screen. */
+    .window-frame[hidden] {
+      display: none !important;
+    }
+
     .window-frame.closing {
       pointer-events: none;
       animation: windowClose 0.18s ease both;
@@ -121,19 +161,22 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
     }
 
     .window-frame.active {
-      background: var(--bg-glass-active);
-      box-shadow:
-        0 24px 48px rgba(0, 0, 0, 0.25),
-        0 0 0 1px rgba(0, 120, 212, 0.25),
-        inset 0 0 0 1px rgba(0, 120, 212, 0.35),
-        0 0 0 1px var(--border-active);
-      border-color: var(--border-active);
+      background: var(--window-shell-bg-active, var(--bg-glass-active));
+      box-shadow: var(--window-shell-shadow-active,
+        0 4px 12px rgba(0, 0, 0, 0.22),
+        0 28px 68px rgba(0, 4, 16, 0.5),
+        0 0 0 1px rgba(76, 194, 255, 0.34),
+        0 0 38px -8px rgba(47, 134, 255, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1));
+      border-color: var(--window-shell-border-active, rgba(76, 194, 255, 0.5));
       transform: translateY(-2px);
     }
 
     /* Focus glow ring (Windows 11 accent focus) */
     .window-frame.active .window-header {
-      box-shadow: inset 0 1px 0 rgba(0, 120, 212, 0.25);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        inset 0 -1px 0 rgba(76, 194, 255, 0.14);
     }
 
     /* Maximized: fill the workspace above the floating taskbar (Net Metering
@@ -142,10 +185,13 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
       top: 0 !important;
       left: 0 !important;
       width: 100% !important;
-      height: calc(100vh - 70px) !important;
+      height: calc(100vh - 58px) !important;
       transform: none !important;
       border-radius: 0;
-      backdrop-filter: blur(30px) saturate(180%);
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+      backdrop-filter: var(--window-shell-blur, blur(42px) saturate(165%));
     }
 
     /* When the taskbar is auto-hidden the workspace collapses to a thin
@@ -156,48 +202,145 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
     }
 
     .window-header {
-      height: 40px; /* Win11 window header height */
-      background: var(--bg-secondary);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
+      position: relative;
+      z-index: 40;
+      height: 38px; /* Win11 window header height */
+      background: var(--window-header-bg, var(--bg-secondary));
+      backdrop-filter: blur(20px) saturate(150%);
+      -webkit-backdrop-filter: blur(20px) saturate(150%);
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 0 0 0 14px;
+      padding: 0 0 0 12px;
       cursor: default;
       user-select: none;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--window-header-border, var(--border-color));
       flex-shrink: 0;
       transition: background 0.15s ease, box-shadow 0.15s ease;
     }
-    
+
     .window-frame.active .window-header {
-        background: var(--bg-active, rgba(0,0,0,0.1));
+        background: var(--window-header-bg-active, var(--bg-active));
     }
 
     .window-title {
       display: flex;
       align-items: center;
       gap: 8px;
-      font-weight: 500;
-      font-size: 0.9rem;
+      font-weight: 600;
+      font-size: 12.5px;
+      letter-spacing: 0.15px;
       color: var(--text-primary);
     }
-    
+
     .window-icon {
-        font-size: 18px;
-        color: var(--text-secondary);
+        font-size: 16px;
+        color: var(--window-icon-color, #8fe2ff);
+        filter: drop-shadow(0 0 8px rgba(76, 194, 255, 0.35));
     }
 
     .window-controls {
       display: flex;
       align-items: center;
+      height: 100%;
     }
+
+    .snap-control-wrap {
+      position: relative;
+      z-index: 60;
+      height: 100%;
+      display: flex;
+      align-items: center;
+    }
+
+    .snap-menu {
+      position: fixed;
+      width: 240px;
+      padding: 10px;
+      border-radius: var(--glass-radius, 10px);
+      border: 1px solid color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-border, .7) * 100%), transparent);
+      background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
+        color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-alpha, .62) * 100%), transparent);
+      backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%));
+      -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%));
+      box-shadow: var(--elev-3);
+      z-index: 999999;
+      animation: snapMenuIn .12s ease;
+    }
+
+    @keyframes snapMenuIn {
+      from { opacity: 0; transform: translateY(-4px) scale(.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .snap-menu-title {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+    }
+
+    .snap-menu-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .snap-choice {
+      height: 64px;
+      padding: 5px;
+      border-radius: 7px;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, .035);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .snap-choice:hover {
+      border-color: var(--accent-primary);
+      background: rgba(59, 156, 255, .12);
+    }
+
+    .snap-choice.quarters { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+    .snap-choice.half-left .snap-pane:last-child { opacity: .25; }
+    .snap-choice.half-right .snap-pane:first-child { opacity: .25; }
+    .snap-choice.quarters .snap-pane { min-height: 21px; }
+
+    .snap-pane {
+      border-radius: 3px;
+      background: color-mix(in srgb, var(--accent-primary) 55%, transparent);
+    }
+
+    .snap-full {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      height: 30px;
+      margin-top: 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .snap-full:hover { background: var(--bg-hover); color: var(--text-primary); }
+    .snap-full .material-icons { font-size: 14px; }
 
     .control-btn {
       background: transparent;
       border: none;
-      width: 46px; /* Win11 control width */
+      width: 44px; /* Win11 control width */
       height: 100%; /* Full header height, Win11 style */
       display: flex;
       align-items: center;
@@ -226,8 +369,9 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
     .window-content {
       flex: 1;
       overflow: auto;
-      background: var(--bg-primary);
+      background: var(--window-content-bg, var(--bg-primary));
       position: relative;
+      z-index: 1;
     }
 
     .window-frame.blocked {
@@ -252,7 +396,7 @@ type ResizeDirection = 'n' | 's' | 'e' | 'w' | 'ne' | 'nw' | 'se' | 'sw';
       cursor: not-allowed;
     }
     
-    /* Resize Handles — 8 directions (Net Metering parity) */
+    /* Resize Handles â€” 8 directions (Net Metering parity) */
     .resize-handle {
         position: absolute;
         z-index: 100;
@@ -313,6 +457,10 @@ export class WindowComponent implements AfterViewInit {
   /** Windows-11 snap assist state. */
   snapActive: string | null = null;
   preSnapBounds: { x: number; y: number; width: number; height: number } | null = null;
+  snapMenuOpen = false;
+  snapMenuTop = 80;
+  snapMenuLeft = 80;
+  private snapMenuTimer: ReturnType<typeof setTimeout> | null = null;
   private readonly SNAP_BAND = 24; // px from the workspace edge that triggers a zone
 
   /** The active window stays attached; inactive/minimized windows skip CD entirely. */
@@ -357,8 +505,6 @@ export class WindowComponent implements AfterViewInit {
         queueMicrotask(() => {
           if (!this.destroyed) this.cdr.detectChanges();
         });
-      } else {
-        this.cdr.detach();
       }
     });
   }
@@ -385,7 +531,7 @@ export class WindowComponent implements AfterViewInit {
 
   /**
    * Net Metering open animation: rAF-driven transition (opacity 0.22s ease +
-   * transform 0.28s springy cubic-bezier) — same curve/timing as the reference.
+   * transform 0.28s springy cubic-bezier) â€” same curve/timing as the reference.
    *
    * Driven via requestAnimationFrame (not a mount CSS animation) so a window
    * opened while the tab is hidden/throttled resumes the moment it becomes
@@ -438,6 +584,7 @@ export class WindowComponent implements AfterViewInit {
 
   toggleMaximize(event?: MouseEvent) {
     if (event) event.stopPropagation();
+    this.snapMenuOpen = false;
     // A snapped window maximizes from its resting bounds (Win11 behavior)
     if (this.window.snapZone) {
       this.unsnap(false);
@@ -448,6 +595,43 @@ export class WindowComponent implements AfterViewInit {
       this.windowService.maximize(this.window.id);
       this.clearFrameTransform();
     }
+  }
+
+  /** Hover the maximize button briefly to reveal the Windows 11 snap layouts. */
+  scheduleSnapMenu(open: boolean, event?: MouseEvent): void {
+    if (this.snapMenuTimer) {
+      clearTimeout(this.snapMenuTimer);
+    }
+    const anchor = event?.currentTarget as HTMLElement | null;
+    if (open && anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const width = 240;
+      this.snapMenuTop = Math.round(rect.bottom + 6);
+      this.snapMenuLeft = Math.round(Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)));
+    }
+    this.snapMenuTimer = setTimeout(() => {
+      this.snapMenuOpen = open;
+      this.cdr.markForCheck();
+    }, open ? 350 : 180);
+  }
+
+  keepSnapMenuOpen(): void {
+    if (this.snapMenuTimer) {
+      clearTimeout(this.snapMenuTimer);
+      this.snapMenuTimer = null;
+    }
+    this.snapMenuOpen = true;
+    this.cdr.markForCheck();
+  }
+
+  snapTo(zone: string, event: MouseEvent): void {
+    event.stopPropagation();
+    this.snapMenuOpen = false;
+    if (this.window.state === 'maximized') {
+      this.windowService.restore(this.window.id);
+    }
+    this.applySnap(zone);
+    this.windowService.focus(this.window.id);
   }
 
   /** Title-bar double click: unsnap if snapped, otherwise toggle maximize (Win11). */
@@ -486,7 +670,7 @@ export class WindowComponent implements AfterViewInit {
   /**
    * Drag is handled entirely outside Angular's zone. The frame is moved with a
    * compositor-friendly transform on every pointermove; state is committed once
-   * on pointerup, so a 60–120Hz drag causes zero Angular change-detection passes.
+   * on pointerup, so a 60â€“120Hz drag causes zero Angular change-detection passes.
    */
   onHeaderPointerDown(event: PointerEvent) {
     if (event.button !== 0) return;
@@ -703,10 +887,10 @@ export class WindowComponent implements AfterViewInit {
     }
   }
 
-  private getTaskbarHeight(): number {
+    private getTaskbarHeight(): number {
     const bodyHidden = document.body.getAttribute('data-taskbar-hidden') === 'true';
     const bodyRevealed = document.body.getAttribute('data-taskbar-reveal') === 'true';
-    return (bodyHidden && !bodyRevealed) ? 8 : 60;
+    return (bodyHidden && !bodyRevealed) ? 8 : 58;
   }
 
   private renderPreview(zone: string) {

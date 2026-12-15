@@ -1,0 +1,7 @@
+@use '../procurement-shared';
+
+.history-row + .history-row {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-color, rgba(148, 163, 184, 0.2));
+}

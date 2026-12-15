@@ -6,8 +6,9 @@ export const billingMenu: NavItem[] = [
   },
   {
     displayName: 'Dashboard',
-    iconName: 'ti-home',
+    iconName: 'dashboard',
     route: '/billing',
+    componentLoader: () => import('./billing-dashboard/billing-dashboard.component').then(m => m.BillingDashboardComponent)
   },
   {
     displayName: 'Student Accounts',

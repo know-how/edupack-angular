@@ -1,6 +1,6 @@
 import { HttpHandlerFn, HttpRequest } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, filter, throwError } from 'rxjs';
+import { BehaviorSubject, filter, throwError, timeout } from 'rxjs';
 import { catchError, switchMap, take } from 'rxjs/operators';
 import { AuthService } from '../auth.service';
 
@@ -46,19 +46,20 @@ export const refreshAndRetry = (
 
     return authSvc.refreshToken().pipe(
       switchMap((tokenResponse: any) => {
-        isRefreshing = false;
-
         const newToken = tokenResponse?.jwtToken ?? tokenResponse?.accessToken;
         if (!newToken) {
+          const err = new Error('Refresh token failed');
+          failWaiters(err);
           authSvc.logout();
-          return throwError(() => new Error('Refresh token failed'));
+          return throwError(() => err);
         }
 
+        isRefreshing = false;
         refreshTokenSubject.next(newToken);
         return next(addAuthorizationHeader(req, newToken));
       }),
       catchError((err) => {
-        isRefreshing = false;
+        failWaiters(err);
         authSvc.logout(); // Clear session on refresh failure
         router.navigate(['/login']);
         return throwError(() => err);
@@ -67,12 +68,33 @@ export const refreshAndRetry = (
   }
 
   // A refresh is already in flight — wait for the new token, then retry once.
+  // Never wait forever: if the in-flight refresh stalls or dies without
+  // waking us, time out so parallel bursts (forkJoin) can't hang the UI.
   return refreshTokenSubject.pipe(
     filter(token => token != null),
     take(1),
+    timeout(15000),
+    catchError((err) => {
+      // Release the queue slot so the next 401 starts a fresh refresh
+      // instead of queueing behind a dead one.
+      isRefreshing = false;
+      return throwError(() => err);
+    }),
     switchMap(jwt => next(addAuthorizationHeader(req, jwt)))
   );
 };
 
+/**
+ * Wakes every queued waiter with an error and swaps in a fresh queue so the
+ * next 401 starts a clean refresh cycle. Erroring the subject directly would
+ * permanently break it (an errored Subject never emits again), hence the swap.
+ */
+const failWaiters = (err: unknown): void => {
+  isRefreshing = false;
+  const stalled = refreshTokenSubject;
+  refreshTokenSubject = new BehaviorSubject<any>(null);
+  stalled.error(err);
+};
+
 let isRefreshing = false;
-const refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);
+let refreshTokenSubject: BehaviorSubject<any> = new BehaviorSubject<any>(null);

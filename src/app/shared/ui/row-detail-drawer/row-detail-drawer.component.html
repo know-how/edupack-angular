@@ -1,0 +1,52 @@
+<app-drawer [open]="open" [title]="title" [subtitle]="subtitle" [icon]="icon"
+            [width]="width" (closed)="closed.emit()">
+  @if (links.length > 0) {
+    <section class="rd-links">
+      <h4 class="rd-section-title">Related records</h4>
+      <div class="rd-link-list">
+        @for (link of links; track link.route) {
+          <button type="button" class="rd-link" (click)="linkClick.emit(link)">
+            <span class="material-icons rd-link-icon">{{ link.icon || 'open_in_new' }}</span>
+            <span class="rd-link-text">
+              <strong>{{ link.label }}</strong>
+              @if (link.subtitle) {
+                <small>{{ link.subtitle }}</small>
+              }
+            </span>
+            <span class="material-icons rd-link-arrow">chevron_right</span>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  @if (fields.length === 0) {
+    <p class="rd-empty">No details to display for this record.</p>
+  } @else {
+    @for (section of sections; track section.title) {
+      @if (section.title) {
+        <h4 class="rd-section-title">{{ section.title }}</h4>
+      }
+      <dl class="rd-fields">
+        @for (field of section.fields; track $index) {
+          <div class="rd-field">
+            <dt class="rd-label">{{ field.label }}</dt>
+            <dd class="rd-value" [class.rd-status]="field.dataType === 'status'">
+              @if (field.value === null || field.value === undefined || field.value === '') {
+                <span class="rd-missing">-</span>
+              } @else if (field.dataType === 'currency' && isNumeric(field.value)) {
+                {{ asNumber(field.value) | currency }}
+              } @else if (field.dataType === 'date') {
+                {{ asDate(field.value) | date: 'dd MMM yyyy HH:mm' }}
+              } @else if (field.dataType === 'boolean') {
+                {{ field.value ? 'Yes' : 'No' }}
+              } @else {
+                {{ field.value }}
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+  }
+</app-drawer>

@@ -1,42 +1,175 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable, catchError, of } from 'rxjs';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
 import { environment } from '../../../../environments/environment';
+import {
+  AddVoucherAttachmentRequest,
+  AddVoucherStageApproverRequest,
+  BankChangeDecisionRequest,
+  CreateOrderVoucherRequest,
+  CreateVirementRequest,
+  CreateVoucherClassificationRequest,
+  CreateVoucherRequest,
+  CreateVoucherStageRequest,
+  FinancialVoteLine,
+  PayVoucherRequest,
+  RequestVoucherBankChangeRequest,
+  UpdateVoucherStageRequest,
+  VirementDecisionRequest,
+  Voucher,
+  VoucherAttachment,
+  VoucherBankChange,
+  VoucherClassification,
+  VoucherDashboard,
+  VoucherDecisionRequest,
+  VoucherHistory,
+  VoucherPage,
+  VoucherStage,
+  VoucherStageApprover,
+  VoucherVirement,
+} from '../interfaces/voucher.interfaces';
 
 @Injectable({ providedIn: 'root' })
 export class VoucherService {
-  private http = inject(HttpClient);
-  private base = `${environment.apiUrl}/api/v1/vouchers`;
+  private readonly http = inject(HttpClient);
+  private readonly base = `${environment.apiUrl}/v1/vouchers`;
 
-  getVouchers(page = 0, size = 20, search = ''): Observable<any> {
-    return this.http.get<any>(this.base, { params: { page, size, search } }).pipe(catchError(() => of({ content: [], totalElements: 0 })));
+  getDashboard(): Observable<VoucherDashboard> {
+    return this.http.get<VoucherDashboard>(`${this.base}/dashboard`);
   }
 
-  getVoucherById(id: number): Observable<any> {
-    return this.http.get<any>(`${this.base}/${id}`).pipe(catchError(() => of(null)));
+  listVouchers(
+    page = 0,
+    size = 10,
+    status = '',
+    search = '',
+    sort: string[] = ['id', 'desc']
+  ): Observable<VoucherPage> {
+    let params = new HttpParams().set('page', page).set('size', size);
+    if (status) {
+      params = params.set('status', status);
+    }
+    if (search) {
+      params = params.set('search', search);
+    }
+    for (const part of sort) {
+      params = params.append('sort', part);
+    }
+    return this.http.get<VoucherPage>(this.base, { params });
   }
 
-  createVoucher(data: any): Observable<any> {
-    return this.http.post<any>(this.base, data);
+  getVoucher(id: number): Observable<Voucher> {
+    return this.http.get<Voucher>(`${this.base}/${id}`);
   }
 
-  updateVoucher(id: number, data: any): Observable<any> {
-    return this.http.put<any>(`${this.base}/${id}`, data);
+  createDirectVoucher(request: CreateVoucherRequest): Observable<Voucher> {
+    return this.http.post<Voucher>(`${this.base}/direct`, request);
   }
 
-  deleteVoucher(id: number): Observable<any> {
-    return this.http.delete<any>(`${this.base}/${id}`);
+  createOrderVoucher(request: CreateOrderVoucherRequest): Observable<Voucher> {
+    return this.http.post<Voucher>(`${this.base}/from-order`, request);
   }
 
-  getVoucherTypes(): Observable<any[]> {
-    return this.http.get<any[]>(`${this.base}/types`).pipe(catchError(() => of([])));
+  approveVoucher(id: number, request: VoucherDecisionRequest): Observable<Voucher> {
+    return this.http.post<Voucher>(`${this.base}/${id}/approve`, request);
   }
 
-  getExpenseClaims(page = 0, size = 20): Observable<any> {
-    return this.http.get<any>(`${environment.apiUrl}/api/v1/vouchers/expense-claims`, { params: { page, size } }).pipe(catchError(() => of({ content: [], totalElements: 0 })));
+  rejectVoucher(id: number, request: VoucherDecisionRequest): Observable<Voucher> {
+    return this.http.post<Voucher>(`${this.base}/${id}/reject`, request);
   }
 
-  createExpenseClaim(data: any): Observable<any> {
-    return this.http.post<any>(`${environment.apiUrl}/api/v1/vouchers/expense-claims`, data);
+  payVoucher(id: number, request: PayVoucherRequest): Observable<Voucher> {
+    return this.http.post<Voucher>(`${this.base}/${id}/pay`, request);
+  }
+
+  reverseVoucher(id: number, actor: string): Observable<Voucher> {
+    const params = new HttpParams().set('actor', actor);
+    return this.http.post<Voucher>(`${this.base}/${id}/reverse`, null, { params });
+  }
+
+  getHistory(id: number): Observable<VoucherHistory[]> {
+    return this.http.get<VoucherHistory[]>(`${this.base}/${id}/history`);
+  }
+
+  listAttachments(id: number): Observable<VoucherAttachment[]> {
+    return this.http.get<VoucherAttachment[]>(`${this.base}/${id}/attachments`);
+  }
+
+  addAttachment(id: number, request: AddVoucherAttachmentRequest): Observable<VoucherAttachment> {
+    return this.http.post<VoucherAttachment>(`${this.base}/${id}/attachments`, request);
+  }
+
+  requestBankChange(id: number, request: RequestVoucherBankChangeRequest): Observable<VoucherBankChange> {
+    return this.http.post<VoucherBankChange>(`${this.base}/${id}/bank-changes`, request);
+  }
+
+  approveBankChange(changeId: number, approvedBy: string): Observable<VoucherBankChange> {
+    const body: BankChangeDecisionRequest = { approvedBy };
+    return this.http.post<VoucherBankChange>(`${this.base}/bank-changes/${changeId}/approve`, body);
+  }
+
+  rejectBankChange(changeId: number, approvedBy: string): Observable<VoucherBankChange> {
+    const body: BankChangeDecisionRequest = { approvedBy };
+    return this.http.post<VoucherBankChange>(`${this.base}/bank-changes/${changeId}/reject`, body);
+  }
+
+  listVirements(status = ''): Observable<VoucherVirement[]> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<VoucherVirement[]>(`${this.base}/virements`, { params });
+  }
+
+  createVirement(request: CreateVirementRequest): Observable<VoucherVirement> {
+    return this.http.post<VoucherVirement>(`${this.base}/virements`, request);
+  }
+
+  approveVirement(id: number, request: VirementDecisionRequest): Observable<VoucherVirement> {
+    return this.http.post<VoucherVirement>(`${this.base}/virements/${id}/approve`, request);
+  }
+
+  rejectVirement(id: number, request: VirementDecisionRequest): Observable<VoucherVirement> {
+    return this.http.post<VoucherVirement>(`${this.base}/virements/${id}/reject`, request);
+  }
+
+  listStages(): Observable<VoucherStage[]> {
+    return this.http.get<VoucherStage[]>(`${this.base}/stages`);
+  }
+
+  createStage(request: CreateVoucherStageRequest): Observable<VoucherStage> {
+    return this.http.post<VoucherStage>(`${this.base}/stages`, request);
+  }
+
+  updateStage(id: number, request: UpdateVoucherStageRequest): Observable<VoucherStage> {
+    return this.http.put<VoucherStage>(`${this.base}/stages/${id}`, request);
+  }
+
+  deleteStage(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.base}/stages/${id}`);
+  }
+
+  listStageApprovers(stageId: number): Observable<VoucherStageApprover[]> {
+    return this.http.get<VoucherStageApprover[]>(`${this.base}/stages/${stageId}/approvers`);
+  }
+
+  addStageApprover(stageId: number, request: AddVoucherStageApproverRequest): Observable<VoucherStageApprover> {
+    return this.http.post<VoucherStageApprover>(`${this.base}/stages/${stageId}/approvers`, request);
+  }
+
+  listClassifications(status = ''): Observable<VoucherClassification[]> {
+    let params = new HttpParams();
+    if (status) {
+      params = params.set('status', status);
+    }
+    return this.http.get<VoucherClassification[]>(`${this.base}/classifications`, { params });
+  }
+
+  createClassification(request: CreateVoucherClassificationRequest): Observable<VoucherClassification> {
+    return this.http.post<VoucherClassification>(`${this.base}/classifications`, request);
+  }
+
+  listFinancialVoteLines(): Observable<FinancialVoteLine[]> {
+    return this.http.get<FinancialVoteLine[]>(`${environment.apiUrl}/v1/finance/vote-lines/all`);
   }
 }

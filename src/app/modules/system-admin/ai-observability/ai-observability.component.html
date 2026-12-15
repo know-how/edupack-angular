@@ -1,0 +1,207 @@
+<main class="pageWrapper ai-observability">
+  <header class="head">
+    <div class="head-title">
+      <span class="material-icons">monitoring</span>
+      <div>
+        <h2>AI Observability</h2>
+        <p>Provider health, corpus size, interaction audit and answer quality.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <select class="ai-select small" [(ngModel)]="days" (ngModelChange)="loadStats()">
+        <option [ngValue]="1">Last 24 hours</option>
+        <option [ngValue]="7">Last 7 days</option>
+        <option [ngValue]="30">Last 30 days</option>
+      </select>
+      <button type="button" class="ghost-btn" (click)="refresh()" [disabled]="loading">
+        <span class="material-icons">refresh</span>Refresh
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage) { <div class="alert error">{{ errorMessage }}</div> }
+
+  @if (loading && !health) {
+    <div class="loading">Loading AI observability…</div>
+  } @else if (health) {
+    <section class="cards">
+      <div class="stat-card">
+        <span class="stat-label">Status</span>
+        <strong class="stat-value" [class.up]="health.status === 'UP'" [class.degraded]="health.status !== 'UP'">
+          {{ health.status }}
+        </strong>
+        <span class="stat-hint">{{ health.provider }} · {{ health.apiKeyConfigured ? 'key configured' : 'no key' }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Chat model</span>
+        <strong class="stat-value small-text">{{ health.chatModel }}</strong>
+        <span class="stat-hint">
+          Routing {{ health.taskRoutingConfigured ? 'configured' : 'fallback' }} · embeddings {{ health.embeddingModel }}
+        </span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Knowledge corpus</span>
+        <strong class="stat-value">{{ health.documents | number }}</strong>
+        <span class="stat-hint">{{ health.chunks | number }} chunks · RAG {{ health.ragEnabled ? 'on' : 'off' }}</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-label">Interactions (24h)</span>
+        <strong class="stat-value">{{ health.interactions24h | number }}</strong>
+        <span class="stat-hint">Success {{ percent(health.successRate) }} · tools {{ health.toolsEnabled ? 'on' : 'off' }}</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>Provider health</h3></div>
+      @if (health.providers.length === 0) {
+        <div class="empty">No AI providers registered.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Provider</th>
+                <th>Status</th>
+                <th>Latency</th>
+                <th>Success rate</th>
+                <th>Samples</th>
+                <th>Last checked</th>
+                <th>Last error</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (provider of health.providers; track provider.providerId) {
+                <tr>
+                  <td>
+                    <strong>{{ provider.providerName }}</strong>
+                    <div class="muted">{{ provider.providerId }}</div>
+                  </td>
+                  <td>
+                    <span class="status-chip" [class.up]="provider.connected" [class.down]="!provider.connected">
+                      {{ provider.lastStatus || 'UNKNOWN' }}
+                    </span>
+                  </td>
+                  <td>{{ provider.latencyMs != null ? provider.latencyMs + ' ms' : '—' }}</td>
+                  <td>{{ percent(provider.successRate) }}</td>
+                  <td>{{ provider.samples }}</td>
+                  <td>{{ provider.lastChecked ? (provider.lastChecked | date: 'dd MMM HH:mm') : '—' }}</td>
+                  <td class="error-cell">{{ short(provider.lastError, 60) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <section class="split">
+      <div class="card">
+        <div class="card-head"><h3>By interaction type</h3></div>
+        @if (!stats || stats.byType.length === 0) {
+          <div class="empty">No interactions recorded.</div>
+        } @else {
+          <table class="mini-table">
+            <thead><tr><th>Type</th><th>Total</th><th>Success</th><th>Avg latency</th></tr></thead>
+            <tbody>
+              @for (row of stats.byType; track row.type) {
+                <tr>
+                  <td><span class="type-chip" [class]="typeClass(row.type)">{{ row.type }}</span></td>
+                  <td>{{ row.total | number }}</td>
+                  <td>{{ row.total ? ((row.successes / row.total) * 100 | number:'1.0-0') + '%' : '—' }}</td>
+                  <td>{{ row.avgLatencyMs != null ? (row.avgLatencyMs | number:'1.0-0') + ' ms' : '—' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h3>By model</h3></div>
+        @if (!stats || stats.byModel.length === 0) {
+          <div class="empty">No model usage recorded.</div>
+        } @else {
+          <table class="mini-table">
+            <thead><tr><th>Provider</th><th>Model</th><th>Interactions</th></tr></thead>
+            <tbody>
+              @for (row of stats.byModel; track row.provider + row.model) {
+                <tr>
+                  <td>{{ row.provider }}</td>
+                  <td>{{ row.model }}</td>
+                  <td>{{ row.total | number }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        }
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h3>Interaction audit</h3>
+        <div class="filters">
+          <select class="ai-select small" [(ngModel)]="typeFilter" (ngModelChange)="loadInteractions()">
+            <option value="">All types</option>
+            @for (type of types; track type) {
+              @if (type) { <option [value]="type">{{ type }}</option> }
+            }
+          </select>
+          <select class="ai-select small" [(ngModel)]="successFilter" (ngModelChange)="loadInteractions()">
+            <option value="">All outcomes</option>
+            <option value="true">Success</option>
+            <option value="false">Failed</option>
+          </select>
+          <input class="ai-input small" [(ngModel)]="actorFilter" placeholder="Actor"
+                 (keydown.enter)="loadInteractions()" />
+          <button type="button" class="ghost-btn small" (click)="loadInteractions()">Apply</button>
+        </div>
+      </div>
+
+      @if (interactions.length === 0) {
+        <div class="empty">No interactions match the filters.</div>
+      } @else {
+        <div class="table-wrap tall">
+          <table>
+            <thead>
+              <tr>
+                <th>When</th>
+                <th>Type</th>
+                <th>Actor</th>
+                <th>Question</th>
+                <th>Answer</th>
+                <th>Provider / model</th>
+                <th>Tool</th>
+                <th>Conf.</th>
+                <th>Latency</th>
+                <th>Outcome</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of interactions; track entry.id) {
+                <tr [class.failed]="!entry.success">
+                  <td class="nowrap">{{ entry.createdAt | date: 'dd MMM HH:mm:ss' }}</td>
+                  <td><span class="type-chip" [class]="typeClass(entry.type)">{{ entry.type }}</span></td>
+                  <td>{{ entry.actor || 'system' }}</td>
+                  <td class="text-cell">{{ short(entry.question) }}</td>
+                  <td class="text-cell">{{ short(entry.answer) }}</td>
+                  <td class="nowrap">{{ entry.provider || '—' }}<div class="muted">{{ entry.model || '—' }}</div></td>
+                  <td>{{ entry.toolName || '—' }}</td>
+                  <td>{{ confidenceLabel(entry.confidence) }}</td>
+                  <td class="nowrap">{{ entry.latencyMs != null ? entry.latencyMs + ' ms' : '—' }}</td>
+                  <td>
+                    @if (entry.success) {
+                      <span class="status-chip up">OK</span>
+                    } @else {
+                      <span class="status-chip down" [title]="entry.error || ''">FAILED</span>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

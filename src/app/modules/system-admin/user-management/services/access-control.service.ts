@@ -4,11 +4,14 @@ import { Observable } from 'rxjs';
 import { environment } from '../../../../../environments/environment';
 
 export interface SystemRoute {
+    id?: number;
     module: string;
     method: string;
     path: string;
     name: string;
     functionName: string;
+    status?: string;
+    enabled?: boolean;
 }
 
 export interface UserGroup {
@@ -24,6 +27,8 @@ export interface RouteView {
     method: string;
     path: string;
     functionName?: string;
+    status?: string;
+    enabled?: boolean;
 }
 
 export interface ModuleRoutes {

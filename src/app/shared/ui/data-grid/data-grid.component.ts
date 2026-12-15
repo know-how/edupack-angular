@@ -1,4 +1,5 @@
 import {
+  ChangeDetectorRef,
   Component,
   EventEmitter,
   inject,
@@ -34,6 +35,8 @@ import { WindowInteractionService } from '../../../core/layout/services/window-i
 import { SearchToolbarComponent } from '../search-toolbar/search-toolbar.component';
 import { EmptyStateComponent } from '../empty-state/empty-state.component';
 import { ContextMenuComponent, ContextMenuItem } from '../context-menu/context-menu.component';
+import { DetailField, DetailLink, RowDetailDrawerComponent } from '../row-detail-drawer/row-detail-drawer.component';
+import { RelationshipLinkService } from '../../../core/services/relationship-link.service';
 
 export interface ContextMenuState {
   x: number;
@@ -69,6 +72,7 @@ export interface ContextMenuState {
     SearchToolbarComponent,
     EmptyStateComponent,
     ContextMenuComponent,
+    RowDetailDrawerComponent,
   ],
   templateUrl: './data-grid.component.html',
   styleUrl: './data-grid.component.scss',
@@ -100,6 +104,15 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
   @Input() emptyIcon: string = 'ti-inbox';
   /** Optional row CSS class resolver (e.g. expiry warnings). */
   @Input() rowClass?: (row: any) => string;
+  /** Clicking a row always opens the right-side detail drawer. Retained as an
+   *  input for template compatibility; false no longer disables details. */
+  @Input() rowDetails = true;
+  /** Nested paths used for the drawer title / subtitle. Defaults to the
+   *  first (and second) visible column. */
+  @Input() detailTitleKey = '';
+  @Input() detailSubtitleKey = '';
+  /** Row keys never shown in the drawer (technical ids, …). */
+  @Input() detailExcludeKeys: string[] = ['id'];
 
   // --- Outputs (API-compatible) ---
   @Output() openCreateModal = new EventEmitter<string>();
@@ -122,6 +135,8 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
   filteredData: TableDataItemInterface[] = [];
 
   private readonly windowInteractionService = inject(WindowInteractionService);
+  private readonly relationshipLinks = inject(RelationshipLinkService);
+  private readonly cdr = inject(ChangeDetectorRef);
   private readonly destroy$ = new Subject<void>();
 
   get dataColumns(): TableColumnHeader[] {
@@ -184,6 +199,12 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
     }
     if (changes['data']) {
       this.applyClientFilter();
+      // The grid often lives under an OnPush module-window (created via
+      // NgComponentOutlet). Async data arriving from HTTP would otherwise be
+      // skipped by change detection, leaving the table stuck on "No records"
+      // until an unrelated DOM event forces a tick. Mark this view (and every
+      // OnPush ancestor) dirty so the new rows render immediately.
+      this.cdr.markForCheck();
     }
   }
 
@@ -320,8 +341,154 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   // --- Row interactions ---
+  detailRow: TableDataItemInterface | null = null;
+
   onRowClick(row: TableDataItemInterface): void {
     this.rowClick.emit(row);
+    this.detailRow = row;
+  }
+
+  closeDetails(): void {
+    this.detailRow = null;
+  }
+
+  get detailLinks(): DetailLink[] {
+    return this.detailRow ? this.relationshipLinks.linksForRow(this.detailRow as Record<string, any>) : [];
+  }
+
+  onDetailLinkClick(link: DetailLink): void {
+    this.relationshipLinks.open(link);
+    this.closeDetails();
+  }
+
+  get detailTitle(): string {
+    if (!this.detailRow) return 'Record details';
+    const key = this.detailTitleKey || this.dataColumns[0]?.value || '';
+    const value = key ? this.getNestedValue(this.detailRow, key) : null;
+    return value === null || value === undefined || value === '' ? 'Record details' : String(value);
+  }
+
+  get detailSubtitle(): string {
+    if (!this.detailRow) return '';
+    const key = this.detailSubtitleKey || this.dataColumns[1]?.value || '';
+    if (!key) return '';
+    const value = this.getNestedValue(this.detailRow, key);
+    return value === null || value === undefined ? '' : String(value);
+  }
+
+  /** Column-driven fields first, then any extra scalar, nested object or
+   *  collection values on the row (grouped by related object). */
+  get detailFields(): DetailField[] {
+    if (!this.detailRow) return [];
+    const excluded = new Set(
+      [...(this.detailExcludeKeys ?? []), 'deleted', 'password', 'token', 'secret', 'authorization']
+        .map(key => key.toLowerCase())
+    );
+    const sensitive = /password|passwd|secret|token|authorization|otp/i;
+    const covered = new Set<string>();
+    const fields: DetailField[] = [];
+    const add = (field: DetailField) => {
+      if (fields.length < 60) fields.push(field);
+    };
+    for (const col of this.dataColumns) {
+      if (excluded.has(col.value.toLowerCase()) || sensitive.test(col.value)) continue;
+      covered.add(col.value);
+      const value = this.getNestedValue(this.detailRow, col.value);
+      add({
+        label: col.header,
+        value,
+        dataType: (col.dataType as DetailField['dataType']) ?? this.inferDataType(col.value, value),
+      });
+    }
+    for (const key of Object.keys(this.detailRow)) {
+      if (covered.has(key) || excluded.has(key.toLowerCase()) || sensitive.test(key)) continue;
+      const value = (this.detailRow as any)[key];
+      if (value === null || value === undefined || value === '') continue;
+      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        add({ label: this.prettyLabel(key), value, dataType: this.inferDataType(key, value) });
+      } else if (value instanceof Date) {
+        add({ label: this.prettyLabel(key), value, dataType: 'date' });
+      } else if (Array.isArray(value)) {
+        this.flattenDetailValue(value, this.prettyLabel(key), add, 0, excluded, sensitive);
+      } else if (typeof value === 'object') {
+        this.flattenDetailObject(value, this.prettyLabel(key), add, 0, excluded, sensitive);
+      }
+    }
+    return fields;
+  }
+
+  private flattenDetailValue(
+    value: any[],
+    group: string,
+    add: (field: DetailField) => void,
+    depth: number,
+    excluded: Set<string>,
+    sensitive: RegExp
+  ): void {
+    if (!Array.isArray(value) || value.length === 0 || depth > 2) return;
+    const primitives = value.filter(v => v === null || ['string', 'number', 'boolean'].includes(typeof v));
+    if (primitives.length === value.length) {
+      add({ label: 'Items', value: value.join(', '), group });
+      return;
+    }
+    value.slice(0, 4).forEach((item, index) => {
+      if (item && typeof item === 'object' && !(item instanceof Date)) {
+        this.flattenDetailObject(item, `${group} #${index + 1}`, add, depth + 1, excluded, sensitive);
+      } else if (item !== null && item !== undefined) {
+        add({ label: `Item ${index + 1}`, value: item, group });
+      }
+    });
+    if (value.length > 4) {
+      add({ label: 'More', value: `${value.length - 4} more item(s)`, group });
+    }
+  }
+
+  private flattenDetailObject(
+    obj: Record<string, any>,
+    group: string,
+    add: (field: DetailField) => void,
+    depth: number,
+    excluded: Set<string>,
+    sensitive: RegExp
+  ): void {
+    if (!obj || typeof obj !== 'object' || depth > 2) return;
+    for (const key of Object.keys(obj)) {
+      if (excluded.has(key.toLowerCase()) || sensitive.test(key)) continue;
+      const value = obj[key];
+      if (value === null || value === undefined || value === '') continue;
+      if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+        add({
+          label: this.prettyLabel(key),
+          value,
+          dataType: this.inferDataType(key, value),
+          group,
+        });
+      } else if (value instanceof Date) {
+        add({ label: this.prettyLabel(key), value, dataType: 'date', group });
+      } else if (Array.isArray(value)) {
+        this.flattenDetailValue(value, `${group} - ${this.prettyLabel(key)}`, add, depth + 1, excluded, sensitive);
+      } else if (typeof value === 'object') {
+        this.flattenDetailObject(value, `${group} - ${this.prettyLabel(key)}`, add, depth + 1, excluded, sensitive);
+      }
+    }
+  }
+
+  private inferDataType(key: string, value: unknown): DetailField['dataType'] {
+    if (typeof value === 'boolean') return 'boolean';
+    if (/(status|state)$/i.test(key)) return 'status';
+    if (/(date|dob|birth|created|updated|expiry|expires|due)/i.test(key)) return 'date';
+    if (/(amount|total|balance|price|cost|salary|paid|budget|debit|credit|rate|fee|tax|value|subtotal)/i.test(key)) {
+      return 'currency';
+    }
+    if (typeof value === 'number') return 'number';
+    return 'text';
+  }
+
+  private prettyLabel(key: string): string {
+    return key
+      .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .replace(/^./, first => first.toUpperCase());
   }
 
   /** Opens the row context menu from the kebab trigger (contextMenuOnly mode). */
@@ -349,7 +516,9 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
     }));
   }
 
-  performAction(action: TableActionInterface, row: TableDataItemInterface): void {
+  performAction(action: TableActionInterface, row: TableDataItemInterface, event?: MouseEvent): void {
+    // Action buttons must not also trigger the row-click detail drawer.
+    event?.stopPropagation();
     this.closeContextMenu();
     action.function(row);
   }

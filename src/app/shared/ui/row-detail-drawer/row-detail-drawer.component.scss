@@ -1,0 +1,131 @@
+.rd-empty {
+  margin: 0;
+  padding: 18px 20px;
+  color: var(--text-secondary, #6b7280);
+  font-size: 12px;
+}
+
+.rd-section-title {
+  margin: 0;
+  padding: 14px 20px 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.rd-links {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+}
+
+.rd-link-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px 14px 8px;
+}
+
+.rd-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 10px;
+  border: 1px solid var(--border-color, rgba(0, 0, 0, 0.1));
+  border-radius: 9px;
+  background: var(--bg-secondary, rgba(255, 255, 255, 0.04));
+  color: var(--text-primary, #1f2937);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+
+  &:hover {
+    border-color: var(--accent-primary, #0078d4);
+    background: var(--bg-hover, rgba(0, 120, 212, 0.08));
+  }
+
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.rd-link-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: rgba(0, 120, 212, 0.12);
+  color: var(--accent-primary, #0078d4);
+  font-size: 18px;
+}
+
+.rd-link-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  strong {
+    font-size: 12.5px;
+    font-weight: 650;
+  }
+
+  small {
+    font-size: 11px;
+    color: var(--text-secondary, #6b7280);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.rd-link-arrow {
+  color: var(--text-tertiary, #9ca3af);
+  font-size: 18px;
+}
+
+.rd-fields {
+  margin: 0;
+  padding: 8px 20px 20px;
+  display: flex;
+  flex-direction: column;
+}
+
+.rd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--border-color, rgba(0, 0, 0, 0.08));
+}
+
+.rd-field:last-child {
+  border-bottom: none;
+}
+
+.rd-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.rd-value {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text-primary, #1f2937);
+  overflow-wrap: anywhere;
+}
+
+.rd-missing {
+  color: var(--text-tertiary, #9ca3af);
+}
+
+.rd-status {
+  font-weight: 700;
+}

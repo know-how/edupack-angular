@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+﻿import { Component, inject, OnInit } from '@angular/core';
 import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
 import { HttpErrorResponse } from "@angular/common/http";
 import { debounceTime, distinctUntilChanged, map, Subject } from "rxjs";
@@ -16,7 +16,7 @@ import {
 import { PaginationSearchAndSort } from "../../../../utilities/PaginationSearchAndSort";
 
 @Component({
-  selector: 'app-payroll-time-off',
+  selector: 'app-payroll-time-off-type',
   templateUrl: './payroll-time-off-type.component.html',
   styleUrl: './payroll-time-off-type.component.scss',
   standalone: false
@@ -242,3 +242,4 @@ export class PayrollTimeOffTypeComponent extends PaginationSearchAndSort impleme
   }
 
 }
+

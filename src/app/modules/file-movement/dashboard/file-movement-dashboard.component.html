@@ -1,0 +1,31 @@
+<main class="pageWrapper">
+    <app-breadcrumb [title]="'File Movement Dashboard'"
+        [breadcrumb]="['Administration', 'File Movement', 'Dashboard']">
+    </app-breadcrumb>
+
+    <div class="dashboard-container">
+        <div class="stats-row">
+            <app-stats-card label="Available Files" [value]="stats?.availableFiles ?? 0" icon="ti-folder"
+                variant="green" trendText="Ready for issue" trendIcon="ti-check" trendTone="positive">
+            </app-stats-card>
+
+            <app-stats-card label="Issued Files" [value]="stats?.issuedFiles ?? 0" icon="ti-files"
+                variant="blue" trendText="Currently with users" trendIcon="ti-arrow-right" trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card label="Pending Requests" [value]="stats?.pendingRequests ?? 0" icon="ti-notepad"
+                variant="gold" trendText="Awaiting issuance" trendIcon="ti-alarm-clock" trendTone="neutral">
+            </app-stats-card>
+
+            <app-stats-card label="Pending Transfers" [value]="stats?.pendingTransfers ?? 0"
+                icon="ti-exchange-vertical" variant="orange" trendText="Awaiting acceptance" trendIcon="ti-clock"
+                trendTone="neutral">
+            </app-stats-card>
+        </div>
+
+        <div class="dashboard-note">
+            <i class="ti-info-alt"></i>
+            <p>Track physical files, borrow requests and hand-overs between users from the registry.</p>
+        </div>
+    </div>
+</main>

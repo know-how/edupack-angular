@@ -1,1 +1,70 @@
-<p>leave works!</p>
+<main class="pageWrapper leave-dashboard">
+  <app-breadcrumb [name]="'Leave Dashboard'"></app-breadcrumb>
+
+  <div class="stats-row">
+    <app-stats-card label="Leave Requests" [value]="requests" icon="ti-calendar" variant="blue"
+      trendText="{{ pending }} pending" trendIcon="ti-time" trendTone="neutral">
+    </app-stats-card>
+    <app-stats-card label="Approved" [value]="approved" icon="ti-check" variant="green"
+      trendText="Approved leave" trendIcon="ti-check" trendTone="positive">
+    </app-stats-card>
+    <app-stats-card label="Leave Types" [value]="leaveTypes" icon="ti-layers" variant="purple"
+      trendText="Configured types" trendIcon="ti-layers" trendTone="neutral">
+    </app-stats-card>
+    <app-stats-card label="Approval Stages" [value]="approvalStages" icon="ti-flow" variant="orange"
+      trendText="Workflow stages" trendIcon="ti-check" trendTone="neutral">
+    </app-stats-card>
+  </div>
+
+  <div class="dashboard-grid">
+    <app-dashboard-card title="Recent Leave Requests" subtitle="Latest requests captured in the system">
+      <div cardActions>
+        <button mat-button color="primary" (click)="openModule('/human-resource/leave/leave-request')">
+          View all
+        </button>
+      </div>
+
+      @if (recentRequests.length > 0) {
+        <div class="request-list">
+          @for (request of recentRequests; track request.id) {
+            <div class="request-item">
+              <div class="request-icon material-icons">event_available</div>
+              <div class="request-info">
+                <span class="request-employee">{{ employeeName(request) }}</span>
+                <span class="request-meta">{{ request.leaveType?.name || 'Leave' }} · {{ dateRange(request) }}</span>
+              </div>
+              <span class="request-status" [class]="'status-' + (request.status || 'PENDING').toLowerCase()">
+                {{ request.status || 'PENDING' }}
+              </span>
+            </div>
+          }
+        </div>
+      } @else {
+        <app-empty-state icon="ti-calendar" title="No leave requests yet"
+          message="Leave requests submitted by employees will appear here.">
+        </app-empty-state>
+      }
+    </app-dashboard-card>
+
+    <app-dashboard-card title="Quick Actions" subtitle="Leave workflows and configuration">
+      <div class="quick-actions">
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/leave/leave-request')">
+          <span class="material-icons">event_available</span>
+          <span><strong>Leave Requests</strong><small>Create and review employee leave</small></span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/leave/leave-calendar')">
+          <span class="material-icons">calendar_month</span>
+          <span><strong>Leave Calendar</strong><small>See scheduled leave by date</small></span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/leave/leave-type')">
+          <span class="material-icons">event_note</span>
+          <span><strong>Leave Types</strong><small>Configure annual, sick and special leave</small></span>
+        </button>
+        <button type="button" class="quick-action" (click)="openModule('/human-resource/leave/leave-approval-stages')">
+          <span class="material-icons">approval</span>
+          <span><strong>Approval Stages</strong><small>Manage the approval workflow</small></span>
+        </button>
+      </div>
+    </app-dashboard-card>
+  </div>
+</main>

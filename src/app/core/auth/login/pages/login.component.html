@@ -87,7 +87,7 @@
           </div>
         }
 
-        <form [formGroup]="loginForm" (ngSubmit)="onLoginFormSubmitted()" class="login-form" novalidate>
+        <form [formGroup]="loginForm" (ngSubmit)="onLoginFormSubmitted()" class="login-form" novalidate [hidden]="twoFactorRequired">
 
           <div class="form-group">
             <label for="login-username">Username</label>
@@ -163,6 +163,28 @@
           </div>
 
         </form>
+
+        @if (twoFactorRequired) {
+          <form class="login-form two-factor-form" (ngSubmit)="onVerifyCode()" novalidate>
+            <div class="login-brand">
+              <h1 class="login-brand__title">Two-factor verification</h1>
+              <p class="login-brand__subtitle">Enter the 6-digit code from your authenticator app.</p>
+            </div>
+            <div class="form-group">
+              <label for="login-code">Verification code</label>
+              <div class="input-wrap">
+                <mat-icon class="input-icon" aria-hidden="true">verified_user</mat-icon>
+                <input id="login-code" type="text" [(ngModel)]="verificationCode" [ngModelOptions]="{ standalone: true }"
+                       maxlength="6" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" />
+              </div>
+            </div>
+            <button type="submit" class="login-btn" [class.loading]="verifying" [disabled]="verifying">
+              <span class="btn-text">{{ verifying ? 'Verifying…' : 'Verify & Sign In' }}</span>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+            <button type="button" class="forgot-link" (click)="twoFactorRequired = false">Back to sign in</button>
+          </form>
+        }
       </div>
     </section>
 

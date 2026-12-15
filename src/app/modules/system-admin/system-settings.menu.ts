@@ -12,6 +12,12 @@ export const systemSettingsMenu: NavItem[] = [
     componentLoader: () => import('./user-management/components/dashboard/user-management-dashboard.component').then(m => m.UserManagementDashboardComponent)
   },
   {
+    displayName: 'System Modules',
+    iconName: 'widgets',
+    route: '/system-settings/modules',
+    componentLoader: () => import('./module-management/module-management.component').then(m => m.ModuleManagementComponent)
+  },
+  {
     displayName: 'AI Settings',
     iconName: 'psychology',
     route: '/system-settings/ai',
@@ -28,6 +34,30 @@ export const systemSettingsMenu: NavItem[] = [
     iconName: 'view_list',
     route: '/system-settings/ai/models',
     componentLoader: () => import('./ai-models/ai-models.component').then(m => m.AiModelsComponent)
+  },
+  {
+    displayName: 'AI Assistant',
+    iconName: 'smart_toy',
+    route: '/system-settings/ai/assistant',
+    componentLoader: () => import('./ai-assistant/ai-assistant.component').then(m => m.AiAssistantComponent)
+  },
+  {
+    displayName: 'AI Routing & Health',
+    iconName: 'alt_route',
+    route: '/system-settings/ai/routing',
+    componentLoader: () => import('./ai-routing/ai-routing.component').then(m => m.AiRoutingComponent)
+  },
+  {
+    displayName: 'AI Runtime Settings',
+    iconName: 'tune',
+    route: '/system-settings/ai/runtime',
+    componentLoader: () => import('./ai-runtime-settings/ai-runtime-settings.component').then(m => m.AiRuntimeSettingsComponent)
+  },
+  {
+    displayName: 'AI Observability',
+    iconName: 'monitoring',
+    route: '/system-settings/ai/observability',
+    componentLoader: () => import('./ai-observability/ai-observability.component').then(m => m.AiObservabilityComponent)
   },
   {
     navCap: 'User Directory',

@@ -20,7 +20,15 @@
 
   <div class="fc-body"><ng-content></ng-content></div>
 
-  @if (actions) {
-  <footer class="fc-actions"><ng-content select="[actions]"></ng-content></footer>
+  @if (actions || formDirective) {
+  <footer class="fc-actions">
+    @if (formDirective) {
+      <button type="button" class="fc-draft-btn" (click)="saveDraft()">
+        <span class="material-icons">save</span>
+        Save as Draft
+      </button>
+    }
+    <ng-content select="[actions]"></ng-content>
+  </footer>
   }
 </div>

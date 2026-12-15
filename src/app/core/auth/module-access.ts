@@ -20,13 +20,27 @@ export interface AccessSpec {
 export const ROUTE_ACCESS: Record<string, AccessSpec> = {
     // --- Top level launcher modules -------------------------------------
     '/admissions': { paths: ['/v1/admission', '/api/v1/admissions'] },
-    '/billing': { paths: ['/api/billing'] },
+    '/billing': { paths: ['/api/billing', '/v1/finance'] },
     '/curriculum': { paths: ['/v1/curriculum'] },
     '/exams': { paths: ['/api/v1/exam', '/api/v1/ebm'] },
     '/examination-board': { paths: ['/api/v1/ebm'] },
     '/file-management': { paths: ['/v1/file-management'] },
-    '/financial-management': { paths: ['/v1/financials', '/api/v1/financials'] },
+    '/file-movement': { paths: ['/v1/file-movement'] },
+    '/property-management': { paths: ['/v1/property-management'] },
+    '/grc': { paths: ['/v1/grc', '/v1/hr', '/v1/finance'] },
+    '/lecturers': { paths: ['/v1/lecturer-portal', '/v1/hr', '/api/v1/curriculum', '/api/v1/admissions', '/api/parameters'] },
+    '/projects': { paths: ['/v1/projects', '/v1/hr', '/v1/finance'] },
+    '/students': { paths: ['/v1/student-portal', '/api/v1/curriculum', '/api/v1/admissions', '/api/parameters', '/v1/hostel', '/api/billing'] },
+    '/student-portal': { paths: ['/v1/student-portal', '/api/v1/curriculum', '/api/v1/admissions', '/api/parameters', '/v1/hostel', '/api/billing'] },
+    '/financial-management': { paths: ['/v1/financials', '/api/v1/financials', '/v1/finance'] },
     '/fleet': { paths: ['/api/fleet'] },
+    '/fleet-management': { paths: ['/api/fleet'] },
+    '/inventory': { paths: ['/api/v1/inventory', '/v1/inventory'] },
+    '/assets': { paths: ['/v1/assets'] },
+    '/payment-plans': { paths: ['/v1/payment-plans', '/v1/finops/payment-plans'] },
+    '/vouchers': { paths: ['/v1/vouchers', '/v1/finops/vouchers', '/v1/finance/vote-lines'] },
+    '/vehicle-logs': { paths: ['/api/fleet'] },
+    '/vehicle-requests': { paths: ['/api/fleet'] },
     '/hostel-management': { paths: ['/v1/hostel'] },
     '/human-resource': { paths: ['/v1/hr', '/api/v1/time-attendance'] },
     '/parameters': {
@@ -39,15 +53,20 @@ export const ROUTE_ACCESS: Record<string, AccessSpec> = {
             '/api/parameters'
         ]
     },
-    '/procurement': { paths: ['/api/v1/procurement'] },
+    '/procurement': { paths: ['/v1/procurement', '/v1/finops/procurement', '/api/v1/procurement', '/v1/finance', '/v1/settings/units-of-measurement'] },
     '/receipts': { paths: ['/api/receipting'] },
-    '/system-settings': { paths: ['/v1/user', '/v1/groups', '/v1/access-control', '/api/ai'] },
+    '/system-settings': { paths: ['/v1/user', '/v1/groups', '/v1/access-control', '/v1/system-modules', '/api/ai'] },
 
     // --- System Settings sidebar ----------------------------------------
     '/system-settings/dashboard': { paths: ['/v1/user'] },
+    '/system-settings/modules': { paths: ['/v1/system-modules'] },
     '/system-settings/ai': { paths: ['/api/ai'] },
     '/system-settings/ai/providers': { paths: ['/api/ai'] },
     '/system-settings/ai/models': { paths: ['/api/ai'] },
+    '/system-settings/ai/assistant': { paths: ['/api/ai'] },
+    '/system-settings/ai/routing': { paths: ['/api/admin/ai', '/api/ai'] },
+    '/system-settings/ai/runtime': { paths: ['/api/admin/ai'] },
+    '/system-settings/ai/observability': { paths: ['/api/admin/ai', '/api/ai'] },
     '/system-settings/directory/active': { paths: ['/v1/user'] },
     '/system-settings/directory/provision': { paths: ['/v1/user'] },
     '/system-settings/directory/sessions': { paths: ['/v1/user'] },
@@ -79,6 +98,7 @@ export const ROUTE_ACCESS: Record<string, AccessSpec> = {
     '/parameters/banks': { paths: ['/v1/settings/bank'] },
     '/parameters/payment-methods': { paths: ['/v1/settings/bank'] },
     '/parameters/country': { paths: ['/v1/settings/countries'] },
+    '/parameters/units-of-measurement': { paths: ['/v1/settings/units-of-measurement'] },
     '/parameters/currency': { paths: ['/v1/financials'] }
 };
 

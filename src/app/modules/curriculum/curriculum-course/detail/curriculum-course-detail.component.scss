@@ -16,7 +16,7 @@
 
     ::ng-deep {
         .mat-mdc-tab-body-wrapper {
-            background: white;
+            background: transparent;
         }
     }
 }
@@ -24,7 +24,7 @@
 .overview-content {
     h3 {
         margin-bottom: 24px;
-        color: #333;
+        color: var(--text-primary);
     }
 }
 
@@ -33,16 +33,16 @@
     display: block;
     margin-bottom: 4px;
     font-size: 0.9rem;
-    color: #666;
+    color: var(--text-secondary);
 }
 
 p {
     margin-bottom: 0;
     font-size: 1rem;
-    color: #333;
+    color: var(--text-primary);
 }
 
 .syllabus-box {
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    background-color: #fcfcfc;
+    border: 1px solid var(--border-color);
+    background-color: var(--bg-secondary);
 }

@@ -1,0 +1,1329 @@
+/* ============================================================
+   Edupack OS ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Windows 11 Fluent 2026 refresh
+   Loaded last so it can retune every global surface, including
+   the acrylic desktop, Explorer-style windows and data grids.
+   ============================================================ */
+
+:root,
+body.dark-theme {
+  color-scheme: dark;
+
+  /* Core frosted surfaces */
+  --bg-primary: rgba(11, 24, 47, 0.74);
+  --bg-secondary: rgba(15, 32, 61, 0.56);
+  --bg-glass: rgba(13, 29, 57, 0.78);
+  --bg-glass-active: rgba(18, 40, 77, 0.88);
+  --bg-taskbar: rgba(7, 17, 35, 0.88);
+  --bg-hover: rgba(255, 255, 255, 0.075);
+  --bg-active: rgba(76, 194, 255, 0.15);
+
+  --text-primary: #f3f8ff;
+  --text-secondary: rgba(224, 238, 255, 0.72);
+  --text-tertiary: rgba(206, 226, 255, 0.5);
+  --text-inverse: #06152c;
+
+  --border-color: rgba(150, 195, 255, 0.14);
+  --border-glass: rgba(150, 205, 255, 0.2);
+  --border-active: rgba(76, 194, 255, 0.6);
+
+  --surface: #0e1f3c;
+  --surface-mica: #0a1830;
+  --surface-dark: #0d1d38;
+  --surface-hover: rgba(255, 255, 255, 0.075);
+  --surface-active: rgba(76, 194, 255, 0.16);
+
+  --accent-primary: #3b9cff;
+  --accent-hover: #65b6ff;
+  --grad-primary: linear-gradient(135deg, #2f8cff 0%, #0b5cff 100%);
+  --gold: #f7c948;
+
+  --elev-1: 0 1px 2px rgba(0, 5, 15, 0.22), 0 2px 10px rgba(0, 5, 15, 0.18);
+  --elev-2: 0 6px 22px rgba(0, 5, 15, 0.28), 0 1px 3px rgba(0, 0, 0, 0.18);
+  --elev-3: 0 16px 48px rgba(0, 4, 14, 0.4), 0 2px 8px rgba(0, 0, 0, 0.2);
+
+  /* Desktop window chrome */
+  --window-shell-bg: linear-gradient(180deg, rgba(16, 36, 70, 0.8), rgba(7, 17, 36, 0.9));
+  --window-shell-bg-active: linear-gradient(180deg, rgba(20, 44, 84, 0.88), rgba(8, 20, 42, 0.94));
+  --window-shell-border: rgba(150, 205, 255, 0.2);
+  --window-shell-border-active: rgba(76, 194, 255, 0.5);
+  --window-shell-shadow:
+    0 2px 8px rgba(0, 4, 14, 0.2),
+    0 24px 60px rgba(0, 4, 14, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --window-shell-shadow-active:
+    0 4px 12px rgba(0, 4, 14, 0.24),
+    0 30px 74px rgba(0, 4, 16, 0.52),
+    0 0 0 1px rgba(76, 194, 255, 0.34),
+    0 0 42px -8px rgba(47, 134, 255, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --window-header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015));
+  --window-header-bg-active: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+  --window-header-border: rgba(150, 205, 255, 0.13);
+  --window-content-bg: rgba(7, 17, 34, 0.42);
+  --window-icon-color: #8fe2ff;
+
+  /* Explorer-style content shell */
+  --explorer-shell-bg: linear-gradient(180deg, rgba(10, 24, 48, 0.38), rgba(5, 14, 30, 0.5));
+  --explorer-toolbar-bg: rgba(13, 29, 57, 0.55);
+  --explorer-sidebar-bg: rgba(9, 21, 43, 0.48);
+  --explorer-content-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)), rgba(9, 21, 43, 0.55);
+  --explorer-border: rgba(150, 205, 255, 0.14);
+  --explorer-content-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.06),
+    0 12px 32px rgba(0, 4, 14, 0.22);
+  --explorer-address-bg: rgba(255, 255, 255, 0.055);
+  --explorer-address-bg-hover: rgba(255, 255, 255, 0.09);
+  --explorer-address-border: rgba(150, 205, 255, 0.16);
+  --explorer-address-border-hover: rgba(120, 190, 255, 0.42);
+  --explorer-focus-ring: rgba(76, 194, 255, 0.14);
+  --explorer-button-hover: rgba(120, 190, 255, 0.14);
+  --explorer-button-active: rgba(120, 190, 255, 0.22);
+  --explorer-selection-bg: rgba(120, 190, 255, 0.16);
+}
+
+body.light-theme {
+  color-scheme: light;
+
+  --bg-primary: rgba(247, 250, 255, 0.8);
+  --bg-secondary: rgba(240, 246, 255, 0.68);
+  --bg-glass: rgba(248, 251, 255, 0.84);
+  --bg-glass-active: rgba(255, 255, 255, 0.94);
+  --bg-taskbar: rgba(245, 249, 255, 0.9);
+  --bg-hover: rgba(10, 40, 90, 0.06);
+  --bg-active: rgba(0, 112, 235, 0.12);
+
+  --text-primary: #0a1d3a;
+  --text-secondary: #3b577e;
+  --text-tertiary: #6b82a5;
+  --text-inverse: #ffffff;
+
+  --border-color: rgba(10, 50, 110, 0.12);
+  --border-glass: rgba(255, 255, 255, 0.72);
+  --border-active: rgba(0, 112, 235, 0.5);
+
+  --surface: #ffffff;
+  --surface-mica: #eef4fd;
+  --surface-dark: #ffffff;
+  --surface-hover: rgba(10, 40, 90, 0.05);
+  --surface-active: rgba(0, 112, 235, 0.1);
+
+  --accent-primary: #0f6cbd;
+  --accent-hover: #115ea3;
+  --grad-primary: linear-gradient(135deg, #0f6cbd 0%, #0b5cab 100%);
+
+  --elev-1: 0 1px 2px rgba(8, 30, 66, 0.06), 0 2px 8px rgba(8, 30, 66, 0.05);
+  --elev-2: 0 8px 24px rgba(8, 30, 66, 0.1), 0 1px 3px rgba(8, 30, 66, 0.06);
+  --elev-3: 0 18px 44px rgba(8, 30, 66, 0.16), 0 2px 8px rgba(8, 30, 66, 0.08);
+
+  --window-shell-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88), rgba(238, 246, 255, 0.94));
+  --window-shell-bg-active: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(242, 249, 255, 0.98));
+  --window-shell-border: rgba(10, 60, 130, 0.16);
+  --window-shell-border-active: rgba(15, 108, 189, 0.45);
+  --window-shell-shadow:
+    0 2px 8px rgba(8, 30, 66, 0.1),
+    0 24px 60px rgba(8, 30, 66, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  --window-shell-shadow-active:
+    0 4px 12px rgba(8, 30, 66, 0.12),
+    0 30px 74px rgba(8, 30, 66, 0.24),
+    0 0 0 1px rgba(15, 108, 189, 0.28),
+    0 0 40px -10px rgba(15, 108, 189, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --window-header-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0.25));
+  --window-header-bg-active: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0.4));
+  --window-header-border: rgba(10, 60, 130, 0.1);
+  --window-content-bg: rgba(246, 250, 255, 0.5);
+  --window-icon-color: #0f6cbd;
+
+  --explorer-shell-bg: linear-gradient(180deg, rgba(250, 252, 255, 0.6), rgba(238, 246, 255, 0.7));
+  --explorer-toolbar-bg: rgba(255, 255, 255, 0.55);
+  --explorer-sidebar-bg: rgba(244, 249, 255, 0.62);
+  --explorer-content-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.7), rgba(248, 251, 255, 0.55)), #ffffff;
+  --explorer-border: rgba(10, 60, 130, 0.12);
+  --explorer-content-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 10px 28px rgba(8, 30, 66, 0.08);
+  --explorer-address-bg: rgba(255, 255, 255, 0.72);
+  --explorer-address-bg-hover: rgba(255, 255, 255, 0.95);
+  --explorer-address-border: rgba(10, 60, 130, 0.14);
+  --explorer-address-border-hover: rgba(15, 108, 189, 0.4);
+  --explorer-focus-ring: rgba(15, 108, 189, 0.14);
+  --explorer-button-hover: rgba(15, 108, 189, 0.1);
+  --explorer-button-active: rgba(15, 108, 189, 0.18);
+  --explorer-selection-bg: rgba(15, 108, 189, 0.12);
+}
+
+/* ------------------------------------------------------------
+   Base canvas, typography and Fluent controls
+   ------------------------------------------------------------ */
+
+html,
+body {
+  background: #041126;
+}
+
+body.light-theme {
+  background: #eaf1fb;
+}
+
+body {
+  font-family: 'Segoe UI Variable', 'Segoe UI', 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  letter-spacing: 0.005em;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background: rgba(76, 194, 255, 0.34);
+  color: #ffffff;
+}
+
+body.light-theme ::selection {
+  background: rgba(15, 108, 189, 0.22);
+  color: #06152c;
+}
+
+/* Slim fluent scrollbars everywhere */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 170, 240, 0.42) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(143, 210, 255, 0.5), rgba(47, 134, 255, 0.38));
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(176, 226, 255, 0.7), rgba(64, 156, 255, 0.6));
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+body.light-theme *::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(15, 108, 189, 0.32), rgba(15, 108, 189, 0.2));
+  background-clip: padding-box;
+}
+
+/* ------------------------------------------------------------
+   Explorer page surface inside desktop module windows
+   ------------------------------------------------------------ */
+
+app-module-window .main-view {
+  margin: 8px;
+  padding: 18px 20px 24px;
+  border-radius: 10px;
+  border: 1px solid var(--explorer-border);
+  background: var(--explorer-content-bg);
+  box-shadow: var(--explorer-content-shadow);
+  scroll-behavior: smooth;
+}
+
+app-module-window .main-view .pageWrapper,
+app-module-window .main-view .page-container,
+app-module-window .main-view .content-container {
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+}
+
+app-module-window .main-view .row {
+  --bs-gutter-x: 1.25rem;
+}
+
+/* Page headers (breadcrumb component and custom headers) */
+app-module-window .main-view .page-header,
+app-module-window .main-view .content-header {
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 14px;
+}
+
+app-module-window .main-view .page-header-title,
+app-module-window .main-view .content-header h1,
+app-module-window .main-view .page-title {
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--text-primary);
+}
+
+app-module-window .main-view .breadcrumb-trail,
+app-module-window .main-view .breadcrumb {
+  color: var(--text-secondary);
+}
+
+/* Tidy up legacy surfaces that would otherwise stay white */
+app-module-window .main-view .mat-mdc-card,
+app-module-window .main-view mat-card {
+  background: var(--glass-surface-bg, var(--surface));
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--elev-1);
+  border-radius: 12px;
+}
+
+/* ------------------------------------------------------------
+   Shared Fluent panels: stats, dashboards, form cards
+   ------------------------------------------------------------ */
+
+body.dark-theme app-stats-card .stats-card,
+body.dark-theme app-dashboard-card .dashboard-card,
+body.light-theme app-stats-card .stats-card,
+body.light-theme app-dashboard-card .dashboard-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
+    var(--glass-surface-bg, var(--surface));
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--elev-1);
+  border-radius: 12px;
+}
+
+body.dark-theme app-stats-card .stats-card:hover,
+body.dark-theme app-dashboard-card .dashboard-card:hover,
+body.light-theme app-stats-card .stats-card:hover,
+body.light-theme app-dashboard-card .dashboard-card:hover {
+  border-color: rgba(120, 190, 255, 0.34);
+  box-shadow: var(--elev-2), 0 0 26px -12px rgba(76, 194, 255, 0.5);
+}
+
+body.dark-theme app-stats-card .stat-value {
+  color: #ffffff;
+  text-shadow: 0 0 18px rgba(143, 226, 255, 0.16);
+}
+
+body.dark-theme app-stats-card .stats-card .icon-wrapper,
+body.light-theme app-stats-card .stats-card .icon-wrapper {
+  border: 1px solid rgba(120, 190, 255, 0.16);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+/* Form cards / inline modal cards */
+app-form-card .fc-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+    var(--glass-surface-bg, var(--surface));
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+app-form-card .fc-card::before {
+  height: 2px;
+  background: linear-gradient(90deg, #8fe2ff, #2f86ff, rgba(47, 134, 255, 0));
+}
+
+app-form-card .fc-header {
+  background: rgba(255, 255, 255, 0.025);
+}
+
+app-form-card .fc-actions {
+  background: rgba(255, 255, 255, 0.035);
+}
+
+/* ------------------------------------------------------------
+   Data grid ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Explorer list view
+   ------------------------------------------------------------ */
+
+app-data-grid .dg-glass {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.012)),
+    var(--glass-surface-bg, var(--surface));
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  box-shadow:
+    var(--elev-1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+app-data-grid .dg-glass:hover {
+  box-shadow:
+    var(--elev-2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+app-data-grid .dg-head,
+app-data-grid .dg-sticky thead {
+  background: rgba(10, 24, 48, 0.6);
+  color: var(--text-secondary);
+}
+
+body.light-theme app-data-grid .dg-head,
+body.light-theme app-data-grid .dg-sticky thead {
+  background: rgba(234, 242, 253, 0.9);
+}
+
+app-data-grid .dg-th {
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+app-data-grid .dg-td {
+  border-bottom: 1px solid rgba(140, 185, 245, 0.08);
+}
+
+app-data-grid .dg-row:hover {
+  background: rgba(120, 190, 255, 0.075);
+}
+
+app-data-grid .dg-row.dg-selected {
+  background: rgba(76, 194, 255, 0.16);
+  box-shadow: inset 3px 0 0 #4cc2ff;
+}
+
+app-data-grid .dg-badge {
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+app-data-grid .dg-btn-primary {
+  background: var(--grad-primary);
+  border-radius: 8px;
+  box-shadow:
+    0 2px 10px rgba(11, 92, 255, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+app-data-grid .dg-btn {
+  border-radius: 8px;
+}
+
+app-data-grid .dg-glass .mat-mdc-paginator {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+body.light-theme app-data-grid .dg-glass .mat-mdc-paginator {
+  background: rgba(255, 255, 255, 0.55);
+}
+
+/* ------------------------------------------------------------
+   Material form fields ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Fluent filled with accent underline
+   ------------------------------------------------------------ */
+
+/* Selects and autocomplete panels */
+body.dark-theme .mat-mdc-select-panel,
+body.dark-theme .mat-mdc-autocomplete-panel,
+body.dark-theme .cdk-overlay-pane .mat-mdc-menu-panel {
+  background: rgba(13, 28, 54, 0.96) !important;
+  border: 1px solid var(--border-glass) !important;
+  border-radius: 10px !important;
+  box-shadow: var(--elev-3) !important;
+  backdrop-filter: blur(30px) saturate(160%);
+  -webkit-backdrop-filter: blur(30px) saturate(160%);
+}
+
+body.dark-theme .mat-mdc-option.mdc-list-item--selected:not(.mdc-list-item--disabled) {
+  background: rgba(76, 194, 255, 0.16) !important;
+}
+
+/* ------------------------------------------------------------
+   Buttons ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â Fluent command buttons with blue accent
+   ------------------------------------------------------------ */
+
+.main-view .mat-mdc-unelevated-button.mat-primary,
+.main-view .mat-mdc-raised-button.mat-primary,
+.main-view .mat-mdc-flat-button.mat-primary,
+.modal-content-body .mat-mdc-unelevated-button.mat-primary,
+.modal-content-body .mat-mdc-raised-button.mat-primary {
+  background: var(--grad-primary) !important;
+  color: #fff !important;
+  border-radius: 8px !important;
+  box-shadow:
+    0 2px 10px rgba(11, 92, 255, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22) !important;
+}
+
+.main-view .mat-mdc-unelevated-button.mat-primary:hover,
+.main-view .mat-mdc-raised-button.mat-primary:hover,
+.main-view .mat-mdc-flat-button.mat-primary:hover {
+  filter: brightness(1.08);
+  box-shadow:
+    0 6px 20px rgba(11, 92, 255, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24) !important;
+}
+
+.main-view .mat-mdc-outlined-button,
+.modal-content-body .mat-mdc-outlined-button {
+  border-radius: 8px !important;
+  border-color: var(--border-glass) !important;
+  color: var(--text-primary) !important;
+  background: rgba(255, 255, 255, 0.025);
+}
+
+.main-view .mat-mdc-outlined-button:hover,
+.modal-content-body .mat-mdc-outlined-button:hover {
+  background: var(--bg-hover) !important;
+  border-color: rgba(120, 190, 255, 0.42) !important;
+}
+
+.main-view .mat-mdc-icon-button,
+.modal-content-body .mat-mdc-icon-button {
+  border-radius: 8px !important;
+}
+
+.main-view .mat-mdc-icon-button:hover,
+.modal-content-body .mat-mdc-icon-button:hover {
+  background: rgba(120, 190, 255, 0.14) !important;
+  box-shadow: inset 0 0 0 1px rgba(150, 210, 255, 0.16);
+}
+
+/* ------------------------------------------------------------
+   Dialogs, window modals and overlays
+   ------------------------------------------------------------ */
+
+body.dark-theme .mat-mdc-dialog-surface,
+body.dark-theme .mat-dialog-container {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
+    rgba(12, 27, 53, 0.92) !important;
+  border: 1px solid var(--border-glass) !important;
+  box-shadow:
+    0 32px 80px rgba(0, 4, 16, 0.55),
+    0 0 0 1px rgba(76, 194, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  border-radius: 12px !important;
+}
+
+app-window-modal .window-modal-container {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.012)),
+    var(--bg-glass);
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  box-shadow:
+    0 32px 80px rgba(0, 4, 16, 0.5),
+    0 0 0 1px rgba(76, 194, 255, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+app-window-modal .window-modal-container::before {
+  background: linear-gradient(90deg, #8fe2ff, #2f86ff, rgba(47, 134, 255, 0));
+}
+
+app-window-modal .window-modal-container .window-header {
+  background: var(--window-header-bg);
+  border-bottom: 1px solid var(--window-header-border);
+}
+
+app-window-modal .window-modal-container .wm-icon {
+  background: linear-gradient(135deg, rgba(76, 194, 255, 0.22), rgba(47, 134, 255, 0.16));
+  border-color: rgba(76, 194, 255, 0.3);
+  color: #8fe2ff;
+}
+
+.modal-overlay,
+.modal-backdrop,
+.cdk-overlay-dark-backdrop {
+  background: rgba(2, 8, 20, 0.55) !important;
+  backdrop-filter: blur(10px) saturate(130%) !important;
+  -webkit-backdrop-filter: blur(10px) saturate(130%) !important;
+}
+
+body.light-theme .modal-overlay,
+body.light-theme .modal-backdrop,
+body.light-theme .cdk-overlay-dark-backdrop {
+  background: rgba(20, 45, 85, 0.28) !important;
+}
+
+/* ------------------------------------------------------------
+   Legacy tables ÃƒÆ’Ã†â€™Ãƒâ€ Ã¢â‚¬â„¢ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â‚¬Å¡Ã‚Â¬Ãƒâ€¦Ã‚Â¡ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã†â€™Ãƒâ€šÃ‚Â¢ÃƒÆ’Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã…Â¡Ãƒâ€šÃ‚Â¬ÃƒÆ’Ã¢â‚¬Å¡Ãƒâ€šÃ‚Â keep them legible on glass
+   ------------------------------------------------------------ */
+
+body.dark-theme .main-view table {
+  background: transparent;
+  color: var(--text-primary);
+}
+
+body.dark-theme .main-view thead {
+  background: rgba(10, 24, 48, 0.6);
+}
+
+body.dark-theme .main-view thead th {
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+body.dark-theme .main-view tbody tr {
+  border-bottom: 1px solid rgba(140, 185, 245, 0.08);
+}
+
+body.dark-theme .main-view tbody tr:hover {
+  background: rgba(120, 190, 255, 0.07);
+}
+
+body.dark-theme .main-view tbody td {
+  color: var(--text-primary);
+}
+
+/* ------------------------------------------------------------
+   Auth surfaces use the same Windows 11 wallpaper
+   ------------------------------------------------------------ */
+
+:root,
+body.dark-theme,
+body.light-theme {
+  --edupack-page-bg:
+    linear-gradient(180deg, rgba(2, 8, 20, 0.28), rgba(2, 8, 20, 0.55)),
+    url('/assets/images/backgrounds/win11-bloom.svg') center / cover no-repeat fixed;
+}
+
+body.dark-theme .unified-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+    rgba(10, 24, 48, 0.76);
+  border: 1px solid rgba(150, 205, 255, 0.18);
+  box-shadow:
+    0 40px 100px rgba(0, 4, 16, 0.6),
+    0 8px 24px rgba(0, 4, 16, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+body.light-theme .unified-card {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.82), rgba(241, 247, 255, 0.9));
+  border: 1px solid rgba(255, 255, 255, 0.8);
+}
+
+/* ------------------------------------------------------------
+   Toast notifications
+   ------------------------------------------------------------ */
+
+body.dark-theme .toast-container .ngx-toastr {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.015)),
+    rgba(12, 27, 53, 0.94) !important;
+  border: 1px solid var(--border-glass);
+  border-radius: 10px !important;
+  box-shadow: var(--elev-3), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  color: var(--text-primary) !important;
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+}
+
+/* ------------------------------------------------------------
+   Fluent focus rings
+   ------------------------------------------------------------ */
+
+.main-view button:focus-visible,
+.main-view a:focus-visible,
+.main-view input:focus-visible,
+.main-view select:focus-visible,
+.main-view textarea:focus-visible,
+.modal-content-body button:focus-visible {
+  outline: 2px solid rgba(76, 194, 255, 0.72);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   NET-METERING PARITY LAYER
+   Fluent motion, compact command bars, DataTables-style pagination
+   and smoother module views, adapted to the Edupack tokens.
+   ============================================================ */
+
+/* --- Smooth page entry inside every module window --- */
+app-module-window .main-view > * {
+  animation: w11PageIn 0.26s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes w11PageIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* --- Compact Explorer / Fluent command bars --- */
+app-module-window .toolbar-row {
+  box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+app-module-window .nav-btn,
+app-module-window .cmd-btn,
+app-module-window .cmd-btn-icon {
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.08s ease;
+}
+
+app-module-window .cmd-btn:active,
+app-module-window .cmd-btn-icon:active,
+app-module-window .nav-btn:active {
+  transform: scale(0.96);
+}
+
+/* --- Data grid toolbar (DataTables-like controls) --- */
+app-data-grid .st-toolbar {
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid var(--border-glass, var(--border-color));
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.01)),
+    var(--glass-surface-bg, var(--surface));
+  box-shadow: var(--elev-1);
+}
+
+app-data-grid .st-search {
+  height: 34px;
+  border-radius: 8px;
+  max-width: none;
+}
+
+app-data-grid .st-search-input {
+  font-size: 12.5px;
+}
+
+app-data-grid .st-btn,
+app-data-grid .st-btn-icon {
+  height: 34px;
+  border-radius: 7px;
+}
+
+app-data-grid .st-btn-icon {
+  width: 34px;
+}
+
+app-data-grid .st-btn-primary {
+  padding: 0 14px;
+  border-radius: 7px;
+  background: var(--grad-primary);
+  box-shadow:
+    0 2px 10px rgba(11, 92, 255, 0.3),
+    inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+/* Dense, Win11 list-view rows */
+app-data-grid .dg-row {
+  height: 48px;
+}
+
+app-data-grid .dg-th {
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+app-data-grid .dg-td {
+  font-size: 12.5px;
+}
+
+/* DataTables-style paginator pills */
+app-data-grid .mat-mdc-paginator {
+  min-height: 46px;
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+}
+
+app-data-grid .mat-mdc-paginator .mat-mdc-icon-button {
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  color: var(--text-secondary);
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+app-data-grid .mat-mdc-paginator .mat-mdc-icon-button:hover:not([disabled]) {
+  background: rgba(120, 190, 255, 0.12);
+  border-color: rgba(120, 190, 255, 0.28);
+  color: var(--accent-primary);
+}
+
+app-data-grid .mat-mdc-paginator .mat-mdc-icon-button[disabled] {
+  opacity: 0.35;
+}
+
+app-data-grid .mat-mdc-paginator .mat-mdc-select-value {
+  color: var(--text-primary);
+}
+
+app-data-grid .mat-mdc-paginator .mat-mdc-paginator-range-label,
+app-data-grid .mat-mdc-paginator .mat-mdc-paginator-page-size-label {
+  font-size: 11.5px;
+  color: var(--text-secondary);
+}
+
+/* --- Fluent Material button motion --- */
+.main-view .mat-mdc-button,
+.main-view .mat-mdc-unelevated-button,
+.main-view .mat-mdc-outlined-button,
+.modal-content-body .mat-mdc-button {
+  transition: transform 0.08s ease, box-shadow 0.16s ease, filter 0.16s ease, background-color 0.16s ease;
+}
+
+.main-view .mat-mdc-button:not(:disabled):active,
+.main-view .mat-mdc-unelevated-button:not(:disabled):active,
+.main-view .mat-mdc-outlined-button:not(:disabled):active {
+  transform: scale(0.97);
+}
+
+/* --- Legacy tables: DataTables / Win11 list feel --- */
+.main-view table:not(.dg-table) thead th {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-color);
+}
+
+.main-view table:not(.dg-table) tbody tr {
+  transition: background-color 0.14s ease;
+}
+
+.main-view table:not(.dg-table) tbody tr:hover {
+  background: rgba(76, 194, 255, 0.07);
+}
+
+.main-view table:not(.dg-table) tbody td {
+  font-size: 12.5px;
+}
+
+/* --- Window chrome: slightly softer, Win11-like --- */
+app-window .window-frame {
+  transition: box-shadow 0.16s ease, border-color 0.16s ease;
+}
+
+app-window .window-header {
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+/* --- Dialog polish (org forms + shared dialogs) --- */
+.org-unit-dialog-panel .mat-mdc-dialog-surface {
+  padding: 0 !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  background: transparent !important;
+}
+
+.org-unit-dialog-panel .mat-mdc-dialog-container {
+  padding: 0 !important;
+}
+
+.org-unit-dialog-panel .mat-mdc-dialog-content {
+  padding: 16px 18px !important;
+}
+
+.org-unit-dialog-panel .mat-mdc-dialog-actions {
+  padding: 12px 18px !important;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+/* --- Toasts / overlays motion --- */
+.toast-container .ngx-toastr {
+  animation: w11ToastIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes w11ToastIn {
+  from { opacity: 0; transform: translateY(8px) scale(0.98); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* --- Respect reduced motion --- */
+@media (prefers-reduced-motion: reduce) {
+  app-module-window .main-view > *,
+  .toast-container .ngx-toastr {
+    animation: none !important;
+  }
+}
+
+/* Dialog content density parity */
+.org-unit-dialog-panel .mat-mdc-dialog-content {
+  color: var(--text-primary);
+}
+
+.org-unit-dialog-panel .mat-mdc-form-field {
+  margin-bottom: 6px;
+}
+
+/* Projected window-modal chrome parity with net-metering */
+app-window-modal .window-modal-container .window-header {
+  min-height: 42px;
+  padding: 0 0 0 14px;
+}
+
+app-window-modal .window-modal-container .window-title {
+  gap: 8px;
+}
+
+app-window-modal .window-modal-container .wm-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  background: transparent;
+  border: none;
+  color: var(--accent-primary);
+}
+
+app-window-modal .window-modal-container .wm-heading {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+app-window-modal .window-modal-container .wm-subtitle {
+  font-size: 11px;
+}
+
+app-window-modal .window-modal-container .window-controls button {
+  width: 46px;
+  height: 42px;
+  border-radius: 0;
+}
+
+app-window-modal .window-modal-container .window-controls button.close-btn {
+  border-radius: 0 12px 0 0;
+}
+
+app-window-modal .window-modal-container .window-footer {
+  padding: 12px 20px 16px;
+}
+
+app-window-modal .window-modal-container .window-footer button {
+  min-width: 88px;
+  min-height: 34px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   NET-METERING FORM LANGUAGE (Bootstrap-style, label above)
+   Used by every HR dialog rebuilt in this pass.
+   ============================================================ */
+.nm-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.nm-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.nm-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.nm-label {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.nm-label .nm-required {
+  color: #fca5a5;
+  margin-left: 2px;
+}
+
+.nm-input,
+.nm-select,
+.nm-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 40px;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-primary);
+  font: inherit;
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.nm-textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.nm-input::placeholder,
+.nm-textarea::placeholder {
+  color: var(--text-tertiary);
+}
+
+.nm-input:focus,
+.nm-select:focus,
+.nm-textarea:focus {
+  border-color: #22d3ee;
+  background: rgba(16, 34, 64, 0.7);
+  box-shadow: 0 0 0 1px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.12);
+}
+
+.nm-input:disabled,
+.nm-select:disabled,
+.nm-textarea:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.nm-select {
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--text-secondary) 50%),
+    linear-gradient(135deg, var(--text-secondary) 50%, transparent 50%);
+  background-position:
+    calc(100% - 18px) calc(50% - 2px),
+    calc(100% - 13px) calc(50% - 2px);
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  padding-right: 34px;
+}
+
+.nm-select option {
+  background: #0d1f3a;
+  color: #f3f8ff;
+}
+
+.nm-invalid.nm-input,
+.nm-invalid.nm-select,
+.nm-invalid.nm-textarea {
+  border-color: rgba(239, 68, 68, 0.65);
+}
+
+.nm-error {
+  color: #f87171;
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.nm-hint {
+  color: var(--text-tertiary);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+body.light-theme .nm-input,
+body.light-theme .nm-select,
+body.light-theme .nm-textarea {
+  background: rgba(255, 255, 255, 0.8);
+  border-color: rgba(10, 60, 130, 0.18);
+}
+
+body.light-theme .nm-select option {
+  background: #ffffff;
+  color: #0a1d3a;
+}
+
+@media (max-width: 600px) {
+  .nm-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.nm-grid-3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.nm-span-2 {
+  grid-column: span 2;
+}
+
+.nm-span-3 {
+  grid-column: span 3;
+}
+
+@media (max-width: 760px) {
+  .nm-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .nm-span-2,
+  .nm-span-3 {
+    grid-column: span 1;
+  }
+}
+
+/* ============================================================
+   Per-user appearance (WorshipFlow-derived glass recipe)
+   ============================================================ */
+
+body .taskbar,
+body .start-menu-container {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.012)),
+    color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-alpha, 0.62) * 100%), transparent) !important;
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  border-color: color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-border, 0.7) * 100%), transparent) !important;
+  border-radius: var(--glass-radius, 12px) !important;
+}
+
+body .mat-mdc-dialog-surface,
+body .mat-dialog-container {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+    color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-alpha, 0.62) * 100%), transparent) !important;
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  border-radius: var(--glass-radius, 12px) !important;
+}
+
+body .modal-content,
+body .modal-content.modal-lg,
+body .mat-mdc-card.modal-content {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+    color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-alpha, 0.62) * 100%), transparent) !important;
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  border-color: color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-border, 0.7) * 100%), transparent) !important;
+  border-radius: var(--glass-radius, 12px) !important;
+}
+
+/* Glass recipe applies to every module page surface inside windows, not
+   just the flyout/taskbar. Tokens are supplied by ThemeService. */
+body app-window .window-frame,
+body app-module-window .explorer-container,
+body app-module-window .main-view {
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+}
+
+body app-module-window .main-view .mat-mdc-card,
+body app-module-window .main-view mat-card,
+body app-module-window .main-view .fc-card,
+body app-module-window .main-view .stats-card,
+body app-module-window .main-view .dashboard-card,
+body app-module-window .main-view .dg-glass,
+body app-module-window .main-view .cardWithShadow {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.045), rgba(255, 255, 255, 0.01)),
+    var(--glass-surface-bg, var(--surface)) !important;
+  border-color: color-mix(in srgb, var(--glass-tint, var(--surface)) calc(var(--glass-border, 0.7) * 100%), transparent) !important;
+  border-radius: var(--glass-radius, 12px) !important;
+  backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+  -webkit-backdrop-filter: blur(var(--glass-blur, 22px)) saturate(var(--glass-sat, 150%)) !important;
+}
+
+body .mat-mdc-dialog-content,
+body .mat-mdc-card-content {
+  background-color: transparent;
+}
+
+/* ============================================================
+   Unified form fields — Material controls inherit the same
+   uppercase labels, rounded translucent fields and cyan focus
+   treatment as the native nm-* form language.
+   ============================================================ */
+form .mat-mdc-form-field,
+.window-modal-container .mat-mdc-form-field,
+.modal-overlay .mat-mdc-form-field,
+app-form-card .mat-mdc-form-field {
+  width: 100%;
+  margin-top: 24px;
+  overflow: visible;
+}
+
+form .mat-mdc-form-field .mat-mdc-text-field-wrapper,
+.window-modal-container .mat-mdc-form-field .mat-mdc-text-field-wrapper,
+.modal-overlay .mat-mdc-form-field .mat-mdc-text-field-wrapper,
+app-form-card .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  height: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  overflow: visible;
+  border-radius: 11px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+form .mat-mdc-form-field .mat-mdc-form-field-flex,
+.window-modal-container .mat-mdc-form-field .mat-mdc-form-field-flex,
+.modal-overlay .mat-mdc-form-field .mat-mdc-form-field-flex,
+app-form-card .mat-mdc-form-field .mat-mdc-form-field-flex {
+  align-items: center;
+  height: 40px;
+  min-height: 40px;
+  overflow: visible;
+}
+
+form .mat-mdc-form-field .mat-mdc-form-field-infix,
+.window-modal-container .mat-mdc-form-field .mat-mdc-form-field-infix,
+.modal-overlay .mat-mdc-form-field .mat-mdc-form-field-infix,
+app-form-card .mat-mdc-form-field .mat-mdc-form-field-infix {
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  overflow: visible !important;
+}
+
+form .mat-mdc-form-field:has(textarea) .mat-mdc-text-field-wrapper,
+.window-modal-container .mat-mdc-form-field:has(textarea) .mat-mdc-text-field-wrapper,
+.modal-overlay .mat-mdc-form-field:has(textarea) .mat-mdc-text-field-wrapper,
+app-form-card .mat-mdc-form-field:has(textarea) .mat-mdc-text-field-wrapper {
+  height: auto;
+  min-height: 40px;
+}
+
+form .mat-mdc-form-field:has(textarea) .mat-mdc-form-field-flex,
+.window-modal-container .mat-mdc-form-field:has(textarea) .mat-mdc-form-field-flex,
+.modal-overlay .mat-mdc-form-field:has(textarea) .mat-mdc-form-field-flex,
+app-form-card .mat-mdc-form-field:has(textarea) .mat-mdc-form-field-flex {
+  height: auto;
+  min-height: 40px;
+}
+
+form .mat-mdc-form-field .mdc-floating-label,
+.window-modal-container .mat-mdc-form-field .mdc-floating-label,
+.modal-overlay .mat-mdc-form-field .mdc-floating-label,
+app-form-card .mat-mdc-form-field .mdc-floating-label {
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  top: 0 !important;
+  transform: translateY(calc(-100% - 6px)) scale(1) !important;
+  transform-origin: left bottom;
+  white-space: nowrap;
+  overflow: visible !important;
+  line-height: 1.15;
+}
+
+form .mat-mdc-form-field .mat-mdc-input-element,
+form .mat-mdc-form-field .mat-mdc-select-value-text,
+.window-modal-container .mat-mdc-form-field .mat-mdc-input-element,
+.window-modal-container .mat-mdc-form-field .mat-mdc-select-value-text,
+.modal-overlay .mat-mdc-form-field .mat-mdc-input-element,
+.modal-overlay .mat-mdc-form-field .mat-mdc-select-value-text,
+app-form-card .mat-mdc-form-field .mat-mdc-input-element,
+app-form-card .mat-mdc-form-field .mat-mdc-select-value-text {
+  color: var(--text-primary);
+  font-size: 13px;
+}
+
+form .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
+.window-modal-container .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
+.modal-overlay .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
+app-form-card .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper {
+  border-color: #22d3ee;
+  background: rgba(16, 34, 64, 0.7);
+  box-shadow: 0 0 0 1px #22d3ee, 0 0 20px rgba(34, 211, 238, 0.12);
+}
+
+form .mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper,
+.window-modal-container .mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper,
+.modal-overlay .mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper,
+app-form-card .mat-mdc-form-field .mat-mdc-form-field-subscript-wrapper {
+  padding-inline: 2px;
+}
+
+form .mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+.window-modal-container .mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+.modal-overlay .mat-mdc-form-field .mat-mdc-form-field-icon-suffix,
+app-form-card .mat-mdc-form-field .mat-mdc-form-field-icon-suffix {
+  color: var(--text-secondary);
+}
+
+body.light-theme form .mat-mdc-form-field .mat-mdc-text-field-wrapper,
+body.light-theme .window-modal-container .mat-mdc-form-field .mat-mdc-text-field-wrapper,
+body.light-theme .modal-overlay .mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: rgba(255, 255, 255, 0.86);
+  border-color: rgba(10, 60, 130, 0.18);
+}
+
+/* Keep the notched outline element because it hosts the floating label, but
+   remove its borders so the rounded field surface is drawn only once. */
+.mat-mdc-form-field .mdc-notched-outline,
+.mat-mdc-form-field .mdc-notched-outline__leading,
+.mat-mdc-form-field .mdc-notched-outline__notch,
+.mat-mdc-form-field .mdc-notched-outline__trailing {
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+.mat-mdc-form-field .mdc-notched-outline *,
+.mat-mdc-form-field .mat-mdc-form-field-focus-overlay {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+.mat-mdc-form-field .mdc-line-ripple {
+  display: none !important;
+}
+
+.mat-mdc-form-field input.mat-mdc-input-element,
+.mat-mdc-form-field textarea.mat-mdc-input-element {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.mat-mdc-form-field .mat-mdc-select-trigger,
+.mat-mdc-form-field .mat-mdc-select-arrow-wrapper {
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Keep the same field language on data-grid/search/filter controls. */
+.dg-filter-input,
+.search-toolbar .search-input,
+.search-toolbar input,
+.data-grid-search input {
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: var(--text-primary) !important;
+  outline: none !important;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.dg-filter-input:focus,
+.search-toolbar .search-input:focus,
+.search-toolbar input:focus,
+.data-grid-search input:focus {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 1px #22d3ee, 0 0 18px rgba(34, 211, 238, 0.1) !important;
+}
+
+/* SweetAlert prompts and selects inherit the same field design. */
+.swal2-container .swal2-input,
+.swal2-container .swal2-select,
+.swal2-container .swal2-textarea,
+.swal2-container .swal2-file {
+  min-height: 40px;
+  border-radius: 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #f8fafc !important;
+  font-size: 13px !important;
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.swal2-container .swal2-input:focus,
+.swal2-container .swal2-select:focus,
+.swal2-container .swal2-textarea:focus {
+  border-color: #22d3ee !important;
+  box-shadow: 0 0 0 1px #22d3ee, 0 0 18px rgba(34, 211, 238, 0.1) !important;
+}

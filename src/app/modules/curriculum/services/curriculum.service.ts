@@ -15,6 +15,11 @@ export interface DepartmentDistributionDTO {
   count: number;
 }
 
+export interface DayDensityDTO {
+  day: string;
+  count: number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -65,6 +70,19 @@ export class CurriculumService {
         lecturer: entry.curriculumClass?.course?.instructor?.firstname || ''
       }))),
       catchError(() => of([]))
+    );
+  }
+
+  getDensityData(): Observable<DayDensityDTO[]> {
+    return this.http.get<DayDensityDTO[]>(`${this.apiUrl}/analytics/density`).pipe(
+      catchError(() => of([
+        { day: 'Mon', count: 0 },
+        { day: 'Tue', count: 0 },
+        { day: 'Wed', count: 0 },
+        { day: 'Thu', count: 0 },
+        { day: 'Fri', count: 0 },
+        { day: 'Sat', count: 0 }
+      ]))
     );
   }
 }

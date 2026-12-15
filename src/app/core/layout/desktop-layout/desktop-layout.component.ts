@@ -1,9 +1,10 @@
-import { Component, inject, OnInit, HostListener, signal, computed, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject, OnInit, HostListener, signal, computed, effect, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { WindowService } from '../../services/window.service';
 import { AuthService } from '../../auth/auth.service';
 import { PermissionsService } from '../../auth/permissions.service';
+import { ThemeService } from '../../services/theme.service';
 import { TaskbarComponent } from '../taskbar/taskbar.component';
 import { StartMenuComponent } from '../start-menu/start-menu.component';
 import { DesktopCalendarWidgetComponent } from '../desktop-calendar-widget/desktop-calendar-widget.component';
@@ -15,7 +16,9 @@ import { WorkflowDrawerComponent } from '../../../shared/ui/workflow-drawer/work
 import { moduleList } from '../../../modules/home/module-list';
 import { MatDialog } from '@angular/material/dialog';
 import { SystemOverviewDialogComponent } from '../../components/system-overview-dialog/system-overview-dialog.component';
-import { getModuleConfig, filterImplementedModules } from './module-config';
+import { getModuleConfig } from './module-config';
+import { ModuleRegistryService } from '../../services/module-registry.service';
+import { NotificationService } from '../../services/notification.service';
 
 @Component({
     selector: 'app-desktop-layout',
@@ -61,6 +64,11 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
                                          [style.--tile-accent]="'#0078d4'">
                                         <div class="icon-tile" [style.background]="mod.color || 'linear-gradient(135deg,#3b82f6,#1d4ed8)'">
                                             <span class="material-icons">{{mod.iconName}}</span>
+                                            @if (mod.moduleStatus === 'MAINTENANCE') {
+                                                <span class="maintenance-badge" title="Under maintenance">
+                                                    <span class="material-icons">construction</span>
+                                                </span>
+                                            }
                                         </div>
                                         <div class="icon-label">{{mod.displayName}}</div>
                                         <div class="icon-desc">{{mod.description}}</div>
@@ -176,16 +184,37 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
     `,
     styles: [`
         .desktop-container {
+            position: relative;
             height: 100vh;
             width: 100vw;
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            background: linear-gradient(135deg, #0a1628 0%, #0d1f3c 25%, #0b1e3a 45%, #0f2847 65%, #1a1a3e 85%, #0d1f3c 100%);
+            background-color: #041126;
+            background-image:
+                radial-gradient(1200px 780px at 50% 48%, rgba(2, 8, 20, 0.02) 0%, rgba(2, 8, 20, 0.34) 72%, rgba(2, 8, 20, 0.58) 100%),
+                var(--desktop-wallpaper, url('/assets/images/backgrounds/w11_wallpaper.png'));
+            background-size: cover, cover;
+            background-position: center, center;
+            background-repeat: no-repeat;
             user-select: none;
         }
 
-        /* ── Animated background layers (Net Metering style) ── */
+        /* Soft bloom highlight + vignette layered over the wallpaper */
+        .desktop-container::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            background:
+                radial-gradient(1100px 680px at 72% 78%, rgba(76, 194, 255, 0.16), transparent 62%),
+                radial-gradient(900px 520px at 14% 12%, rgba(47, 134, 255, 0.14), transparent 60%),
+                radial-gradient(1400px 900px at 50% 50%, transparent 55%, rgba(1, 5, 15, 0.55) 100%);
+            mix-blend-mode: screen;
+        }
+
+        /* â”€â”€ Animated background layers (Net Metering style) â”€â”€ */
         .desktop-bg {
             position: absolute;
             inset: 0;
@@ -197,49 +226,54 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
         .bg-orb {
             position: absolute;
             border-radius: 50%;
-            filter: blur(80px);
-            opacity: 0.12;
-            animation: eosOrbFloat 20s ease-in-out infinite;
+            filter: blur(90px);
+            opacity: 0.2;
+            animation: eosOrbFloat 22s ease-in-out infinite;
+            mix-blend-mode: screen;
+            display: none;
         }
         .bg-orb-cyan {
-            width: 600px;
-            height: 600px;
-            top: -10%;
-            left: -5%;
-            background: radial-gradient(circle, #00AEEF 0%, transparent 70%);
+            width: 720px;
+            height: 720px;
+            top: -18%;
+            left: -8%;
+            background: radial-gradient(circle, #4cc2ff 0%, rgba(31, 118, 255, 0.35) 45%, transparent 72%);
         }
         .bg-orb-purple {
-            width: 500px;
-            height: 500px;
-            bottom: -5%;
-            right: 20%;
-            background: radial-gradient(circle, #8B5CF6 0%, transparent 70%);
+            width: 640px;
+            height: 640px;
+            bottom: -14%;
+            right: 12%;
+            background: radial-gradient(circle, #8fd8ff 0%, rgba(28, 92, 214, 0.32) 46%, transparent 74%);
             animation-delay: -7s;
         }
         .bg-orb-green {
-            width: 400px;
-            height: 400px;
-            top: 40%;
-            left: 50%;
-            background: radial-gradient(circle, #00C853 0%, transparent 70%);
+            width: 540px;
+            height: 540px;
+            top: 38%;
+            left: 46%;
+            background: radial-gradient(circle, #2f86ff 0%, rgba(18, 68, 168, 0.28) 50%, transparent 74%);
             animation-delay: -14s;
         }
 
         .bg-grid {
             position: absolute;
             inset: 0;
+            display: none;
+            opacity: 0.35;
             background-image:
-                linear-gradient(rgba(0, 174, 239, 0.03) 1px, transparent 1px),
-                linear-gradient(90deg, rgba(0, 174, 239, 0.03) 1px, transparent 1px);
-            background-size: 60px 60px;
-            mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 70%);
-            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 30%, transparent 70%);
+                linear-gradient(rgba(120, 190, 255, 0.035) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(120, 190, 255, 0.035) 1px, transparent 1px);
+            background-size: 72px 72px;
+            mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 68%);
+            -webkit-mask-image: radial-gradient(ellipse at 50% 40%, black 20%, transparent 68%);
         }
 
         #desktop-particle-canvas {
             position: absolute;
             inset: 0;
             z-index: 1;
+            display: none;
         }
 
         @keyframes eosOrbFloat {
@@ -269,39 +303,70 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
         }
 
         .module-category__header {
-            display: flex;
+            display: inline-flex;
             align-items: center;
-            margin-bottom: 12px;
-            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 14px;
+            padding: 6px 14px 6px 10px;
+            color: rgba(255, 255, 255, 0.92);
+            background: rgba(7, 18, 38, 0.34);
+            border: 1px solid rgba(130, 190, 255, 0.16);
+            border-radius: 999px;
+            backdrop-filter: blur(22px) saturate(140%);
+            -webkit-backdrop-filter: blur(22px) saturate(140%);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 6px 18px rgba(0, 4, 12, 0.24);
         }
 
         .header-line {
             width: 4px;
             height: 16px;
-            background: #0078d4; /* Windows Acccent */
-            margin-right: 12px;
+            background: linear-gradient(180deg, #8fe2ff, #2f86ff);
+            margin-right: 10px;
             border-radius: 2px;
-            box-shadow: 0 0 8px rgba(0, 120, 212, 0.6);
+            box-shadow: 0 0 10px rgba(76, 194, 255, 0.65);
         }
 
         .module-category__header h4 {
             margin: 0;
-            font-size: 1.1rem;
-            font-weight: 500;
+            font-size: 0.78rem;
+            font-weight: 600;
             text-transform: uppercase;
-            letter-spacing: 1px;
-            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
-            font-family: 'Segoe UI', sans-serif;
+            letter-spacing: 1.2px;
+            text-shadow: 0 2px 6px rgba(0,0,0,0.55);
+            font-family: 'Segoe UI Variable', 'Segoe UI', sans-serif;
         }
 
         .desktop-icons-grid {
-            display: flex;
-            flex-direction: row;
-            flex-wrap: wrap;
+            display: grid;
+            grid-template-columns: repeat(6, 136px);
+            align-items: start;
             gap: 16px;
         }
 
-        /* ── Icon tile container ── */
+        .desktop-icons-grid.size-large {
+            grid-template-columns: repeat(6, 148px);
+        }
+
+        .desktop-icons-grid.size-small {
+            grid-template-columns: repeat(6, 108px);
+        }
+
+        @media (max-width: 1100px) {
+            .desktop-icons-grid,
+            .desktop-icons-grid.size-large,
+            .desktop-icons-grid.size-small {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 680px) {
+            .desktop-icons-grid,
+            .desktop-icons-grid.size-large,
+            .desktop-icons-grid.size-small {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        /* â”€â”€ Icon tile container â”€â”€ */
         .desktop-icon {
             --tile-accent: #0078d4;
             display: flex;
@@ -309,17 +374,18 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
             align-items: center;
             gap: 6px;
             cursor: pointer;
-            padding: 12px 10px 10px;
+            padding: 14px 12px 12px;
             border-radius: 14px;
-            background: rgba(255, 255, 255, 0.055);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+            backdrop-filter: blur(16px) saturate(150%);
+            -webkit-backdrop-filter: blur(16px) saturate(150%);
+            border: 1px solid rgba(150, 200, 255, 0.1);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 6px 18px rgba(0, 5, 15, 0.16);
             transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1),
                         box-shadow 0.28s cubic-bezier(0.16, 1, 0.3, 1),
                         background 0.28s ease, border-color 0.28s ease;
-            width: 132px;
+            width: 100%;
+            box-sizing: border-box;
             position: relative;
             overflow: hidden;
         }
@@ -334,11 +400,11 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
 
         .desktop-icon:hover {
             transform: translateY(-4px) scale(1.03);
-            background: rgba(255, 255, 255, 0.10);
-            border-color: rgba(255, 255, 255, 0.16);
-            box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22),
-                        0 0 0 1px var(--tile-accent),
-                        0 0 26px -4px var(--tile-accent);
+            background: linear-gradient(180deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.04));
+            border-color: rgba(143, 226, 255, 0.38);
+            box-shadow: 0 18px 44px rgba(0, 4, 12, 0.34),
+                        0 0 0 1px rgba(76, 194, 255, 0.42),
+                        0 0 30px -4px rgba(76, 194, 255, 0.5);
         }
 
         .desktop-icon:active {
@@ -350,8 +416,9 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
             transform: translateY(0) scale(0.96);
         }
 
-        /* ── Coloured tile (the "app icon" square) ── */
+        /* â”€â”€ Coloured tile (the "app icon" square) â”€â”€ */
         .icon-tile {
+            position: relative;
             width: 40px;
             height: 40px;
             border-radius: 12px;
@@ -362,6 +429,26 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.18);
             transition: box-shadow 0.18s ease, transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
             flex-shrink: 0;
+        }
+
+        .maintenance-badge {
+            position: absolute;
+            right: -5px;
+            top: -5px;
+            display: grid;
+            place-items: center;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #f59e0b;
+            border: 2px solid rgba(4, 17, 38, 0.9);
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .maintenance-badge .material-icons {
+            font-size: 10px;
+            color: #1f1300;
+            text-shadow: none;
         }
 
         .desktop-icon:hover .icon-tile {
@@ -390,21 +477,21 @@ import { getModuleConfig, filterImplementedModules } from './module-config';
             text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
         }
 
-        /* ── Size variants ── */
-        .size-large .desktop-icon { width: 148px; }
+        /* â”€â”€ Size variants â”€â”€ */
+        .size-large .desktop-icon { width: 100%; }
         .size-large .icon-tile    { width: 52px; height: 52px; border-radius: 14px; }
         .size-large .icon-tile .material-icons { font-size: 30px; }
         .size-large .icon-label   { font-size: 0.8rem; }
 
-        .size-medium .desktop-icon { width: 132px; }   /* default */
+        .size-medium .desktop-icon { width: 100%; }   /* default */
 
-        .size-small .desktop-icon { width: 108px; }
+        .size-small .desktop-icon { width: 100%; }
         .size-small .icon-tile    { width: 34px; height: 34px; border-radius: 10px; }
         .size-small .icon-tile .material-icons { font-size: 20px; }
         .size-small .icon-label   { font-size: 0.7rem; }
         .size-small .icon-desc    { display: none; }
 
-        /* ── Label ── */
+        /* â”€â”€ Label â”€â”€ */
         .icon-label {
             font-size: 0.72rem;
             text-align: center;
@@ -517,11 +604,21 @@ export class DesktopLayoutComponent implements OnInit {
     windowService = inject(WindowService);
     authService = inject(AuthService);
     private readonly permissions = inject(PermissionsService);
+    private readonly themeService = inject(ThemeService);
+    private readonly moduleRegistry = inject(ModuleRegistryService);
+    private readonly notifications = inject(NotificationService);
     router = inject(Router);
     dialog = inject(MatDialog); // Inject MatDialog
 
     isStartMenuOpen = false;
     filteredModules = signal<any[]>([]);
+
+    constructor() {
+        effect(() => {
+            this.moduleRegistry.version();
+            this.filteredModules.set(this.getModulesBoundByRole());
+        });
+    }
 
     // Grouped modules for display
     groupedModules = computed(() => {
@@ -577,9 +674,15 @@ export class DesktopLayoutComponent implements OnInit {
     };
 
     ngOnInit() {
+        // Load the signed-in user's saved appearance after authentication.
+        this.themeService.loadPreferences();
+
         // Initialize filtered modules, then refresh once the user's assigned
         // routes have loaded so only granted modules stay visible.
         this.filteredModules.set(this.getModulesBoundByRole());
+        this.moduleRegistry.load().then(() => {
+            this.filteredModules.set(this.getModulesBoundByRole());
+        });
         this.permissions.load().then(() => {
             this.filteredModules.set(this.getModulesBoundByRole());
         });
@@ -597,7 +700,7 @@ export class DesktopLayoutComponent implements OnInit {
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
 
-        const colors = ['rgba(0,174,239,', 'rgba(0,200,83,', 'rgba(139,92,246,', 'rgba(255,193,7,'];
+        const colors = ['rgba(76,194,255,', 'rgba(143,226,255,', 'rgba(47,134,255,', 'rgba(197,240,255,'];
         let particles: { x: number; y: number; vx: number; vy: number; r: number; cl: string; a: number }[] = [];
         let raf = 0;
 
@@ -833,7 +936,12 @@ export class DesktopLayoutComponent implements OnInit {
     launch(mod: any) {
         this.closeContextMenu();
 
-        if (!this.permissions.canAccessRoute(mod.route)) {
+        if (!this.permissions.canAccessRoute(mod.route) || this.moduleRegistry.isDisabled(mod.route)) {
+            return;
+        }
+
+        if (this.moduleRegistry.isMaintenance(mod.route)) {
+            this.openMaintenance(mod);
             return;
         }
 
@@ -878,9 +986,13 @@ export class DesktopLayoutComponent implements OnInit {
         });
     }
 
+    private openMaintenance(mod: any): void {
+        this.notifications.maintenance(mod?.displayName);
+    }
+
     private getModulesBoundByRole() {
-        // Only surface implemented modules that the current user's groups grant.
-        return filterImplementedModules(moduleList)
-            .filter(mod => this.permissions.canAccessRoute(mod.route));
+        // The desktop/home page mirrors module-list.ts, with administrator
+        // visibility/maintenance overrides applied from the module registry.
+        return this.moduleRegistry.applyTo([...moduleList]);
     }
 }

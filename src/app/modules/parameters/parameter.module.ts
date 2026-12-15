@@ -11,6 +11,7 @@ import { HolidayComponent } from './holiday/holiday.component';
 import { PaymentMethodsComponent } from './payment-methods/payment-methods.component';
 import { CountryComponent } from './country/country.component';
 import { CurrencyComponent } from './currency/currency.component';
+import { UnitOfMeasurementListComponent } from './units-of-measurement/unit-of-measurement-list.component';
 @NgModule({
     declarations: [],
     imports: [
@@ -24,7 +25,8 @@ import { CurrencyComponent } from './currency/currency.component';
         HolidayComponent,
         PaymentMethodsComponent,
         CountryComponent,
-        CurrencyComponent
+        CurrencyComponent,
+        UnitOfMeasurementListComponent
     ]
 })
 export class ParametersModule { }

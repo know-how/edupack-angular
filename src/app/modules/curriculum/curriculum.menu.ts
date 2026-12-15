@@ -7,7 +7,7 @@ export const curriculumMenu: NavItem[] = [
   {
     displayName: 'Dashboard',
     route: '/curriculum/dashboard',
-    // component: CurriculumComponent // Use route instead of component for loading
+    componentLoader: () => import('./curriculum-dashboard/curriculum-dashboard.component').then(m => m.CurriculumDashboardComponent)
   },
   {
     displayName: 'Program',
@@ -49,7 +49,7 @@ export const curriculumMenu: NavItem[] = [
     displayName: 'Timetable',
     iconName: 'ti-calendar',
     route: '/curriculum/timetable',
-    // component: TimetableManagerComponent
+    componentLoader: () => import('./timetable-manager/timetable-manager.component').then(m => m.TimetableManagerComponent)
   },
   {
     navCap: 'Settings',

@@ -69,6 +69,28 @@ export class NotificationService {
         });
     }
 
+    /** Maintenance notice shown when a disabled-for-use module is opened. */
+    maintenance(moduleName?: string): void {
+        Swal.fire({
+            icon: 'warning',
+            title: 'Module under maintenance',
+            text: moduleName
+                ? `${moduleName} is currently under scheduled maintenance. Please try again later.`
+                : 'This module is currently under scheduled maintenance. Please try again later.',
+            confirmButtonText: 'OK',
+            confirmButtonColor: '#f59e0b',
+            background: '#0d1b30',
+            color: '#f8fafc',
+            iconColor: '#fbbf24',
+            customClass: {
+                popup: 'edupack-maintenance-alert',
+                title: 'edupack-maintenance-title',
+                htmlContainer: 'edupack-maintenance-text',
+                confirmButton: 'edupack-maintenance-confirm'
+            }
+        });
+    }
+
     /**
      * Show an input dialog
      * @param title Title of the dialog

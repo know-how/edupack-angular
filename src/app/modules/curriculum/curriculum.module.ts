@@ -6,15 +6,8 @@ import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } f
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
 import { DataGridComponent } from "../../shared/ui/data-grid/data-grid.component";
-import { CurriculumProgramComponent } from "./curriculum-program/curriculum-program.component";
 import { CurriculumComponent } from "./curriculum.component";
-import { CurriculumCategoryComponent } from "./curriculum-category/curriculum-category.component";
 import { CurriculumRoutes } from "./curriculum.routes";
-import { CurriculumCourseComponent } from "./curriculum-course/curriculum-course.component";
-import { CurriculumRubricComponent } from "./curriculum-rubric/curriculum-rubric.component";
-import { CurriculumSectionComponent } from "./curriculum-section/curriculum-section.component";
-import { CurriculumGradingCriteriaComponent } from "./curriculum-grading-criteria/curriculum-grading-criteria.component";
-import { CurriculumOutcomeComponent } from "./curriculum-outcome/curriculum-outcome.component";
 import {
   FiltableSelectInputComponent
 } from "../../utilities/components/filtable-select-input/filtable-select-input.component";
@@ -24,15 +17,7 @@ import { WindowModalComponent } from "../../utilities/components/window-modal/wi
 
 @NgModule({
   declarations: [
-    CurriculumComponent,
-    CurriculumProgramComponent,
-    CurriculumCategoryComponent,
-    CurriculumCourseComponent,
-    CurriculumRubricComponent,
-    CurriculumSectionComponent,
-    CurriculumGradingCriteriaComponent,
-    CurriculumOutcomeComponent
-    // CurriculumCourseRes
+    CurriculumComponent
   ],
   imports: [
     CurriculumRoutes,

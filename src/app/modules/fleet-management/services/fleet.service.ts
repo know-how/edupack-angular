@@ -9,7 +9,12 @@ import {
     VehicleDailyLog,
     VehicleRequestDecision,
     MaintenanceScheduleItem,
-    FleetDashboardStats
+    FleetDashboardStats,
+    VehicleDriver,
+    VehicleExpense,
+    VehicleExpenseSummary,
+    CurrentVehicleLicense,
+    VehicleManagerDetail
 } from '../interfaces/fleet.interfaces';
 
 @Injectable({
@@ -85,6 +90,80 @@ export class FleetRequestService extends BaseCrudService<VehicleRequest, Vehicle
 })
 export class FleetLogService extends BaseCrudService<VehicleDailyLog, VehicleDailyLog, VehicleDailyLog> {
     protected override endpoint = '/api/fleet/daily-logs';
+
+    protected override actions: CrudActions = {
+        ...this.actions,
+        findAll: 'all',
+        create: '',
+        findById: '',
+        update: '',
+        delete: ''
+    };
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class FleetDriverService extends BaseCrudService<VehicleDriver, VehicleDriver, VehicleDriver> {
+    protected override endpoint = '/api/fleet/drivers';
+
+    protected override actions: CrudActions = {
+        ...this.actions,
+        findAll: 'all',
+        create: '',
+        findById: '',
+        update: '',
+        delete: ''
+    };
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class FleetExpenseService extends BaseCrudService<VehicleExpense, VehicleExpense, VehicleExpense> {
+    protected override endpoint = '/api/fleet/expenses';
+
+    protected override actions: CrudActions = {
+        ...this.actions,
+        findAll: 'all',
+        create: '',
+        findById: '',
+        update: '',
+        delete: ''
+    };
+
+    getSummary(): Observable<VehicleExpenseSummary> {
+        return this.http.get<VehicleExpenseSummary>(
+            `${environment.apiUrl}${this.endpoint}/summary`);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class FleetLicenseService extends BaseCrudService<CurrentVehicleLicense, CurrentVehicleLicense, CurrentVehicleLicense> {
+    protected override endpoint = '/api/fleet/licenses';
+
+    protected override actions: CrudActions = {
+        ...this.actions,
+        findAll: 'all',
+        create: '',
+        findById: '',
+        update: '',
+        delete: ''
+    };
+
+    getExpiring(days = 30): Observable<CurrentVehicleLicense[]> {
+        return this.http.get<CurrentVehicleLicense[]>(
+            `${environment.apiUrl}${this.endpoint}/expiring?days=${days}`);
+    }
+}
+
+@Injectable({
+    providedIn: 'root'
+})
+export class FleetManagerService extends BaseCrudService<VehicleManagerDetail, VehicleManagerDetail, VehicleManagerDetail> {
+    protected override endpoint = '/api/fleet/managers';
 
     protected override actions: CrudActions = {
         ...this.actions,

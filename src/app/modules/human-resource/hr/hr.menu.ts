@@ -34,21 +34,9 @@ export const hrMenu: NavItem[] = [
     componentLoader: () => import('./designation/designation.component').then(m => m.DesignationComponent)
   },
   {
-    displayName: 'Departments',
-    iconName: 'corporate_fare', // The standard icon for a building/department
-    route: '/human-resource/hr/department-management',
-    componentLoader: () => import('./department/department.component').then(m => m.DepartmentComponent)
-  },
-  {
-    displayName: 'Sub Departments',
-    iconName: 'account_tree', // Perfectly illustrates a parent-child hierarchy
-    route: '/human-resource/hr/sub-department-management',
-    componentLoader: () => import('./sub-department/sub-department.component').then(m => m.SubDepartmentComponent)
-  },
-  {
-    displayName: 'Sections',
-    iconName: 'splitscreen', // Represents a division or section of a larger group
-    route: '/human-resource/hr/section-management',
-    componentLoader: () => import('./section/section.component').then(m => m.SectionComponent)
+    displayName: 'Organisation Structure',
+    iconName: 'account_tree', // Parent-child hierarchy of departments, sub departments and sections
+    route: '/human-resource/hr/organisation-structure',
+    componentLoader: () => import('./organisation-structure/organisation-structure.component').then(m => m.OrganisationStructureComponent)
   },
 ];

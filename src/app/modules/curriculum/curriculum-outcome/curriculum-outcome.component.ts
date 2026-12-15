@@ -1,6 +1,14 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { CommonModule } from "@angular/common";
 import { CurriculumOutcomeService } from "../services/curriculum-outcome/curriculum-outcome.service";
-import { FormBuilder, FormGroup, Validators } from "@angular/forms";
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from "@angular/forms";
+import { MatButtonModule } from "@angular/material/button";
+import { MatFormFieldModule } from "@angular/material/form-field";
+import { MatInputModule } from "@angular/material/input";
+import { DataGridComponent } from "../../../shared/ui/data-grid/data-grid.component";
+import { BreadcrumbComponent } from "../../../core/layout/breadcrumb/breadcrumb.component";
+import { WindowModalComponent } from "../../../utilities/components/window-modal/window-modal.component";
+import { FiltableSelectInputComponent } from "../../../utilities/components/filtable-select-input/filtable-select-input.component";
 import { TableActionInterface, TableDataItemInterface } from "../../../utilities";
 import { TableColumnHeader } from "../../../utilities/interfaces/TableColumnHeader";
 import { CreateButtonInterface } from "../../../utilities/interfaces/CreateButtonInterface";
@@ -20,9 +28,20 @@ import { PaginationSearchAndSort } from "../../../utilities/PaginationSearchAndS
 
 @Component({
   selector: 'app-curriculum-outcome',
+  standalone: true,
+  imports: [
+    CommonModule,
+    ReactiveFormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    DataGridComponent,
+    BreadcrumbComponent,
+    WindowModalComponent,
+    FiltableSelectInputComponent,
+  ],
   templateUrl: './curriculum-outcome.component.html',
-  styleUrl: './curriculum-outcome.component.scss',
-  standalone: false
+  styleUrl: './curriculum-outcome.component.scss'
 })
 export class CurriculumOutcomeComponent extends PaginationSearchAndSort implements OnInit {
   private readonly outcomeService = inject(CurriculumOutcomeService);

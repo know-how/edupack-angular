@@ -30,6 +30,22 @@ export const moduleList: ModuleList[] = [
     description: 'Centralised document storage, sharing and version control'
   },
   {
+    displayName: 'File Movement',
+    iconName: 'folder_shared',
+    category: 'Administration',
+    route: '/file-movement',
+    color: 'linear-gradient(135deg, #0ea5e9, #0284c7)',
+    description: 'Register physical files, borrowing requests, issues and transfers'
+  },
+  {
+    displayName: 'Property Management',
+    iconName: 'apartment',
+    category: 'Administration',
+    route: '/property-management',
+    color: 'linear-gradient(135deg, #14b8a6, #0f766e)',
+    description: 'Property register, ownership changes, disconnections and documents'
+  },
+  {
     displayName: 'Governance Risk & Compliance',
     iconName: 'gavel',
     category: 'Administration',
@@ -77,15 +93,6 @@ export const moduleList: ModuleList[] = [
     color: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
     description: 'Student records, academic progress and self-service portal'
   },
-  {
-    displayName: 'User Manager',
-    iconName: 'manage_accounts',
-    category: 'Administration',
-    route: '/users',
-    color: 'linear-gradient(135deg, #64748b, #334155)',
-    description: 'User accounts, roles, group permissions and access rights'
-  },
-
   // =======================================================
   // ==                   Academics                       ==
   // =======================================================
@@ -164,6 +171,14 @@ export const moduleList: ModuleList[] = [
     route: '/inventory',
     color: 'linear-gradient(135deg, #8b5cf6, #7c3aed)',
     description: 'Stock control, requisitions, and inventory valuation'
+  },
+  {
+    displayName: 'Asset Management',
+    iconName: 'inventory',
+    category: 'Financial',
+    route: '/assets',
+    color: 'linear-gradient(135deg, #f97316, #c2410c)',
+    description: 'Fixed-asset register, maintenance, disposals and classifications'
   },
   {
     displayName: 'Payment Gateway',

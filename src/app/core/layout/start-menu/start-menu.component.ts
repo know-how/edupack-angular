@@ -2,10 +2,11 @@ import { Component, EventEmitter, Output, inject, ViewChild, ElementRef, AfterVi
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { moduleList } from '../../../modules/home/module-list';
-import { filterImplementedModules } from '../desktop-layout/module-config';
 import { WindowService } from '../../services/window.service';
 import { AuthService } from '../../auth/auth.service';
 import { PermissionsService } from '../../auth/permissions.service';
+import { ModuleRegistryService } from '../../services/module-registry.service';
+import { NotificationService } from '../../services/notification.service';
 import { Router } from '@angular/router';
 
 @Component({
@@ -39,6 +40,11 @@ import { Router } from '@angular/router';
                     <div class="app-item" (click)="launch(mod)">
                         <div class="app-icon" [style.background]="getRandomColor(mod.displayName || '')">
                             <span class="material-icons">{{ mod.iconName }}</span>
+                            @if (mod.moduleStatus === 'MAINTENANCE') {
+                                <span class="app-maintenance" title="Under maintenance">
+                                    <span class="material-icons">construction</span>
+                                </span>
+                            }
                         </div>
                         <span class="app-name">{{ mod.displayName }}</span>
                     </div>
@@ -73,7 +79,7 @@ import { Router } from '@angular/router';
                 <div class="avatar-circle">
                     <span class="material-icons">person</span>
                 </div>
-                <span class="username-text">{{ authService.user()?.username || 'User' }}</span>
+                <span class="username-text">{{ userDisplayName }}</span>
             </div>
             
             <div class="power-controls">
@@ -97,11 +103,11 @@ import { Router } from '@angular/router';
         max-width: calc(100vw - 24px);
         height: 700px;
         max-height: 85vh;
-        background: rgba(30, 30, 34, 0.92);
-        backdrop-filter: blur(40px) saturate(125%);
-        -webkit-backdrop-filter: blur(40px) saturate(125%);
-        border-radius: 14px;
-        border: 1px solid rgba(255, 255, 255, 0.08);
+        background: color-mix(in srgb, var(--glass-tint, #1e1e22) calc(var(--glass-alpha, 0.62) * 100%), transparent);
+        backdrop-filter: blur(var(--glass-blur, 40px)) saturate(var(--glass-sat, 150%));
+        -webkit-backdrop-filter: blur(var(--glass-blur, 40px)) saturate(var(--glass-sat, 150%));
+        border-radius: var(--glass-radius, 14px);
+        border: 1px solid color-mix(in srgb, var(--glass-tint, #1e1e22) calc(var(--glass-border, 0.7) * 100%), transparent);
         box-shadow:
             0 0 0 1px rgba(0, 0, 0, 0.2),
             0 4px 20px rgba(0, 0, 0, 0.35),
@@ -237,6 +243,7 @@ import { Router } from '@angular/router';
     }
 
     .app-icon {
+        position: relative;
         width: 48px;
         height: 48px;
         border-radius: 10px;
@@ -247,6 +254,24 @@ import { Router } from '@angular/router';
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.25);
         background: linear-gradient(135deg, #6366f1, #8b5cf6); /* Fallback */
         transition: transform 0.18s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease;
+    }
+
+    .app-maintenance {
+        position: absolute;
+        right: -4px;
+        bottom: -4px;
+        width: 18px;
+        height: 18px;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: #f59e0b;
+        border: 2px solid #111827;
+    }
+
+    .app-maintenance .material-icons {
+        font-size: 10px;
+        color: #1f1300;
     }
 
     .app-item:hover .app-icon {
@@ -403,8 +428,8 @@ import { Router } from '@angular/router';
 
     /* ── Light theme: mica light surface ───────────────────────── */
     :host-context(body.light-theme) .start-menu-container {
-        background: rgba(243, 244, 249, 0.92);
-        border: 1px solid rgba(0, 0, 0, 0.08);
+        background: color-mix(in srgb, var(--glass-tint, #f3f4f9) calc(var(--glass-alpha, 0.62) * 100%), transparent);
+        border: 1px solid color-mix(in srgb, var(--glass-tint, #f3f4f9) calc(var(--glass-border, 0.7) * 100%), transparent);
         box-shadow:
             0 0 0 1px rgba(0, 0, 0, 0.04),
             0 4px 20px rgba(0, 0, 0, 0.1),
@@ -450,6 +475,8 @@ export class StartMenuComponent implements AfterViewInit {
     windowService = inject(WindowService);
     authService = inject(AuthService);
     private readonly permissions = inject(PermissionsService);
+    private readonly moduleRegistry = inject(ModuleRegistryService);
+    private readonly notifications = inject(NotificationService);
     router = inject(Router);
 
     searchQuery = '';
@@ -460,6 +487,7 @@ export class StartMenuComponent implements AfterViewInit {
 
     ngAfterViewInit() {
         this.permissions.load();
+        this.moduleRegistry.load();
         // Net Metering parity: focus the Start search field shortly after the menu opens
         setTimeout(() => {
             this.searchInput?.nativeElement.focus();
@@ -467,14 +495,13 @@ export class StartMenuComponent implements AfterViewInit {
     }
 
     getFilteredModules() {
-        // Touch the permissions revision so OnPush re-renders once routes load.
-        this.permissions.version();
-        const implemented = filterImplementedModules(moduleList)
-            .filter(m => this.permissions.canAccessRoute(m.route));
+        // Start menu mirrors module-list.ts, with administrator registry
+        // overrides for hidden, renamed and maintenance modules.
+        const modules = this.moduleRegistry.applyTo([...moduleList]);
         if (!this.searchQuery) {
-            return implemented;
+            return modules;
         }
-        return implemented.filter(m =>
+        return modules.filter(m =>
             (m.displayName || '').toLowerCase().includes(this.searchQuery.toLowerCase())
         );
     }
@@ -485,7 +512,13 @@ export class StartMenuComponent implements AfterViewInit {
     }
 
     launch(mod: any) {
-        if (!this.permissions.canAccessRoute(mod.route)) {
+        if (!this.permissions.canAccessRoute(mod.route) || this.moduleRegistry.isDisabled(mod.route)) {
+            return;
+        }
+
+        if (this.moduleRegistry.isMaintenance(mod.route)) {
+            this.closeMenu.emit();
+            this.notifications.maintenance(mod.displayName);
             return;
         }
 
@@ -565,15 +598,27 @@ export class StartMenuComponent implements AfterViewInit {
         this.closeMenu.emit();
     }
 
+    get userDisplayName(): string {
+        const user = this.authService.user();
+        return user?.fullname || user?.username || 'User';
+    }
+
     openProfile() {
-        console.log('Opening profile...');
         this.closeMenu.emit();
-        // The desktop shell renders module windows, not router-outlets, so
-        // open the user-management surface as a window (nearest profile surface).
-        const mod = moduleList.find(m => m.route === '/system-settings');
-        if (mod) {
-            this.launch(mod);
-        }
+        import('../../profile/profile.component').then(module => {
+            const existing = this.windowService.windows().find(w => w.id === 'my-profile');
+            if (existing) {
+                this.windowService.focus(existing.id);
+                return;
+            }
+            this.windowService.open(module.ProfileComponent, {
+                id: 'my-profile',
+                title: 'My Profile',
+                icon: 'account_circle',
+                width: 980,
+                height: 760,
+            });
+        });
     }
 
     openSettings() {

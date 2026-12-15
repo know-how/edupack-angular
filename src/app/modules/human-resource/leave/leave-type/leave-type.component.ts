@@ -27,6 +27,7 @@ import { MatIconModule } from "@angular/material/icon";
 import { BreadcrumbComponent } from "../../../../core/layout/breadcrumb/breadcrumb.component";
 import { DataGridComponent } from "../../../../shared/ui/data-grid/data-grid.component";
 import { FiltableSelectInputComponent } from "../../../../utilities/components/filtable-select-input/filtable-select-input.component";
+import { FormDraftService } from "../../../../utilities/services/form-draft.service";
 
 @Component({
   selector: 'app-leave-type',
@@ -53,8 +54,10 @@ import { FiltableSelectInputComponent } from "../../../../utilities/components/f
 export class LeaveTypeComponent extends PaginationSearchAndSort implements OnInit {
   private readonly leaveTypeService = inject(LeaveTypeService);
   private readonly leaveAttachmentTypeService = inject(LeaveTypeAttachmentService);
+  private readonly drafts = inject(FormDraftService);
 
   leaveAttachments: LeaveAttachmentTypeInterface[] = [];
+  editingId: number | null = null;
 
   leaveTypeForm!: FormGroup;
 
@@ -157,10 +160,15 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
             return pageData.content.map((item: LeaveTypeInterface) => ({
               id: item.id,
               name: item.name,
+              description: item.description,
+              eligibilityCriteria: item.eligibilityCriteria,
+              duration: item.duration,
               isPaid: item.isPaid,
               accrualRate: item.accrualRate,
               maximumAccumulation: item.maximumAccumulation,
               carryoverAllowed: item.carryoverAllowed,
+              documentationRequirements: item.documentationRequirements,
+              usageRestrictions: item.usageRestrictions,
               active: item.active,
             }));
           } else {
@@ -226,29 +234,46 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
       });
   }
 
+  get draftKey(): string {
+    return this.editingId ? `leave-type-${this.editingId}` : 'leave-type-new';
+  }
+
+  saveDraft(): void {
+    this.drafts.save(this.draftKey, this.leaveTypeForm.value);
+    this.notificationService.success(this.translateService.instant("Draft saved"));
+  }
+
   createLeaveType() {
-    console.log(this.leaveTypeForm.value)
     if (!this.leaveTypeForm.valid) {
+      this.leaveTypeForm.markAllAsTouched();
       this.notificationService.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.leaveTypeService.create(this.leaveTypeForm.value)
-      .subscribe({
-        next: (leaveType) => {
-          if (leaveType) {
-            this.notificationService.success(this.translateService.instant("Leave type successfully created"));
-          }
-          this.loadData();
-          this.closeModal()
-        },
-        error: (error: HttpErrorResponse) => {
-          let errorMessage = this.translateService.instant(error.message);
-          if (error.error && error.error.message) {
-            errorMessage += `.${error.error.message} `;
-          }
-          this.notificationService.error(errorMessage);
+
+    const payload = this.leaveTypeForm.value;
+    const request = this.editingId
+      ? this.leaveTypeService.update(this.editingId, payload)
+      : this.leaveTypeService.create(payload);
+
+    request.subscribe({
+      next: (leaveType) => {
+        if (leaveType) {
+          this.notificationService.success(
+            this.translateService.instant(this.editingId ? "Leave type successfully updated" : "Leave type successfully created")
+          );
         }
-      });
+        this.drafts.clear(this.draftKey);
+        this.loadData();
+        this.closeModal();
+      },
+      error: (error: HttpErrorResponse) => {
+        let errorMessage = this.translateService.instant(error.message);
+        if (error.error && error.error.message) {
+          errorMessage += `.${error.error.message} `;
+        }
+        this.notificationService.error(errorMessage);
+      }
+    });
   }
 
   openDeleteConfirmationDialog(id: number, title: string): void {
@@ -301,12 +326,15 @@ export class LeaveTypeComponent extends PaginationSearchAndSort implements OnIni
   openModal(data?: TableDataItemInterface) {
     this.modalOpen = true;
     this.leaveTypeForm.reset();
+    this.modalMode = data ? 'edit' : 'create';
+    this.editingId = data?.['id'] != null ? Number(data['id']) : null;
 
-    if (data) {
-      this.modalMode = 'edit';
+    const draft = this.drafts.load<Record<string, unknown>>(this.draftKey);
+    if (draft) {
+      this.leaveTypeForm.patchValue(draft);
+      this.notificationService.success(this.translateService.instant("Saved draft restored"));
+    } else if (data) {
       this.leaveTypeForm.patchValue(data);
-    } else {
-      this.modalMode = 'create';
     }
   }
 

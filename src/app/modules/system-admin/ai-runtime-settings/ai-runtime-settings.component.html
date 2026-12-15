@@ -1,0 +1,136 @@
+<main class="pageWrapper ai-settings">
+  <header class="head">
+    <div class="head-title">
+      <span class="material-icons">tune</span>
+      <div>
+        <h2>AI Runtime Settings</h2>
+        <p>Typed, validated settings with default/database precedence, backup, restore and audit.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button type="button" class="ghost-btn" (click)="load()" [disabled]="loading">
+        <span class="material-icons">refresh</span>Reload
+      </button>
+      <button type="button" class="ghost-btn" (click)="backup()">
+        <span class="material-icons">download</span>Backup
+      </button>
+      <button type="button" class="ghost-btn" (click)="restoreOpen = !restoreOpen">
+        <span class="material-icons">upload</span>Restore
+      </button>
+    </div>
+  </header>
+
+  @if (errorMessage) { <div class="alert error">{{ errorMessage }}</div> }
+  @if (successMessage) { <div class="alert success">{{ successMessage }}</div> }
+
+  @if (restoreOpen) {
+    <section class="card restore-card">
+      <div class="card-head"><h3>Restore from backup</h3></div>
+      <textarea class="json-area" rows="6" [(ngModel)]="restoreJson"
+                placeholder='Paste the backup JSON, e.g. {"version":1,"values":{...}}'></textarea>
+      <div class="restore-actions">
+        <button type="button" class="primary-btn" [disabled]="busy" (click)="restore()">Restore</button>
+        <button type="button" class="ghost-btn" (click)="restoreOpen = false">Cancel</button>
+      </div>
+    </section>
+  }
+
+  @if (loading) {
+    <div class="loading">Loading AI settings…</div>
+  } @else {
+    <section class="card">
+      <div class="card-head">
+        <h3>Effective settings</h3>
+        <div class="head-actions">
+          <button type="button" class="ghost-btn small" [disabled]="busy || !hasChanges()" (click)="test()">
+            <span class="material-icons">fact_check</span>Validate
+          </button>
+          <button type="button" class="primary-btn small" [disabled]="busy || !hasChanges()" (click)="save()">
+            <span class="material-icons">save</span>Save changes
+          </button>
+          <button type="button" class="ghost-btn small danger" [disabled]="busy" (click)="reset()">
+            <span class="material-icons">settings_backup_restore</span>Reset to defaults
+          </button>
+        </div>
+      </div>
+
+      @for (group of view.groups; track group) {
+        <div class="setting-group">
+          <div class="group-title">{{ group }}</div>
+          @for (setting of settingsFor(group); track setting.key) {
+            <div class="setting-row">
+              <div class="setting-info">
+                <span class="setting-label">{{ setting.label }}</span>
+                <span class="setting-key">{{ setting.key }}</span>
+              </div>
+              <div class="setting-input">
+                @switch (setting.type) {
+                  @case ('boolean') {
+                    <label class="toggle">
+                      <input type="checkbox" [(ngModel)]="setting.value" />
+                      <span>{{ setting.value ? 'Enabled' : 'Disabled' }}</span>
+                    </label>
+                  }
+                  @case ('integer') {
+                    <input class="ai-input" type="number" [(ngModel)]="setting.value"
+                           [min]="setting.min ?? 0" [max]="setting.max ?? 0" />
+                  }
+                  @case ('long') {
+                    <input class="ai-input" type="number" [(ngModel)]="setting.value"
+                           [min]="setting.min ?? 0" [max]="setting.max ?? 0" />
+                  }
+                  @default {
+                    <input class="ai-input" [(ngModel)]="setting.value" />
+                  }
+                }
+              </div>
+              <div class="setting-meta">
+                <span class="source-chip" [class.db]="setting.source === 'DB'">
+                  {{ sourceLabel(setting.source) }}
+                </span>
+                @if (setting.restartRequired) {
+                  <span class="restart-chip">Restart required</span>
+                }
+                @if (setting.min != null && setting.max != null) {
+                  <span class="range">{{ setting.min | number }}–{{ setting.max | number }}</span>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="card">
+      <div class="card-head"><h3>Recent changes</h3></div>
+      @if (audit.length === 0) {
+        <div class="empty">No AI setting changes recorded yet.</div>
+      } @else {
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Setting</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Changed by</th>
+                <th>When</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of audit; track $index) {
+                <tr>
+                  <td class="key-cell">{{ entry.key }}</td>
+                  <td class="value-cell">{{ entry.oldValue || '—' }}</td>
+                  <td class="value-cell">{{ entry.newValue || '—' }}</td>
+                  <td>{{ entry.changedBy || 'system' }}</td>
+                  <td>{{ entry.changedAt | date: 'dd MMM yyyy HH:mm' }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</main>

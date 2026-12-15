@@ -102,6 +102,6 @@ export class CurriculumProgramDetailComponent implements OnInit {
     hasChild = (_: number, node: FlatNode) => node.expandable;
 
     goBack() {
-        this.router.navigate(['/curriculum/curriculum-program']);
+        this.router.navigate(['/curriculum/programs']);
     }
 }

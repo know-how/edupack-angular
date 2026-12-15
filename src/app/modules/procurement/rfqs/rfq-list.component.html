@@ -1,0 +1,625 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Procurement RFQs'"></app-breadcrumb>
+
+    <div style="display: flex; justify-content: flex-end; gap: 8px; margin: 8px 0;">
+        <button type="button" class="btn ghost small" (click)="openEgpSettings()">eGP Settings</button>
+        <button type="button" class="btn ghost small" (click)="openStages()">Approval Stages</button>
+    </div>
+
+    <app-data-grid [data]="rows" [columnHeaders]="columns" [actions]="actions"
+        [createButton]="createButton" (openCreateModal)="openCreate()" [totalElements]="totalElements"
+        [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort" [loading]="loading"
+        (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)">
+    </app-data-grid>
+</main>
+
+@if (createOpen) {
+<app-window-modal title="New RFQ" icon="ti-comments" subtitle="Create an RFQ from approved requisition lines"
+    width="1000px" height="85vh" (closeEvent)="closeCreate()">
+    <div class="modal-body">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-info-alt"></i> RFQ details</h4>
+                    <p class="section-subtitle">Quotation window, category and scope description.</p>
+                </div>
+            </div>
+            <div class="nm-grid nm-grid-3">
+                <div class="nm-field">
+                    <label class="nm-label" for="rfqStartDate">Start date</label>
+                    <input id="rfqStartDate" class="nm-input" type="date" [(ngModel)]="rfqForm.startDate">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="rfqEndDate">End date</label>
+                    <input id="rfqEndDate" class="nm-input" type="date" [(ngModel)]="rfqForm.endDate">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label" for="rfqCategory">Category</label>
+                    <input id="rfqCategory" class="nm-input" [(ngModel)]="rfqForm.category"
+                        placeholder="Goods, services, ...">
+                </div>
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label" for="rfqDescription">Description</label>
+                    <textarea id="rfqDescription" class="nm-textarea" [(ngModel)]="rfqForm.description"
+                        rows="2"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-list"></i> Requisition lines</h4>
+                    <p class="section-subtitle">Choose a requisition, then select the lines to include in this RFQ.</p>
+                </div>
+                <span class="muted">{{ selectedLineCount() }} selected</span>
+            </div>
+            <div class="nm-field">
+                <label class="nm-label" for="rfqRequisition">Requisition</label>
+                <select id="rfqRequisition" class="nm-select" [ngModel]="selectedRequisitionId"
+                    (ngModelChange)="onRequisitionChange($event)" [disabled]="requisitionsLoading">
+                    <option [ngValue]="null">Select a requisition</option>
+                    @for (requisition of requisitions; track requisition.id ?? $index) {
+                    <option [ngValue]="requisition.id">
+                        #{{ requisition.id }} - {{ requisition.requisitionDate | date: 'dd MMM yyyy' }}
+                        {{ requisition.requester ? ' - ' + requisition.requester : '' }}
+                    </option>
+                    }
+                </select>
+            </div>
+
+            @if (requisitionsLoading) {
+            <div class="empty-note">Loading requisitions...</div>
+            } @else if (linesLoading) {
+            <div class="empty-note">Loading requisition lines...</div>
+            } @else {
+            <div class="check-list">
+                @for (line of availableLines; track line.id ?? $index) {
+                <label class="check-row">
+                    <input type="checkbox" [(ngModel)]="line.selected">
+                    <span class="check-main">
+                        <strong>{{ line.itemSpecification || 'Unnamed item' }}</strong>
+                        <span class="muted">
+                            Qty {{ line.quantity | number: '1.0-4' }} &middot;
+                            Unit {{ line.unitCost | number: '1.2-2' }} &middot;
+                            Total {{ line.totalCost | number: '1.2-2' }} &middot;
+                            {{ line.status || 'PENDING' }}
+                        </span>
+                    </span>
+                </label>
+                } @empty {
+                <div class="empty-note">Select a requisition with lines to populate this list.</div>
+                }
+            </div>
+            }
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeCreate()">Cancel</button>
+        <button type="button" class="btn primary" [disabled]="createSaving" (click)="saveRfq()">
+            Create RFQ
+        </button>
+    </div>
+</app-window-modal>
+}
+
+@if (manageOpen) {
+<app-window-modal [title]="'Manage ' + (managedRfq?.rfqNumber || 'RFQ')" icon="ti-comments"
+    [subtitle]="managedRfq?.category || 'Supplier responses and comparative schedules'" width="1200px"
+    height="85vh" (closeEvent)="closeManage()">
+    <div class="modal-body">
+        @if (manageLoading) {
+        <div class="empty-note">Loading RFQ workspace...</div>
+        } @else {
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-info-alt"></i> RFQ details</h4>
+                </div>
+                <div class="actions-row">
+                    @if (managedRfq?.status === 'PENDING') {
+                    <input class="nm-input" style="width: 160px;" placeholder="Approver" [(ngModel)]="decision.approver" />
+                    <input class="nm-input" style="width: 220px;" placeholder="Comment" [(ngModel)]="decision.comment" />
+                    <button type="button" class="btn primary small" (click)="approveRfq()">Approve stage</button>
+                    <button type="button" class="btn ghost small" (click)="rejectRfq()">Reject</button>
+                    }
+                    <button type="button" class="btn primary small" [disabled]="managedRfq?.status !== 'OPEN'"
+                        (click)="closeRfq()">Close RFQ</button>
+                </div>
+            </div>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="label">Status</span>
+                    <span class="value">
+                        <span [class]="statusClass(managedRfq?.status)">{{ managedRfq?.status || 'OPEN' }}</span>
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Approval stage</span>
+                    <span class="value">{{ managedRfq?.stage?.name || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Start date</span>
+                    <span class="value">{{ managedRfq?.startDate | date: 'dd MMM yyyy' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">End date</span>
+                    <span class="value">{{ managedRfq?.endDate | date: 'dd MMM yyyy' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Category</span>
+                    <span class="value">{{ managedRfq?.category || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Description</span>
+                    <span class="value">{{ managedRfq?.description || '-' }}</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-export"></i> eGP Zimbabwe publication</h4>
+                    <p class="section-subtitle">
+                        Push this RFQ to the e-Government Procurement portal once approval stages are complete.
+                    </p>
+                </div>
+                <span [class]="statusClass(managedRfq?.egpStatus || 'NOT_PUSHED')">
+                    {{ managedRfq?.egpStatus || 'NOT_PUSHED' }}
+                </span>
+            </div>
+            <div class="detail-grid">
+                <div class="detail-item">
+                    <span class="label">eGP reference</span>
+                    <span class="value">{{ managedRfq?.egpReference || '-' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Pushed date</span>
+                    <span class="value">{{ managedRfq?.egpPushedDate | date: 'dd MMM yyyy' }}</span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Mode</span>
+                    <span class="value">
+                        {{ egpSettings?.enabled === false ? 'Disabled' : (egpSettings?.simulationMode ? 'Simulation' : 'Live') }}
+                    </span>
+                </div>
+                <div class="detail-item">
+                    <span class="label">Message</span>
+                    <span class="value">{{ managedRfq?.egpResponseMessage || '-' }}</span>
+                </div>
+            </div>
+            <div class="actions-row">
+                <button type="button" class="btn ghost small" (click)="openEgpSettings()">eGP Settings</button>
+                <button type="button" class="btn primary small"
+                    [disabled]="egpPushing || !canPushToEgp()" (click)="pushToEgp()">
+                    {{ egpPushing ? 'Pushing...' : 'Push to eGP' }}
+                </button>
+            </div>
+            @if (!isRfqApproved()) {
+            <div class="empty-note">
+                This RFQ must complete approval stages before it can be pushed to eGP.
+            </div>
+            }
+            @if (egpSubmissions.length > 0) {
+            <div class="table-wrap" style="margin-top: 12px;">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Attempted</th>
+                            <th>Status</th>
+                            <th>Reference</th>
+                            <th>HTTP</th>
+                            <th>Message</th>
+                            <th>By</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (submission of egpSubmissions; track submission.id ?? $index) {
+                        <tr>
+                            <td>{{ submission.attemptedDate | date: 'dd MMM yyyy HH:mm' }}</td>
+                            <td>{{ submission.status || '-' }}</td>
+                            <td>{{ submission.reference || '-' }}</td>
+                            <td>{{ submission.httpStatus ?? '-' }}</td>
+                            <td>{{ submission.errorMessage || submission.responseBody || '-' }}</td>
+                            <td>{{ submission.attemptedBy || '-' }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-time"></i> Approval history</h4>
+                    <p class="section-subtitle">Stage approvals and rejections for this RFQ.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Stage</th>
+                            <th>Approver</th>
+                            <th>Outcome</th>
+                            <th>Comment</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (item of rfqHistory; track item.id ?? $index) {
+                        <tr>
+                            <td>{{ item.actionDate | date: 'dd MMM yyyy' }}</td>
+                            <td>{{ item.stage?.name || '-' }}</td>
+                            <td>{{ item.approver || '-' }}</td>
+                            <td>{{ item.outcome || '-' }}</td>
+                            <td>{{ item.comment || '-' }}</td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="5" class="empty-note">No approval history yet.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-email"></i> Supplier responses</h4>
+                    <p class="section-subtitle">Quotations received against this RFQ.</p>
+                </div>
+            </div>
+            <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Supplier</th>
+                            <th>Quote URL</th>
+                            <th>Date received</th>
+                            <th>Notes</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (response of responses; track response.id ?? $index) {
+                        <tr>
+                            <td>{{ responseSupplierName(response) }}</td>
+                            <td>
+                                <a [href]="response.quoteUrl || '#'" target="_blank" rel="noopener">
+                                    {{ response.quoteUrl || '-' }}
+                                </a>
+                            </td>
+                            <td>{{ response.dateReceived | date: 'dd MMM yyyy' }}</td>
+                            <td>{{ response.notes || '-' }}</td>
+                            <td>{{ response.status || '-' }}</td>
+                        </tr>
+                        } @empty {
+                        <tr>
+                            <td colspan="5" class="empty-note">No supplier responses recorded yet.</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="nm-grid nm-grid-3">
+                <div class="nm-field">
+                    <label class="nm-label">Supplier</label>
+                    <select class="nm-select" [(ngModel)]="responseForm.supplierId">
+                        <option [ngValue]="null">Select supplier</option>
+                        @for (supplier of suppliers; track supplier.id ?? $index) {
+                        <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Quote URL</label>
+                    <input class="nm-input" [(ngModel)]="responseForm.quoteUrl" placeholder="https://...">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Date received</label>
+                    <input class="nm-input" type="date" [(ngModel)]="responseForm.dateReceived">
+                </div>
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label">Notes</label>
+                    <input class="nm-input" [(ngModel)]="responseForm.notes">
+                </div>
+            </div>
+            <div class="actions-row">
+                <button type="button" class="btn primary small" [disabled]="responseSaving || managedRfq?.status !== 'OPEN'"
+                    (click)="addResponse()">Record Response</button>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-write"></i> Record comparative quote</h4>
+                    <p class="section-subtitle">Capture a supplier quote against an RFQ line for comparison.</p>
+                </div>
+            </div>
+            <div class="nm-grid nm-grid-3">
+                <div class="nm-field">
+                    <label class="nm-label">RFQ line</label>
+                    <select class="nm-select" [(ngModel)]="comparativeForm.rfqLineId">
+                        <option [ngValue]="null">Select RFQ line</option>
+                        @for (line of rfqLines; track line.id ?? $index) {
+                        <option [ngValue]="line.id">
+                            #{{ line.id }} - {{ line.requisitionLine?.itemSpecification || 'Requisition line' }}
+                        </option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Supplier</label>
+                    <select class="nm-select" [(ngModel)]="comparativeForm.supplierId">
+                        <option [ngValue]="null">Select supplier</option>
+                        @for (supplier of suppliers; track supplier.id ?? $index) {
+                        <option [ngValue]="supplier.id">{{ supplier.name }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Amount quoted</label>
+                    <input class="nm-input" type="number" min="0" step="0.01"
+                        [(ngModel)]="comparativeForm.amountQuoted">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Tax</label>
+                    <input class="nm-input" [(ngModel)]="comparativeForm.tax" placeholder="e.g. 15%">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Payment terms</label>
+                    <input class="nm-input" [(ngModel)]="comparativeForm.paymentTerms">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Quote validity</label>
+                    <input class="nm-input" [(ngModel)]="comparativeForm.quoteValidity">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Delivery period</label>
+                    <input class="nm-input" [(ngModel)]="comparativeForm.deliveryPeriod">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">VAT included</label>
+                    <select class="nm-select" [(ngModel)]="comparativeForm.hasVat">
+                        @for (option of complianceOptions; track option) {
+                        <option [ngValue]="option">{{ option }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">PRAZ registered</label>
+                    <select class="nm-select" [(ngModel)]="comparativeForm.hasPraz">
+                        @for (option of complianceOptions; track option) {
+                        <option [ngValue]="option">{{ option }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Tax clearance</label>
+                    <select class="nm-select" [(ngModel)]="comparativeForm.hasTax">
+                        @for (option of complianceOptions; track option) {
+                        <option [ngValue]="option">{{ option }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Specifications supplied</label>
+                    <select class="nm-select" [(ngModel)]="comparativeForm.hasSpecs">
+                        @for (option of complianceOptions; track option) {
+                        <option [ngValue]="option">{{ option }}</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="actions-row">
+                <button type="button" class="btn primary small" [disabled]="comparativeSaving"
+                    (click)="recordComparative()">Record Quote</button>
+            </div>
+        </div>
+
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-layout-grid2"></i> Comparative schedules</h4>
+                    <p class="section-subtitle">Compare quotes, recommend a supplier and award the RFQ line.</p>
+                </div>
+            </div>
+            @for (comparative of comparatives; track comparative.id ?? $index) {
+            <div class="comparative-card">
+                <div class="comparative-head">
+                    <div>
+                        <strong>{{ comparative.supplier?.name || 'Supplier' }}</strong>
+                        <div class="muted">{{ comparativeLineLabel(comparative) }}</div>
+                    </div>
+                    <span [class]="statusClass(comparative.status)">{{ comparative.status || 'ACTIVE' }}</span>
+                </div>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <span class="label">Amount quoted</span>
+                        <span class="value">{{ comparative.amountQuoted | number: '1.2-2' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Tax</span>
+                        <span class="value">{{ comparative.tax || '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Payment terms</span>
+                        <span class="value">{{ comparative.paymentTerms || '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Quote validity</span>
+                        <span class="value">{{ comparative.quoteValidity || '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Delivery period</span>
+                        <span class="value">{{ comparative.deliveryPeriod || '-' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <span class="label">Compliance</span>
+                        <span class="value">
+                            VAT {{ comparative.hasVat || '-' }} &middot;
+                            PRAZ {{ comparative.hasPraz || '-' }} &middot;
+                            Tax {{ comparative.hasTax || '-' }} &middot;
+                            Specs {{ comparative.hasSpecs || '-' }}
+                        </span>
+                    </div>
+                </div>
+                <div class="actions-row">
+                    @if (comparative.status !== 'RECOMMENDED' && comparative.status !== 'AWARDED') {
+                    <button type="button" class="btn ghost small"
+                        (click)="recommend(comparative)">Recommend</button>
+                    }
+                    @if (comparative.status !== 'AWARDED') {
+                    <button type="button" class="btn primary small" (click)="award(comparative)">Award</button>
+                    }
+                </div>
+            </div>
+            } @empty {
+            <div class="empty-note">No comparative quotes recorded for this RFQ yet.</div>
+            }
+        </div>
+        }
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeManage()">Close</button>
+    </div>
+</app-window-modal>
+}
+
+@if (egpSettingsOpen) {
+<app-window-modal title="eGP Zimbabwe Settings" icon="ti-export"
+    subtitle="Configure how approved RFQs are published to the e-GP portal" width="760px" height="auto"
+    (closeEvent)="closeEgpSettings()">
+    <div class="modal-body">
+        <div class="section-card">
+            <div class="section-head">
+                <div>
+                    <h4 class="section-title"><i class="ti-settings"></i> Integration settings</h4>
+                    <p class="section-subtitle">
+                        Simulation mode acknowledges submissions locally; live mode posts to the configured eGP endpoint.
+                    </p>
+                </div>
+            </div>
+            <div class="nm-grid nm-grid-3">
+                <div class="nm-field">
+                    <label class="nm-label">Integration enabled</label>
+                    <select class="nm-select" [(ngModel)]="egpForm.enabled">
+                        <option [ngValue]="true">Enabled</option>
+                        <option [ngValue]="false">Disabled</option>
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Mode</label>
+                    <select class="nm-select" [(ngModel)]="egpForm.simulationMode">
+                        <option [ngValue]="true">Simulation (sandbox)</option>
+                        <option [ngValue]="false">Live submission</option>
+                    </select>
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Environment</label>
+                    <select class="nm-select" [(ngModel)]="egpForm.environment">
+                        <option value="SANDBOX">Sandbox</option>
+                        <option value="PRODUCTION">Production</option>
+                    </select>
+                </div>
+                <div class="nm-field nm-span-2">
+                    <label class="nm-label">eGP base URL</label>
+                    <input class="nm-input" [(ngModel)]="egpForm.baseUrl" placeholder="https://egp.gov.zw/api/v1">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Publish path</label>
+                    <input class="nm-input" [(ngModel)]="egpForm.publishPath" placeholder="/tenders/publish">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Procuring entity code</label>
+                    <input class="nm-input" [(ngModel)]="egpForm.entityCode" placeholder="PRAZ entity code">
+                </div>
+                <div class="nm-field nm-span-2">
+                    <label class="nm-label">Procuring entity name</label>
+                    <input class="nm-input" [(ngModel)]="egpForm.entityName" placeholder="Institution name on eGP">
+                </div>
+                <div class="nm-field nm-span-3">
+                    <label class="nm-label">API key</label>
+                    <input class="nm-input" type="password" [(ngModel)]="egpForm.apiKey"
+                        placeholder="{{ egpSettings?.apiKeyConfigured ? 'Leave blank to keep the existing key' : 'Enter eGP API key' }}">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Default currency</label>
+                    <input class="nm-input" [(ngModel)]="egpForm.defaultCurrency" placeholder="USD">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Default category</label>
+                    <input class="nm-input" [(ngModel)]="egpForm.defaultCategory" placeholder="Goods">
+                </div>
+                <div class="nm-field">
+                    <label class="nm-label">Timeout (seconds)</label>
+                    <input class="nm-input" type="number" min="1" max="300" [(ngModel)]="egpForm.timeoutSeconds">
+                </div>
+            </div>
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeEgpSettings()">Cancel</button>
+        <button type="button" class="btn primary" [disabled]="egpSaving" (click)="saveEgpSettings()">
+            {{ egpSaving ? 'Saving...' : 'Save Settings' }}
+        </button>
+    </div>
+</app-window-modal>
+}
+
+@if (stagesOpen) {
+<app-window-modal title="RFQ Approval Stages" icon="ti-list"
+    subtitle="Stages are processed in ascending priority" width="640px" height="auto"
+    (closeEvent)="closeStages()">
+    <div class="modal-body">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Priority</th>
+                        <th>Stage name</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (stage of stages; track stage.id ?? $index) {
+                    <tr>
+                        <td>{{ stage.priority }}</td>
+                        <td>{{ stage.name }}</td>
+                        <td>
+                            <button type="button" class="btn ghost small" (click)="removeStage(stage)">Delete</button>
+                        </td>
+                    </tr>
+                    } @empty {
+                    <tr>
+                        <td colspan="3" class="empty-note">No stages configured. RFQs skip approval when no stages exist.</td>
+                    </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <div class="nm-grid nm-grid-2" style="margin-top: 12px;">
+            <div class="nm-field">
+                <label class="nm-label">Stage name</label>
+                <input class="nm-input" [(ngModel)]="newStage.name" placeholder="e.g. Procurement Manager" />
+            </div>
+            <div class="nm-field">
+                <label class="nm-label">Priority</label>
+                <input class="nm-input" type="number" min="0" [(ngModel)]="newStage.priority" />
+            </div>
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeStages()">Close</button>
+        <button type="button" class="btn primary" [disabled]="stageSaving" (click)="addStage()">Add stage</button>
+    </div>
+</app-window-modal>
+}

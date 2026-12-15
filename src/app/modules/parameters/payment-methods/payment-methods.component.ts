@@ -116,7 +116,18 @@ export class PaymentMethodsComponent implements OnInit {
 
   openCreateModal() {
     this.isEditing = false;
-    this.paymentMethodForm.reset();
+    this.paymentMethodForm.reset({
+      id: null,
+      name: '',
+      description: '',
+      type: 'OFFLINE',
+      ledgerCode: '',
+      requiresReference: false,
+      requiresUpload: false,
+      transactionFeeType: 'NONE',
+      transactionFeeValue: 0,
+      currency: null
+    });
     this.isModalOpen = true;
   }
 

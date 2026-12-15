@@ -6,6 +6,7 @@ import { HolidayComponent } from "./holiday/holiday.component";
 import { PaymentMethodsComponent } from "./payment-methods/payment-methods.component";
 import { CountryComponent } from "./country/country.component";
 import { CurrencyComponent } from "./currency/currency.component";
+import { UnitOfMeasurementListComponent } from "./units-of-measurement/unit-of-measurement-list.component";
 
 
 
@@ -41,5 +42,9 @@ export const parametersRoutes: Routes = [
   {
     path: "currency",
     component: CurrencyComponent,
+  },
+  {
+    path: "units-of-measurement",
+    component: UnitOfMeasurementListComponent,
   },
 ];

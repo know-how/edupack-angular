@@ -8,6 +8,8 @@ const routes: Routes = [
         component: StudentPortalComponent,
         children: [
             { path: 'dashboard', loadComponent: () => import('./pages/dashboard/student-dashboard.component').then(m => m.StudentDashboardComponent) },
+            { path: 'enrollments', loadComponent: () => import('./pages/enrollments/student-enrollment-list.component').then(m => m.StudentEnrollmentListComponent) },
+            { path: 'hostel', loadComponent: () => import('./pages/hostel/student-hostel.component').then(m => m.StudentHostelComponent) },
             // Add more routes here (timetable, financials)
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]

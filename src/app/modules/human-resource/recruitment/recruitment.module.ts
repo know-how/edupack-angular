@@ -111,7 +111,16 @@ import {RecruitmentComponent} from "./recruitment.component";
   ],
   // providers: [
   //   { provide: NAV_ITEMS, useValue: recruitmentMenu }
-  // ]
+  // ],
+  exports: [
+    RecruitmentComponent,
+    ApprovalStageComponent,
+    JobCategoryComponent,
+    SelectSchemeComponent,
+    JobVacantComponent,
+    AllApplicantsComponent,
+    ApplicantDetailsComponent,
+  ]
 })
 export class RecruitmentModule {
 }

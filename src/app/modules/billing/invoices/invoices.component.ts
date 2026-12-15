@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
@@ -22,8 +22,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
 import { NotificationService } from '../../../core/services/notification.service';
+import { CostCenterOption, FinanceReferenceService, FiscalYearOption } from '../../finance-shared/finance-reference.service';
 
-interface DraftLine { lineType: string; description: string; quantity: number; unitAmount: number; }
+interface DraftLine { lineType: string; description: string; quantity: number; unitAmount: number; costCenterId: number | null; }
 
 @Component({
     selector: 'app-invoices',
@@ -38,6 +39,10 @@ interface DraftLine { lineType: string; description: string; quantity: number; u
 })
 export class InvoicesComponent implements OnInit {
     private readonly cdr = inject(ChangeDetectorRef);
+    private readonly reference = inject(FinanceReferenceService);
+
+    fiscalYears: FiscalYearOption[] = [];
+    costCenters: CostCenterOption[] = [];
 
     isModalOpen = false;
     drawerOpen = false;
@@ -102,17 +107,36 @@ export class InvoicesComponent implements OnInit {
             lineType: ['TUITION'],
             lineDescription: [''],
             quantity: [1],
-            unitAmount: [null]
+            unitAmount: [null],
+            lineCostCenterId: [null]
         });
     }
 
     ngOnInit(): void {
         this.loadData();
+        this.loadLookups();
         this.searchSubject.pipe(debounceTime(300), distinctUntilChanged()).subscribe(query => {
             this.searchQuery = query;
             this.pageIndex = 0;
             this.loadData();
         });
+    }
+
+    loadLookups(): void {
+        this.reference.getFiscalYears().subscribe({
+            next: rows => { this.fiscalYears = rows ?? []; this.cdr.markForCheck(); },
+            error: () => { this.fiscalYears = []; }
+        });
+        this.reference.getCostCenters().subscribe({
+            next: rows => { this.costCenters = rows ?? []; this.cdr.markForCheck(); },
+            error: () => { this.costCenters = []; }
+        });
+    }
+
+    private defaultFiscalYearId(): number | null {
+        const openYear = this.fiscalYears.find(fy => (fy.status || '').toUpperCase() === 'OPEN')
+            ?? this.fiscalYears[0];
+        return openYear?.id ?? null;
     }
 
     loadData(): void {
@@ -152,7 +176,9 @@ export class InvoicesComponent implements OnInit {
 
     openCreateModal(): void {
         this.invoiceForm.reset({
+            fiscalYearId: this.defaultFiscalYearId(),
             currency: 'USD', taxTotal: 0, quantity: 1, lineType: 'TUITION',
+            lineCostCenterId: null,
             invoiceDate: new Date().toISOString().slice(0, 10)
         });
         this.lines = [];
@@ -172,9 +198,10 @@ export class InvoicesComponent implements OnInit {
             lineType: f.lineType,
             description: f.lineDescription,
             quantity: f.quantity || 1,
-            unitAmount: f.unitAmount
+            unitAmount: f.unitAmount,
+            costCenterId: f.lineCostCenterId ?? null
         });
-        this.invoiceForm.patchValue({ lineDescription: '', unitAmount: null, quantity: 1 });
+        this.invoiceForm.patchValue({ lineDescription: '', unitAmount: null, quantity: 1, lineCostCenterId: null });
     }
 
     removeLine(index: number): void {
@@ -194,7 +221,8 @@ export class InvoicesComponent implements OnInit {
             taxTotal: f.taxTotal,
             lines: this.lines.map(l => ({
                 lineType: l.lineType, description: l.description,
-                quantity: l.quantity, unitAmount: l.unitAmount
+                quantity: l.quantity, unitAmount: l.unitAmount,
+                costCenterId: l.costCenterId
             }))
         };
         this.service.create(payload).subscribe({
@@ -258,3 +286,4 @@ export class InvoicesComponent implements OnInit {
         }
     }
 }
+

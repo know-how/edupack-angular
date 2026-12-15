@@ -1,5 +1,6 @@
-<div class="modal-backdrop" [class.closing]="isClosing" [class.minimized-backdrop]="isMinimized">
-  <div class="window-modal-container" [style.width]="isMaximized ? '100%' : width"
+<div #backdrop class="modal-backdrop" [class.closing]="isClosing" [class.minimized-backdrop]="isMinimized"
+  (submit)="onSubmit()">
+  <div class="window-modal-container" [style.width]="isMaximized ? '100%' : computedWidth"
     [style.height]="isMaximized ? '100%' : height" [class.maximized]="isMaximized" [class.minimized]="isMinimized"
     [class.closing]="isClosing" cdkDrag [cdkDragDisabled]="isMaximized" cdkDragBoundary=".modal-backdrop">
     <div class="window-header" cdkDragHandle>
@@ -29,8 +30,29 @@
     <div class="window-content">
       <ng-content></ng-content>
     </div>
-    <div class="window-footer">
-      <ng-content select="[footer]"></ng-content>
+    @if (footerContent || formDirective) {
+    <div class="window-footer" [class.wm-footer-custom]="!!footerContent">
+      @if (footerContent) {
+        <div class="wm-custom-footer"><ng-content select="[footer]"></ng-content></div>
+        @if (showDraft && (formDirective || hasFormFields)) {
+          <button type="button" class="wm-auto wm-auto-draft wm-draft-btn" mat-stroked-button color="primary" (click)="saveDraft()">
+            <i class="ti-save"></i> Save as Draft
+          </button>
+        }
+      } @else {
+        <button type="button" class="wm-auto wm-auto-cancel" mat-button (click)="close()">
+          <i class="ti-close"></i> Cancel
+        </button>
+        @if (showDraft) {
+          <button type="button" class="wm-auto wm-auto-draft wm-draft-btn" mat-stroked-button color="primary" (click)="saveDraft()">
+            <i class="ti-save"></i> Save as Draft
+          </button>
+        }
+        <button type="button" class="wm-auto wm-auto-save" mat-flat-button color="primary" (click)="submitForm()">
+          <i class="ti-check"></i> Save
+        </button>
+      }
     </div>
+    }
   </div>
 </div>

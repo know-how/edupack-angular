@@ -1,0 +1,45 @@
+<main class="pageWrapper">
+    <app-breadcrumb [name]="'Units of Measurement'"></app-breadcrumb>
+
+    <app-data-grid [data]="units" [columnHeaders]="columns" [actions]="actions"
+        [createButton]="createButton" (openCreateModal)="openCreate()" [loading]="loading"
+        [totalElements]="units.length">
+    </app-data-grid>
+</main>
+
+@if (modalOpen) {
+<app-window-modal [title]="form.id != null ? 'Edit Unit of Measurement' : 'Add Unit of Measurement'"
+    icon="ti-ruler" subtitle="Shared parameter used across modules" width="640px"
+    (closeEvent)="closeModal()">
+    <div class="modal-body">
+        <div class="nm-grid nm-grid-2">
+            <div class="nm-field">
+                <label class="nm-label" for="uomCode">Code<span class="nm-required">*</span></label>
+                <input id="uomCode" class="nm-input" name="code" [(ngModel)]="form.code"
+                    placeholder="e.g. PCS" maxlength="32">
+            </div>
+            <div class="nm-field">
+                <label class="nm-label" for="uomName">Unit name<span class="nm-required">*</span></label>
+                <input id="uomName" class="nm-input" name="name" [(ngModel)]="form.name"
+                    placeholder="e.g. Piece" maxlength="120">
+            </div>
+            <div class="nm-field">
+                <label class="nm-label" for="uomSymbol">Symbol</label>
+                <input id="uomSymbol" class="nm-input" name="symbol" [(ngModel)]="form.symbol"
+                    placeholder="e.g. pcs" maxlength="16">
+            </div>
+            <div class="nm-field nm-span-2">
+                <label class="nm-label" for="uomDescription">Description</label>
+                <textarea id="uomDescription" class="nm-textarea" name="description"
+                    [(ngModel)]="form.description" rows="2" maxlength="500"></textarea>
+            </div>
+        </div>
+    </div>
+    <div footer class="footer-actions">
+        <button type="button" class="btn ghost" (click)="closeModal()">Cancel</button>
+        <button type="button" class="btn primary" [disabled]="saving" (click)="save()">
+            {{ form.id != null ? 'Update' : 'Save' }}
+        </button>
+    </div>
+</app-window-modal>
+}

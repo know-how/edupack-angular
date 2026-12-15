@@ -3,7 +3,11 @@ import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../utilities/components/window-modal/window-modal.component';
-import { CurrencyService, SystemCurrency } from '../services/currency.service';
+import {
+    CurrencyExchangeRateVersion,
+    CurrencyService,
+    SystemCurrency
+} from '../services/currency.service';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 import { TableActionInterface } from '../../../utilities/interfaces/TableActionInterface';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
@@ -16,7 +20,6 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
 import { TableFilterField } from '../../../utilities/interfaces/TableFilterField';
 
 @Component({
@@ -44,21 +47,27 @@ import { TableFilterField } from '../../../utilities/interfaces/TableFilterField
 })
 export class CurrencyComponent implements OnInit {
     isModalOpen = false;
+    isVersionsModalOpen = false;
 
     currencies: SystemCurrency[] = [];
     currencyForm: FormGroup;
     isEditing = false;
     isLoading = false;
 
-    createButtonConfig: CreateButtonInterface[] = [
-        { label: 'Add Currency', icon: 'add', modalId: 'create', function: () => { } }
-    ];
+    selectedCurrency: SystemCurrency | null = null;
+    versions: CurrencyExchangeRateVersion[] = [];
+    versionsLoading = false;
+    isSavingRate = false;
+    newRate: number | null = null;
+    newEffectiveDate: string = this.todayIso();
+    newRateNotes = '';
 
     tableColumns: TableColumnHeader[] = [
         { value: 'name', header: 'Name' },
         { value: 'code', header: 'Code' },
         { value: 'symbol', header: 'Symbol' },
-        { value: 'exchangeRate', header: 'Rate' },
+        { value: 'exchangeRate', header: 'Rate to base' },
+        { value: 'effectiveDate', header: 'Rate effective' },
         { value: 'defaultCurrency', header: 'Base' }
     ];
 
@@ -75,6 +84,12 @@ export class CurrencyComponent implements OnInit {
 
     tableActions: TableActionInterface[] = [
         { label: 'Edit', icon: 'edit', color: 'primary', function: (row: any) => this.openEditModal(row) },
+        {
+            label: 'View rate versions',
+            icon: 'history',
+            color: 'primary',
+            function: (row: any) => this.openVersionsModal(row)
+        },
         { label: 'Delete', icon: 'delete', color: 'warn', function: (row: any) => this.deleteCurrency(row) }
     ];
 
@@ -91,13 +106,13 @@ export class CurrencyComponent implements OnInit {
             decimalPrecision: [2, [Validators.min(0), Validators.max(4)]],
             subUnitName: [''],
             defaultCurrency: [false],
-            exchangeRate: [1.0],
+            exchangeRate: [1.0, [Validators.min(0.00000001)]],
             effectiveDate: [new Date()],
             active: [true]
         });
     }
 
-    ngOnInit() {
+    ngOnInit(): void {
         this.loadCurrencies();
     }
 
@@ -105,7 +120,7 @@ export class CurrencyComponent implements OnInit {
         this.isLoading = true;
         this.currencyService.findAll().subscribe({
             next: (data: SystemCurrency[]) => {
-                this.currencies = data;
+                this.currencies = [...(data || [])].sort((a, b) => (a.name || '').localeCompare(b.name || ''));
                 this.isLoading = false;
             },
             error: (err: unknown) => {
@@ -117,18 +132,34 @@ export class CurrencyComponent implements OnInit {
 
     openCreateModal() {
         this.isEditing = false;
-        this.currencyForm.reset({ defaultCurrency: false });
+        this.currencyForm.reset({
+            defaultCurrency: false,
+            symbolPosition: 'BEFORE',
+            decimalPrecision: 2,
+            exchangeRate: 1.0,
+            effectiveDate: new Date(),
+            active: true
+        });
         this.isModalOpen = true;
     }
 
     openEditModal(currency: SystemCurrency) {
         this.isEditing = true;
-        this.currencyForm.patchValue(currency);
+        this.currencyForm.patchValue({
+            ...currency,
+            effectiveDate: currency.effectiveDate ? this.parseDate(currency.effectiveDate) : new Date()
+        });
         this.isModalOpen = true;
     }
 
     closeModal() {
         this.isModalOpen = false;
+    }
+
+    onDefaultCurrencyChange() {
+        if (this.currencyForm.get('defaultCurrency')?.value) {
+            this.currencyForm.patchValue({ exchangeRate: 1.0 });
+        }
     }
 
     saveCurrency() {
@@ -137,21 +168,94 @@ export class CurrencyComponent implements OnInit {
             return;
         }
 
-        if (this.currencyForm.get('defaultCurrency')?.value) {
-            this.currencyForm.patchValue({ exchangeRate: 1.0 });
+        const value = this.currencyForm.getRawValue();
+        if (value.defaultCurrency) {
+            value.exchangeRate = 1.0;
         }
+        value.effectiveDate = this.toIsoDate(value.effectiveDate);
+        value.exchangeRate = Number(value.exchangeRate || 1);
 
-        const currency = this.currencyForm.value;
+        this.isLoading = true;
         const request = this.isEditing
-            ? this.currencyService.update(currency.id, currency)
-            : this.currencyService.create(currency);
+            ? this.currencyService.update(value.id, value)
+            : this.currencyService.create(value);
 
         request.subscribe({
             next: () => {
+                this.isLoading = false;
                 this.loadCurrencies();
                 this.closeModal();
             },
-            error: (err: unknown) => console.error('Failed to save currency', err)
+            error: (err: unknown) => {
+                this.isLoading = false;
+                console.error('Failed to save currency', err);
+            }
+        });
+    }
+
+    openVersionsModal(currency: SystemCurrency) {
+        this.selectedCurrency = currency;
+        this.isVersionsModalOpen = true;
+        this.newRate = currency.exchangeRate ?? 1;
+        this.newEffectiveDate = this.todayIso();
+        this.newRateNotes = '';
+        this.versions = [];
+        this.loadVersions();
+    }
+
+    closeVersionsModal() {
+        this.isVersionsModalOpen = false;
+        this.selectedCurrency = null;
+        this.versions = [];
+    }
+
+    loadVersions() {
+        if (!this.selectedCurrency?.id) {
+            return;
+        }
+        this.versionsLoading = true;
+        this.currencyService.getExchangeRates(this.selectedCurrency.id).subscribe({
+            next: versions => {
+                this.versions = versions || [];
+                this.versionsLoading = false;
+            },
+            error: err => {
+                console.error('Failed to load exchange-rate versions', err);
+                this.versionsLoading = false;
+            }
+        });
+    }
+
+    saveRateVersion() {
+        if (!this.selectedCurrency?.id || this.selectedCurrency.defaultCurrency) {
+            return;
+        }
+        if (!this.newRate || Number(this.newRate) <= 0) {
+            return;
+        }
+        if (!this.newEffectiveDate) {
+            return;
+        }
+
+        this.isSavingRate = true;
+        this.currencyService.createExchangeRate(this.selectedCurrency.id, {
+            rate: Number(this.newRate),
+            effectiveDate: this.newEffectiveDate,
+            notes: this.newRateNotes.trim() || undefined
+        }).subscribe({
+            next: () => {
+                this.isSavingRate = false;
+                this.newRateNotes = '';
+                this.loadVersions();
+                this.currencyService.findById(this.selectedCurrency!.id!).subscribe(currency => {
+                    this.selectedCurrency = currency;
+                });
+                this.loadCurrencies();
+            },
+            error: err => {
+                this.isSavingRate = false;
+                console.error('Failed to save exchange-rate version', err);
+            }
         });
     }
 
@@ -173,5 +277,45 @@ export class CurrencyComponent implements OnInit {
                 error: (err: unknown) => console.error('Failed to delete currency', err)
             });
         }
+    }
+
+    get baseCurrencyCode(): string {
+        return this.currencies.find(currency => currency.defaultCurrency)?.code || 'USD';
+    }
+
+    get canAddRate(): boolean {
+        return !!this.selectedCurrency && !this.selectedCurrency.defaultCurrency;
+    }
+
+    formatRate(rate: number | null | undefined): string {
+        return Number(rate ?? 1).toLocaleString('en-US', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 8
+        });
+    }
+
+    private todayIso(): string {
+        return this.toIsoDate(new Date())!;
+    }
+
+    private toIsoDate(value: Date | string | null | undefined): string | null {
+        if (!value) {
+            return null;
+        }
+        const date = value instanceof Date ? value : this.parseDate(value);
+        if (!date || isNaN(date.getTime())) {
+            return null;
+        }
+        const year = date.getFullYear();
+        const month = `${date.getMonth() + 1}`.padStart(2, '0');
+        const day = `${date.getDate()}`.padStart(2, '0');
+        return `${year}-${month}-${day}`;
+    }
+
+    private parseDate(value: string | Date): Date {
+        if (value instanceof Date) {
+            return value;
+        }
+        return new Date(`${value}T00:00:00`);
     }
 }

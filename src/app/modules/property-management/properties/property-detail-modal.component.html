@@ -1,0 +1,455 @@
+<app-window-modal
+    [title]="propertyData ? 'Property ' + propertyData.accountNumber : 'Property Details'"
+    icon="ti-home"
+    [subtitle]="propertySubtitle"
+    [width]="'1100px'"
+    [height]="'86vh'"
+    (closeEvent)="onClose()">
+
+    @if (propertyData) {
+    <div class="pm-detail">
+        <section class="pm-summary">
+            <div class="pm-summary-main">
+                <span class="pm-summary-account">{{ propertyData.accountNumber }}</span>
+                <span class="pm-summary-file">File {{ display(propertyData.fileNumber) }}</span>
+            </div>
+            <div class="pm-summary-grid">
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">House</span>
+                    <span class="pm-summary-value">{{ display(propertyData.houseNumber) }}</span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Stand</span>
+                    <span class="pm-summary-value">{{ display(propertyData.standNumber) }}</span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Stand Size</span>
+                    <span class="pm-summary-value">{{ display(propertyData.standSize) }}</span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Ownership</span>
+                    <span class="pm-summary-value">{{ display(propertyData.ownershipType) }}</span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Meter Status</span>
+                    <span class="pm-status" [class]="statusClass(propertyData.meterStatus)">
+                        {{ display(propertyData.meterStatus) }}
+                    </span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Property Value</span>
+                    <span class="pm-summary-value">{{ formatCurrency(propertyData.propertyValue) }}</span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Water</span>
+                    <span class="pm-summary-value">{{ display(propertyData.waterConnection) }}</span>
+                </div>
+                <div class="pm-summary-item">
+                    <span class="pm-summary-label">Sewer</span>
+                    <span class="pm-summary-value">{{ display(propertyData.sewerConnection) }}</span>
+                </div>
+            </div>
+        </section>
+
+        <nav class="pm-tabs" aria-label="Property sections">
+            <button type="button" class="pm-tab" [class.active]="activeTab === 'dependants'"
+                (click)="activeTab = 'dependants'">
+                <i class="ti-user"></i> Dependants
+                <span class="pm-tab-count">{{ dependants.length }}</span>
+            </button>
+            <button type="button" class="pm-tab" [class.active]="activeTab === 'ownership'"
+                (click)="activeTab = 'ownership'">
+                <i class="ti-exchange-vertical"></i> Ownership
+                <span class="pm-tab-count">{{ ownership.length }}</span>
+            </button>
+            <button type="button" class="pm-tab" [class.active]="activeTab === 'disconnections'"
+                (click)="activeTab = 'disconnections'">
+                <i class="ti-unlink"></i> Disconnections
+                <span class="pm-tab-count">{{ disconnections.length }}</span>
+            </button>
+            <button type="button" class="pm-tab" [class.active]="activeTab === 'documents'"
+                (click)="activeTab = 'documents'">
+                <i class="ti-files"></i> Documents
+                <span class="pm-tab-count">{{ documents.length }}</span>
+            </button>
+        </nav>
+
+        @switch (activeTab) {
+        @case ('dependants') {
+        <section class="pm-panel">
+            <form class="pm-inline-form" (ngSubmit)="addDependant()">
+                <div class="pm-grid pm-grid-4">
+                    <div class="pm-field">
+                        <label for="pm-dependant-name">Full Name *</label>
+                        <input id="pm-dependant-name" class="pm-input" name="dependantFullName"
+                            [(ngModel)]="dependantModel.fullName" placeholder="Full name" required>
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-dependant-gender">Gender</label>
+                        <select id="pm-dependant-gender" class="pm-input" name="dependantGender"
+                            [(ngModel)]="dependantModel.gender">
+                            <option value="">—</option>
+                            <option value="MALE">Male</option>
+                            <option value="FEMALE">Female</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-dependant-national">National ID</label>
+                        <input id="pm-dependant-national" class="pm-input" name="dependantNationalId"
+                            [(ngModel)]="dependantModel.nationalId" placeholder="National ID">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-dependant-relationship">Relationship</label>
+                        <input id="pm-dependant-relationship" class="pm-input" name="dependantRelationship"
+                            [(ngModel)]="dependantModel.relationship" placeholder="Spouse, child, tenant…">
+                    </div>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary"
+                        [disabled]="savingDependant || !dependantModel.fullName.trim()">
+                        <i class="ti-plus"></i> Add Dependant
+                    </button>
+                </div>
+            </form>
+
+            @if (loadingDependants) {
+            <p class="pm-hint">Loading dependants…</p>
+            } @else if (dependants.length === 0) {
+            <p class="pm-hint">No dependants recorded yet.</p>
+            } @else {
+            <div class="pm-table-wrap">
+                <table class="pm-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Gender</th>
+                            <th>National ID</th>
+                            <th>Relationship</th>
+                            <th class="pm-col-action"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (dependant of dependants; track dependant.id) {
+                        <tr>
+                            <td>{{ display(dependant.fullName) }}</td>
+                            <td>{{ display(dependant.gender) }}</td>
+                            <td>{{ display(dependant.nationalId) }}</td>
+                            <td>{{ display(dependant.relationship) }}</td>
+                            <td class="pm-col-action">
+                                <button type="button" class="pm-btn pm-btn-danger pm-btn-sm"
+                                    (click)="removeDependant(dependant)">
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </section>
+        }
+
+        @case ('ownership') {
+        <section class="pm-panel">
+            <form class="pm-inline-form" (ngSubmit)="addOwnership()">
+                <div class="pm-grid pm-grid-4">
+                    <div class="pm-field">
+                        <label for="pm-cession-number">Cession Number *</label>
+                        <input id="pm-cession-number" class="pm-input" type="number" name="cessionNumber"
+                            [(ngModel)]="ownershipModel.cessionNumber" placeholder="e.g. 1024">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-cession-date">Cession Date</label>
+                        <input id="pm-cession-date" class="pm-input" type="date" name="cessionDate"
+                            [(ngModel)]="ownershipModel.cessionDate">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-nature-change">Nature of Change</label>
+                        <input id="pm-nature-change" class="pm-input" name="natureOfChange"
+                            [(ngModel)]="ownershipModel.natureOfChange" placeholder="Sale, inheritance…">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-new-owner">New Owner</label>
+                        <input id="pm-new-owner" class="pm-input" name="newOwner"
+                            [(ngModel)]="ownershipModel.newOwner" placeholder="New owner">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-prev-owner">Previous Owner</label>
+                        <input id="pm-prev-owner" class="pm-input" name="previousOwnerName"
+                            [(ngModel)]="ownershipModel.previousOwnerName" placeholder="Previous owner">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-prev-owner-id">Previous Owner ID</label>
+                        <input id="pm-prev-owner-id" class="pm-input" name="previousOwnerId"
+                            [(ngModel)]="ownershipModel.previousOwnerId" placeholder="National ID">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-prev-owner-contact">Previous Owner Contact</label>
+                        <input id="pm-prev-owner-contact" class="pm-input" name="previousOwnerContact"
+                            [(ngModel)]="ownershipModel.previousOwnerContact" placeholder="Phone / email">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-purchase-date">Year of Purchase</label>
+                        <input id="pm-purchase-date" class="pm-input" type="date" name="yearOfPurchase"
+                            [(ngModel)]="ownershipModel.yearOfPurchase">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-sold-date">Year Sold</label>
+                        <input id="pm-sold-date" class="pm-input" type="date" name="yearSold"
+                            [(ngModel)]="ownershipModel.yearSold">
+                    </div>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary"
+                        [disabled]="savingOwnership || ownershipModel.cessionNumber === null">
+                        <i class="ti-plus"></i> Add Ownership Change
+                    </button>
+                </div>
+            </form>
+
+            @if (loadingOwnership) {
+            <p class="pm-hint">Loading ownership history…</p>
+            } @else if (ownership.length === 0) {
+            <p class="pm-hint">No ownership changes recorded yet.</p>
+            } @else {
+            <div class="pm-table-wrap">
+                <table class="pm-table">
+                    <thead>
+                        <tr>
+                            <th>Cession</th>
+                            <th>Date</th>
+                            <th>Nature</th>
+                            <th>New Owner</th>
+                            <th>Previous Owner</th>
+                            <th>Sold</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (change of ownership; track change.id) {
+                        <tr>
+                            <td>{{ display(change.cessionNumber) }}</td>
+                            <td>{{ display(change.cessionDate) }}</td>
+                            <td>{{ display(change.natureOfChange) }}</td>
+                            <td>{{ display(change.newOwner) }}</td>
+                            <td>{{ display(change.previousOwnerName) }}</td>
+                            <td>{{ display(change.yearSold) }}</td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </section>
+        }
+
+        @case ('disconnections') {
+        <section class="pm-panel">
+            <form class="pm-inline-form" (ngSubmit)="addDisconnection()">
+                <div class="pm-grid pm-grid-4">
+                    <div class="pm-field">
+                        <label for="pm-disconnection-date">Disconnection Date</label>
+                        <input id="pm-disconnection-date" class="pm-input" type="date" name="disconnectionDate"
+                            [(ngModel)]="disconnectionModel.disconnectionDate">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-disconnection-service">Service Type</label>
+                        <input id="pm-disconnection-service" class="pm-input" name="disconnectionServiceType"
+                            list="pm-service-types" [(ngModel)]="disconnectionModel.serviceType"
+                            placeholder="Water, sewer, refuse…">
+                        <datalist id="pm-service-types">
+                            @for (type of serviceTypes; track type.id) {
+                            <option [value]="type.name"></option>
+                            }
+                        </datalist>
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-disconnection-reason">Reason</label>
+                        <input id="pm-disconnection-reason" class="pm-input" name="disconnectionReason"
+                            [(ngModel)]="disconnectionModel.reason" placeholder="Reason for disconnection">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-disconnection-condition">Reconnection Condition</label>
+                        <input id="pm-disconnection-condition" class="pm-input" name="reconnectionCondition"
+                            [(ngModel)]="disconnectionModel.reconnectionCondition"
+                            placeholder="Conditions for reconnection">
+                    </div>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary" [disabled]="savingDisconnection">
+                        <i class="ti-unlink"></i> Record Disconnection
+                    </button>
+                </div>
+            </form>
+
+            @if (loadingDisconnections) {
+            <p class="pm-hint">Loading disconnections…</p>
+            } @else if (disconnections.length === 0) {
+            <p class="pm-hint">No disconnections recorded yet.</p>
+            } @else {
+            <div class="pm-card-list">
+                @for (disconnection of disconnections; track disconnection.id) {
+                <article class="pm-card">
+                    <div class="pm-card-head">
+                        <div class="pm-card-heading">
+                            <span class="pm-card-title">{{ display(disconnection.serviceType) }}</span>
+                            <span class="pm-status" [class]="statusClass(disconnection.status)">
+                                {{ display(disconnection.status) }}
+                            </span>
+                        </div>
+                        <span class="pm-card-date">{{ display(disconnection.disconnectionDate) }}</span>
+                    </div>
+                    <p class="pm-card-text">{{ disconnection.reason || 'No reason recorded.' }}</p>
+                    <div class="pm-card-meta">
+                        <span>Condition: {{ display(disconnection.reconnectionCondition) }}</span>
+                    </div>
+
+                    @if (disconnection.status !== 'RESOLVED') {
+                    @if (reconnectingId === disconnection.id) {
+                    <form class="pm-reconnect" (ngSubmit)="submitReconnect(disconnection)">
+                        <div class="pm-grid pm-grid-3">
+                            <div class="pm-field">
+                                <label>Reconnection Date</label>
+                                <input class="pm-input" type="date" name="reconnectionDate"
+                                    [(ngModel)]="reconnectionModel.reconnectionDate">
+                            </div>
+                            <div class="pm-field">
+                                <label>Notes</label>
+                                <input class="pm-input" name="reconnectionNotes"
+                                    [(ngModel)]="reconnectionModel.notes" placeholder="Notes">
+                            </div>
+                            <div class="pm-field">
+                                <label>Authorisation Proof</label>
+                                <input class="pm-input" name="authorisationProof"
+                                    [(ngModel)]="reconnectionModel.authorisationProof"
+                                    placeholder="Receipt / approval reference">
+                            </div>
+                        </div>
+                        <div class="pm-form-actions">
+                            <button type="submit" class="pm-btn pm-btn-primary" [disabled]="savingReconnection">
+                                Confirm Reconnection
+                            </button>
+                            <button type="button" class="pm-btn" (click)="cancelReconnect()">Cancel</button>
+                        </div>
+                    </form>
+                    } @else {
+                    <div class="pm-form-actions">
+                        <button type="button" class="pm-btn" (click)="startReconnect(disconnection)">
+                            <i class="ti-link"></i> Reconnect
+                        </button>
+                    </div>
+                    }
+                    } @else {
+                    <span class="pm-resolved"><i class="ti-check"></i> Service reconnected</span>
+                    }
+                </article>
+                }
+            </div>
+            }
+        </section>
+        }
+
+        @case ('documents') {
+        <section class="pm-panel">
+            <form class="pm-inline-form" (ngSubmit)="addDocument()">
+                <div class="pm-grid pm-grid-4">
+                    <div class="pm-field">
+                        <label for="pm-document-name">Document Name *</label>
+                        <input id="pm-document-name" class="pm-input" name="documentName"
+                            [(ngModel)]="documentModel.name" placeholder="Title deed, valuation report…">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-document-description">Description</label>
+                        <input id="pm-document-description" class="pm-input" name="documentDescription"
+                            [(ngModel)]="documentModel.description" placeholder="Short description">
+                    </div>
+                    <div class="pm-field pm-grid-span-2">
+                        <label for="pm-document-path">Path / Reference *</label>
+                        <input id="pm-document-path" class="pm-input" name="documentPath"
+                            [(ngModel)]="documentModel.path" placeholder="/v1/system-files/…">
+                    </div>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary"
+                        [disabled]="savingDocument || !documentModel.name.trim() || !documentModel.path.trim()">
+                        <i class="ti-plus"></i> Add Document Metadata
+                    </button>
+                </div>
+            </form>
+
+            <form class="pm-inline-form pm-upload" (ngSubmit)="uploadDocument()">
+                <div class="pm-grid pm-grid-3">
+                    <div class="pm-field">
+                        <label for="pm-document-file">Upload File *</label>
+                        <input #documentFile id="pm-document-file" class="pm-input" type="file"
+                            accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" (change)="onFileSelected($event)">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-upload-description">Upload Description</label>
+                        <input id="pm-upload-description" class="pm-input" name="uploadDescription"
+                            [(ngModel)]="uploadDescription" placeholder="Optional description">
+                    </div>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary"
+                        [disabled]="uploadingDocument || !selectedFile">
+                        <i class="ti-upload"></i> Upload File
+                    </button>
+                </div>
+            </form>
+
+            @if (loadingDocuments) {
+            <p class="pm-hint">Loading documents…</p>
+            } @else if (documents.length === 0) {
+            <p class="pm-hint">No documents attached yet.</p>
+            } @else {
+            <div class="pm-table-wrap">
+                <table class="pm-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Description</th>
+                            <th>Path</th>
+                            <th class="pm-col-action"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (doc of documents; track doc.id) {
+                        <tr>
+                            <td>{{ display(doc.name) }}</td>
+                            <td>{{ display(doc.description) }}</td>
+                            <td>
+                                @if (doc.path) {
+                                <a class="pm-link" [href]="documentUrl(doc.path)" target="_blank"
+                                    rel="noopener">
+                                    {{ doc.path }}
+                                </a>
+                                } @else {
+                                —
+                                }
+                            </td>
+                            <td class="pm-col-action">
+                                <button type="button" class="pm-btn pm-btn-danger pm-btn-sm"
+                                    (click)="removeDocument(doc)">
+                                    Remove
+                                </button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </section>
+        }
+        }
+    </div>
+    } @else {
+    <div class="pm-empty-state">No property selected.</div>
+    }
+
+    <div footer>
+        <button type="button" class="pm-btn" (click)="onClose()">Close</button>
+    </div>
+</app-window-modal>

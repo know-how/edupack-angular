@@ -33,5 +33,29 @@ export const fleetManagementMenu: NavItem[] = [
         iconName: 'ti-wrench',
         route: '/fleet/maintenance',
         componentLoader: () => import('./maintenance/maintenance-schedule.component').then(m => m.MaintenanceScheduleComponent)
+    },
+    {
+        displayName: 'Drivers',
+        iconName: 'ti-id-badge',
+        route: '/fleet/drivers',
+        componentLoader: () => import('./drivers/driver-list.component').then(m => m.DriverListComponent)
+    },
+    {
+        displayName: 'Expenses',
+        iconName: 'ti-receipt',
+        route: '/fleet/expenses',
+        componentLoader: () => import('./expenses/expense-list.component').then(m => m.ExpenseListComponent)
+    },
+    {
+        displayName: 'Licences',
+        iconName: 'ti-file',
+        route: '/fleet/licenses',
+        componentLoader: () => import('./licenses/license-list.component').then(m => m.LicenseListComponent)
+    },
+    {
+        displayName: 'Fleet Managers',
+        iconName: 'ti-users',
+        route: '/fleet/managers',
+        componentLoader: () => import('./managers/manager-list.component').then(m => m.ManagerListComponent)
     }
 ]

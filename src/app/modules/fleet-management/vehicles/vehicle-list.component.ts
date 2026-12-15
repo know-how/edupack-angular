@@ -207,7 +207,11 @@ export class VehicleListComponent implements OnInit {
 
   openEditModal(vehicle: Vehicle) {
     this.isEditing = true;
-    this.vehicleForm.patchValue(vehicle);
+    this.vehicleForm.patchValue({
+      ...vehicle,
+      insuranceExpiry: this.toDate(vehicle.insuranceExpiry),
+      licenseExpiry: this.toDate(vehicle.licenseExpiry)
+    });
     this.isModalOpen = true;
     this.cdr.markForCheck();
   }
@@ -231,7 +235,11 @@ export class VehicleListComponent implements OnInit {
   saveVehicle() {
     if (this.vehicleForm.invalid) return;
 
-    const vehicle = this.vehicleForm.value;
+    const vehicle = {
+      ...this.vehicleForm.value,
+      insuranceExpiry: this.toIsoDate(this.vehicleForm.value.insuranceExpiry),
+      licenseExpiry: this.toIsoDate(this.vehicleForm.value.licenseExpiry)
+    };
     const request = this.isEditing
       ? this.vehicleService.update(vehicle.id, vehicle)
       : this.vehicleService.create(vehicle);
@@ -257,5 +265,17 @@ export class VehicleListComponent implements OnInit {
         this.cdr.markForCheck();
       }
     });
+  }
+
+  private toIsoDate(value: unknown): string | null {
+    if (!value) return null;
+    const date = value instanceof Date ? value : new Date(String(value));
+    return isNaN(date.getTime()) ? null : date.toISOString().substring(0, 10);
+  }
+
+  private toDate(value: unknown): Date | null {
+    if (!value) return null;
+    const date = value instanceof Date ? value : new Date(String(value));
+    return isNaN(date.getTime()) ? null : date;
   }
 }

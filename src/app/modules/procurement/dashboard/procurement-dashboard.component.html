@@ -1,0 +1,53 @@
+<main class="pageWrapper dashboard-page">
+    <app-breadcrumb [name]="'Procurement Dashboard'"></app-breadcrumb>
+
+    @if (loading) {
+    <div class="loading-note">
+        <span class="spinner"></span>
+        <span>Loading procurement dashboard...</span>
+    </div>
+    } @else {
+    <div class="stats-row">
+        <app-stats-card label="Requisitions" [value]="totalRequisitions" icon="ti-files" variant="blue"
+            trendText="Across all statuses" trendIcon="ti-stats-up" trendTone="neutral">
+        </app-stats-card>
+        <app-stats-card label="Purchase Orders" [value]="totalOrders" icon="ti-shopping-cart" variant="green"
+            trendText="Across all statuses" trendIcon="ti-stats-up" trendTone="neutral">
+        </app-stats-card>
+        <app-stats-card label="Suppliers" [value]="supplierCount" icon="ti-truck" variant="purple"
+            trendText="Active supplier register" trendIcon="ti-user" trendTone="neutral">
+        </app-stats-card>
+        <app-stats-card label="Budget Available" [value]="budgetTotal" icon="ti-wallet" variant="gold"
+            [trendText]="budgetLabel" trendIcon="ti-money" trendTone="neutral">
+        </app-stats-card>
+    </div>
+
+    <div class="panels-row">
+        <app-dashboard-card title="Requisitions by status" subtitle="Procurement requisition workflow counts">
+            <div class="status-list">
+                @for (row of requisitionStatuses; track row.status) {
+                <div class="status-row">
+                    <span [class]="statusClass(row.status)">{{ row.status }}</span>
+                    <strong>{{ row.count }}</strong>
+                </div>
+                } @empty {
+                <div class="empty-note">No requisition status data available.</div>
+                }
+            </div>
+        </app-dashboard-card>
+
+        <app-dashboard-card title="Orders by status" subtitle="Purchase order workflow counts">
+            <div class="status-list">
+                @for (row of orderStatuses; track row.status) {
+                <div class="status-row">
+                    <span [class]="statusClass(row.status)">{{ row.status }}</span>
+                    <strong>{{ row.count }}</strong>
+                </div>
+                } @empty {
+                <div class="empty-note">No order status data available.</div>
+                }
+            </div>
+        </app-dashboard-card>
+    </div>
+    }
+</main>
