@@ -11,11 +11,12 @@ import { TableActionInterface } from '../../../../utilities/interfaces/TableActi
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
 import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../../utilities/components/window-modal/window-modal.component';
+import { DocumentViewerComponent } from '../../../../shared/ui/document-viewer/document-viewer.component';
 
 @Component({
   selector: 'app-document-verification',
   standalone: true,
-  imports: [CommonModule, BreadcrumbComponent, DataGridComponent, WindowModalComponent],
+  imports: [CommonModule, BreadcrumbComponent, DataGridComponent, WindowModalComponent, DocumentViewerComponent],
   templateUrl: './document-verification.component.html',
   styleUrl: './document-verification.component.scss'
 })
@@ -35,6 +36,19 @@ export class DocumentVerificationComponent implements OnInit {
   // Modal State
   modalOpen = false;
   selectedDoc: DocumentDTO | null = null;
+  viewerOpen = false;
+  viewerUrl = '';
+  viewerTitle = '';
+  viewerFileName = '';
+
+  openViewer(doc: DocumentDTO | null): void {
+    if (!doc?.link) { alert('No document file linked.'); return; }
+    this.viewerUrl = doc.link;
+    this.viewerTitle = doc.documentType || 'Uploaded Document';
+    const last = doc.link.split('?')[0].split('/').pop() || 'document.pdf';
+    this.viewerFileName = last.includes('.') ? last : `${last}.pdf`;
+    this.viewerOpen = true;
+  }
 
   tableActions: TableActionInterface[] = [
     {

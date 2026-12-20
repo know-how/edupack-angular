@@ -51,6 +51,64 @@ export interface SecurityAuditLog {
   userAgent: string;
   details: string;
   occurredAt: string;
+  module?: string;
+  action?: string;
+  httpMethod?: string;
+  requestPath?: string;
+  statusCode?: number;
+  durationMs?: number;
+  outcome?: string;
+  resourceId?: string;
+}
+
+export interface PasswordChangeRequest {
+  id: number;
+  userId?: number;
+  username: string;
+  email?: string;
+  reason?: string;
+  status: string;
+  requiresTwoFactor: boolean;
+  confirmedAt?: string;
+  approvedAt?: string;
+  approvedBy?: string;
+  rejectedAt?: string;
+  rejectionReason?: string;
+  otpCode?: string;
+  otpExpiresAt?: string;
+  otpUsedAt?: string;
+  completedAt?: string;
+  cancelledAt?: string;
+  passwordChanged?: boolean;
+  createdDate?: string;
+}
+
+export interface AuditSummary {
+  totalEvents: number;
+  events24h: number;
+  warnings24h: number;
+  errors24h: number;
+  failedActions24h: number;
+  lastEventAt?: string;
+  healthStatus?: string;
+  uptimePercent30d?: number;
+  totalDowntimeSeconds30d?: number;
+  incidentCount30d?: number;
+  health?: any;
+}
+
+export interface SystemHealthOverview {
+  status: string;
+  lastCheckedAt?: string;
+  lastResponseMs?: number;
+  serviceStartedAt?: string;
+  uptimePercent30d: number;
+  totalDowntimeSeconds30d: number;
+  incidentCount30d: number;
+  incidentCountTotal: number;
+  lastCheck?: any;
+  recentChecks: any[];
+  downtimeIncidents: any[];
 }
 
 export interface SecurityUser {
@@ -141,5 +199,67 @@ export class SecurityService {
 
   changePassword(currentPassword: string, newPassword: string): Observable<unknown> {
     return this.http.post(`${this.apiUrl}/change-password`, { currentPassword, newPassword });
+  }
+
+  // --- Password change request workflow ---
+  requestPasswordChange(reason?: string): Observable<PasswordChangeRequest> {
+    return this.http.post<PasswordChangeRequest>(`${this.apiUrl}/password-change-requests/request`, { reason: reason || null });
+  }
+
+  getMyPasswordChangeRequests(): Observable<PasswordChangeRequest[]> {
+    return this.http.get<PasswordChangeRequest[]>(`${this.apiUrl}/password-change-requests/my`);
+  }
+
+  confirmPasswordChangeRequest(id: number): Observable<PasswordChangeRequest> {
+    return this.http.post<PasswordChangeRequest>(`${this.apiUrl}/password-change-requests/${id}/confirm`, {});
+  }
+
+  cancelPasswordChangeRequest(id: number): Observable<PasswordChangeRequest> {
+    return this.http.post<PasswordChangeRequest>(`${this.apiUrl}/password-change-requests/${id}/cancel`, {});
+  }
+
+  completePasswordChange(payload: { username: string; otp: string; newPassword: string; twoFactorCode?: string }): Observable<any> {
+    return this.http.post(`${this.apiUrl}/password-change-requests/complete`, payload);
+  }
+
+  getPasswordChangeRequests(): Observable<PasswordChangeRequest[]> {
+    return this.http.get<PasswordChangeRequest[]>(`${this.apiUrl}/password-change-requests`);
+  }
+
+  approvePasswordChangeRequest(id: number): Observable<PasswordChangeRequest> {
+    return this.http.post<PasswordChangeRequest>(`${this.apiUrl}/password-change-requests/${id}/approve`, {});
+  }
+
+  rejectPasswordChangeRequest(id: number, reason?: string): Observable<PasswordChangeRequest> {
+    return this.http.post<PasswordChangeRequest>(`${this.apiUrl}/password-change-requests/${id}/reject`, { reason: reason || null });
+  }
+
+  // --- Enterprise audit / health ---
+  searchAuditLogs(params: { limit?: number; module?: string; severity?: string; outcome?: string; query?: string } = {}): Observable<SecurityAuditLog[]> {
+    let httpParams = new HttpParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (value !== null && value !== undefined && value !== '') httpParams = httpParams.set(key, String(value));
+    });
+    return this.http.get<SecurityAuditLog[]>(`${this.apiUrl}/audit/logs`, { params: httpParams });
+  }
+
+  getAuditSummary(): Observable<AuditSummary> {
+    return this.http.get<AuditSummary>(`${this.apiUrl}/audit/summary`);
+  }
+
+  getAuditHealth(): Observable<SystemHealthOverview> {
+    return this.http.get<SystemHealthOverview>(`${this.apiUrl}/audit/health`);
+  }
+
+  getAuditHealthChecks(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/audit/health/checks`);
+  }
+
+  getAuditDowntime(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/audit/health/downtime`);
+  }
+
+  getInternalAuditLogs(): Observable<any[]> {
+    return this.http.get<any[]>(`${environment.apiUrl}/v1/internal-audit/get-all-logs`);
   }
 }

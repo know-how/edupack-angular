@@ -28,5 +28,9 @@ export const securityRoutes: Routes = [
   {
     path: 'audit',
     loadComponent: () => import('./pages/security-audit.component').then(m => m.SecurityAuditComponent)
+  },
+  {
+    path: 'password-reset-management',
+    loadComponent: () => import('./pages/password-change-requests.component').then(m => m.PasswordChangeRequestsComponent)
   }
 ];

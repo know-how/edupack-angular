@@ -1,4 +1,4 @@
-﻿import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
+import { Component, inject, OnInit, ChangeDetectorRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { debounceTime, distinctUntilChanged, Subject } from 'rxjs';
@@ -11,7 +11,7 @@ import { FormActionsComponent } from '../../../shared/ui/form-actions/form-actio
 import { DrawerComponent } from '../../../shared/ui/drawer/drawer.component';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
 import { InvoiceService } from '../services/billing.service';
-import { Invoice, InvoiceLine } from '../interfaces/billing.interfaces';
+import { Invoice, InvoiceLine, InvoicePreview, GenerateInvoicePayload } from '../interfaces/billing.interfaces';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 import { TableActionInterface } from '../../../utilities/interfaces/TableActionInterface';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
@@ -53,6 +53,12 @@ export class InvoicesComponent implements OnInit {
     lines: DraftLine[] = [];
     isLoading = false;
 
+    generateModalOpen = false;
+    generateForm: FormGroup;
+    preview: InvoicePreview | null = null;
+    previewLoading = false;
+    generating = false;
+
     totalElements = 0;
     pageSize = 10;
     pageIndex = 0;
@@ -61,12 +67,14 @@ export class InvoicesComponent implements OnInit {
     private readonly searchSubject = new Subject<string>();
 
     createButtonConfig: CreateButtonInterface[] = [
-        { label: 'Create Invoice', icon: 'add', modalId: 'create', function: () => { } }
+        { label: 'Create Invoice', icon: 'add', modalId: 'create', function: () => { } },
+        { label: 'Generate From Structure', icon: 'receipt_long', modalId: 'generate', function: () => { } }
     ];
 
     tableColumns: TableColumnHeader[] = [
         { value: 'invoiceNumber', header: 'Invoice No.' },
         { value: 'studentAccount.accountNumber', header: 'Account' },
+        { value: 'feeStructure.name', header: 'Fee Structure' },
         { value: 'invoiceDate', header: 'Date' },
         { value: 'dueDate', header: 'Due' },
         { value: 'totalAmount', header: 'Total' },
@@ -96,6 +104,13 @@ export class InvoicesComponent implements OnInit {
         private notificationService: NotificationService,
         private fb: FormBuilder
     ) {
+        this.generateForm = this.fb.group({
+            studentAccountId: [null, Validators.required],
+            fiscalYearId: [null, Validators.required],
+            invoiceDate: [new Date().toISOString().slice(0, 10), Validators.required],
+            dueDate: [''],
+            issue: [false]
+        });
         this.invoiceForm = this.fb.group({
             studentAccountId: [null, Validators.required],
             billingRunId: [null],
@@ -174,7 +189,11 @@ export class InvoicesComponent implements OnInit {
         this.searchSubject.next(query);
     }
 
-    openCreateModal(): void {
+    openCreateModal(action?: string): void {
+        if (action === 'generate') {
+            this.openGenerateModal();
+            return;
+        }
         this.invoiceForm.reset({
             fiscalYearId: this.defaultFiscalYearId(),
             currency: 'USD', taxTotal: 0, quantity: 1, lineType: 'TUITION',
@@ -189,6 +208,72 @@ export class InvoicesComponent implements OnInit {
     closeModal(): void {
         this.isModalOpen = false;
         this.cdr.markForCheck();
+    }
+
+    openGenerateModal(): void {
+        const today = new Date();
+        const due = new Date(today.getTime() + 30 * 86400000).toISOString().slice(0, 10);
+        this.generateForm.reset({
+            studentAccountId: null,
+            fiscalYearId: this.defaultFiscalYearId(),
+            invoiceDate: today.toISOString().slice(0, 10),
+            dueDate: due,
+            issue: false
+        });
+        this.preview = null;
+        this.generateModalOpen = true;
+        this.cdr.markForCheck();
+    }
+
+    closeGenerateModal(): void {
+        this.generateModalOpen = false;
+        this.preview = null;
+        this.cdr.markForCheck();
+    }
+
+    loadPreview(): void {
+        const f = this.generateForm.value;
+        if (!f.studentAccountId || !f.fiscalYearId) return;
+        this.previewLoading = true;
+        this.service.previewFromStructure(Number(f.studentAccountId), Number(f.fiscalYearId), f.invoiceDate || undefined).subscribe({
+            next: (preview) => {
+                this.preview = preview;
+                this.previewLoading = false;
+                this.cdr.markForCheck();
+            },
+            error: (err: unknown) => {
+                console.error('Failed to preview invoice', err);
+                this.previewLoading = false;
+                this.notificationService.showError('Could not preview fee structure invoice');
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    generateInvoice(): void {
+        if (this.generateForm.invalid || this.generating) return;
+        const f = this.generateForm.value;
+        const payload: GenerateInvoicePayload = {
+            fiscalYearId: Number(f.fiscalYearId),
+            invoiceDate: f.invoiceDate,
+            dueDate: f.dueDate || null,
+            issue: !!f.issue
+        };
+        this.generating = true;
+        this.service.generateFromStructure(Number(f.studentAccountId), payload).subscribe({
+            next: (invoice) => {
+                this.generating = false;
+                this.notificationService.showSuccess(`Invoice ${invoice.invoiceNumber} ${invoice.status === 'ISSUED' ? 'generated & posted' : 'generated as DRAFT'}`);
+                this.closeGenerateModal();
+                this.loadData();
+            },
+            error: (err: unknown) => {
+                console.error('Failed to generate invoice', err);
+                this.generating = false;
+                this.notificationService.showError('Could not generate invoice from fee structure');
+                this.cdr.markForCheck();
+            }
+        });
     }
 
     addLine(): void {

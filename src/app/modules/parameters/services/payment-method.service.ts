@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { BaseCrudService, CrudActions } from '../../../utilities/services/base-crud.service';
 
 export interface PaymentMethod {
@@ -12,7 +12,9 @@ export interface PaymentMethod {
     requiresUpload?: boolean;
     transactionFeeType?: string;
     transactionFeeValue?: number;
-    systemCurrency?: any; // or SystemCurrency if imported to avoid circular dep
+    systemCurrency?: any;
+    countryCode?: string;
+    bankId?: number | null;
 }
 
 @Injectable({
@@ -37,3 +39,4 @@ export class PaymentMethodService extends BaseCrudService<PaymentMethod, Payment
         super();
     }
 }
+

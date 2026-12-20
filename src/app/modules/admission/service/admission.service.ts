@@ -2,13 +2,14 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { catchError, map, Observable, of, tap } from 'rxjs';
 import { SemesterInterface } from '../interfaces/semester-interface';
+import { environment } from '../../../../environments/environment';
 
 @Injectable({
   providedIn: 'root'
 })
 export class AdmissionService {
 
-  private baseApiUrl = "http://localhost:8181/v1/"
+  private baseApiUrl = `${environment.apiUrl}/v1/`
   constructor(private http: HttpClient) { }
 
   getSemesters(): Observable<SemesterInterface[]> {

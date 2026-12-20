@@ -2,12 +2,23 @@ import { Component, EventEmitter, Output, inject, ViewChild, ElementRef, AfterVi
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { moduleList } from '../../../modules/home/module-list';
+import { MODULE_CONFIGS } from '../desktop-layout/module-config';
 import { WindowService } from '../../services/window.service';
+import { ModuleNavigationService } from '../../services/module-navigation.service';
 import { AuthService } from '../../auth/auth.service';
 import { PermissionsService } from '../../auth/permissions.service';
 import { ModuleRegistryService } from '../../services/module-registry.service';
 import { NotificationService } from '../../services/notification.service';
 import { Router } from '@angular/router';
+
+interface StartSearchResult {
+    type: 'module' | 'function';
+    displayName: string;
+    description?: string;
+    moduleName: string;
+    route: string;
+    iconName?: string;
+}
 
 @Component({
     selector: 'app-start-menu',
@@ -16,18 +27,62 @@ import { Router } from '@angular/router';
     imports: [CommonModule, FormsModule],
     template: `
     <div class="start-menu-container" (click)="$event.stopPropagation()">
+        <!-- Edupack brand header -->
+        <div class="start-menu-brand">
+            <img src="assets/images/logos/edupack-mark.png" alt="Edupack" class="start-menu-brand__mark">
+            <div class="start-menu-brand__copy">
+                <strong>Edupack</strong>
+                <span>School Management ERP</span>
+            </div>
+        </div>
         <!-- Search Section -->
         <div class="search-section">
             <div class="search-input-wrapper">
                 <span class="material-icons search-icon">search</span>
                 <input type="text" 
-                       placeholder="Type here to search" 
+                       placeholder="Search modules, pages or functions..." 
                        [(ngModel)]="searchQuery"
+                       (keydown.enter)="openFirstResult()"
                        class="search-input"
                        #searchInput>
+                @if (searchQuery.trim()) {
+                    <button type="button" class="search-clear" (click)="clearSearch()" aria-label="Clear search" title="Clear">
+                        <span class="material-icons">close</span>
+                    </button>
+                }
             </div>
         </div>
 
+        @if (searchQuery.trim()) {
+        <!-- Whole-system search results (modules + authorised functions) -->
+        <div class="content-section search-results-section">
+            <div class="section-header">
+                <span class="section-title">Search results</span>
+                <span class="search-count">{{ getSearchResults().length }} found</span>
+            </div>
+            <div class="search-results" role="listbox" aria-label="System search results">
+                @for (result of getSearchResults(); track result.type + ':' + result.route) {
+                    <button type="button" class="search-result" role="option" (click)="openResult(result)">
+                        <span class="search-result__icon material-icons">{{ result.iconName || 'apps' }}</span>
+                        <span class="search-result__copy">
+                            <strong>{{ result.displayName }}</strong>
+                            <small>{{ result.type === 'module' ? (result.description || result.moduleName) : (result.moduleName + ' • ' + result.route) }}</small>
+                        </span>
+                        <span class="search-result__type" [class.function]="result.type === 'function'">
+                            {{ result.type === 'module' ? 'Module' : 'Function' }}
+                        </span>
+                        <span class="search-result__arrow material-icons">chevron_right</span>
+                    </button>
+                } @empty {
+                    <div class="search-empty">
+                        <span class="material-icons">search_off</span>
+                        <strong>No matching modules or functions</strong>
+                        <p>Try another term, or ask your administrator for access to the module you need.</p>
+                    </div>
+                }
+            </div>
+        </div>
+        } @else {
         <!-- Pinned / Apps Section -->
         <div class="content-section">
             <div class="section-header">
@@ -36,7 +91,7 @@ import { Router } from '@angular/router';
             </div>
             
             <div class="apps-grid">
-                @for (mod of getFilteredModules(); track mod.displayName) {
+                @for (mod of getVisibleModules(); track mod.displayName) {
                     <div class="app-item" (click)="launch(mod)">
                         <div class="app-icon" [style.background]="getRandomColor(mod.displayName || '')">
                             <span class="material-icons">{{ mod.iconName }}</span>
@@ -48,6 +103,8 @@ import { Router } from '@angular/router';
                         </div>
                         <span class="app-name">{{ mod.displayName }}</span>
                     </div>
+                } @empty {
+                    <p class="apps-empty">No modules are assigned to your user group yet.</p>
                 }
             </div>
 
@@ -72,6 +129,7 @@ import { Router } from '@angular/router';
                 </div>
             </div>
         </div>
+        }
 
         <!-- Footer Section -->
         <div class="menu-footer">
@@ -129,8 +187,44 @@ import { Router } from '@angular/router';
     }
 
     /* ── Search: Fluent pill ─────────────────────────────────── */
+    .start-menu-brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 16px 24px 0 24px;
+        flex-shrink: 0;
+    }
+
+    .start-menu-brand__mark {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        object-fit: contain;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.28));
+    }
+
+    .start-menu-brand__copy {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+    }
+
+    .start-menu-brand__copy strong {
+        font-size: 14px;
+        font-weight: 750;
+        color: var(--text-primary, #f8fafc);
+    }
+
+    .start-menu-brand__copy span {
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        color: var(--text-secondary, #94a3b8);
+    }
+
     .search-section {
-        padding: 24px 24px 0 24px;
+        padding: 12px 24px 0 24px;
         flex-shrink: 0;
     }
 
@@ -494,16 +588,114 @@ export class StartMenuComponent implements AfterViewInit {
         }, 180);
     }
 
+    getVisibleModules() {
+        return this.moduleRegistry.applyTo([...moduleList])
+            .filter(mod => this.permissions.canAccessRoute(mod.route));
+    }
+
     getFilteredModules() {
         // Start menu mirrors module-list.ts, with administrator registry
         // overrides for hidden, renamed and maintenance modules.
-        const modules = this.moduleRegistry.applyTo([...moduleList]);
+        const modules = this.getVisibleModules();
         if (!this.searchQuery) {
             return modules;
         }
         return modules.filter(m =>
             (m.displayName || '').toLowerCase().includes(this.searchQuery.toLowerCase())
         );
+    }
+
+    getSearchResults(): StartSearchResult[] {
+        const query = this.searchQuery.trim().toLowerCase();
+        if (!query) {
+            return [];
+        }
+        const results: StartSearchResult[] = [];
+        for (const mod of this.getVisibleModules()) {
+            const haystack = `${mod.displayName ?? ''} ${mod.description ?? ''} ${mod.route ?? ''} ${mod.category ?? ''}`.toLowerCase();
+            if (haystack.includes(query)) {
+                results.push({
+                    type: 'module',
+                    displayName: mod.displayName || mod.route || 'Module',
+                    description: mod.description,
+                    moduleName: mod.displayName || '',
+                    route: mod.route || '',
+                    iconName: mod.iconName,
+                });
+            }
+        }
+        const seen = new Set(results.map(r => `${r.type}:${r.route}:${r.displayName}`));
+        for (const fn of this.permissions.grantedRoutes()) {
+            const label = fn.functionName || fn.name || fn.path || '';
+            const haystack = `${fn.name ?? ''} ${fn.functionName ?? ''} ${fn.path ?? ''} ${fn.module ?? ''}`.toLowerCase();
+            if (!haystack.includes(query)) {
+                continue;
+            }
+            const mod = this.matchModuleForFunction(fn.module, fn.path);
+            if (!mod || !mod.route || !this.permissions.canAccessRoute(mod.route)) {
+                continue;
+            }
+            const key = `function:${mod.route}:${label}`;
+            if (seen.has(key)) {
+                continue;
+            }
+            seen.add(key);
+            results.push({
+                type: 'function',
+                displayName: label,
+                description: `${fn.method || ''} ${fn.path || ''}`.trim(),
+                moduleName: mod.displayName || fn.module || '',
+                route: mod.route,
+                iconName: mod.iconName,
+            });
+            if (results.length >= 40) {
+                break;
+            }
+        }
+        return results;
+    }
+
+    openFirstResult(): void {
+        const first = this.getSearchResults()[0];
+        if (first) {
+            this.openResult(first);
+        }
+    }
+
+    openResult(result: StartSearchResult): void {
+        if (result.type === 'module') {
+            const mod = this.getVisibleModules().find(item => item.route === result.route);
+            if (mod) {
+                this.launch(mod);
+                return;
+            }
+        }
+        if (result.route) {
+            this.router.navigate([result.route]);
+        }
+        this.closeMenu.emit();
+    }
+
+    clearSearch(): void {
+        this.searchQuery = '';
+        this.searchInput?.nativeElement.focus();
+    }
+
+    private matchModuleForFunction(moduleName?: string, path?: string): { displayName?: string; route?: string; iconName?: string } | undefined {
+        const modules = this.getVisibleModules();
+        const normalized = (moduleName || '').trim().toLowerCase();
+        if (normalized) {
+            const direct = modules.find(mod =>
+                (mod.displayName || '').trim().toLowerCase() === normalized
+                || (mod.route || '').replace(/^\//, '').toLowerCase() === normalized
+                || (mod.displayName || '').toLowerCase().includes(normalized)
+                || normalized.includes((mod.displayName || '').toLowerCase()));
+            if (direct) {
+                return direct;
+            }
+        }
+        const pathLower = (path || '').toLowerCase();
+        return modules.find(mod => mod.route && pathLower.startsWith(mod.route.replace(/^\//, '/').toLowerCase()));
     }
 
     getRandomColor(seed: string) {

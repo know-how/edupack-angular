@@ -16,13 +16,19 @@
             Approval Stage '}}</mat-card-title>
         </div>
       </mat-card-header>
-      <form [formGroup]="approvalForm" (ngSubmit)="createRecruitmentApprovalStage()">
+      <form [formGroup]="approvalForm" (ngSubmit)="submitApprovalStage()">
         <mat-card-content class="mat-mdc-card-content b-t-1">
           <div class="row">
             <div class="col-sm-12">
               <mat-form-field appearance="outline" class="w-100" color="primary">
                 <mat-label>Approval Stage Name</mat-label>
                 <input type="text" matInput placeholder="Approval stage name" formControlName="name" />
+              </mat-form-field>
+            </div>
+            <div class="col-sm-12">
+              <mat-form-field appearance="outline" class="w-100" color="primary">
+                <mat-label>Description</mat-label>
+                <textarea matInput rows="2" placeholder="What happens at this stage?" formControlName="description"></textarea>
               </mat-form-field>
             </div>
           </div>
@@ -53,17 +59,20 @@
   @if (priorityModal) {
   <div class="modal">
     @if (priorityModal) {
-    <mat-card style="width: 749px" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
+    <mat-card style="width: min(860px, 95vw)" class="mat-mdc-card mdc-card cardWithShadow theme-card modal-content">
       <mat-card-header class="mat-mdc-card-header">
         <div class="mat-mdc-card-header-text">
           <mat-card-title class="mat-mdc-card-title m-b-0">Set Approval Stage Order</mat-card-title>
         </div>
       </mat-card-header>
-      <form [formGroup]="approvalForm" (ngSubmit)="createRecruitmentApprovalStage()">
+      <form (ngSubmit)="savePriorities()">
         <mat-card-content class="mat-mdc-card-content b-t-1">
           <div class="row">
             <div class="col-md-12">
-              <app-row-reorder-table>
+              <p style="margin: 0 0 10px; font-size: 12px; opacity: .75;">
+                Use the arrows to reorder stages from first to final approval, then save.
+              </p>
+              <app-row-reorder-table [data]="priorityStages" (dataChange)="onPrioritiesChanged($event)">
               </app-row-reorder-table>
             </div>
           </div>
@@ -72,10 +81,10 @@
         <mat-card-footer>
           <div class="row m-t-16">
             <div class="col-sm-12" style="display: flex; justify-content: flex-end; gap: 10px;">
-              <button type="submit" [disabled]="approvalForm.invalid" color="primary"
+              <button type="submit" [disabled]="savingPriorities || !priorityStages.length" color="primary"
                 mat-ripple-loader-class-name="mat-mdc-button-ripple"
                 class="mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-primary mat-mdc-button-base">
-                <span class="mdc-button__label"><i class="ti-save"></i> Save</span>
+                <span class="mdc-button__label"><i class="ti-save"></i> {{ savingPriorities ? 'Saving...' : 'Save' }}</span>
               </button>
               <button (click)="closeModal()" color="warn"
                 class="m-l-8 mdc-button mdc-button--unelevated mat-mdc-unelevated-button mat-warn mat-mdc-button-base"

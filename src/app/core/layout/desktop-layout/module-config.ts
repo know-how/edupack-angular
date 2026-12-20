@@ -1,5 +1,6 @@
 // Module Menu Imports - Static imports for Vite compatibility
 import { admissionMenu } from '../../../modules/admission/admission.menu';
+import { eventManagementMenu } from '../../../modules/event-management/event-management.menu';
 import { billingMenu } from '../../../modules/billing/billing.menu';
 import { curriculumMenu } from '../../../modules/curriculum/curriculum.menu';
 import { examManagementMenu } from '../../../modules/exam-management/exam-management.menu';
@@ -57,6 +58,10 @@ export interface ModuleConfig {
 export const MODULE_CONFIGS: Record<string, ModuleConfig> = {
     'admissions': {
         menu: admissionMenu,
+        moduleList: []
+    },
+    'events': {
+        menu: eventManagementMenu,
         moduleList: []
     },
     'billing': {

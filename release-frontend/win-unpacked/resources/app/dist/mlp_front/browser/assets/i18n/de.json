@@ -1,0 +1,26 @@
+{
+    "COMMON": {
+        "SAVE": "Speichern",
+        "CANCEL": "Abbrechen",
+        "EDIT": "Bearbeiten",
+        "DELETE": "Löschen",
+        "ADD": "Hinzufügen",
+        "SEARCH": "Suchen",
+        "ACTIONS": "Aktionen"
+    },
+    "NOTIFICATIONS": {
+        "SUCCESS": "Erfolg",
+        "ERROR": "Fehler",
+        "WARNING": "Warnung",
+        "INFO": "Info",
+        "SAVED_SUCCESSFULLY": "Erfolgreich gespeichert",
+        "UPDATED_SUCCESSFULLY": "Erfolgreich aktualisiert",
+        "DELETED_SUCCESSFULLY": "Erfolgreich gelöscht",
+        "ERROR_OCCURRED": "Ein Fehler ist aufgetreten"
+    },
+    "INSTITUTE": {
+        "PROFILE": "Institutsprofil",
+        "CHANGE_LOGO": "Logo ändern",
+        "DETAILS": "Details"
+    }
+}

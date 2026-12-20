@@ -3,6 +3,7 @@ import { ParametersComponent } from "./parameters.component";
 import { BanksComponent } from "./banks/banks.component";
 import { CampusComponent } from "./campus/campus.component";
 import { HolidayComponent } from "./holiday/holiday.component";
+import { HolidayTypesComponent } from "./holiday/holiday-types.component";
 import { PaymentMethodsComponent } from "./payment-methods/payment-methods.component";
 import { CountryComponent } from "./country/country.component";
 import { CurrencyComponent } from "./currency/currency.component";
@@ -26,6 +27,10 @@ export const parametersRoutes: Routes = [
   {
     path: "holidays",
     component: HolidayComponent,
+  },
+  {
+    path: "holiday-types",
+    component: HolidayTypesComponent,
   },
   {
     path: "banks",

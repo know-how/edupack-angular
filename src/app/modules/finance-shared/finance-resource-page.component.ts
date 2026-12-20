@@ -1,4 +1,5 @@
 import { Component, Input, OnInit, inject } from '@angular/core';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -76,6 +77,11 @@ export interface FinanceField {
                   }
                   @if (!readOnly) {
                     <td class="actions">
+                      @if ((row.status || '').toUpperCase() === 'DRAFT' && (updateEndpoint || createEndpoint)) {
+                        <button type="button" class="icon-btn" title="Commit Draft" (click)="$event.stopPropagation(); commitDraft(row)">
+                          <span class="material-icons">task_alt</span>
+                        </button>
+                      }
                       @if (fields.length) {
                         <button type="button" class="icon-btn" title="Edit" (click)="$event.stopPropagation(); openEdit(row)">
                           <span class="material-icons">edit_note</span>
@@ -211,6 +217,7 @@ export class FinanceResourcePageComponent implements OnInit {
   private readonly http = inject(HttpClient);
   private readonly toastr = inject(ToastrService);
   private readonly drafts = inject(FormDraftService);
+  private readonly router = inject(Router);
   private readonly base = environment.apiUrl;
 
   @Input({ required: true }) title = '';
@@ -299,7 +306,7 @@ export class FinanceResourcePageComponent implements OnInit {
   }
 
   saveDraft(): void {
-    this.drafts.save(this.draftKey, this.form);
+    this.drafts.save(this.draftKey, this.form, { title: `${this.title} Draft`, subtitle: this.group, route: this.router.url });
     this.toastr.success('Draft saved');
   }
 
@@ -342,6 +349,20 @@ export class FinanceResourcePageComponent implements OnInit {
         this.saving = false;
         this.toastr.error(err.error?.message || 'Could not save record');
       }
+    });
+  }
+
+  commitDraft(row: any): void {
+    if (!row?.id || !this.updateEndpoint) return;
+    const label = `${this.group} ${this.title}`.toLowerCase();
+    const targetStatus = label.includes('voucher') ? 'PENDING_APPROVAL' : 'ACTIVE';
+    if (!confirm(`Commit this draft and move it to ${targetStatus}?`)) return;
+    const payload = { ...row, status: targetStatus };
+    const url = `${this.base}${this.updateEndpoint}/${row.id}`;
+    const request = this.updateMethod === 'PATCH' ? this.http.patch(url, payload) : this.http.put(url, payload);
+    request.subscribe({
+      next: () => { this.toastr.success('Draft committed'); this.load(); },
+      error: err => this.toastr.error(err.error?.message || 'Could not commit draft')
     });
   }
 

@@ -16,6 +16,12 @@ export const hrMenu: NavItem[] = [
     route: '/human-resource/hr/employee-management',
     componentLoader: () => import('./employee-database/employee-database.component').then(m => m.EmployeeDatabaseComponent)
   },
+  {
+    displayName: 'Onboarding',
+    iconName: 'rocket_launch',
+    route: '/human-resource/hr/onboarding',
+    componentLoader: () => import('./onboarding/onboarding.component').then(m => m.OnboardingComponent)
+  },
 
   // --- NEW: Added a navCap to logically group organizational settings ---
   {

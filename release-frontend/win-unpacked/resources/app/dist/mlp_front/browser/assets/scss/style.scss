@@ -1,0 +1,26 @@
+@use "./googleFonts";
+@use "./variables";
+@use "./alerts";
+@use "./layouts/transitions";
+@use "./helpers/color";
+@use "./helpers/icon-size";
+//@use "./themecolors/default_theme";
+@use "./overrides/materialoverrides";
+@use "./container";
+@use "./layouts/layouts";
+@use "./grid/grid";
+@use "./helpers/custom-flex";
+@use "./helpers/index";
+@use "./pages/dashboards";
+@use "@angular/material" as mat;
+@include mat.core();
+ //@use "./pages/auth";
+
+// Import external CSS files using @import, as they are not Sass modules
+@import "../themify-icons/themify-icons.css";
+
+// Now, include all component themes and mixins.
+// They must be after the @use rules.
+@include mat.elevation-classes();
+@include mat.app-background();
+//@include mat.all-component-themes(themecolors/default_theme.$bluetheme);

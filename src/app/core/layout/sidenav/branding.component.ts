@@ -6,10 +6,10 @@ import { Component } from '@angular/core';
     <div class="branding">
       <a href="/">
         <img
-          src="./assets/images/logos/edupack-logo-no-bg.png"
-          height="50"
+          src="./assets/images/logos/edupack-logo-dark.png"
+          height="44"
           class="align-middle m-2"
-          alt="logo"
+          alt="Edupack - School Management ERP"
         />
       </a>
     </div>

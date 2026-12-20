@@ -117,6 +117,15 @@ body.light-theme .theme-toggle {
   text-decoration: none;
   color: var(--edupack-text-primary);
 
+  .auth-logo {
+    display: block;
+    height: 46px;
+    width: auto;
+    max-width: 190px;
+    object-fit: contain;
+    filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.22));
+  }
+
   &:focus-visible {
     outline: 2px solid var(--edupack-focus-ring);
     outline-offset: 4px;

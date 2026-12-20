@@ -24,12 +24,39 @@ export interface PropertyDetail {
     active?: boolean;
     deleted?: boolean;
     createdDate?: string | null;
+    assetId?: number | null;
+    assetNumber?: string | null;
+    assetStatus?: string | null;
+    propertyType?: string | null;
+    campusId?: number | null;
+    locationId?: number | null;
+    costCenterId?: number | null;
+    departmentId?: number | null;
+    fundSource?: string | null;
+    status?: string | null;
 }
 
 export interface CreatePropertyRequest {
     accountNumber: string;
     ownershipType?: string | null;
     meterStatus?: string | null;
+    propertyType?: string | null;
+    campusId?: number | null;
+    locationId?: number | null;
+    costCenterId?: number | null;
+    departmentId?: number | null;
+    fundSource?: string | null;
+    acquisitionCost?: number | null;
+    acquisitionDate?: string | null;
+    usefulLifeMonths?: number | null;
+    residualValue?: number | null;
+    depreciationMethod?: string | null;
+    underConstruction?: boolean | null;
+    capitalize?: boolean | null;
+    budgetId?: number | null;
+    creditAccountNumber?: string | null;
+    fiscalYearId?: number | null;
+    custodian?: string | null;
 }
 
 export interface UpdatePropertyRequest {
@@ -45,6 +72,49 @@ export interface UpdatePropertyRequest {
     sewerConnection?: boolean | null;
     meterNumber?: number | null;
     meterStatus?: string | null;
+    propertyType?: string | null;
+    campusId?: number | null;
+    locationId?: number | null;
+    costCenterId?: number | null;
+    departmentId?: number | null;
+    fundSource?: string | null;
+    transferReason?: string | null;
+    requestedBy?: string | null;
+    transferEffectiveDate?: string | null;
+    fundingClearanceReference?: string | null;
+}
+
+export interface PropertyComponent {
+    id?: number;
+    assetId?: number | null;
+    assetNumber?: string | null;
+    assetStatus?: string | null;
+    componentName: string;
+    componentType?: string | null;
+    notes?: string | null;
+}
+
+export interface AddPropertyComponentRequest {
+    componentName: string;
+    componentType?: string | null;
+    acquisitionCost?: number | null;
+    acquisitionDate?: string | null;
+    usefulLifeMonths?: number | null;
+    residualValue?: number | null;
+    depreciationMethod?: string | null;
+    capitalize?: boolean | null;
+    budgetId?: number | null;
+    creditAccountNumber?: string | null;
+    notes?: string | null;
+}
+
+export interface CommissionPropertyRequest {
+    commissionDate?: string | null;
+    inServiceDate?: string | null;
+    usefulLifeMonths?: number | null;
+    residualValue?: number | null;
+    depreciationMethod?: string | null;
+    fiscalYearId?: number | null;
 }
 
 export interface PropertyDependant {
@@ -87,6 +157,15 @@ export interface OwnershipRequest {
     previousOwnerContact?: string | null;
     yearOfPurchase?: string | null;
     yearSold?: string | null;
+    toCampusId?: number | null;
+    toLocationId?: number | null;
+    toCostCenterId?: number | null;
+    toFundSource?: string | null;
+    effectiveDate?: string | null;
+    dispose?: boolean | null;
+    saleProceeds?: number | null;
+    buyer?: string | null;
+    fundingClearanceReference?: string | null;
 }
 
 export interface PropertyDisconnection {
@@ -186,6 +265,22 @@ export class PropertyManagementService {
 
     remove(id: number): Observable<void> {
         return this.http.delete<void>(`${this.endpoint}/${id}`);
+    }
+
+    listComponents(propertyId: number): Observable<PropertyComponent[]> {
+        return this.http.get<PropertyComponent[]>(`${this.endpoint}/${propertyId}/components`);
+    }
+
+    addComponent(propertyId: number, request: AddPropertyComponentRequest): Observable<PropertyComponent> {
+        return this.http.post<PropertyComponent>(`${this.endpoint}/${propertyId}/components`, request);
+    }
+
+    removeComponent(componentId: number): Observable<void> {
+        return this.http.delete<void>(`${this.endpoint}/components/${componentId}`);
+    }
+
+    commission(propertyId: number, request: CommissionPropertyRequest): Observable<PropertyDetail> {
+        return this.http.post<PropertyDetail>(`${this.endpoint}/${propertyId}/commission`, request);
     }
 
     listDependants(propertyId: number): Observable<PropertyDependant[]> {

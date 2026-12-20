@@ -32,6 +32,12 @@ export const securityMenu: NavItem[] = [
     route: '/security/password',
     componentLoader: () => import('./pages/security-password.component').then(m => m.SecurityPasswordComponent)
   },
+  {
+    displayName: 'Password Reset Management',
+    iconName: 'lock_reset',
+    route: '/security/password-reset-management',
+    componentLoader: () => import('./pages/password-change-requests.component').then(m => m.PasswordChangeRequestsComponent)
+  },
   { navCap: 'Administration' },
   {
     displayName: 'User Security',
@@ -40,8 +46,8 @@ export const securityMenu: NavItem[] = [
     componentLoader: () => import('./pages/security-users.component').then(m => m.SecurityUsersComponent)
   },
   {
-    displayName: 'Audit Logs',
-    iconName: 'receipt_long',
+    displayName: 'Audit & System Health',
+    iconName: 'monitor_heart',
     route: '/security/audit',
     componentLoader: () => import('./pages/security-audit.component').then(m => m.SecurityAuditComponent)
   }

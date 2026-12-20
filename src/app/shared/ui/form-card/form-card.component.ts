@@ -1,5 +1,6 @@
-import { AfterContentInit, Component, ContentChild, ElementRef, HostListener, Input } from '@angular/core';
+import { AfterContentInit, Component, ContentChild, ElementRef, HostListener, Input, inject } from '@angular/core';
 import { FormGroupDirective } from '@angular/forms';
+import { Router } from '@angular/router';
 import { CommonModule } from '@angular/common';
 import { FormDraftService } from '../../../utilities/services/form-draft.service';
 import { NotificationService } from '../../../core/services/notification.service';
@@ -41,10 +42,15 @@ export class FormCardComponent implements AfterContentInit {
   @ContentChild('[actions]', { read: ElementRef }) actions?: ElementRef;
   @ContentChild(FormGroupDirective) formDirective?: FormGroupDirective;
 
-  private readonly drafts = new FormDraftService();
+  private readonly drafts = inject(FormDraftService);
+  private readonly router = inject(Router);
   private readonly notifications = new NotificationService();
+  hasSavedDraft = false;
+  showDraftPreview = false;
+  draftPreview: Array<{ key: string; value: unknown }> = [];
 
   ngAfterContentInit(): void {
+    this.hasSavedDraft = this.drafts.exists(this.effectiveDraftKey);
     if (!this.formDirective) return;
     const draft = this.drafts.load<Record<string, unknown>>(this.effectiveDraftKey);
     if (draft) {
@@ -63,8 +69,58 @@ export class FormCardComponent implements AfterContentInit {
 
   saveDraft(): void {
     if (!this.formDirective) return;
-    this.drafts.save(this.effectiveDraftKey, this.formDirective.form.getRawValue());
-    this.notifications.showSuccess('Draft saved');
+    this.drafts.save(this.effectiveDraftKey, this.formDirective.form.getRawValue(), {
+      title: this.title, route: this.router.url
+    });
+    this.hasSavedDraft = true;
+    this.notifications.showSuccess('Draft saved. Use View Draft to review or commit it.');
+  }
+
+  viewDraft(): void {
+    const saved = this.drafts.load<any>(this.effectiveDraftKey);
+    if (!saved) {
+      this.hasSavedDraft = false;
+      this.notifications.showWarning('No saved draft found');
+      return;
+    }
+    if (Array.isArray(saved)) {
+      this.draftPreview = saved.map((item, index) => ({
+        key: item?.key ?? `Field ${index + 1}`,
+        value: item && typeof item === 'object' && 'value' in item ? item.value : item
+      }));
+    } else if (saved && typeof saved === 'object') {
+      this.draftPreview = Object.entries(saved).map(([key, value]) => ({ key, value }));
+    } else {
+      this.draftPreview = [{ key: 'Value', value: saved }];
+    }
+    this.showDraftPreview = true;
+  }
+
+  closeDraftPreview(): void {
+    this.showDraftPreview = false;
+  }
+
+  discardDraft(): void {
+    this.drafts.clear(this.effectiveDraftKey);
+    this.hasSavedDraft = false;
+    this.showDraftPreview = false;
+    this.draftPreview = [];
+    this.notifications.showSuccess('Draft discarded');
+  }
+
+  commitDraft(): void {
+    this.showDraftPreview = false;
+    this.drafts.clear(this.effectiveDraftKey);
+    this.hasSavedDraft = false;
+    this.formDirective?.onSubmit(new Event('submit', { bubbles: true, cancelable: true }));
+  }
+
+  formatDraftValue(value: unknown): string {
+    if (value === null || value === undefined || value === '') return '—';
+    if (typeof value === 'object') {
+      try { return JSON.stringify(value); } catch { return String(value); }
+    }
+    return String(value);
   }
 
   get effectiveDraftKey(): string {

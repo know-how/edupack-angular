@@ -113,6 +113,137 @@
             </div>
         </section>
         }
+
+        @if (!isEditing) {
+        <section class="pm-section">
+            <h4 class="pm-section-title">Fixed Asset &amp; Finance</h4>
+            <div class="pm-grid">
+                <div class="pm-field">
+                    <label for="pm-property-type">Property Type</label>
+                    <select id="pm-property-type" class="pm-input" name="propertyType" [(ngModel)]="formModel.propertyType">
+                        @for (type of propertyTypes; track type) { <option [ngValue]="type">{{ type }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-campus">Campus (organisation structure)</label>
+                    <select id="pm-campus" class="pm-input" name="campusId" [(ngModel)]="formModel.campusId" (ngModelChange)="onCampusChange()">
+                        <option [ngValue]="null">No campus</option>
+                        @for (c of campuses; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-location">Location</label>
+                    <select id="pm-location" class="pm-input" name="locationId" [(ngModel)]="formModel.locationId">
+                        <option [ngValue]="null">No location</option>
+                        @for (l of locationsForCampus(formModel.campusId); track l.id) { <option [ngValue]="l.id">{{ l.locationName }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-cost-center">Cost Centre</label>
+                    <select id="pm-cost-center" class="pm-input" name="costCenterId" [(ngModel)]="formModel.costCenterId">
+                        <option [ngValue]="null">No cost centre</option>
+                        @for (cc of costCenters; track cc.id) { <option [ngValue]="cc.id">{{ cc.code }} — {{ cc.name }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-fund-source">Fund Source</label>
+                    <select id="pm-fund-source" class="pm-input" name="fundSource" [(ngModel)]="formModel.fundSource">
+                        @for (fund of fundSources; track fund) { <option [ngValue]="fund">{{ fund }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-acq-cost">Acquisition / Construction Cost</label>
+                    <input id="pm-acq-cost" class="pm-input" type="number" step="0.01" name="acquisitionCost" [(ngModel)]="formModel.acquisitionCost" placeholder="0.00">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-acq-date">Acquisition Date</label>
+                    <input id="pm-acq-date" class="pm-input" type="date" name="acquisitionDate" [(ngModel)]="formModel.acquisitionDate">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-useful-life">Useful Life (months)</label>
+                    <input id="pm-useful-life" class="pm-input" type="number" name="usefulLifeMonths" [(ngModel)]="formModel.usefulLifeMonths" placeholder="480">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-residual">Residual Value</label>
+                    <input id="pm-residual" class="pm-input" type="number" step="0.01" name="residualValue" [(ngModel)]="formModel.residualValue" placeholder="0.00">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-budget">Capital Budget</label>
+                    <select id="pm-budget" class="pm-input" name="budgetId" [(ngModel)]="formModel.budgetId">
+                        <option [ngValue]="null">No budget</option>
+                        @for (b of budgets; track b.id) { <option [ngValue]="b.id">{{ b.name }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-credit-account">Settlement Account (credit)</label>
+                    <select id="pm-credit-account" class="pm-input" name="creditAccountNumber" [(ngModel)]="formModel.creditAccountNumber">
+                        <option [ngValue]="null">Posting profile default (2100 AP)</option>
+                        @for (a of accountNumbers; track a.accountNumber) { <option [ngValue]="a.accountNumber">{{ a.accountNumber }} — {{ a.accountName }}</option> }
+                    </select>
+                </div>
+            </div>
+            <div class="pm-check-row">
+                <label class="pm-check">
+                    <input type="checkbox" name="underConstruction" [(ngModel)]="formModel.underConstruction">
+                    <span>Under construction (CIP: Dr 1550 Construction in Progress; commission to building asset later)</span>
+                </label>
+                <label class="pm-check">
+                    <input type="checkbox" name="capitalize" [(ngModel)]="formModel.capitalize">
+                    <span>Capitalise in fixed-asset ledger</span>
+                </label>
+            </div>
+            <p class="pm-note">Land is registered with depreciation method NONE (not depreciated). Buildings default to 480 months; infrastructure 240 months. Components (roof, HVAC, lift) can be added from the property details.</p>
+        </section>
+        } @else {
+        <section class="pm-section">
+            <h4 class="pm-section-title">Ownership &amp; Asset Dimensions</h4>
+            <div class="pm-grid">
+                <div class="pm-field">
+                    <label for="pm-property-type-edit">Property Type</label>
+                    <select id="pm-property-type-edit" class="pm-input" name="propertyType" [(ngModel)]="formModel.propertyType">
+                        @for (type of propertyTypes; track type) { <option [ngValue]="type">{{ type }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-campus-edit">Campus</label>
+                    <select id="pm-campus-edit" class="pm-input" name="campusId" [(ngModel)]="formModel.campusId" (ngModelChange)="onCampusChange()">
+                        <option [ngValue]="null">No campus</option>
+                        @for (c of campuses; track c.id) { <option [ngValue]="c.id">{{ c.name }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-location-edit">Location</label>
+                    <select id="pm-location-edit" class="pm-input" name="locationId" [(ngModel)]="formModel.locationId">
+                        <option [ngValue]="null">Keep current location</option>
+                        @for (l of locationsForCampus(formModel.campusId); track l.id) { <option [ngValue]="l.id">{{ l.locationName }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-cost-center-edit">Cost Centre</label>
+                    <select id="pm-cost-center-edit" class="pm-input" name="costCenterId" [(ngModel)]="formModel.costCenterId">
+                        <option [ngValue]="null">Keep current cost centre</option>
+                        @for (cc of costCenters; track cc.id) { <option [ngValue]="cc.id">{{ cc.code }} — {{ cc.name }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-fund-source-edit">Fund Source</label>
+                    <select id="pm-fund-source-edit" class="pm-input" name="fundSource" [(ngModel)]="formModel.fundSource">
+                        <option [ngValue]="null">Keep current fund source</option>
+                        @for (fund of fundSources; track fund) { <option [ngValue]="fund">{{ fund }}</option> }
+                    </select>
+                </div>
+                <div class="pm-field">
+                    <label for="pm-transfer-reason">Transfer Reason</label>
+                    <input id="pm-transfer-reason" class="pm-input" name="transferReason" [(ngModel)]="formModel.transferReason" placeholder="Reason for ownership/location change">
+                </div>
+                <div class="pm-field">
+                    <label for="pm-funding-clearance">Funding Clearance Reference</label>
+                    <input id="pm-funding-clearance" class="pm-input" name="fundingClearanceReference" [(ngModel)]="formModel.fundingClearanceReference" placeholder="Required for grant/federal funded property">
+                </div>
+            </div>
+            <p class="pm-note">Changing campus, location or cost centre creates an asset transfer request (intra-entity reallocation or inter-entity transfer). The property and fixed-asset register update when the transfer is approved and executed in Asset Management.</p>
+        </section>
+        }
     </form>
 
     <div footer>

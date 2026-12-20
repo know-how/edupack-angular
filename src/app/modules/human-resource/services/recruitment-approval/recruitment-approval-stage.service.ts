@@ -107,6 +107,16 @@ export class RecruitmentApprovalStageService extends BaseCrudService<Recruitment
       );
   }
 
+  setPriorities(priority: { id: number; priority: number }[]): Observable<any> {
+    return this.http.post<any>(`${environment.apiUrl}/v1/hr/recruitment/set-applicant-approval-stage-priority`, priority)
+      .pipe(
+        catchError((error: HttpErrorResponse) => {
+          console.error('Error updating recruitment approval stage priorities', error);
+          return throwError(() => error);
+        })
+      );
+  }
+
   addStageApprovers(approvers: RecruitmentApplicantApproverInterface[]): Observable<any>{
     console.log(approvers)
     return this.http.post<RecruitmentApplicantApprovalStageInterface>(`${environment.apiUrl}/v1/hr/recruitment/create-recruitment-stage-approver`, approvers)

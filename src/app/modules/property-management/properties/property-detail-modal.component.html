@@ -72,6 +72,11 @@
                 <i class="ti-files"></i> Documents
                 <span class="pm-tab-count">{{ documents.length }}</span>
             </button>
+            <button type="button" class="pm-tab" [class.active]="activeTab === 'components'"
+                (click)="activeTab = 'components'">
+                <i class="ti-package"></i> Components
+                <span class="pm-tab-count">{{ components.length }}</span>
+            </button>
         </nav>
 
         @switch (activeTab) {
@@ -434,6 +439,114 @@
                                     (click)="removeDocument(doc)">
                                     Remove
                                 </button>
+                            </td>
+                        </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+        </section>
+        }
+        @case ('components') {
+        <section class="pm-panel">
+            <div class="pm-section">
+                <h4 class="pm-section-title">Fixed Asset</h4>
+                <div class="pm-grid">
+                    <div class="pm-field"><label>Asset No</label><span class="pm-summary-value">{{ display(propertyData.assetNumber) }}</span></div>
+                    <div class="pm-field"><label>Asset Status</label><span class="pm-summary-value">{{ display(propertyData.assetStatus) }}</span></div>
+                    <div class="pm-field"><label>Property Type</label><span class="pm-summary-value">{{ display(propertyData.propertyType) }}</span></div>
+                    <div class="pm-field"><label>Property Status</label><span class="pm-summary-value">{{ display(propertyData.status) }}</span></div>
+                </div>
+            </div>
+
+            @if (propertyData.status === 'UNDER_CONSTRUCTION') {
+            <div class="pm-section">
+                <h4 class="pm-section-title">Commission Construction in Progress (CIP)</h4>
+                <div class="pm-grid">
+                    <div class="pm-field">
+                        <label for="pm-commission-date">Commission Date</label>
+                        <input id="pm-commission-date" class="pm-input" type="date" name="commissionDate" [(ngModel)]="commissionModel.commissionDate">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-commission-life">Useful Life (months)</label>
+                        <input id="pm-commission-life" class="pm-input" type="number" name="commissionUsefulLife" [(ngModel)]="commissionModel.usefulLifeMonths" placeholder="480">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-commission-residual">Residual Value</label>
+                        <input id="pm-commission-residual" class="pm-input" type="number" step="0.01" name="commissionResidual" [(ngModel)]="commissionModel.residualValue">
+                    </div>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="button" class="pm-btn pm-btn-primary" [disabled]="commissioning" (click)="commissionProperty()">
+                        <i class="ti-check"></i> Commission Asset (Dr Building / Cr CIP)
+                    </button>
+                </div>
+            </div>
+            }
+
+            <h4 class="pm-section-title">Component Accounting</h4>
+            <p class="pm-hint">Componentise the property into separately depreciated assets (structure, roof, HVAC, lift, electrical...). Each component creates its own fixed-asset record linked to the parent property asset.</p>
+            <form class="pm-inline-form" (ngSubmit)="addComponent()">
+                <div class="pm-grid">
+                    <div class="pm-field">
+                        <label for="pm-component-name">Component Name *</label>
+                        <input id="pm-component-name" class="pm-input" name="componentName" [(ngModel)]="componentModel.componentName" placeholder="Roof, HVAC, Lift...">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-component-type">Component Type</label>
+                        <input id="pm-component-type" class="pm-input" name="componentType" [(ngModel)]="componentModel.componentType" placeholder="STRUCTURE, ROOF, HVAC, LIFT">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-component-cost">Cost</label>
+                        <input id="pm-component-cost" class="pm-input" type="number" step="0.01" name="componentCost" [(ngModel)]="componentModel.acquisitionCost">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-component-life">Useful Life (months)</label>
+                        <input id="pm-component-life" class="pm-input" type="number" name="componentLife" [(ngModel)]="componentModel.usefulLifeMonths" placeholder="e.g. 240">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-component-residual">Residual Value</label>
+                        <input id="pm-component-residual" class="pm-input" type="number" step="0.01" name="componentResidual" [(ngModel)]="componentModel.residualValue">
+                    </div>
+                    <div class="pm-field">
+                        <label for="pm-component-notes">Notes</label>
+                        <input id="pm-component-notes" class="pm-input" name="componentNotes" [(ngModel)]="componentModel.notes">
+                    </div>
+                </div>
+                <div class="pm-check-row">
+                    <label class="pm-check">
+                        <input type="checkbox" name="componentCapitalize" [(ngModel)]="componentModel.capitalize">
+                        <span>Capitalise component asset (Dr asset / Cr AP)</span>
+                    </label>
+                </div>
+                <div class="pm-form-actions">
+                    <button type="submit" class="pm-btn pm-btn-primary" [disabled]="savingComponent">
+                        <i class="ti-plus"></i> Add Component Asset
+                    </button>
+                </div>
+            </form>
+
+            @if (loadingComponents) {
+            <p class="pm-hint">Loading components…</p>
+            } @else if (components.length === 0) {
+            <p class="pm-hint">No components yet.</p>
+            } @else {
+            <div class="pm-table-wrap">
+                <table class="pm-table">
+                    <thead>
+                        <tr><th>Component</th><th>Type</th><th>Asset No</th><th>Asset Status</th><th>Notes</th><th class="pm-col-action"></th></tr>
+                    </thead>
+                    <tbody>
+                        @for (comp of components; track comp.id) {
+                        <tr>
+                            <td>{{ comp.componentName }}</td>
+                            <td>{{ display(comp.componentType) }}</td>
+                            <td>{{ display(comp.assetNumber) }}</td>
+                            <td>{{ display(comp.assetStatus) }}</td>
+                            <td>{{ display(comp.notes) }}</td>
+                            <td class="pm-col-action">
+                                <button type="button" class="pm-btn pm-btn-danger pm-btn-sm" (click)="removeComponent(comp)">Remove</button>
                             </td>
                         </tr>
                         }

@@ -1,0 +1,1 @@
+var n="http://127.0.0.1:8181",p=typeof window<"u"&&(window.__EDUPACK_API_URL__||window.edupackDesktop?.backendUrl)||n,t={appTitle:"Edupack",apiUrl:p,publicUrl:"https://127.0.0.1:8000"};export{t as a};

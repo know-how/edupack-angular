@@ -4,6 +4,7 @@ import { moduleStatusGuard } from "./core/auth/module-status.guard";
 import { authRedirectResolver } from "./core/auth/auth-redirect.resolver";
 import { AuthRedirectPlaceholderComponent } from "./core/auth/auth-redirect-placeholder.component";
 import { admissionMenu } from "./modules/admission/admission.menu";
+import { eventManagementMenu } from "./modules/event-management/event-management.menu";
 import { curriculumMenu } from "./modules/curriculum/curriculum.menu";
 import { hostelManagementMenu } from "./modules/hostel-management/hostel-management.menu";
 import { financialsMenu } from "./modules/financials/financials.menu";
@@ -54,6 +55,11 @@ export const routes: Routes = [
         path: 'admissions',
         data: { menu: admissionMenu },
         loadChildren: () => import('./modules/admission/admission.module').then(m => m.AdmissionModule)
+      },
+      {
+        path: 'events',
+        data: { menu: eventManagementMenu },
+        loadChildren: () => import('./modules/event-management/event-management.routes').then(m => m.eventManagementRoutes)
       },
       {
         path: 'curriculum',
@@ -248,6 +254,18 @@ export const routes: Routes = [
     path: 'module-unavailable',
     canActivate: [authGuard],
     loadComponent: () => import('./core/components/module-status-page/module-status-page.component').then(m => m.ModuleStatusPageComponent)
+  },
+  {
+    path: 'access-denied',
+    loadComponent: () => import('./utilities/components/error-pages/error-generic/error-generic.component').then(mod => mod.ErrorGenericComponent),
+    data: {
+      title: 'Access Denied',
+      message: 'You do not have permission to open this page. Contact your administrator if you need access.',
+      iconClass: 'ti-lock',
+      buttonText: 'Return Home',
+      buttonLink: '/home',
+      buttonIconClass: 'ti-home'
+    }
   },
   {
     path: '**',

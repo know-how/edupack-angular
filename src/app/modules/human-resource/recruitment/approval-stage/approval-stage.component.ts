@@ -32,6 +32,9 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
   appoverModalOpen: boolean = false;
   priorityModal: boolean = false;
   stageId!: number;
+  priorityStages: any[] = [];
+  priorityPayload: { id: number; priority: number }[] = [];
+  savingPriorities = false;
 
   displayedColumns: string[] = ['approver', 'action'];
 
@@ -40,6 +43,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Name', value: 'name' },
+    { header: 'Description', value: 'description' },
     { header: 'Priority', value: 'priority' },
     { header: 'Status', value: 'active' }
   ];
@@ -74,7 +78,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       icon: "delete",
       color: "warn",
       function: (data: TableDataItemInterface) => {
-        this.openDeleteConfirmationDialog(data['id'], data['category']);
+        this.openDeleteConfirmationDialog(data['id'], data['name']);
       },
     },
   ];
@@ -105,7 +109,9 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
   ) {
     super();
     this.approvalForm = this.formBuilder.group({
-      name: ['', [Validators.required/*, Validators.email*/]]
+      id: [null],
+      name: ['', [Validators.required]],
+      description: ['']
     });
 
     this.approversForm = this.formBuilder.group({
@@ -138,6 +144,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
             return pageData.content.map((approvalStage) => ({
               id: approvalStage.id,
               name: approvalStage.name,
+              description: approvalStage.description,
               priority: approvalStage.priority,
               active: approvalStage.active,
               approvers: approvalStage.approvers || []
@@ -183,12 +190,29 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       });
   }
 
+  submitApprovalStage() {
+    if (!this.approvalForm.valid) {
+      this.toastr.error(this.translateService.instant("Failed to validate form data"));
+      return;
+    }
+    const value = this.approvalForm.value;
+    if (this.modalMode === 'edit' && value.id) {
+      this.updateJobCategory();
+      return;
+    }
+    this.createRecruitmentApprovalStage();
+  }
+
   createRecruitmentApprovalStage() {
     if (!this.approvalForm.valid) {
       this.toastr.error(this.translateService.instant("Failed to validate form data"));
       return;
     }
-    this.recruitmentApprovalStageService.create(this.approvalForm.value)
+    const payload = {
+      name: (this.approvalForm.value.name || '').trim(),
+      description: (this.approvalForm.value.description || '').trim()
+    };
+    this.recruitmentApprovalStageService.create(payload)
       .subscribe({
         next: (recruitmentApprovalStage) => {
           if (recruitmentApprovalStage) {
@@ -197,6 +221,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
               positionClass: 'toast-top-right',
             });
           }
+          this.closeModal();
           this.loadData();
         },
         error: (error: HttpErrorResponse) => {
@@ -288,7 +313,11 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
       this.toastr.error(this.translateService.instant("Invalid form data"));
       return;
     }
-    this.recruitmentApprovalStageService.update(this.approvalForm.value.id, this.approvalForm.value)
+    const payload = {
+      name: (this.approvalForm.value.name || '').trim(),
+      description: (this.approvalForm.value.description || '').trim()
+    };
+    this.recruitmentApprovalStageService.update(this.approvalForm.value.id, payload)
       .subscribe({
         next: (approvalStage) => {
           if (approvalStage) {
@@ -297,6 +326,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
               positionClass: 'toast-top-right',
             });
           }
+          this.closeModal();
           this.loadData();
         },
         error: (error: HttpErrorResponse) => {
@@ -397,15 +427,48 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
 
   openPriorityModal(data?: TableDataItemInterface) {
     this.priorityModal = true;
-    console.log("data")
-    // this.approvalForm.reset();
-    //
-    // if(data) {
-    //   this.modalMode = 'edit';
-    //   this.approvalForm.patchValue(data);
-    // } else {
-    //   this.modalMode = 'create';
-    // }
+    this.priorityStages = [];
+    this.priorityPayload = [];
+    this.recruitmentApprovalStageService.findAll().subscribe({
+      next: (stages) => {
+        const sorted = [...(stages || [])].sort((a: any, b: any) => (a.priority ?? 0) - (b.priority ?? 0));
+        this.priorityStages = sorted.map((stage: any) => ({
+          id: stage.id,
+          name: stage.name,
+          description: stage.description || '',
+          priority: stage.priority
+        }));
+        this.priorityPayload = this.priorityStages.map((s: any, i: number) => ({ id: s.id, priority: i + 1 }));
+      },
+      error: () => {
+        this.toastr.error('Could not load approval stages');
+      }
+    });
+  }
+
+  onPrioritiesChanged(items: any[]) {
+    this.priorityStages = items;
+    this.priorityPayload = items.map((item: any, index: number) => ({ id: item.id, priority: index + 1 }));
+  }
+
+  savePriorities() {
+    if (!this.priorityPayload.length) {
+      this.closeModal();
+      return;
+    }
+    this.savingPriorities = true;
+    this.recruitmentApprovalStageService.setPriorities(this.priorityPayload).subscribe({
+      next: () => {
+        this.savingPriorities = false;
+        this.toastr.success('Approval stage order updated');
+        this.closeModal();
+        this.loadData();
+      },
+      error: (error: HttpErrorResponse) => {
+        this.savingPriorities = false;
+        this.toastr.error(error?.error?.message || 'Could not update approval stage order');
+      }
+    });
   }
 
   handleOpenModal(modalId: string) {
@@ -420,6 +483,7 @@ export class ApprovalStageComponent extends PaginationSearchAndSort implements O
     this.modalOpen = false;
     this.priorityModal = false;
     this.appoverModalOpen = false;
+    this.savingPriorities = false;
   }
 
 }

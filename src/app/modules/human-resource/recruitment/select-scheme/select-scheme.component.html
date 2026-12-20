@@ -1,1 +1,133 @@
-<p>select-scheme works!</p>
+<div class="scheme-page">
+  <header class="scheme-head">
+    <div class="scheme-title">
+      <span class="title-icon"><span class="material-icons">tune</span></span>
+      <div>
+        <h2>Selection Schemes</h2>
+        <p>Scoring weights and minimum thresholds used to evaluate job applicants.</p>
+      </div>
+    </div>
+    <div class="head-actions">
+      <input class="search-input" placeholder="Search schemes..." [(ngModel)]="search" />
+      <button type="button" class="btn primary" (click)="openCreate()">
+        <span class="material-icons">add</span> Add Selection Scheme
+      </button>
+    </div>
+  </header>
+
+  <section class="stats-row">
+    <div class="stat-card"><span>Total schemes</span><strong>{{ schemes.length }}</strong></div>
+    <div class="stat-card"><span>Active</span><strong>{{ activeCount }}</strong></div>
+    <div class="stat-card"><span>Weight basis</span><strong>100%</strong></div>
+  </section>
+
+  <div class="loading-row" *ngIf="loading">
+    <span class="spinner"></span> Loading selection schemes...
+  </div>
+
+  <div class="empty-card" *ngIf="!loading && !filteredSchemes.length">
+    <span class="material-icons">tune</span>
+    <strong>No selection schemes found</strong>
+    <p>Create a scheme to define how academic qualifications, experience and interviews are weighted.</p>
+    <button type="button" class="btn primary" (click)="openCreate()">Add Selection Scheme</button>
+  </div>
+
+  <div class="scheme-grid" *ngIf="!loading && filteredSchemes.length">
+    <article class="scheme-card" *ngFor="let row of filteredSchemes" [class.inactive]="row.active === false || row.status === 'INACTIVE'">
+      <div class="card-top">
+        <div class="card-title">
+          <h3>{{ row.name }}</h3>
+          <p>{{ row.description || 'No description provided.' }}</p>
+        </div>
+        <span class="status-pill" [class.on]="row.active !== false && row.status !== 'INACTIVE'">
+          {{ (row.status || (row.active === false ? 'INACTIVE' : 'ACTIVE')) }}
+        </span>
+      </div>
+
+      <div class="weights">
+        <div class="weight-row">
+          <div class="weight-label"><span>Academic</span><strong>{{ row.academicWeight }}%</strong></div>
+          <div class="weight-track"><div class="weight-fill cyan" [style.width]="barWidth(row.academicWeight)"></div></div>
+        </div>
+        <div class="weight-row">
+          <div class="weight-label"><span>Experience</span><strong>{{ row.experienceWeight }}%</strong></div>
+          <div class="weight-track"><div class="weight-fill green" [style.width]="barWidth(row.experienceWeight)"></div></div>
+        </div>
+        <div class="weight-row">
+          <div class="weight-label"><span>Interview</span><strong>{{ row.interviewWeight }}%</strong></div>
+          <div class="weight-track"><div class="weight-fill violet" [style.width]="barWidth(row.interviewWeight)"></div></div>
+        </div>
+      </div>
+
+      <div class="card-footer">
+        <span class="minimum">Minimum score: <strong>{{ row.minimumScore }}%</strong></span>
+        <div class="row-actions">
+          <button type="button" class="icon-btn" title="Edit" (click)="openEdit(row)"><span class="material-icons">edit</span></button>
+          <button type="button" class="icon-btn" [title]="row.active === false ? 'Activate' : 'Deactivate'" (click)="toggle(row)">
+            <span class="material-icons">{{ row.active === false ? 'toggle_off' : 'toggle_on' }}</span>
+          </button>
+          <button type="button" class="icon-btn danger" title="Delete" (click)="remove(row)"><span class="material-icons">delete</span></button>
+        </div>
+      </div>
+    </article>
+  </div>
+
+  <div class="modal-overlay" *ngIf="modalOpen">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>{{ editingId ? 'Edit Selection Scheme' : 'Add Selection Scheme' }}</h3>
+        <button type="button" class="icon-btn" (click)="closeModal()"><span class="material-icons">close</span></button>
+      </div>
+
+      <form [formGroup]="schemeForm" (ngSubmit)="save()" class="scheme-form">
+        <label>
+          <span>Scheme Name *</span>
+          <input type="text" formControlName="name" placeholder="e.g. Academic Merit Scheme" />
+        </label>
+        <label>
+          <span>Description</span>
+          <textarea rows="2" formControlName="description" placeholder="When should this scheme be used?"></textarea>
+        </label>
+
+        <div class="weights-form">
+          <label>
+            <span>Academic Weight (%)</span>
+            <input type="number" min="0" max="100" formControlName="academicWeight" />
+          </label>
+          <label>
+            <span>Experience Weight (%)</span>
+            <input type="number" min="0" max="100" formControlName="experienceWeight" />
+          </label>
+          <label>
+            <span>Interview Weight (%)</span>
+            <input type="number" min="0" max="100" formControlName="interviewWeight" />
+          </label>
+        </div>
+        <div class="weight-total" [class.invalid]="weightTotal !== 100">
+          Total weight: <strong>{{ weightTotal }}%</strong> {{ weightTotal !== 100 ? '(must equal 100%)' : '' }}
+        </div>
+
+        <div class="weights-form two">
+          <label>
+            <span>Minimum Score (%)</span>
+            <input type="number" min="0" max="100" formControlName="minimumScore" />
+          </label>
+          <label>
+            <span>Status</span>
+            <select formControlName="status">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="INACTIVE">INACTIVE</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn ghost" (click)="closeModal()">Cancel</button>
+          <button type="submit" class="btn primary" [disabled]="saving || schemeForm.invalid || weightTotal !== 100">
+            {{ saving ? 'Saving...' : 'Save Scheme' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

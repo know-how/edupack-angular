@@ -52,8 +52,10 @@ import { PaymentPlanService } from './services/payment-plan.service';
                 @for (plan of plans; track plan.id) {
                   <tr>
                     <td>{{ plan.planNumber }}</td>
-                    <td>{{ plan.accountNumber }}</td>
-                    <td>{{ plan.customerName }}</td>
+                    <td>{{ plan.studentAccount?.accountNumber ?? plan.accountNumber }}
+                        @if (plan.studentAccount?.student) { <small>· {{ plan.studentAccount.student.name }}</small> }
+                    </td>
+                    <td>{{ plan.customerName || plan.studentAccount?.student?.name || '—' }}</td>
                     <td>{{ money(plan.debt) }}</td>
                     <td>{{ plan.repaymentPeriod }} months</td>
                     <td><span class="badge">{{ plan.planStatus }}</span></td>
@@ -163,7 +165,7 @@ import { PaymentPlanService } from './services/payment-plan.service';
         <div class="modal">
           <div class="modal-card wide">
             <div class="modal-head">
-              <h3>{{ preview.plan.planNumber }} — {{ preview.plan.customerName || preview.plan.accountNumber }}</h3>
+              <h3>{{ preview.plan.planNumber }} — {{ preview.plan.customerName || preview.plan.studentAccount?.student?.name || preview.plan.accountNumber }}</h3>
               <button class="small" (click)="close()">Close</button>
             </div>
             <div class="cards inner">

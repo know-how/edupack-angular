@@ -12,6 +12,7 @@ import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { WorkflowRegistryService, WorkflowGroup, WorkflowAction } from './workflow-registry.service';
 import { WindowService } from '../services/window.service';
+import { OnboardingService } from '../services/onboarding.service';
 import { WorkflowDrawerService } from '../../shared/ui/workflow-drawer/workflow-drawer.service';
 
 @Component({
@@ -796,6 +797,7 @@ import { WorkflowDrawerService } from '../../shared/ui/workflow-drawer/workflow-
 })
 export class WorkflowFabComponent implements OnInit {
     private readonly registry = inject(WorkflowRegistryService);
+    private readonly onboarding = inject(OnboardingService);
     private readonly router = inject(Router);
     private readonly windowService = inject(WindowService);
     private readonly drawerService = inject(WorkflowDrawerService);
@@ -817,7 +819,11 @@ export class WorkflowFabComponent implements OnInit {
      * One-time intro tooltip — first visit only, dismissed via localStorage, and
      * re-enableable from the dial's "Show onboarding hints" setting.
      */
-    readonly showIntro = computed(() => !this.registry.introDismissed() && !this.introSuppressed());
+    readonly showIntro = computed(() =>
+        !this.registry.introDismissed()
+        && !this.onboarding.welcomeVisible()
+        && !this.introSuppressed()
+    );
 
     /** Whether the "Show onboarding hints" toggle is on (reactive). */
     readonly introEnabled = computed(() => !this.registry.introDismissed());

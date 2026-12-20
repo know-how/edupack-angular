@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ToastrService } from 'ngx-toastr';
@@ -17,6 +17,9 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
+import { BankService, Bank } from '../services/bank.service';
+import { PHONE_COUNTRIES } from '../../../core/phone/phone-utils';
+import { CountryService } from '../services/country.service';
 
 @Component({
   selector: 'app-payment-methods',
@@ -44,6 +47,9 @@ export class PaymentMethodsComponent implements OnInit {
 
   paymentMethods: PaymentMethod[] = [];
   currencies: SystemCurrency[] = [];
+  banks: Bank[] = [];
+  countryOptions = PHONE_COUNTRIES;
+  defaultCountryCode = 'ZW';
   paymentMethodForm: FormGroup;
   isEditing = false;
   isLoading = false;
@@ -67,6 +73,8 @@ export class PaymentMethodsComponent implements OnInit {
   constructor(
     private paymentMethodService: PaymentMethodService,
     private currencyService: CurrencyService,
+    private bankService: BankService,
+    private countryService: CountryService,
     private fb: FormBuilder,
     private toastr: ToastrService
   ) {
@@ -80,13 +88,33 @@ export class PaymentMethodsComponent implements OnInit {
       requiresUpload: [false],
       transactionFeeType: ['NONE'],
       transactionFeeValue: [0],
-      currency: [null, Validators.required]
+      currency: [null, Validators.required],
+      countryCode: ['ZW'],
+      bankId: [null]
     });
   }
 
   ngOnInit() {
     this.loadPaymentMethods();
     this.loadCurrencies();
+    this.loadBanks();
+    this.loadDefaultCountry();
+  }
+
+  loadBanks() {
+    this.bankService.findAll().subscribe({
+      next: data => { this.banks = data || []; },
+      error: err => console.error('Failed to load banks', err)
+    });
+  }
+
+  loadDefaultCountry() {
+    this.countryService.defaultCountryCode('ZW').subscribe(code => {
+      this.defaultCountryCode = code || 'ZW';
+      if (!this.isEditing && !this.isModalOpen) {
+        this.paymentMethodForm.patchValue({ countryCode: this.defaultCountryCode });
+      }
+    });
   }
 
   loadPaymentMethods() {
@@ -126,16 +154,21 @@ export class PaymentMethodsComponent implements OnInit {
       requiresUpload: false,
       transactionFeeType: 'NONE',
       transactionFeeValue: 0,
-      currency: null
+      currency: null,
+      countryCode: this.defaultCountryCode || 'ZW',
+      bankId: null
     });
     this.isModalOpen = true;
   }
 
   openEditModal(method: PaymentMethod) {
     this.isEditing = true;
-    this.paymentMethodForm.patchValue({
+    const raw = method as any;
+    this.paymentMethodForm.reset({
       ...method,
-      currency: method.systemCurrency ? method.systemCurrency.id : null
+      currency: method.systemCurrency ? method.systemCurrency.id : (raw.currencyId ?? raw.currency ?? null),
+      countryCode: method.countryCode || this.defaultCountryCode || 'ZW',
+      bankId: method.bankId ?? raw.bank?.id ?? null
     });
     this.isModalOpen = true;
   }
@@ -177,3 +210,4 @@ export class PaymentMethodsComponent implements OnInit {
     }
   }
 }
+

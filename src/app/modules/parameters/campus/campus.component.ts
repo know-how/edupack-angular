@@ -11,6 +11,7 @@ import { FormActionsComponent } from '../../../shared/ui/form-actions/form-actio
 import { DrawerComponent } from '../../../shared/ui/drawer/drawer.component';
 import { CampusService } from '../services/campus.service';
 import { Campus } from '../interfaces/campus.interface';
+import { CountryService } from '../services/country.service';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
 import { TableActionInterface } from '../../../utilities/interfaces/TableActionInterface';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
@@ -20,6 +21,9 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSelectModule } from '@angular/material/select';
+import { HttpClient } from '@angular/common/http';
+import { environment } from '../../../../environments/environment';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
 import { TableFilterField } from '../../../utilities/interfaces/TableFilterField';
 import { WorkflowRegistryService } from '../../../core/workflows/workflow-registry.service';
@@ -42,7 +46,8 @@ import { WorkflowRegistryService } from '../../../core/workflows/workflow-regist
     MatButtonModule,
     MatIconModule,
     MatDividerModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatSelectModule
   ],
   templateUrl: './campus.component.html',
   styleUrl: './campus.component.scss'
@@ -50,6 +55,9 @@ import { WorkflowRegistryService } from '../../../core/workflows/workflow-regist
 export class CampusComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly workflows = inject(WorkflowRegistryService);
+  private readonly http = inject(HttpClient);
+
+  legalEntities: any[] = [];
 
   isModalOpen = false;
   drawerOpen = false;
@@ -59,6 +67,7 @@ export class CampusComponent implements OnInit {
   campusForm: FormGroup;
   isEditing = false;
   isLoading = false;
+  defaultCountryName = '';
 
   // Server-side pagination / search / sort state
   totalElements = 0;
@@ -94,6 +103,7 @@ export class CampusComponent implements OnInit {
 
   constructor(
     private campusService: CampusService,
+    private countryService: CountryService,
     private fb: FormBuilder
   ) {
     this.campusForm = this.fb.group({
@@ -111,12 +121,15 @@ export class CampusComponent implements OnInit {
       taxRegistrationNumber: [''],
       logoUrl: [''],
       contactPerson: [''],
-      instituteId: [null]
+      instituteId: [null],
+      legalEntityId: [null]
     });
   }
 
   ngOnInit() {
     this.registerWorkflows();
+    this.loadLegalEntities();
+    this.loadDefaultCountry();
     this.loadData();
     // Debounced server-side search from the grid's search field
     this.searchSubject.pipe(
@@ -148,6 +161,22 @@ export class CampusComponent implements OnInit {
         run: () => this.openCreateModal(),
       },
     ]);
+  }
+
+  loadDefaultCountry(): void {
+    this.countryService.defaultCountryName('').subscribe(name => {
+      this.defaultCountryName = name || '';
+      if (!this.isEditing && !this.isModalOpen && this.defaultCountryName) {
+        this.campusForm.patchValue({ country: this.defaultCountryName });
+      }
+    });
+  }
+
+  loadLegalEntities(): void {
+    this.http.get<any[]>(`${environment.apiUrl}/v1/institute/legal-entities/all`).subscribe({
+      next: rows => { this.legalEntities = rows ?? []; this.cdr.markForCheck(); },
+      error: () => { this.legalEntities = []; this.cdr.markForCheck(); }
+    });
   }
 
   /** Fetches one page of campuses from the backend (deleted=false + search). */
@@ -199,7 +228,7 @@ export class CampusComponent implements OnInit {
 
   openCreateModal() {
     this.isEditing = false;
-    this.campusForm.reset();
+    this.campusForm.reset({ country: this.defaultCountryName || '' });
     this.isModalOpen = true;
     // The FAB/drawer can invoke this from outside the module window's OnPush
     // tree, so mark the CD path dirty to guarantee the modal renders.

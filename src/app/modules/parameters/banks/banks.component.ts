@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
@@ -15,6 +15,8 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
 import { CurrencyService, SystemCurrency } from '../services/currency.service';
 import { MatSelectModule } from '@angular/material/select';
+import { PHONE_COUNTRIES } from '../../../core/phone/phone-utils';
+import { CountryService } from '../services/country.service';
 
 @Component({
   selector: 'app-banks',
@@ -41,6 +43,8 @@ export class BanksComponent implements OnInit {
 
   banks: Bank[] = [];
   currencies: SystemCurrency[] = [];
+  countryOptions = PHONE_COUNTRIES;
+  defaultCountryCode = 'ZW';
   bankForm: FormGroup;
   isEditing = false;
   isLoading = false;
@@ -66,6 +70,7 @@ export class BanksComponent implements OnInit {
   constructor(
     private bankService: BankService,
     private currencyService: CurrencyService,
+    private countryService: CountryService,
     private fb: FormBuilder
   ) {
     this.bankForm = this.fb.group({
@@ -78,6 +83,7 @@ export class BanksComponent implements OnInit {
       branch: [''],
       accountNumber: [''],
       currencyId: [null, Validators.required],
+      countryCode: ['ZW'],
       active: [true]
     });
   }
@@ -85,6 +91,16 @@ export class BanksComponent implements OnInit {
   ngOnInit() {
     this.loadBanks();
     this.loadCurrencies();
+    this.loadDefaultCountry();
+  }
+
+  loadDefaultCountry() {
+    this.countryService.defaultCountryCode('ZW').subscribe(code => {
+      this.defaultCountryCode = code || 'ZW';
+      if (!this.isEditing && !this.isModalOpen) {
+        this.bankForm.patchValue({ countryCode: this.defaultCountryCode });
+      }
+    });
   }
 
   loadBanks() {
@@ -114,7 +130,7 @@ export class BanksComponent implements OnInit {
 
   openCreateModal() {
     this.isEditing = false;
-    this.bankForm.reset({ active: true });
+    this.bankForm.reset({ active: true, countryCode: this.defaultCountryCode || 'ZW' });
     this.isModalOpen = true;
   }
 
@@ -162,3 +178,4 @@ export class BanksComponent implements OnInit {
     }
   }
 }
+

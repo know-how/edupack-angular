@@ -14,6 +14,27 @@ export interface Vehicle {
     status?: string;
     assignedDriver?: string;
     notes?: string;
+    // Fixed-asset register linkage
+    assetId?: number;
+    assetNumber?: string;
+    assetStatus?: string;
+    campusId?: number;
+    campusName?: string;
+    locationId?: number;
+    costCenterId?: number;
+    departmentId?: number;
+    fundSource?: string;
+    acquisitionCost?: number;
+    acquisitionDate?: string;
+    usefulLifeMonths?: number;
+    residualValue?: number;
+    depreciationMethod?: string;
+    budgetId?: number;
+    creditAccountNumber?: string;
+    capitalize?: boolean;
+    transferReason?: string;
+    transferEffectiveDate?: string;
+    fundingClearanceReference?: string;
 }
 
 export interface VehicleRequest {
@@ -102,6 +123,11 @@ export interface VehicleExpense {
     description?: string;
     expenseCost?: number;
     notes?: string;
+    capitalized?: boolean;
+    budgetId?: number;
+    journalEntryId?: number;
+    assetMaintenanceId?: number;
+    creditAccountNumber?: string;
 }
 
 export interface VehicleExpenseSummary {

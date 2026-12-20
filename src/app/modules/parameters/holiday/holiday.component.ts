@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+﻿import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule, ReactiveFormsModule, FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
@@ -16,6 +16,10 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
+import { PHONE_COUNTRIES } from '../../../core/phone/phone-utils';
+import { CountryService } from '../services/country.service';
+import { HolidayTypeService } from '../services/holiday-type.service';
+import { FiltableSelectInputComponent } from '../../../utilities/components/filtable-select-input/filtable-select-input.component';
 
 @Component({
     selector: 'app-holiday',
@@ -33,7 +37,8 @@ import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButto
         MatSelectModule,
         MatCheckboxModule,
         MatDividerModule,
-        MatProgressSpinnerModule
+        MatProgressSpinnerModule,
+        FiltableSelectInputComponent
     ],
     templateUrl: './holiday.component.html',
     styleUrl: './holiday.component.scss'
@@ -45,6 +50,25 @@ export class HolidayComponent implements OnInit {
     holidayForm: FormGroup;
     isEditing = false;
     isLoading = false;
+    countryOptions: { iso2: string; name: string; label: string; defaultCountry?: boolean }[] =
+        PHONE_COUNTRIES.map(c => ({ iso2: c.iso2, name: c.name, label: `${c.name} (${c.iso2})` }));
+    holidayTypeOptions: { value: string; label: string }[] = [
+        { value: 'Public Holiday', label: 'Public Holiday' },
+        { value: 'Government Holiday', label: 'Government Holiday' },
+        { value: 'School Holiday', label: 'School Holiday' },
+        { value: 'National Holiday', label: 'National Holiday' },
+        { value: 'Federal Holiday', label: 'Federal Holiday' },
+        { value: 'Religious Holiday', label: 'Religious Holiday' },
+        { value: 'Bank Holiday', label: 'Bank Holiday' },
+        { value: 'Observance', label: 'Observance' },
+        { value: 'Institutional Holiday', label: 'Institutional Holiday' }
+    ];
+    defaultCountryCode = 'ZW';
+    generateCountry = 'ZW';
+    generateYear = new Date().getFullYear();
+    generating = false;
+    generationResult: any = null;
+    history: any[] = [];
 
     createButtonConfig: CreateButtonInterface[] = [
         { label: 'Add Holiday', icon: 'add', modalId: 'create', function: () => { } }
@@ -52,7 +76,7 @@ export class HolidayComponent implements OnInit {
 
     tableColumns: TableColumnHeader[] = [
         { value: 'name', header: 'Holiday Name' },
-        { value: 'type', header: 'Type' },
+        { value: 'holidayTypeName', header: 'Type' },
         { value: 'recurrenceDayOfMonth', header: 'Day' },
         { value: 'recurrenceMonth', header: 'Month' },
         { value: 'appliesTo', header: 'Applies To' }
@@ -65,15 +89,17 @@ export class HolidayComponent implements OnInit {
 
     constructor(
         private holidayService: HolidayService,
+        private countryService: CountryService,
+        private holidayTypeService: HolidayTypeService,
         private fb: FormBuilder
     ) {
         this.holidayForm = this.fb.group({
             id: [null],
             name: ['', Validators.required],
-            countryCode: ['', [Validators.minLength(2), Validators.maxLength(2)]],
-            type: ['NATIONAL', Validators.required],
-            isRecurring: [false],
-            isPaid: [true],
+            countryCode: ['ZW', [Validators.required, Validators.minLength(2), Validators.maxLength(2)]],
+            holidayType: ['Public Holiday', Validators.required],
+            recurring: [true],
+            paid: [true],
             appliesTo: ['ALL'],
             recurrenceDayOfMonth: [null, [Validators.min(1), Validators.max(31)]],
             recurrenceMonth: [null, [Validators.min(1), Validators.max(12)]]
@@ -81,7 +107,58 @@ export class HolidayComponent implements OnInit {
     }
 
     ngOnInit() {
+        this.loadCountries();
+        this.loadDefaultCountry();
+        this.loadHolidayTypes();
         this.loadHolidays();
+    }
+
+    private loadCountries() {
+        this.countryService.findAll().subscribe({
+            next: countries => {
+                const configured = (countries || [])
+                    .filter(c => c && c.code && c.name && c.active !== false)
+                    .map(c => ({ iso2: c.code.toUpperCase(), name: c.name, label: `${c.name} (${c.code.toUpperCase()})`, defaultCountry: !!c.defaultCountry }))
+                    .sort((a, b) => a.name.localeCompare(b.name));
+                if (configured.length > 0) {
+                    this.countryOptions = configured;
+                    const defaultCountry = configured.find(c => c.defaultCountry);
+                    if (defaultCountry) {
+                        this.defaultCountryCode = defaultCountry.iso2;
+                        this.generateCountry = defaultCountry.iso2;
+                        if (!this.isEditing && !this.isModalOpen) {
+                            this.holidayForm.patchValue({ countryCode: this.defaultCountryCode });
+                        }
+                    }
+                }
+            },
+            error: (err: unknown) => console.error('Failed to load configured countries; using catalogue fallback', err)
+        });
+    }
+
+    private loadDefaultCountry() {
+        this.countryService.defaultCountryCode('ZW').subscribe(code => {
+            this.defaultCountryCode = code || 'ZW';
+            this.generateCountry = this.defaultCountryCode;
+            if (!this.isEditing && !this.isModalOpen) {
+                this.holidayForm.patchValue({ countryCode: this.defaultCountryCode });
+            }
+        });
+    }
+
+    private loadHolidayTypes() {
+        this.holidayTypeService.findAll().subscribe({
+            next: types => {
+                const options = (types || [])
+                    .filter(t => t && t.name)
+                    .map(t => ({ value: t.name, label: t.name }))
+                    .sort((a, b) => a.label.localeCompare(b.label));
+                if (options.length > 0) {
+                    this.holidayTypeOptions = options;
+                }
+            },
+            error: (err: unknown) => console.error('Failed to load holiday types', err)
+        });
     }
 
     loadHolidays() {
@@ -100,13 +177,46 @@ export class HolidayComponent implements OnInit {
 
     openCreateModal() {
         this.isEditing = false;
-        this.holidayForm.reset({ isRecurring: false });
+        this.holidayForm.reset({
+            id: null,
+            name: '',
+            countryCode: this.defaultCountryCode || 'ZW',
+            holidayType: this.holidayTypeOptions.find(t => t.value === 'Public Holiday')?.value
+                || this.holidayTypeOptions[0]?.value || 'Public Holiday',
+            recurring: true,
+            paid: true,
+            appliesTo: 'ALL',
+            recurrenceDayOfMonth: null,
+            recurrenceMonth: null
+        });
         this.isModalOpen = true;
     }
 
     openEditModal(holiday: Holiday) {
+        const raw = holiday as any;
+        const rawType = raw.holidayType;
+        const holidayType = (typeof rawType === 'string' ? rawType : rawType?.name) || raw.holidayTypeName || 'Public Holiday';
+        if (holidayType && !this.holidayTypeOptions.some(t => t.value.toLowerCase() === holidayType.toLowerCase())) {
+            this.holidayTypeOptions = [{ value: holidayType, label: holidayType }, ...this.holidayTypeOptions];
+        }
+        const matchedType = this.holidayTypeOptions.find(t => t.value.toLowerCase() === holidayType.toLowerCase());
+        const countryCode = raw.countryCode || raw.country?.code || this.defaultCountryCode || 'ZW';
+        if (countryCode && !this.countryOptions.some(c => c.iso2 === countryCode.toUpperCase())) {
+            const code = countryCode.toUpperCase();
+            this.countryOptions = [{ iso2: code, name: raw.country?.name || code, label: `${raw.country?.name || code} (${code})` }, ...this.countryOptions];
+        }
         this.isEditing = true;
-        this.holidayForm.patchValue(holiday);
+        this.holidayForm.reset({
+            id: raw.id,
+            name: raw.name || '',
+            countryCode: countryCode.toUpperCase(),
+            holidayType: matchedType?.value || holidayType,
+            recurring: raw.recurring ?? raw.isRecurring ?? false,
+            paid: raw.paid ?? raw.isPaid ?? true,
+            appliesTo: raw.appliesTo || 'ALL',
+            recurrenceDayOfMonth: raw.recurrenceDayOfMonth ?? null,
+            recurrenceMonth: raw.recurrenceMonth ?? null
+        });
         this.isModalOpen = true;
     }
 
@@ -120,14 +230,29 @@ export class HolidayComponent implements OnInit {
             return;
         }
 
-        const holiday = this.holidayForm.value;
-        // The save method handles both create and update based on ID presence
+        const value = this.holidayForm.value;
+        const holiday: Holiday = {
+            id: value.id ?? undefined,
+            name: String(value.name || '').trim(),
+            countryCode: String(value.countryCode || this.defaultCountryCode || 'ZW').trim().toUpperCase(),
+            holidayType: value.holidayType || 'Public Holiday',
+            recurring: !!value.recurring,
+            paid: value.paid !== false,
+            appliesTo: value.appliesTo || 'ALL',
+            recurrenceDayOfMonth: value.recurrenceDayOfMonth ?? null,
+            recurrenceMonth: value.recurrenceMonth ?? null
+        };
+        this.isLoading = true;
         this.holidayService.save(holiday).subscribe({
             next: () => {
+                this.isLoading = false;
                 this.loadHolidays();
                 this.closeModal();
             },
-            error: (err: unknown) => console.error('Failed to save holiday', err)
+            error: (err: unknown) => {
+                this.isLoading = false;
+                console.error('Failed to save holiday', err);
+            }
         });
     }
 
@@ -140,3 +265,4 @@ export class HolidayComponent implements OnInit {
         }
     }
 }
+

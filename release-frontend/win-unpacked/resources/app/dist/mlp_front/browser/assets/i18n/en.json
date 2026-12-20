@@ -1,0 +1,37 @@
+{
+  "COMMON": {
+    "SAVE": "Save",
+    "CANCEL": "Cancel",
+    "EDIT": "Edit",
+    "DELETE": "Delete",
+    "ADD": "Add",
+    "SEARCH": "Search",
+    "ACTIONS": "Actions"
+  },
+  "NOTIFICATIONS": {
+    "SUCCESS": "Success",
+    "ERROR": "Error",
+    "WARNING": "Warning",
+    "INFO": "Info",
+    "SAVED_SUCCESSFULLY": "Saved successfully",
+    "UPDATED_SUCCESSFULLY": "Updated successfully",
+    "DELETED_SUCCESSFULLY": "Deleted successfully",
+    "ERROR_OCCURRED": "An error occurred"
+  },
+  "INSTITUTE": {
+    "PROFILE": "Institute Profile",
+    "CHANGE_LOGO": "Change Logo",
+    "DETAILS": "Details"
+  },
+  "ERRORS": {
+    "UNKNOWN": "An unknown error has occurred.",
+    "BAD_REQUEST": "Bad Request.",
+    "NOT_FOUND": "Resource not found.",
+    "TIMEOUT": "Request timed out.",
+    "TOO_MANY_REQUESTS": "Too many requests.",
+    "INTERNAL_SERVER_ERROR": "Internal Server Error.",
+    "SERVICE_UNAVAILABLE": "Service Unavailable.",
+    "VALIDATION_FAILED": "Validation failed.",
+    "SERVER_UNREACHABLE": "Server is unreachable. Please check your internet connection or try again later."
+  }
+}

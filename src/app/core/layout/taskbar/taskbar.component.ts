@@ -5,19 +5,21 @@ import { WindowService } from '../../services/window.service';
 import { ThemeService } from '../../services/theme.service';
 import { THEMES, Theme } from '../../services/theme.types';
 import { QuickSettingsComponent } from './quick-settings/quick-settings.component';
+import { DraftCenterComponent } from '../../../shared/ui/draft-center/draft-center.component';
+import { FormDraftService } from '../../../utilities/services/form-draft.service';
 
 @Component({
     selector: 'app-taskbar',
     standalone: true,
     changeDetection: ChangeDetectionStrategy.OnPush,
-    imports: [CommonModule, QuickSettingsComponent],
+    imports: [CommonModule, QuickSettingsComponent, DraftCenterComponent],
     template: `
     <div class="taskbar" (click)="closeMenus()">
 
         <!-- Left: Start button -->
         <div class="left-zone">
             <button class="start-button" (click)="onStartClick($event)" title="Start">
-                <img src="assets/images/logos/edupack-logo-no-bg.png" alt="Start" class="start-icon">
+                <img src="assets/images/logos/edupack-mark.png" alt="Edupack Start" class="start-icon">
             </button>
         </div>
 
@@ -75,6 +77,12 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
                 <span class="badge">3</span>
             </button>
 
+            <button class="tray-icon" title="Saved Drafts" [class.active]="isDraftsOpen"
+                    (click)="toggleDrafts(); $event.stopPropagation()">
+                <span class="material-icons">drafts</span>
+                @if (draftCount() > 0) { <span class="badge">{{ draftCount() }}</span> }
+            </button>
+
             <button class="tray-icon" title="Quick Settings" [class.active]="isSettingsOpen"
                     (click)="toggleSettings(); $event.stopPropagation()">
                 <span class="material-icons">settings</span>
@@ -107,6 +115,7 @@ import { QuickSettingsComponent } from './quick-settings/quick-settings.componen
             (themeChange)="setTheme($event)">
         </app-quick-settings>
     }
+    <app-draft-center [open]="isDraftsOpen" (closed)="isDraftsOpen = false"></app-draft-center>
   `,
     styles: [`
     :host {
@@ -505,6 +514,7 @@ export class TaskbarComponent implements OnInit {
     themeService = inject(ThemeService);
     translate = inject(TranslateService);
     private cdr = inject(ChangeDetectorRef);
+    private readonly draftService = inject(FormDraftService);
 
     currentTime = new Date();
 
@@ -524,7 +534,22 @@ export class TaskbarComponent implements OnInit {
 
     isLangMenuOpen = false;
     isSettingsOpen = false;
+    isDraftsOpen = false;
     currentLang = 'en';
+
+    draftCount(): number {
+        this.draftService.version();
+        return this.draftService.listAll().length;
+    }
+
+    toggleDrafts(): void {
+        this.isDraftsOpen = !this.isDraftsOpen;
+        if (this.isDraftsOpen) {
+            this.isSettingsOpen = false;
+            this.isLangMenuOpen = false;
+        }
+        this.cdr.markForCheck();
+    }
 
     constructor() {
         setInterval(() => {
@@ -576,6 +601,7 @@ export class TaskbarComponent implements OnInit {
     onEscape() {
         this.isLangMenuOpen = false;
         this.isSettingsOpen = false;
+        this.isDraftsOpen = false;
         this.cdr.markForCheck();
     }
 

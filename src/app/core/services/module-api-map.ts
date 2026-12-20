@@ -50,7 +50,7 @@ export const MODULE_API_SCOPES: Record<string, ModuleApiScope> = {
   '/security': { modules: ['Security'], paths: ['/v1/security', '/auth'], moduleMatch: true },
   '/system-settings': {
     modules: ['Usermanager', 'Systemmodules'],
-    paths: ['/v1/user', '/v1/access-control', '/v1/groups', '/v1/system-modules'],
+    paths: ['/v1/user', '/v1/access-control', '/v1/groups', '/v1/system-modules', '/v1/license'],
     moduleMatch: true
   }
 };

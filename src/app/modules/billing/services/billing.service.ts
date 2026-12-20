@@ -8,6 +8,8 @@ import {
     Invoice,
     InvoiceLine,
     CreateInvoicePayload,
+    GenerateInvoicePayload,
+    InvoicePreview,
     CreditNote,
     DebitNote,
     PaymentAllocation,
@@ -56,6 +58,16 @@ export class InvoiceService extends BaseCrudService<Invoice, CreateInvoicePayloa
     issue(invoiceId: number, issuedBy?: number): Observable<Invoice> {
         return this.http.post<Invoice>(`${environment.apiUrl}${this.endpoint}/${invoiceId}/issue`,
             issuedBy ? { issuedBy } : {});
+    }
+
+    previewFromStructure(studentAccountId: number, fiscalYearId: number, invoiceDate?: string): Observable<InvoicePreview> {
+        const params: Record<string, string> = { fiscalYearId: String(fiscalYearId) };
+        if (invoiceDate) params['date'] = invoiceDate;
+        return this.http.get<InvoicePreview>(`${environment.apiUrl}${this.endpoint}/preview/${studentAccountId}`, { params });
+    }
+
+    generateFromStructure(studentAccountId: number, payload: GenerateInvoicePayload): Observable<Invoice> {
+        return this.http.post<Invoice>(`${environment.apiUrl}${this.endpoint}/generate/${studentAccountId}`, payload);
     }
 }
 

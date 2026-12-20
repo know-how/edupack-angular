@@ -57,7 +57,8 @@ export class CreditNotesComponent implements OnInit {
         { value: 'reason', header: 'Reason' },
         { value: 'noteDate', header: 'Date' },
         { value: 'totalAmount', header: 'Amount' },
-        { value: 'status', header: 'Status', dataType: 'status' }
+        { value: 'status', header: 'Status', dataType: 'status' },
+        { value: 'journalEntry.entryNumber', header: 'Journal' }
     ];
 
     filterFields: TableFilterField[] = [

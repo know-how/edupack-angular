@@ -7,6 +7,8 @@ import { ProvisionUsersComponent } from './user-management/components/provision-
 import { PermissionMatrixComponent } from './user-management/components/permission-matrix/permission-matrix.component';
 import { UserSessionsComponent } from './user-management/components/user-sessions/user-sessions.component';
 import { UserGroupsComponent } from './user-management/components/user-groups/user-groups.component';
+import { StudentDirectoryComponent } from './user-management/components/student-directory/student-directory.component';
+import { PasswordChangeRequestsComponent } from '../security/pages/password-change-requests.component';
 import { adminGuard } from '../../core/auth/guards';
 
 export const systemSettingRoutes: Routes = [
@@ -22,6 +24,12 @@ export const systemSettingRoutes: Routes = [
     canActivate: [adminGuard],
     loadComponent: () => import('./module-management/module-management.component')
       .then(m => m.ModuleManagementComponent)
+  },
+  {
+    path: "license",
+    canActivate: [adminGuard],
+    loadComponent: () => import('./license/license-settings.component')
+      .then(m => m.LicenseSettingsComponent)
   },
   {
     path: "ai",
@@ -63,13 +71,15 @@ export const systemSettingRoutes: Routes = [
     children: [
       { path: "active", component: ActiveUsersComponent },
       { path: "provision", component: ProvisionUsersComponent },
+      { path: "students", component: StudentDirectoryComponent },
       { path: "sessions", component: UserSessionsComponent }
     ]
   },
   {
     path: "access",
     children: [
-      { path: "permission-matrix", component: PermissionMatrixComponent }
+      { path: "permission-matrix", component: PermissionMatrixComponent },
+      { path: "password-change-requests", component: PasswordChangeRequestsComponent }
     ]
   },
   {

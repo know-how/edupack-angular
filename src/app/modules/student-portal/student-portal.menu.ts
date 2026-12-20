@@ -19,5 +19,23 @@ export const studentPortalMenu: NavItem[] = [
     iconName: 'night_shelter',
     route: '/students/hostel',
     componentLoader: () => import('./pages/hostel/student-hostel.component').then(m => m.StudentHostelComponent)
+  },
+  {
+    displayName: 'My Modules',
+    iconName: 'library_books',
+    route: '/students/modules',
+    componentLoader: () => import('./lms/student-lms-modules.component').then(m => m.StudentLmsModulesComponent)
+  },
+  {
+    displayName: 'Assignments & Tests',
+    iconName: 'assignment',
+    route: '/students/assignments',
+    componentLoader: () => import('./lms/student-lms-assignments.component').then(m => m.StudentLmsAssignmentsComponent)
+  },
+  {
+    displayName: 'Virtual Classes',
+    iconName: 'video_call',
+    route: '/students/classrooms',
+    componentLoader: () => import('./lms/student-lms-classrooms.component').then(m => m.StudentLmsClassroomsComponent)
   }
 ];

@@ -57,7 +57,7 @@ export class PaymentAllocationsComponent implements OnInit {
         { value: 'paymentMethod', header: 'Method' },
         { value: 'paymentDate', header: 'Date' },
         { value: 'amount', header: 'Amount' },
-        { value: 'journalEntryId', header: 'Journal' }
+        { value: 'journalEntry.entryNumber', header: 'Journal' }
     ];
 
     filterFields: TableFilterField[] = [

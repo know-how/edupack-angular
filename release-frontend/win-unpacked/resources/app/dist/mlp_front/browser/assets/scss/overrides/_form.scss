@@ -1,0 +1,28 @@
+@use '../variables';
+.mdc-text-field--outlined {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__trailing,
+  .mdc-notched-outline__notch {
+    border-color: variables.$borderColor !important;
+  }
+
+  .mdc-notched-outline .mdc-notched-outline__leading {
+    border-top-left-radius: variables.$border-radius;
+    border-bottom-left-radius: variables.$border-radius;
+  }
+
+  .mdc-notched-outline .mdc-notched-outline__trailing {
+    border-top-right-radius: variables.$border-radius;
+    border-bottom-right-radius: variables.$border-radius;
+  }
+}
+
+.mdc-form-field > label {
+  font-size: 14px;
+}
+
+.hide-hint {
+  .mat-mdc-form-field-subscript-wrapper {
+    display: none;
+  }
+}

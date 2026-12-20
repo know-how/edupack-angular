@@ -1305,8 +1305,8 @@ tbody td {
   max-height: calc(90vh - 140px);
 }
 
-/* Fix MatDialog and CDK overlay panes to stay fixed when the page scrolls,
-   similar to Windows 11 window behavior */
+/* Fix MatDialog wrappers to stay fixed when the page scrolls. Dropdown panels
+   keep the CDK connected-position layout so they anchor under their fields. */
 .cdk-global-overlay-wrapper {
   position: fixed !important;
   top: 0;
@@ -1315,8 +1315,10 @@ tbody td {
   height: 100%;
 }
 
-.cdk-overlay-pane {
-  position: fixed !important;
+/* Material overlays (mat-select options, autocomplete, datepicker, dialogs)
+   must sit above custom desktop modals and drawers. */
+.cdk-overlay-container {
+  z-index: 100000 !important;
 }
 
 /* Drag cursor for modal dialog titles */
@@ -1674,6 +1676,12 @@ body.dark-theme .mat-mdc-progress-spinner {
   padding: 12px 18px !important;
 }
 
+/* Keep empty action bars out of read-only modals that have neither a custom
+   footer nor any form controls. */
+.window-footer:not(:has(button)) {
+  display: none !important;
+}
+
 /* Modals that project a legacy footer still get the shared action order:
    Cancel/secondary actions, Save as Draft, then the primary Save. */
 .window-footer.wm-footer-custom .wm-custom-footer,
@@ -1692,6 +1700,135 @@ body.dark-theme .mat-mdc-progress-spinner {
 .window-footer.wm-footer-custom .wm-auto-draft {
   order: 1 !important;
   margin-right: 0 !important;
+}
+
+/* ============================================================
+   Unified modal footer action design
+   ============================================================ */
+.window-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  padding: 12px 18px !important;
+  background: var(--modal-header-bg, var(--bg-secondary)) !important;
+  border-top: 1px solid var(--modal-header-border, var(--border-color)) !important;
+  flex-wrap: wrap;
+}
+
+.window-footer button,
+.window-footer .mat-mdc-button-base {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 16px !important;
+  margin: 0 !important;
+  border-radius: 9px !important;
+  font-family: var(--font-family, "Segoe UI", sans-serif) !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  line-height: 1 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  white-space: nowrap !important;
+  box-shadow: none !important;
+  min-width: 0 !important;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.12s ease !important;
+}
+
+.window-footer button:active,
+.window-footer .mat-mdc-button-base:active {
+  transform: scale(0.98);
+}
+
+.window-footer button i,
+.window-footer button .ti-save,
+.window-footer button .ti-close,
+.window-footer button .ti-check {
+  font-size: 15px !important;
+  line-height: 1 !important;
+}
+
+.window-footer button .material-icons,
+.window-footer .mat-mdc-button-base .material-icons {
+  font-size: 17px !important;
+  width: 17px !important;
+  height: 17px !important;
+  line-height: 17px !important;
+}
+
+.window-footer .mat-mdc-button-base .mdc-button__label {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 7px !important;
+  font: inherit !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+}
+
+.window-footer .btn.ghost,
+.window-footer .wm-auto-cancel {
+  background: rgba(255, 255, 255, 0.045) !important;
+  color: var(--text-primary, #e5e7eb) !important;
+  border: 1px solid var(--border-glass, rgba(255, 255, 255, 0.18)) !important;
+}
+
+.window-footer .btn.ghost:hover,
+.window-footer .wm-auto-cancel:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: rgba(148, 190, 255, 0.36) !important;
+}
+
+.window-footer .wm-auto-draft {
+  background: rgba(20, 184, 166, 0.14) !important;
+  color: #5eead4 !important;
+  border: 1px solid rgba(45, 212, 191, 0.48) !important;
+  border-radius: 999px !important;
+  padding: 0 18px !important;
+  margin-right: 0 !important;
+}
+
+.window-footer .wm-auto-draft:hover {
+  background: rgba(20, 184, 166, 0.24) !important;
+  border-color: #2dd4bf !important;
+  color: #99f6e4 !important;
+}
+
+.window-footer .btn.primary,
+.window-footer .wm-auto-save {
+  background: var(--grad-primary, linear-gradient(135deg, #0078d4 0%, #005a9e 100%)) !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  box-shadow: 0 4px 14px rgba(0, 120, 212, 0.24) !important;
+}
+
+.window-footer .btn.primary:hover,
+.window-footer .wm-auto-save:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 6px 20px rgba(0, 120, 212, 0.32) !important;
+}
+
+.window-footer button:disabled,
+.window-footer .mat-mdc-button-base:disabled {
+  opacity: 0.55 !important;
+  cursor: not-allowed !important;
+  box-shadow: none !important;
+}
+
+@media (max-width: 600px) {
+  .window-footer {
+    gap: 8px !important;
+  }
+
+  .window-footer button,
+  .window-footer .mat-mdc-button-base {
+    padding: 0 12px !important;
+  }
 }
 
 /* One dropdown treatment for native selects and the nm-select class. */
@@ -1809,3 +1946,298 @@ select:not([multiple]) option,
     flex: 1 1 100%;
   }
 }
+/* ============================================================
+   UNIFORM MODAL SYSTEM (global)
+   Every form/modal uses a scrollable content area with pinned
+   header/footer, and multi-field forms use a 3-column grid.
+   ============================================================ */
+.modal-overlay,
+.modal-backdrop,
+.backdrop {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 20000 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: clamp(12px, 2vw, 24px) !important;
+  overflow: hidden !important;
+  overscroll-behavior: contain;
+}
+
+/* Custom modal shells: one scroll container, sticky chrome */
+.modal-card,
+.backdrop > .modal,
+.modal-container-enhanced {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+}
+
+.modal-card > header,
+.modal-card > .modal-head,
+.modal-card > .modal-header,
+.modal-card > .ev-modal-header,
+.backdrop > .modal > header,
+.modal-card > form > header,
+.window-modal-container > .window-header,
+app-form-card .fc-header {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 8 !important;
+  flex: 0 0 auto !important;
+  background: var(--surface, #0f172a) !important;
+}
+
+.modal-card > footer,
+.modal-card > .modal-actions,
+.modal-card > .modal-footer,
+.modal-card > form > footer,
+.modal-card > form > .modal-actions,
+.modal-card > .form > .modal-actions,
+.modal-card > .form > footer,
+.backdrop > .modal > footer,
+.backdrop > .modal > .modal-actions,
+.backdrop > .modal > .form > .modal-actions,
+.modal-content > .modal-footer,
+.modal-content > .modal-actions,
+app-form-card .fc-actions,
+.window-modal-container > .window-footer {
+  position: sticky !important;
+  bottom: 0 !important;
+  z-index: 8 !important;
+  flex: 0 0 auto !important;
+  background: var(--surface, #0f172a) !important;
+  border-top: 1px solid var(--border-color, rgba(148,163,184,.2)) !important;
+}
+
+/* Inner body wrappers should not create a second scrollbar */
+.modal-card > .modal-body,
+.modal-card > .modal-content-body,
+.modal-card .modal-body {
+  overflow: visible !important;
+  max-height: none !important;
+  flex: 0 0 auto !important;
+}
+
+/* WindowModal already has a flex shell + scrolling content; lock dimensions */
+.window-modal-container {
+  max-height: calc(100dvh - 32px) !important;
+  overflow: hidden !important;
+}
+.window-modal-container > .window-header,
+.window-modal-container > .window-footer {
+  position: relative !important;
+  flex: 0 0 auto !important;
+}
+.window-modal-container > .window-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Module-window system dialog */
+.modal-dialog {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: hidden !important;
+}
+.modal-dialog > .modal-header {
+  flex: 0 0 auto !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 8 !important;
+  background: var(--surface, #0f172a) !important;
+}
+.modal-dialog > .modal-content-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Form-card overlays */
+.modal-overlay app-form-card {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: hidden !important;
+}
+.modal-overlay app-form-card .fc-card {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: hidden !important;
+}
+.modal-overlay app-form-card .fc-body {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Angular Material dialogs: fixed header/footer, scrolling body */
+.mat-mdc-dialog-surface,
+.mat-dialog-container {
+  display: flex !important;
+  flex-direction: column !important;
+  max-height: calc(100dvh - 32px) !important;
+  overflow: hidden !important;
+}
+.mat-mdc-dialog-title,
+.mat-dialog-title,
+.mat-mdc-dialog-actions,
+.mat-dialog-actions {
+  flex: 0 0 auto !important;
+}
+.mat-mdc-dialog-content,
+.mat-dialog-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
+}
+
+/* Three-column form content across modal systems */
+.window-content .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+.modal-card .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+.backdrop > .modal .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+.mat-mdc-dialog-content .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+.modal-card .form-grid,
+.ev-modal-body .ev-form-grid {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px 14px !important;
+}
+
+.window-content .nm-grid .nm-span-2,
+.modal-card .nm-grid .nm-span-2 { grid-column: span 2 !important; }
+.window-content .nm-grid .nm-span-3,
+.modal-card .nm-grid .nm-span-3 { grid-column: 1 / -1 !important; }
+
+/* Bare .form containers (inventory, assets, LMS, etc.) become 3-col grids */
+.modal-card > .form,
+.backdrop > .modal > .form,
+.modal-card > form.nm-form,
+.modal-card > .nm-form {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px 14px !important;
+  align-content: start;
+}
+.modal-card > .form > .modal-actions,
+.modal-card > .form > footer,
+.modal-card > .form > .form-actions,
+.modal-card > form.nm-form > .modal-actions,
+.modal-card > .nm-form > .nm-grid,
+.modal-card > .nm-form > .row,
+.modal-card > .nm-form > .form-section-title,
+.modal-card > .nm-form > .section,
+.modal-card > .nm-form > .form-actions,
+.modal-card > .nm-form > footer {
+  grid-column: 1 / -1 !important;
+}
+.modal-card > .form > .form-section-title,
+.modal-card > .nm-form > .form-section-title,
+.modal-card > .form > .section,
+.modal-card > .nm-form > .section {
+  grid-column: 1 / -1 !important;
+}
+
+/* Bootstrap-style .row grids inside modals -> 3 equal columns */
+.window-content form > .row,
+.modal-card form .row,
+.modal-card .form .row,
+.backdrop > .modal form .row,
+.mat-mdc-dialog-content .row,
+.modal-content form .row {
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 12px 14px !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
+.window-content form > .row > [class*="col-"],
+.modal-card form .row > [class*="col-"],
+.modal-card .form .row > [class*="col-"],
+.backdrop > .modal form .row > [class*="col-"],
+.mat-mdc-dialog-content .row > [class*="col-"],
+.modal-content form .row > [class*="col-"] {
+  width: auto !important;
+  max-width: none !important;
+  flex: none !important;
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+  grid-column: span 1 !important;
+}
+.window-content form > .row > .col-12,
+.window-content form > .row > .col-sm-12,
+.window-content form > .row > .col-md-12,
+.window-content form > .row > .col-lg-12,
+.modal-card form .row > .col-12,
+.modal-card form .row > .col-sm-12,
+.modal-card form .row > .col-md-12,
+.modal-card form .row > .col-lg-12,
+.mat-mdc-dialog-content .row > .col-12,
+.mat-mdc-dialog-content .row > .col-sm-12,
+.mat-mdc-dialog-content .row > .col-md-12,
+.mat-mdc-dialog-content .row > .col-lg-12 {
+  grid-column: 1 / -1 !important;
+}
+.window-content form > .row > .col-8,
+.window-content form > .row > .col-md-8,
+.window-content form > .row > .col-lg-8,
+.modal-card form .row > .col-md-8,
+.modal-card form .row > .col-lg-8,
+.mat-mdc-dialog-content .row > .col-md-8 {
+  grid-column: span 2 !important;
+}
+.window-content form > .row > .col-6,
+.window-content form > .row > .col-md-6,
+.window-content form > .row > .col-lg-6,
+.modal-card form .row > .col-md-6,
+.mat-mdc-dialog-content .row > .col-md-6 {
+  grid-column: span 1 !important;
+}
+
+@media (max-width: 860px) {
+  .window-content .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+  .modal-card .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+  .modal-card .form-grid,
+  .modal-card > .form,
+  .backdrop > .modal > .form,
+  .window-content form > .row,
+  .modal-card form .row,
+  .modal-card .form .row,
+  .mat-mdc-dialog-content .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+@media (max-width: 600px) {
+  .window-content .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+  .modal-card .nm-grid:not(.nm-grid-2):not(.nm-grid-3),
+  .modal-card .form-grid,
+  .modal-card > .form,
+  .backdrop > .modal > .form,
+  .window-content form > .row,
+  .modal-card form .row,
+  .modal-card .form .row,
+  .mat-mdc-dialog-content .row {
+    grid-template-columns: 1fr !important;
+  }
+  .nm-span-2, .nm-span-3 { grid-column: span 1 !important; }
+}
+/* Searchable select component sizing */
+app-filtable-select-input { display: block; width: 100%; }
+app-filtable-select-input .mat-mdc-form-field { width: 100%; }
+.cdk-overlay-container .mat-mdc-select-panel { max-height: min(360px, 60vh) !important; }
+
+/* Entity picker / lookup autocomplete */
+ep-entity-picker { display: block; width: 100%; }
+.ep-autocomplete-panel { max-height: min(360px, 55vh) !important; }

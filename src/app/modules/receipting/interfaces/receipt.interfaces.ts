@@ -1,8 +1,28 @@
 import { BaseInterface } from "../../../utilities/interfaces/BaseInterface";
 
+export interface ReceiptStudentAccountSummary {
+    id: number;
+    accountNumber: string;
+    currency?: string;
+    status?: string;
+    label?: string;
+    student?: { id: number; name?: string; label?: string; code?: string | null; email?: string | null } | null;
+    campus?: { id: number; name: string; code?: string; label?: string } | null;
+}
+
+export interface ReceiptJournalEntrySummary {
+    id: number;
+    entryNumber: string;
+    status?: string;
+    entryDate?: string;
+    fiscalYear?: { id: number; yearName: string; status?: string } | null;
+    fiscalPeriod?: { id: number; name: string; status?: string } | null;
+}
+
 export interface Receipt extends BaseInterface {
     receiptNumber: string;
     studentAccountId: number;
+    studentAccount?: ReceiptStudentAccountSummary | null;
     payerName?: string | null;
     receiptDate: string;
     currency: string;
@@ -12,6 +32,7 @@ export interface Receipt extends BaseInterface {
     bankDepositAccount?: string | null;
     status: 'GENERATED' | 'POSTED' | 'CANCELLED' | 'REFUNDED';
     journalEntryId?: number | null;
+    journalEntry?: ReceiptJournalEntrySummary | null;
     remarks?: string | null;
 }
 

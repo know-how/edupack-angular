@@ -26,7 +26,7 @@ export class VacancyService {
   }
 
   loadAllJobVacancies(): Observable<JobVacantInterface[] | null> {
-    return this.http.get<JobVacantInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/all-job-vacancies`,this.CONTEXT)
+    return this.http.get<JobVacantInterface[]>(`${environment.apiUrl}/v1/hr/recruitment/job-vacants/all-job-vacancies`,this.CONTEXT)
       .pipe(
         catchError((error: HttpErrorResponse) => {
           console.error('Error fetching all job vacancies', error);

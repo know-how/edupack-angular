@@ -50,6 +50,7 @@ export class CurriculumClassComponent extends PaginationSearchAndSort implements
         { header: 'Name', value: 'name' },
         { header: 'Course', value: 'course.title' },
         { header: 'Academic Year', value: 'academicYearId' },
+        { header: 'Instructor', value: 'instructor.name' },
         { header: 'Capacity', value: 'capacity' }
     ];
 

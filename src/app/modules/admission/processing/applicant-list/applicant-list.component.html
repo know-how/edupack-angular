@@ -1,8 +1,13 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'All Applications'"></app-breadcrumb>
 
-    <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
-        [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" (searchInput)="onSearch($event)"
-        (pageChange)="onPageChange($event)">
-    </app-data-grid>
+    @if (selectedApplicantId) {
+        <app-applicant-detail [applicantIdInput]="selectedApplicantId" (back)="backToList()">
+        </app-applicant-detail>
+    } @else {
+        <app-data-grid [columnHeaders]="tableColumnHeaders" [data]="tableData" [actions]="tableActions"
+            [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" (searchInput)="onSearch($event)"
+            (pageChange)="onPageChange($event)">
+        </app-data-grid>
+    }
 </main>

@@ -1,3 +1,8 @@
 /node_modules
 /.idea
 /.angular
+
+# Packaged desktop binaries
+release/
+*.exe
+desktop-runtime/

@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { DetailLink } from '../../shared/ui/row-detail-drawer/row-detail-drawer.component';
 import { ModuleNavigationService } from './module-navigation.service';
+import { PHONE_COUNTRIES } from '../phone/phone-utils';
 
 interface RelationDef {
   label: string;
@@ -38,7 +39,13 @@ const RELATIONS: RelationDef[] = [
   { label: 'Vacancies', route: '/human-resource/recruitment/job-vacancies', icon: 'work', aliases: ['vacancy', 'jobvacant', 'jobvacancy'] },
   { label: 'Pay Periods', route: '/human-resource/payroll/payroll-pay-periods', icon: 'calendar_month', aliases: ['payperiod', 'payrollpayperiod'] },
   { label: 'Pay Grades', route: '/human-resource/payroll/payroll-pay-grades', icon: 'grading', aliases: ['paygrade', 'payrollpaygrade'] },
-  { label: 'Payroll', route: '/human-resource/payroll/payroll-management', icon: 'payments', aliases: ['payroll', 'payslip'] },
+  { label: 'Grades', route: '/human-resource/hr/grade-management', icon: 'military_tech', aliases: ['grade', 'employeegrade', 'employeegrade'] },
+  { label: 'Payroll', route: '/human-resource/payroll/payroll-management', icon: 'payments', aliases: ['payroll', 'payslip', 'payrollpayslip', 'payrollitem'] },
+  { label: 'Pay Rates', route: '/human-resource/payroll/payroll-pay-rate', icon: 'price_change', aliases: ['payrate', 'payrollpayrate'] },
+  { label: 'Lecturer Portal', route: '/lecturers/profiles', icon: 'school', aliases: ['lecturer', 'lecturerprofile', 'lecturerassignment'] },
+  { label: 'Security Users', route: '/security/users', icon: 'security', aliases: ['securityuser', 'usersecurity', 'securityauditlog'] },
+  { label: 'Security Sessions', route: '/security/sessions', icon: 'devices', aliases: ['securitysession', 'session'] },
+  { label: 'Security Audit', route: '/security/audit', icon: 'history', aliases: ['auditlog', 'audit'] },
   { label: 'Vehicles', route: '/fleet/vehicles', icon: 'directions_car', aliases: ['vehicle'] },
   { label: 'Drivers', route: '/fleet/drivers', icon: 'person', aliases: ['driver'] },
   { label: 'Vehicle Requests', route: '/fleet/requests', icon: 'notepad', aliases: ['vehiclerequest'] },
@@ -52,7 +59,7 @@ const RELATIONS: RelationDef[] = [
   { label: 'Admissions', route: '/admissions', icon: 'school', aliases: ['admission', 'admissionstudent', 'student', 'program', 'admissionprogram'] },
   { label: 'Curricula', route: '/curriculum', icon: 'library_books', aliases: ['curriculum', 'curriculumprogram', 'curriculumcourse', 'course', 'curriculumclass', 'class'] },
   { label: 'Campuses', route: '/parameters/campus', icon: 'apartment', aliases: ['campus'] },
-  { label: 'Currencies', route: '/parameters/currency', icon: 'currency_exchange', aliases: ['currency'] },
+  { label: 'Currencies', route: '/parameters/currency', icon: 'currency_exchange', aliases: ['currency', 'systemcurrency', 'basecurrency'] },
   { label: 'Countries', route: '/parameters/country', icon: 'public', aliases: ['country'] },
   { label: 'Banks', route: '/parameters/banks', icon: 'account_balance', aliases: ['bank'] },
   { label: 'Payment Methods', route: '/parameters/payment-methods', icon: 'credit_card', aliases: ['paymentmethod'] },
@@ -64,8 +71,15 @@ const RELATIONS: RelationDef[] = [
   { label: 'Payment Plans', route: '/payment-plans', icon: 'event_repeat', aliases: ['paymentplan', 'plan'] },
 ];
 
-const SUFFIXES = ['id', 'name', 'code', 'number', 'no', 'ref', 'reference', 'key', 'label', 'title'];
+const SUFFIXES = ['id', 'name', 'code'];
 const SENSITIVE = /password|passwd|secret|token|authorization|otp|\bpin\b/i;
+
+const CURRENCY_NAMES: Record<string, string> = {
+  USD: 'United States Dollar', ZAR: 'South African Rand', ZMW: 'Zambian Kwacha',
+  BWP: 'Botswana Pula', GBP: 'Pound Sterling', EUR: 'Euro', KES: 'Kenyan Shilling',
+  ZWL: 'Zimbabwe Dollar', AUD: 'Australian Dollar', CAD: 'Canadian Dollar',
+  NGN: 'Nigerian Naira', INR: 'Indian Rupee', CNY: 'Chinese Yuan', AED: 'UAE Dirham'
+};
 
 @Injectable({ providedIn: 'root' })
 export class RelationshipLinkService {
@@ -112,12 +126,67 @@ export class RelationshipLinkService {
         add(def, `${value.length} record${value.length === 1 ? '' : 's'} linked`);
       } else if (typeof value === 'object' && !(value instanceof Date)) {
         const display = this.displayValue(value);
-        add(def, display || 'Linked record');
+        add(def, display || def.label);
       } else if (typeof value !== 'object') {
-        add(def, String(value));
+        const display = this.primitiveDisplay(row, key, value, def);
+        if (display) add(def, display);
       }
     }
     return links;
+  }
+
+  /**
+   * Foreign-key IDs are only for linking. Never render a raw numeric database
+   * id as the linked record name; resolve companion display fields/objects
+   * (e.g. currencyId + currencyName/currency) or show the relation label.
+   */
+  private primitiveDisplay(row: Record<string, any>, rawKey: string, value: any, def: RelationDef): string | null {
+    const key = this.normalizeKey(rawKey);
+    const raw = String(value).trim();
+    if (!raw) return null;
+
+    if (key.endsWith('id')) {
+      const base = rawKey.replace(/id$/i, '').replace(/[_-]+$/g, '');
+      const companions = [
+        base, `${base}Name`, `${base}Code`, `${base}Label`, `${base}Title`,
+        `system${base.charAt(0).toUpperCase()}${base.slice(1)}`
+      ];
+      for (const companionKey of companions) {
+        const matchKey = Object.keys(row).find(k => this.normalizeKey(k) === this.normalizeKey(companionKey));
+        if (!matchKey) continue;
+        const companion = row[matchKey];
+        if (companion == null || companion === '' || String(companion) === raw) continue;
+        if (typeof companion === 'object' && !(companion instanceof Date)) {
+          const display = this.displayValue(companion);
+          if (display) return display;
+        } else if (typeof companion !== 'object') {
+          return String(companion);
+        }
+      }
+      if (def.label === 'Currencies') return 'Linked currency';
+      if (def.label === 'Countries') return 'Linked country';
+      return `Linked ${def.label.replace(/s$/, '').toLowerCase()}`;
+    }
+
+    if (def.label === 'Countries' && /^[A-Za-z]{2}$/.test(raw)) {
+      const country = PHONE_COUNTRIES.find(c => c.iso2.toUpperCase() === raw.toUpperCase());
+      return country ? `${country.name} (${country.iso2})` : raw.toUpperCase();
+    }
+    if (def.label === 'Currencies' && /^[A-Za-z]{3}$/.test(raw)) {
+      const code = raw.toUpperCase();
+      const name = CURRENCY_NAMES[code];
+      return name ? `${name} (${code})` : code;
+    }
+    if (key.endsWith('code') || key.endsWith('name')) {
+      const base = rawKey.replace(/(code|name)$/i, '').replace(/[_-]+$/g, '');
+      const objectKey = Object.keys(row).find(k => this.normalizeKey(k) === this.normalizeKey(base));
+      const companion = objectKey ? row[objectKey] : null;
+      if (companion && typeof companion === 'object' && !(companion instanceof Date)) {
+        const display = this.displayValue(companion);
+        if (display) return display;
+      }
+    }
+    return raw;
   }
 
   private resolveRelation(rawKey: string): RelationDef | null {

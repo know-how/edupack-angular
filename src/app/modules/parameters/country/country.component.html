@@ -1,4 +1,4 @@
-<main class="pageWrapper">
+﻿<main class="pageWrapper">
     <app-breadcrumb [name]="'Countries'"></app-breadcrumb>
     <app-data-grid [data]="countries" [columnHeaders]="tableColumns" [actions]="tableActions"
         (openCreateModal)="openCreateModal()" (searchInput)="loadCountries()" [createButton]="createButtonConfig"
@@ -7,37 +7,40 @@
     </app-data-grid>
 </main>
 
-<app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()" [title]="isEditing ? 'Edit Country' : 'Add Country'"
-    width="400px">
-
+<app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()" [title]="isEditing ? 'Edit Country' : 'Add Country'" width="560px">
     <form id="countryForm" [formGroup]="countryForm" (ngSubmit)="saveCountry()" class="p-6">
         <div class="row g-3">
+            <div class="col-md-12" *ngIf="!isEditing">
+                <mat-form-field appearance="outline" class="w-full">
+                    <mat-label>Select from all countries (ISO)</mat-label>
+                    <mat-select formControlName="catalogCode" (selectionChange)="applyCatalog()">
+                        <mat-option value=""></mat-option>
+                        <mat-option *ngFor="let c of catalog" [value]="c.code">{{ c.flag }} {{ c.name }} ({{ c.code }}) {{ c.dialCode }}</mat-option>
+                    </mat-select>
+                </mat-form-field>
+            </div>
             <div class="col-md-8">
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>Country Name</mat-label>
-                    <input matInput formControlName="name" placeholder="Name">
-                    <mat-error *ngIf="countryForm.get('name')?.hasError('required')">Country name is required.</mat-error>
+                    <input matInput formControlName="name" placeholder="Country name">
                 </mat-form-field>
             </div>
-
             <div class="col-md-4">
                 <mat-form-field appearance="outline" class="w-full">
                     <mat-label>ISO Code (2-char)</mat-label>
-                    <input matInput formControlName="code" maxlength="2" placeholder="e.g. US">
-                    <mat-error *ngIf="countryForm.get('code')?.hasError('required')">ISO code is required.</mat-error>
-                    <mat-error *ngIf="countryForm.get('code')?.hasError('minlength') || countryForm.get('code')?.hasError('maxlength')">
-                        Use the 2-character ISO code.
-                    </mat-error>
+                    <input matInput formControlName="code" maxlength="2" placeholder="e.g. ZW">
                 </mat-form-field>
+            </div>
+            <div class="col-md-4"><mat-form-field appearance="outline" class="w-full"><mat-label>Dial Code</mat-label><input matInput formControlName="dialCode" placeholder="+263"></mat-form-field></div>
+            <div class="col-md-4"><mat-form-field appearance="outline" class="w-full"><mat-label>Currency Code</mat-label><input matInput formControlName="currencyCode" maxlength="3" placeholder="USD"></mat-form-field></div>
+            <div class="col-md-4"><mat-form-field appearance="outline" class="w-full"><mat-label>Region</mat-label><input matInput formControlName="region" placeholder="Africa"></mat-form-field></div>
+            <div class="col-md-12">
+                <mat-checkbox formControlName="defaultCountry">Default country / Headquarters location</mat-checkbox>
             </div>
         </div>
     </form>
-
     <div footer>
         <button mat-button type="button" (click)="closeModal()">Cancel</button>
-        <button mat-flat-button color="primary" type="submit" form="countryForm" [disabled]="countryForm.invalid || isLoading">
-            <span *ngIf="!isLoading">Save</span>
-            <mat-spinner *ngIf="isLoading" diameter="20"></mat-spinner>
-        </button>
+        <button mat-flat-button color="primary" type="submit" form="countryForm" [disabled]="countryForm.invalid || isLoading">Save</button>
     </div>
 </app-window-modal>

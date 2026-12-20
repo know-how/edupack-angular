@@ -1,4 +1,4 @@
-<main class="pageWrapper">
+﻿<main class="pageWrapper">
     <app-breadcrumb [name]="'Holiday Definitions'"></app-breadcrumb>
     <app-data-grid [data]="holidays" [columnHeaders]="tableColumns" [actions]="tableActions"
         (openCreateModal)="openCreateModal()" (searchInput)="loadHolidays()" [createButton]="createButtonConfig"
@@ -7,7 +7,7 @@
 </main>
 
 <app-window-modal *ngIf="isModalOpen" (closeEvent)="closeModal()" [title]="isEditing ? 'Edit Holiday' : 'Add Holiday'"
-    subtitle="Parameters · Holidays" width="500px">
+    subtitle="Parameters Â· Holidays" width="500px">
 
     <form id="holidayForm" [formGroup]="holidayForm" (ngSubmit)="saveHoliday()" class="flex flex-col gap-4 p-6">
         <mat-form-field appearance="outline" class="w-full">
@@ -17,22 +17,22 @@
         </mat-form-field>
 
         <div class="grid grid-cols-2 gap-4">
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Country Code</mat-label>
-                <input matInput formControlName="countryCode" placeholder="ISO Code" maxlength="2">
-                <mat-error *ngIf="holidayForm.get('countryCode')?.hasError('minlength') || holidayForm.get('countryCode')?.hasError('maxlength')">
-                    Use the 2-character ISO code.
-                </mat-error>
-            </mat-form-field>
-            <mat-form-field appearance="outline" class="w-full">
-                <mat-label>Type</mat-label>
-                <mat-select formControlName="type">
-                    <mat-option value="NATIONAL">National</mat-option>
-                    <mat-option value="RELIGIOUS">Religious</mat-option>
-                    <mat-option value="INSTITUTIONAL">Institutional</mat-option>
-                </mat-select>
-                <mat-error *ngIf="holidayForm.get('type')?.hasError('required')">Holiday type is required.</mat-error>
-            </mat-form-field>
+            <app-filtable-select-input
+                label="Country Code *"
+                [options]="countryOptions"
+                displayKey="label"
+                valueKey="iso2"
+                placeholder="Search countries..."
+                formControlName="countryCode">
+            </app-filtable-select-input>
+            <app-filtable-select-input
+                label="Type *"
+                [options]="holidayTypeOptions"
+                displayKey="label"
+                valueKey="value"
+                placeholder="Search holiday types..."
+                formControlName="holidayType">
+            </app-filtable-select-input>
         </div>
 
         <div class="grid grid-cols-2 gap-4">
@@ -62,8 +62,8 @@
                 </mat-select>
             </mat-form-field>
             <div class="flex flex-col justify-center gap-2">
-                <mat-checkbox formControlName="isRecurring">Recurring Annually</mat-checkbox>
-                <mat-checkbox formControlName="isPaid">Paid Holiday</mat-checkbox>
+                <mat-checkbox formControlName="recurring">Recurring Annually</mat-checkbox>
+                <mat-checkbox formControlName="paid">Paid Holiday</mat-checkbox>
             </div>
         </div>
     </form>

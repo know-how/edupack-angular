@@ -1,122 +1,242 @@
-<main class="pageWrapper">
-    <app-breadcrumb [name]="'Applicant Profile'"></app-breadcrumb>
+<main class="applicant-page">
+    <div class="top-bar">
+        <button type="button" class="back-btn" (click)="goBack()">
+            <span class="material-icons">arrow_back</span>
+            <span>Back to Applications</span>
+        </button>
+    </div>
 
-    <div class="profile-container" *ngIf="applicant">
-        <!-- Header Section -->
-        <mat-card class="profile-header-card">
-            <div class="header-content">
-                <div class="avatar-circle">
-                    {{ applicant.firstName[0] }}{{ applicant.lastName[0] }}
+    <div class="profile-shell" *ngIf="applicant">
+        <!-- Hero / identity -->
+        <header class="hero-card">
+            <div class="hero-accent"></div>
+            <div class="hero-content">
+                <div class="avatar-wrap">
+                    <div class="avatar">{{ initials }}</div>
+                    <span class="avatar-ring"></span>
                 </div>
-                <div class="info-block">
-                    <h1>{{ applicant.firstName }} {{ applicant.lastName }}</h1>
-                    <p class="subtitle">{{ applicant.code }} • {{ applicant.programName }}</p>
-                    <mat-chip-set>
-                        <mat-chip [color]="getStatusColor(applicant.status)">{{ applicant.status }}</mat-chip>
-                        <mat-chip>{{ applicant.stage }}</mat-chip>
-                    </mat-chip-set>
+                <div class="hero-info">
+                    <div class="hero-title-row">
+                        <h1>{{ applicant.firstName }} {{ applicant.lastName }}</h1>
+                        <span class="status-pill" [ngClass]="'tone-' + statusTone(applicant.status)">
+                            {{ statusText(applicant.status) }}
+                        </span>
+                    </div>
+                    <div class="hero-meta">
+                        <span class="meta-pill code">
+                            <span class="material-icons">confirmation_number</span>
+                            {{ applicant.code }}
+                        </span>
+                        <span class="meta-pill">
+                            <span class="material-icons">school</span>
+                            {{ applicant.programName || 'Programme not assigned' }}
+                        </span>
+                    </div>
+                    <div class="stage-line">
+                        <span class="material-icons">timeline</span>
+                        <span>Current stage: <strong>{{ applicant.stage || '—' }}</strong></span>
+                        <span class="dot" *ngIf="applicant.applicationDate">•</span>
+                        <span *ngIf="applicant.applicationDate">Applied {{ applicant.applicationDate }}</span>
+                    </div>
                 </div>
-                <div class="actions-block">
-                    <button mat-stroked-button color="primary">
-                        <mat-icon>edit</mat-icon> Edit
+                <div class="hero-actions">
+                    <button type="button" class="action-btn ghost" (click)="downloadProfile()" title="Download profile as PDF">
+                        <span class="material-icons">download</span> Download Profile
                     </button>
-                    <button mat-flat-button color="primary">
-                        <mat-icon>check_circle</mat-icon> Promote Stats
+                    <button type="button" class="action-btn ghost">
+                        <span class="material-icons">edit</span> Edit
+                    </button>
+                    <button type="button" class="action-btn primary">
+                        <span class="material-icons">verified</span> Promote Stats
                     </button>
                 </div>
             </div>
-        </mat-card>
+        </header>
 
-        <div class="content-grid">
-            <!-- Left Column: Details -->
-            <div class="left-col">
-                <mat-card class="detail-card">
-                    <mat-card-header>
-                        <mat-card-title>Personal Details</mat-card-title>
-                    </mat-card-header>
-                    <mat-card-content>
-                        <div class="data-row">
-                            <span class="label">Email</span>
-                            <span class="value">{{ applicant.email }}</span>
+        <div class="layout">
+            <!-- Main column -->
+            <div class="col-main">
+                <section class="panel-card">
+                    <header class="panel-head">
+                        <span class="panel-icon blue"><span class="material-icons">badge</span></span>
+                        <div class="panel-title">
+                            <h2>Personal Details</h2>
+                            <p>Contact and identity information</p>
                         </div>
-                        <div class="data-row">
-                            <span class="label">Phone</span>
-                            <span class="value">{{ applicant.contact }}</span>
-                        </div>
-                        <div class="data-row">
-                            <span class="label">National ID</span>
-                            <span class="value">{{ applicant.nationalId }}</span>
-                        </div>
-                        <div class="data-row">
-                            <span class="label">Gender</span>
-                            <span class="value">{{ applicant.gender }}</span>
-                        </div>
-                    </mat-card-content>
-                </mat-card>
-
-                <mat-card class="detail-card">
-                    <mat-card-header>
-                        <mat-card-title>Uploaded Documents</mat-card-title>
-                    </mat-card-header>
-                    <mat-card-content>
-                        <div class="doc-list">
-                            <div class="doc-item" *ngFor="let doc of documents">
-                                <mat-icon class="doc-icon">description</mat-icon>
-                                <div class="doc-info">
-                                    <span class="doc-name">{{ doc.documentType }}</span>
-                                    <span class="doc-meta">{{ doc.uploadedDate }}</span>
-                                </div>
-                                <div class="doc-status" [ngClass]="doc.status.toLowerCase()">
-                                    {{ doc.status }}
-                                </div>
-                                <button mat-icon-button>
-                                    <mat-icon>visibility</mat-icon>
-                                </button>
+                    </header>
+                    <div class="info-grid">
+                        <div class="info-tile">
+                            <span class="tile-icon"><span class="material-icons">mail</span></span>
+                            <div class="tile-copy">
+                                <span class="tile-label">Email Address</span>
+                                <span class="tile-value">{{ applicant.email || '—' }}</span>
                             </div>
                         </div>
-                    </mat-card-content>
-                </mat-card>
-
-                <mat-card class="detail-card">
-                    <mat-card-header>
-                        <mat-card-title>Qualifications</mat-card-title>
-                    </mat-card-header>
-                    <mat-card-content>
-                        <div class="doc-list">
-                            <div class="doc-item" *ngFor="let qual of qualifications">
-                                <mat-icon class="doc-icon">school</mat-icon>
-                                <div class="doc-info">
-                                    <span class="doc-name">{{ qual.certificate }}</span>
-                                </div>
-                                <button mat-icon-button>
-                                    <mat-icon>visibility</mat-icon>
-                                </button>
+                        <div class="info-tile">
+                            <span class="tile-icon green"><span class="material-icons">call</span></span>
+                            <div class="tile-copy">
+                                <span class="tile-label">Phone Number</span>
+                                <span class="tile-value">{{ applicant.contact || '—' }}</span>
                             </div>
                         </div>
-                    </mat-card-content>
-                </mat-card>
+                        <div class="info-tile">
+                            <span class="tile-icon violet"><span class="material-icons">fingerprint</span></span>
+                            <div class="tile-copy">
+                                <span class="tile-label">National ID</span>
+                                <span class="tile-value">{{ applicant.nationalId || '—' }}</span>
+                            </div>
+                        </div>
+                        <div class="info-tile">
+                            <span class="tile-icon amber"><span class="material-icons">wc</span></span>
+                            <div class="tile-copy">
+                                <span class="tile-label">Gender</span>
+                                <span class="tile-value">{{ applicant.gender || '—' }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <header class="panel-head">
+                        <span class="panel-icon cyan"><span class="material-icons">folder_open</span></span>
+                        <div class="panel-title">
+                            <h2>Uploaded Documents</h2>
+                            <p>Supporting documents submitted with the application</p>
+                        </div>
+                        <span class="count-badge">{{ documents.length }}</span>
+                    </header>
+
+                    <div class="empty-state" *ngIf="!documents.length">
+                        <span class="material-icons">description</span>
+                        <strong>No documents uploaded yet</strong>
+                        <p>Documents will appear here once the applicant uploads them.</p>
+                    </div>
+
+                    <div class="item-list" *ngIf="documents.length">
+                        <div class="list-row" *ngFor="let doc of documents">
+                            <span class="row-icon"><span class="material-icons">description</span></span>
+                            <div class="row-copy">
+                                <strong>{{ doc.documentType || 'Document' }}</strong>
+                                <small>{{ doc.uploadedDate || 'Date not recorded' }}</small>
+                            </div>
+                            <span class="status-pill small" [ngClass]="'tone-' + docTone(doc.status)">
+                                {{ statusText(doc.status) }}
+                            </span>
+                            <button type="button" class="icon-btn" title="View document" (click)="openDocument(doc)">
+                                <span class="material-icons">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel-card">
+                    <header class="panel-head">
+                        <span class="panel-icon violet"><span class="material-icons">workspace_premium</span></span>
+                        <div class="panel-title">
+                            <h2>Qualifications</h2>
+                            <p>Academic certificates held on record</p>
+                        </div>
+                        <span class="count-badge">{{ qualifications.length }}</span>
+                    </header>
+
+                    <div class="empty-state" *ngIf="!qualifications.length">
+                        <span class="material-icons">school</span>
+                        <strong>No qualifications captured</strong>
+                        <p>Certificates and qualifications linked to this application will show here.</p>
+                    </div>
+
+                    <div class="item-list" *ngIf="qualifications.length">
+                        <div class="list-row" *ngFor="let qual of qualifications">
+                            <span class="row-icon violet"><span class="material-icons">school</span></span>
+                            <div class="row-copy">
+                                <strong>{{ qual.certificate || 'Qualification' }}</strong>
+                                <small *ngIf="qual.file">{{ qual.file }}</small>
+                            </div>
+                            <button type="button" class="icon-btn" title="View qualification" (click)="openQualification(qual)">
+                                <span class="material-icons">visibility</span>
+                            </button>
+                        </div>
+                    </div>
+                </section>
             </div>
 
-            <!-- Right Column: Timeline & Notes -->
-            <div class="right-col">
-                <mat-card class="timeline-card">
-                    <mat-card-header>
-                        <mat-card-title>Application Timeline</mat-card-title>
-                    </mat-card-header>
-                    <mat-card-content>
-                        <div class="timeline">
-                            <div class="timeline-item" *ngFor="let item of timeline"
-                                [class.completed]="item.status === 'completed'">
-                                <div class="timeline-marker"></div>
-                                <div class="timeline-content">
-                                    <div class="timeline-title">{{ item.title }}</div>
-                                    <div class="timeline-date">{{ item.date || 'Pending' }}</div>
-                                </div>
-                            </div>
+            <!-- Side column -->
+            <aside class="col-side">
+                <section class="panel-card timeline-card">
+                    <header class="panel-head">
+                        <span class="panel-icon indigo"><span class="material-icons">timeline</span></span>
+                        <div class="panel-title">
+                            <h2>Application Timeline</h2>
+                            <p>Progress of this application</p>
                         </div>
-                    </mat-card-content>
-                </mat-card>
-            </div>
+                    </header>
+                    <ol class="timeline">
+                        <li class="timeline-step" *ngFor="let item of timeline" [ngClass]="'step-' + item.state">
+                            <span class="step-marker">
+                                <span class="material-icons" *ngIf="item.state === 'completed'">check</span>
+                                <span class="material-icons" *ngIf="item.state === 'rejected'">close</span>
+                            </span>
+                            <div class="step-body">
+                                <strong>{{ item.title }}</strong>
+                                <span class="step-sub" *ngIf="item.subtitle">{{ item.subtitle }}</span>
+                                <small *ngIf="item.date">{{ item.date }}</small>
+                            </div>
+                        </li>
+                    </ol>
+                </section>
+
+                <section class="panel-card summary-card">
+                    <header class="panel-head">
+                        <span class="panel-icon teal"><span class="material-icons">summarize</span></span>
+                        <div class="panel-title">
+                            <h2>Application Summary</h2>
+                            <p>Key facts at a glance</p>
+                        </div>
+                    </header>
+                    <dl class="summary-list">
+                        <div class="summary-row">
+                            <dt>Application Code</dt>
+                            <dd>{{ applicant.code || '—' }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>Programme</dt>
+                            <dd>{{ applicant.programName || '—' }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>Current Stage</dt>
+                            <dd>{{ applicant.stage || '—' }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>Status</dt>
+                            <dd>
+                                <span class="status-pill small" [ngClass]="'tone-' + statusTone(applicant.status)">
+                                    {{ statusText(applicant.status) }}
+                                </span>
+                            </dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>Date Applied</dt>
+                            <dd>{{ applicant.applicationDate || '—' }}</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>Documents</dt>
+                            <dd>{{ documents.length }} uploaded</dd>
+                        </div>
+                        <div class="summary-row">
+                            <dt>Qualifications</dt>
+                            <dd>{{ qualifications.length }} on record</dd>
+                        </div>
+                    </dl>
+                </section>
+            </aside>
         </div>
     </div>
+
+    <div class="loading-card" *ngIf="!applicant">
+        <span class="spinner"></span>
+        <p>Loading applicant profile…</p>
+    </div>
+
+    <app-document-viewer [open]="viewerOpen" [url]="viewerUrl" [title]="viewerTitle"
+        [fileName]="viewerFileName" (closed)="viewerOpen = false"></app-document-viewer>
 </main>

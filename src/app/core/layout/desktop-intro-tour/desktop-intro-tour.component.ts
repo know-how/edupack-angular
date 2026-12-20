@@ -277,12 +277,13 @@ export class DesktopIntroTourComponent {
             const overlayOpen = !!document.querySelector(
                 '.cdk-overlay-container app-system-overview-dialog, .cdk-overlay-container .mat-mdc-dialog-container'
             );
-            if (!overlayOpen) {
+            const workflowHintOpen = !!document.querySelector('.wf-intro, .wf-dial');
+            if (!overlayOpen && !workflowHintOpen) {
                 callback();
                 return;
             }
-            if (++this.dialogWaitTries > 50) {
-                callback(); // give up waiting (~20s) rather than never show
+            if (++this.dialogWaitTries > 150) {
+                callback(); // give up waiting (~60s) rather than never show
                 return;
             }
             setTimeout(check, 400);

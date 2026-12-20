@@ -55,7 +55,7 @@ export const ROUTE_ACCESS: Record<string, AccessSpec> = {
     },
     '/procurement': { paths: ['/v1/procurement', '/v1/finops/procurement', '/api/v1/procurement', '/v1/finance', '/v1/settings/units-of-measurement'] },
     '/receipts': { paths: ['/api/receipting'] },
-    '/system-settings': { paths: ['/v1/user', '/v1/groups', '/v1/access-control', '/v1/system-modules', '/api/ai'] },
+    '/system-settings': { paths: ['/v1/user', '/v1/groups', '/v1/access-control', '/v1/system-modules', '/v1/license', '/api/ai'] },
 
     // --- System Settings sidebar ----------------------------------------
     '/system-settings/dashboard': { paths: ['/v1/user'] },
@@ -73,6 +73,7 @@ export const ROUTE_ACCESS: Record<string, AccessSpec> = {
     '/system-settings/directory/students': { paths: ['/v1/admission', '/api/v1/admissions'] },
     '/system-settings/directory/staff': { paths: ['/v1/hr'] },
     '/system-settings/access/permission-matrix': { paths: ['/v1/access-control'] },
+    '/system-settings/access/password-change-requests': { paths: ['/v1/security/password-change-requests'] },
     '/system-settings/groups/manage': { paths: ['/v1/groups', '/v1/access-control'] },
 
     // --- Human Resource sub-modules -------------------------------------
@@ -95,6 +96,7 @@ export const ROUTE_ACCESS: Record<string, AccessSpec> = {
     '/parameters/institute': { paths: ['/v1/institute-accounts'] },
     '/parameters/campus': { paths: ['/api/parameters/campuses'] },
     '/parameters/holidays': { paths: ['/v1/parameters/holidays', '/v1/parameters/holidays-definition'] },
+    '/parameters/holiday-types': { paths: ['/v1/parameters/holiday-types'] },
     '/parameters/banks': { paths: ['/v1/settings/bank'] },
     '/parameters/payment-methods': { paths: ['/v1/settings/bank'] },
     '/parameters/country': { paths: ['/v1/settings/countries'] },

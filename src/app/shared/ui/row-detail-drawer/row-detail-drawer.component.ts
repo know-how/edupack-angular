@@ -14,6 +14,8 @@ export interface DetailLink {
   subtitle?: string;
   icon?: string;
   route: string;
+  /** Optional in-place handler; when present the grid invokes it instead of navigating. */
+  action?: () => void;
 }
 
 export interface DetailSection {

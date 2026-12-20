@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+﻿import { Injectable } from '@angular/core';
 import { BaseCrudService, CrudActions } from '../../../utilities/services/base-crud.service';
 
 export interface Bank {
@@ -12,6 +12,7 @@ export interface Bank {
     branch?: string;
     accountNumber?: string;
     currencyId?: number;
+    countryCode?: string;
     currency?: any; // To hold the full object if returned
 }
 
@@ -35,3 +36,4 @@ export class BankService extends BaseCrudService<Bank, Bank, Bank> {
         super();
     }
 }
+

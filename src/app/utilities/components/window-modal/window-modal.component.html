@@ -30,29 +30,54 @@
     <div class="window-content">
       <ng-content></ng-content>
     </div>
-    @if (footerContent || formDirective) {
-    <div class="window-footer" [class.wm-footer-custom]="!!footerContent">
-      @if (footerContent) {
-        <div class="wm-custom-footer"><ng-content select="[footer]"></ng-content></div>
-        @if (showDraft && (formDirective || hasFormFields)) {
-          <button type="button" class="wm-auto wm-auto-draft wm-draft-btn" mat-stroked-button color="primary" (click)="saveDraft()">
-            <i class="ti-save"></i> Save as Draft
-          </button>
-        }
-      } @else {
-        <button type="button" class="wm-auto wm-auto-cancel" mat-button (click)="close()">
-          <i class="ti-close"></i> Cancel
-        </button>
-        @if (showDraft) {
-          <button type="button" class="wm-auto wm-auto-draft wm-draft-btn" mat-stroked-button color="primary" (click)="saveDraft()">
-            <i class="ti-save"></i> Save as Draft
-          </button>
-        }
-        <button type="button" class="wm-auto wm-auto-save" mat-flat-button color="primary" (click)="submitForm()">
-          <i class="ti-check"></i> Save
+    <div class="window-footer" [class.wm-footer-custom]="hasCustomFooter || !!footerContent">
+      <div class="wm-custom-footer"><ng-content select="[footer]"></ng-content></div>
+      @if (showDraft && hasSavedDraft) {
+        <button type="button" class="wm-auto wm-auto-draft wm-draft-btn wm-view-draft-btn" mat-stroked-button (click)="viewDraft()">
+          <i class="ti-eye"></i> View Draft
         </button>
       }
+      @if (showDraft && (hasCustomFooter || formDirective) && (formDirective || hasFormFields)) {
+        <button type="button" class="wm-auto wm-auto-draft wm-draft-btn" mat-stroked-button color="primary" (click)="saveDraft()">
+          <i class="ti-save"></i> Save as Draft
+        </button>
+      }
+      @if (!hasCustomFooter) {
+        @if (formDirective || hasFormFields) {
+          <button type="button" class="wm-auto wm-auto-cancel" mat-button (click)="close()">
+            <i class="ti-close"></i> Cancel
+          </button>
+        }
+        @if (formDirective || hasFormFields) {
+          <button type="button" class="wm-auto wm-auto-save" mat-flat-button color="primary" (click)="submitForm()">
+            <i class="ti-check"></i> Save
+          </button>
+        }
+      }
     </div>
+    @if (showDraftPreview) {
+      <div class="wm-draft-preview">
+        <div class="wm-draft-preview-head">
+          <span class="material-icons">description</span>
+          <div>
+            <strong>Saved Draft</strong>
+            <small>{{ title }} — review the saved values, then finish and commit to the database.</small>
+          </div>
+        </div>
+        <div class="wm-draft-preview-body">
+          @for (entry of draftPreview; track entry.key) {
+            <div class="wm-draft-row">
+              <span class="wm-draft-key">{{ entry.key }}</span>
+              <span class="wm-draft-val">{{ formatDraftValue(entry.value) }}</span>
+            </div>
+          }
+        </div>
+        <div class="wm-draft-preview-actions">
+          <button type="button" class="wm-draft-discard" (click)="discardDraft()">Discard Draft</button>
+          <button type="button" class="wm-draft-close" (click)="closeDraftPreview()">Continue Editing</button>
+          <button type="button" class="wm-draft-commit" (click)="commitDraft()">Save &amp; Commit</button>
+        </div>
+      </div>
     }
   </div>
 </div>

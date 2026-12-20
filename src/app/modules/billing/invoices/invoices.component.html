@@ -1,7 +1,7 @@
 <main class="pageWrapper">
     <app-breadcrumb [name]="'Invoices'"></app-breadcrumb>
     <app-data-grid [data]="invoices" [columnHeaders]="tableColumns" [actions]="tableActions"
-        (openCreateModal)="openCreateModal()" (complexSearch)="loadData()" [createButton]="createButtonConfig"
+        (openCreateModal)="openCreateModal($event)" (complexSearch)="loadData()" [createButton]="createButtonConfig"
         [filterFields]="filterFields" [selectable]="true" [contextMenuOnly]="true"
         [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex" [currentSort]="currentSort"
         [loading]="isLoading" (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
@@ -141,6 +141,86 @@
 </div>
 }
 
+@if (generateModalOpen) {
+<div class="modal-overlay">
+    <app-form-card title="Generate Invoice From Fee Structure" icon="ti-receipt" accent="blue">
+        <form [formGroup]="generateForm" (ngSubmit)="generateInvoice()">
+            <app-form-section title="Student & Period" icon="ti-user" description="The active published fee structure for the student's programme and academic year is used">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Student Account ID</mat-label>
+                            <input matInput type="number" formControlName="studentAccountId" placeholder="e.g. 1">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Fiscal Year</mat-label>
+                            <mat-select formControlName="fiscalYearId">
+                                <mat-option [value]="null">Select fiscal year</mat-option>
+                                @for (fy of fiscalYears; track fy.id ?? $index) {
+                                <mat-option [value]="fy.id">{{ fy.yearName }}{{ fy.status ? ' (' + fy.status + ')' : '' }}</mat-option>
+                                }
+                            </mat-select>
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Invoice Date</mat-label>
+                            <input matInput type="date" formControlName="invoiceDate">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-4">
+                        <mat-form-field appearance="outline" class="w-full">
+                            <mat-label>Due Date</mat-label>
+                            <input matInput type="date" formControlName="dueDate">
+                        </mat-form-field>
+                    </div>
+                    <div class="col-md-12 d-flex align-items-center gap-2">
+                        <button mat-stroked-button type="button" color="primary" (click)="loadPreview()"
+                            [disabled]="generateForm.get('studentAccountId')?.invalid || generateForm.get('fiscalYearId')?.invalid || previewLoading">
+                            <mat-icon>visibility</mat-icon> {{ previewLoading ? 'Loading preview…' : 'Preview Fee Structure Invoice' }}
+                        </button>
+                        <label class="d-flex align-items-center gap-1 ms-3">
+                            <input type="checkbox" formControlName="issue"> Issue &amp; post journal immediately
+                        </label>
+                    </div>
+                </div>
+            </app-form-section>
+
+            @if (preview) {
+            <app-form-section title="Preview" icon="ti-list" [description]="preview.skipReason || (preview.feeStructure?.name ?? '')">
+                @if (preview.billable) {
+                <div class="line-row"><span class="line-label"><strong>Fee Structure</strong></span><span class="line-amount">{{ preview.feeStructure?.name }} (v{{ preview.feeStructure?.version }})</span></div>
+                <div class="line-row"><span class="line-label"><strong>Programme / Year</strong></span><span class="line-amount">{{ preview.feeStructure?.program?.name }} · {{ preview.feeStructure?.academicYear?.name }}</span></div>
+                @for (line of preview.lines; track line.feeStructureItemId) {
+                <div class="line-row">
+                    <span class="line-label">{{ line.lineType }} · {{ line.description }} @if (line.discountAmount > 0) { <small class="text-muted">(discount {{ line.discountAmount | number:'1.2-2' }})</small> }</span>
+                    <span class="line-amount">{{ line.lineAmount | number:'1.2-2' }}</span>
+                </div>
+                }
+                <div class="line-row"><span class="line-label">Subtotal</span><span class="line-amount">{{ preview.subtotal | number:'1.2-2' }}</span></div>
+                <div class="line-row"><span class="line-label">Discounts</span><span class="line-amount">{{ preview.discountTotal | number:'1.2-2' }}</span></div>
+                <div class="line-row"><span class="line-label"><strong>Total</strong></span><span class="line-amount"><strong>{{ preview.totalAmount | number:'1.2-2' }} {{ preview.feeStructure?.currency?.code }}</strong></span></div>
+                } @else {
+                <div class="text-muted">{{ preview.skipReason || 'No billable fee structure found for this student account.' }}</div>
+                }
+            </app-form-section>
+            }
+        </form>
+        <div actions>
+            <app-form-actions>
+                <button mat-button type="button" (click)="closeGenerateModal()">Cancel</button>
+                <button mat-flat-button color="primary" (click)="generateInvoice()"
+                    [disabled]="generateForm.invalid || generating || (preview !== null && !preview.billable)">
+                    {{ generating ? 'Generating…' : 'Generate Invoice' }}
+                </button>
+            </app-form-actions>
+        </div>
+    </app-form-card>
+</div>
+}
+
 <app-drawer [open]="drawerOpen" title="Invoice Details" icon="ti-receipt"
     [subtitle]="selectedInvoice?.invoiceNumber ?? ''" (closed)="closeDetailsDrawer()" [width]="480">
     @if (selectedInvoice) {
@@ -149,6 +229,9 @@
             <h4 class="details-title"><i class="ti-id-badge"></i> Summary</h4>
             <div class="detail-row"><span class="detail-label">Invoice No.</span><span class="detail-value">{{ selectedInvoice.invoiceNumber }}</span></div>
             <div class="detail-row"><span class="detail-label">Account</span><span class="detail-value">{{ selectedInvoice.studentAccount.accountNumber }}</span></div>
+            @if (selectedInvoice.feeStructure) {
+            <div class="detail-row"><span class="detail-label">Fee Structure</span><span class="detail-value">{{ selectedInvoice.feeStructure.name }} (v{{ selectedInvoice.feeStructure.version }})</span></div>
+            }
             <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value status-chip">{{ selectedInvoice.status }}</span></div>
             <div class="detail-row"><span class="detail-label">Invoice Date</span><span class="detail-value">{{ selectedInvoice.invoiceDate }}</span></div>
             <div class="detail-row"><span class="detail-label">Due Date</span><span class="detail-value">{{ selectedInvoice.dueDate }}</span></div>
@@ -156,6 +239,7 @@
         <div class="details-section">
             <h4 class="details-title"><i class="ti-wallet"></i> Totals</h4>
             <div class="detail-row"><span class="detail-label">Subtotal</span><span class="detail-value">{{ selectedInvoice.subtotal | number:'1.2-2' }}</span></div>
+            <div class="detail-row"><span class="detail-label">Discounts</span><span class="detail-value">{{ selectedInvoice.discountTotal | number:'1.2-2' }}</span></div>
             <div class="detail-row"><span class="detail-label">Tax</span><span class="detail-value">{{ selectedInvoice.taxTotal | number:'1.2-2' }}</span></div>
             <div class="detail-row"><span class="detail-label">Total</span><span class="detail-value detail-strong">{{ selectedInvoice.totalAmount | number:'1.2-2' }}</span></div>
             <div class="detail-row"><span class="detail-label">Paid</span><span class="detail-value">{{ selectedInvoice.totalPaid | number:'1.2-2' }}</span></div>
@@ -164,7 +248,11 @@
         <div class="details-section">
             <h4 class="details-title"><i class="ti-list"></i> Lines</h4>
             <div class="line-row" *ngFor="let line of invoiceLines">
-                <span class="line-label">{{ line.lineType }} · {{ line.description }}</span>
+                <span class="line-label">{{ line.lineType }} · {{ line.description }}
+                    @if (line.discountAmount > 0) {
+                    <small class="text-muted"> (discount {{ line.discountAmount | number:'1.2-2' }})</small>
+                    }
+                </span>
                 <span class="line-amount">{{ line.lineAmount | number:'1.2-2' }}</span>
             </div>
             <div *ngIf="invoiceLines.length === 0" class="text-muted">Loading lines…</div>

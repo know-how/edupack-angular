@@ -1,0 +1,1 @@
+import{a}from"./chunk-P2F2UYHM.js";import"./chunk-DAEXLITY.js";import"./chunk-OE7RMACD.js";import"./chunk-57QGCHZ5.js";import"./chunk-MECF5Y4E.js";import"./chunk-TDJ2CMFV.js";import"./chunk-WMEO4DVB.js";import"./chunk-MPCBBFDM.js";import"./chunk-HN56SEOY.js";import"./chunk-BAIEI7HP.js";import"./chunk-EQDQRRRY.js";export{a as PermissionMatrixComponent};

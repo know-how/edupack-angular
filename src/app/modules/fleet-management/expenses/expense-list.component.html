@@ -90,6 +90,12 @@
             <mat-label>Notes</mat-label>
             <textarea matInput formControlName="notes" rows="2"></textarea>
         </mat-form-field>
+
+        <mat-checkbox formControlName="capitalize">Capitalise as asset improvement (adds to asset cost instead of expense)</mat-checkbox>
+        <p style="font-size: 12px; opacity: .75; margin: 6px 0 0;">
+            For asset-linked vehicles this expense is posted to the general ledger via Asset Management:
+            DR Repairs &amp; Maintenance (or DR Asset when capitalised) / CR Accounts Payable.
+        </p>
     </form>
 
     <div footer>

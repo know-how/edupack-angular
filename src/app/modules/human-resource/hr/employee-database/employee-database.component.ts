@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { EmployeeService } from "../../services/employee/employee.service";
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from "@angular/forms";
 import { TableActionInterface, TableDataItemInterface } from "../../../../utilities";
@@ -14,6 +14,9 @@ import { DataGridComponent } from "../../../../shared/ui/data-grid/data-grid.com
 import { MatCard, MatCardContent, MatCardFooter, MatCardHeader, MatCardTitle } from "@angular/material/card";
 import { MatFormField, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
+import { EmployeeUserProfileComponent } from "./employee-user-profile.component";
+import { DetailLink } from "../../../../shared/ui/row-detail-drawer/row-detail-drawer.component";
+import { ProfileDownloadService } from "../../../../core/services/profile-download.service";
 
 @Component({
   selector: 'app-employee-database',
@@ -32,13 +35,24 @@ import { MatInput } from "@angular/material/input";
     MatFormField,
     MatInput,
     MatLabel,
+    EmployeeUserProfileComponent,
   ]
 })
 export class EmployeeDatabaseComponent extends PaginationSearchAndSort implements OnInit {
   private readonly employeeService = inject(EmployeeService);
-
+  private readonly profileDownloads = inject(ProfileDownloadService);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   employeeForm!: FormGroup;
+  selectedEmployeeId: number | null = null;
+
+  readonly detailLinkProvider = (row: TableDataItemInterface): DetailLink[] => [{
+    label: 'View User Profile',
+    subtitle: `Open user profile for ${row['firstname'] || ''} ${row['lastname'] || ''}`.trim(),
+    icon: 'person',
+    route: '',
+    action: () => this.openProfile(row)
+  }];
 
   tableColumnHeaders: TableColumnHeader[] = [
     { header: 'Employee Number', value: 'ecnumber' },
@@ -50,11 +64,20 @@ export class EmployeeDatabaseComponent extends PaginationSearchAndSort implement
   ];
   tableActions: TableActionInterface[] = [
     {
-      label: "Details",
-      icon: "ti-id-badge",
+      label: "View Profile",
+      icon: "visibility",
+      color: "primary",
+      function: (data: TableDataItemInterface) => {
+        this.openProfile(data);
+      },
+    },
+    {
+      label: "Download Profile",
+      icon: "download",
       color: "accent",
       function: (data: TableDataItemInterface) => {
-        console.log("edit", data);
+        const id = Number(data?.['id']);
+        if (id) this.profileDownloads.downloadEmployeeProfile(id);
       },
     },
     {
@@ -109,12 +132,19 @@ export class EmployeeDatabaseComponent extends PaginationSearchAndSort implement
       .pipe(
         map((employees) => {
           if (employees && employees.content) {
-            return employees.content.map((employee) => ({
+            return employees.content.map((employee: any) => ({
               id: employee.id,
               firstname: employee.firstname,
               lastname: employee.lastname,
               gender: employee.gender,
               ecnumber: employee.ecnumber,
+              email: employee.email,
+              phoneNumber: employee.phoneNumber,
+              department: employee.department?.name || employee.department,
+              position: employee.position?.title || employee.position,
+              section: employee.section?.name || employee.section,
+              subDepartment: employee.subDepartment?.name || employee.subDepartment,
+              joiningDate: employee.joiningDate,
               employmentStatus: employee.employmentStatus,
               active: employee.active,
             }));
@@ -128,7 +158,20 @@ export class EmployeeDatabaseComponent extends PaginationSearchAndSort implement
       )
       .subscribe((data) => {
         this.tableData = data;
+        this.cdr.markForCheck();
       });
+  }
+
+  openProfile(data: TableDataItemInterface): void {
+    const id = Number(data?.['id']);
+    if (!id) return;
+    this.selectedEmployeeId = id;
+    this.cdr.markForCheck();
+  }
+
+  backToEmployees(): void {
+    this.selectedEmployeeId = null;
+    this.cdr.markForCheck();
   }
 
   createEmployee() {

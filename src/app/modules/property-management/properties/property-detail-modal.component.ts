@@ -19,6 +19,7 @@ import {
     DisconnectionRequest,
     DocumentRequest,
     OwnershipRequest,
+    PropertyComponent,
     PropertyDependant,
     PropertyDetail,
     PropertyDisconnection,
@@ -67,7 +68,7 @@ interface DocumentFormModel {
     path: string;
 }
 
-type DetailTab = 'dependants' | 'ownership' | 'disconnections' | 'documents';
+type DetailTab = 'dependants' | 'ownership' | 'disconnections' | 'documents' | 'components';
 
 @Component({
     selector: 'app-property-detail-modal',
@@ -93,7 +94,19 @@ export class PropertyDetailModalComponent implements OnInit {
     ownership: PropertyOwnership[] = [];
     disconnections: PropertyDisconnection[] = [];
     documents: PropertyDocument[] = [];
+    components: PropertyComponent[] = [];
     serviceTypes: PropertyServiceType[] = [];
+
+    loadingComponents = false;
+    savingComponent = false;
+    commissioning = false;
+
+    componentModel: any = this.emptyComponent();
+    commissionModel: any = {
+        commissionDate: new Date().toISOString().slice(0, 10),
+        usefulLifeMonths: null,
+        residualValue: null
+    };
 
     loadingDependants = false;
     loadingOwnership = false;
@@ -129,6 +142,7 @@ export class PropertyDetailModalComponent implements OnInit {
             this.loadOwnership(id);
             this.loadDisconnections(id);
             this.loadDocuments(id);
+            this.loadComponents(id);
         }
         this.loadServiceTypes();
     }
@@ -224,6 +238,110 @@ export class PropertyDetailModalComponent implements OnInit {
                 this.cdr.markForCheck();
             }
         });
+    }
+
+    private loadComponents(propertyId: number): void {
+        this.loadingComponents = true;
+        this.propertyService.listComponents(propertyId).subscribe({
+            next: (components) => {
+                this.components = components ?? [];
+                this.loadingComponents = false;
+                this.cdr.markForCheck();
+            },
+            error: () => {
+                this.loadingComponents = false;
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    addComponent(): void {
+        const id = this.propertyData?.id;
+        if (id === undefined || id === null || this.savingComponent) {
+            return;
+        }
+        if (!this.componentModel.componentName?.trim()) {
+            this.notifications.showError('Component name is required');
+            return;
+        }
+        this.savingComponent = true;
+        const payload = {
+            ...this.componentModel,
+            acquisitionCost: this.componentModel.acquisitionCost === '' ? null : this.componentModel.acquisitionCost,
+            capitalize: !!this.componentModel.capitalize && Number(this.componentModel.acquisitionCost || 0) > 0
+        };
+        this.propertyService.addComponent(id, payload).subscribe({
+            next: () => {
+                this.savingComponent = false;
+                this.componentModel = this.emptyComponent();
+                this.notifications.showSuccess('Component asset created and linked');
+                this.loadComponents(id);
+                this.loadProperty(id);
+                this.changed.emit();
+            },
+            error: (err: unknown) => {
+                this.savingComponent = false;
+                this.notifications.showError(this.errorMessage(err, 'Could not add component'));
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    async removeComponent(component: PropertyComponent): Promise<void> {
+        if (!component.id) {
+            return;
+        }
+        const confirmed = await this.notifications.confirm(
+            'Remove component',
+            `Remove component ${component.componentName} and derecognise its asset?`,
+            'Remove');
+        if (!confirmed) {
+            return;
+        }
+        this.propertyService.removeComponent(component.id).subscribe({
+            next: () => {
+                this.notifications.showSuccess('Component removed and asset derecognised');
+                if (this.propertyData?.id) {
+                    this.loadComponents(this.propertyData.id);
+                    this.loadProperty(this.propertyData.id);
+                }
+                this.changed.emit();
+            },
+            error: (err: unknown) => this.notifications.showError(this.errorMessage(err, 'Could not remove component'))
+        });
+    }
+
+    commissionProperty(): void {
+        const id = this.propertyData?.id;
+        if (id === undefined || id === null || this.commissioning) {
+            return;
+        }
+        this.commissioning = true;
+        this.propertyService.commission(id, this.commissionModel).subscribe({
+            next: () => {
+                this.commissioning = false;
+                this.notifications.showSuccess('Property commissioned: CIP transferred to building asset');
+                this.loadProperty(id);
+                this.changed.emit();
+            },
+            error: (err: unknown) => {
+                this.commissioning = false;
+                this.notifications.showError(this.errorMessage(err, 'Could not commission property'));
+                this.cdr.markForCheck();
+            }
+        });
+    }
+
+    private emptyComponent(): any {
+        return {
+            componentName: '',
+            componentType: 'COMPONENT',
+            acquisitionCost: null,
+            usefulLifeMonths: null,
+            residualValue: null,
+            capitalize: false,
+            notes: ''
+        };
     }
 
     private loadServiceTypes(): void {

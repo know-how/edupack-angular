@@ -10,6 +10,9 @@ const routes: Routes = [
             { path: 'dashboard', loadComponent: () => import('./pages/dashboard/student-dashboard.component').then(m => m.StudentDashboardComponent) },
             { path: 'enrollments', loadComponent: () => import('./pages/enrollments/student-enrollment-list.component').then(m => m.StudentEnrollmentListComponent) },
             { path: 'hostel', loadComponent: () => import('./pages/hostel/student-hostel.component').then(m => m.StudentHostelComponent) },
+            { path: 'modules', loadComponent: () => import('./lms/student-lms-modules.component').then(m => m.StudentLmsModulesComponent) },
+            { path: 'assignments', loadComponent: () => import('./lms/student-lms-assignments.component').then(m => m.StudentLmsAssignmentsComponent) },
+            { path: 'classrooms', loadComponent: () => import('./lms/student-lms-classrooms.component').then(m => m.StudentLmsClassroomsComponent) },
             // Add more routes here (timetable, financials)
             { path: '', redirectTo: 'dashboard', pathMatch: 'full' }
         ]

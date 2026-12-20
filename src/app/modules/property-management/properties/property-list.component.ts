@@ -13,6 +13,7 @@ import { TableActionInterface } from '../../../utilities/interfaces/TableActionI
 import { TableDataItemInterface } from '../../../utilities/interfaces/TableDataItemInterface';
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
 import { PropertyDetailModalComponent } from './property-detail-modal.component';
+import { AssetManagementService } from '../../asset-management/services/asset-management.service';
 import {
     CreatePropertyRequest,
     PropertyDetail,
@@ -34,6 +35,23 @@ interface PropertyFormModel {
     sewerConnection: boolean;
     meterNumber: number | null;
     meterStatus: string;
+    propertyType: string;
+    campusId: number | null;
+    locationId: number | null;
+    costCenterId: number | null;
+    departmentId: number | null;
+    fundSource: string | null;
+    acquisitionCost: number | null;
+    acquisitionDate: string | null;
+    usefulLifeMonths: number | null;
+    residualValue: number | null;
+    depreciationMethod: string;
+    underConstruction: boolean;
+    capitalize: boolean;
+    budgetId: number | null;
+    creditAccountNumber: string | null;
+    transferReason: string;
+    fundingClearanceReference: string;
 }
 
 @Component({
@@ -53,6 +71,15 @@ interface PropertyFormModel {
 export class PropertyListComponent implements OnInit {
     private readonly cdr = inject(ChangeDetectorRef);
     private readonly notifications = inject(NotificationService);
+    private readonly assetApi = inject(AssetManagementService);
+
+    campuses: any[] = [];
+    costCenters: any[] = [];
+    locations: any[] = [];
+    budgets: any[] = [];
+    accountNumbers: any[] = [];
+    propertyTypes = ['BUILDING', 'LAND', 'INFRASTRUCTURE', 'OTHER'];
+    fundSources = ['INSTITUTIONAL', 'GRANT', 'FEDERAL_GRANT', 'DONOR_RESTRICTED', 'DONATED', 'LEASED'];
 
     properties: PropertyDetail[] = [];
     totalElements = 0;
@@ -80,10 +107,13 @@ export class PropertyListComponent implements OnInit {
 
     tableColumns: TableColumnHeader[] = [
         { value: 'accountNumber', header: 'Account Number' },
+        { value: 'propertyType', header: 'Type' },
         { value: 'houseNumber', header: 'House Number' },
         { value: 'standNumber', header: 'Stand Number' },
+        { value: 'assetNumber', header: 'Asset No' },
+        { value: 'campusName', header: 'Campus' },
         { value: 'ownershipType', header: 'Ownership Type' },
-        { value: 'meterStatus', header: 'Meter Status', dataType: 'status' },
+        { value: 'status', header: 'Status', dataType: 'status' },
         { value: 'fileNumber', header: 'File Number' }
     ];
 
@@ -111,6 +141,7 @@ export class PropertyListComponent implements OnInit {
     constructor(private readonly propertyService: PropertyManagementService) { }
 
     ngOnInit(): void {
+        this.loadLookups();
         this.loadProperties();
         this.searchSubject.pipe(
             debounceTime(300),
@@ -122,11 +153,35 @@ export class PropertyListComponent implements OnInit {
         });
     }
 
+    loadLookups(): void {
+        this.assetApi.getCampuses().subscribe({ next: rows => { this.campuses = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+        this.assetApi.getCostCenters().subscribe({ next: rows => { this.costCenters = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+        this.assetApi.listConfig('locations').subscribe({ next: rows => { this.locations = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+        this.assetApi.getBudgets().subscribe({ next: rows => { this.budgets = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+        this.assetApi.getAccountNumbers().subscribe({ next: rows => { this.accountNumbers = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+    }
+
+    campusName(campusId: any): string {
+        return this.campuses.find(c => c.id === campusId)?.name ?? '';
+    }
+
+    locationsForCampus(campusId: any): any[] {
+        if (!campusId) { return this.locations; }
+        return this.locations.filter(l => !l.campus || l.campus.id === campusId);
+    }
+
+    onCampusChange(): void {
+        const allowed = this.locationsForCampus(this.formModel.campusId);
+        if (this.formModel.locationId && !allowed.some(l => l.id === this.formModel.locationId)) {
+            this.formModel.locationId = null;
+        }
+    }
+
     loadProperties(): void {
         this.isLoading = true;
         this.propertyService.list(this.pageIndex, this.pageSize, this.searchQuery, this.currentSort).subscribe({
             next: (page) => {
-                this.properties = page.content ?? [];
+                this.properties = (page.content ?? []).map((p: PropertyDetail) => ({ ...p, campusName: this.campusName(p.campusId) }) as any);
                 this.totalElements = page.totalElements ?? 0;
                 this.pageSize = page.size ?? this.pageSize;
                 this.pageIndex = page.number ?? this.pageIndex;
@@ -186,7 +241,24 @@ export class PropertyListComponent implements OnInit {
             waterConnection: property.waterConnection === true,
             sewerConnection: property.sewerConnection === true,
             meterNumber: property.meterNumber ?? null,
-            meterStatus: property.meterStatus ?? ''
+            meterStatus: property.meterStatus ?? '',
+            propertyType: property.propertyType ?? 'BUILDING',
+            campusId: property.campusId ?? null,
+            locationId: property.locationId ?? null,
+            costCenterId: property.costCenterId ?? null,
+            departmentId: property.departmentId ?? null,
+            fundSource: property.fundSource ?? null,
+            acquisitionCost: null,
+            acquisitionDate: null,
+            usefulLifeMonths: null,
+            residualValue: null,
+            depreciationMethod: 'STRAIGHT_LINE',
+            underConstruction: property.status === 'UNDER_CONSTRUCTION',
+            capitalize: false,
+            budgetId: null,
+            creditAccountNumber: null,
+            transferReason: '',
+            fundingClearanceReference: ''
         };
         this.isFormOpen = true;
         this.cdr.markForCheck();
@@ -225,22 +297,51 @@ export class PropertyListComponent implements OnInit {
                 waterConnection: this.formModel.waterConnection,
                 sewerConnection: this.formModel.sewerConnection,
                 meterNumber: this.formModel.meterNumber,
-                meterStatus: this.optional(this.formModel.meterStatus)
+                meterStatus: this.optional(this.formModel.meterStatus),
+                propertyType: this.formModel.propertyType,
+                campusId: this.formModel.campusId,
+                locationId: this.formModel.locationId,
+                costCenterId: this.formModel.costCenterId,
+                departmentId: this.formModel.departmentId,
+                fundSource: this.formModel.fundSource,
+                transferReason: this.optional(this.formModel.transferReason),
+                requestedBy: 'Property Management',
+                fundingClearanceReference: this.optional(this.formModel.fundingClearanceReference)
             };
             request = this.propertyService.update(this.editingId, updateRequest);
         } else {
             const createRequest: CreatePropertyRequest = {
                 accountNumber: this.formModel.accountNumber.trim(),
                 ownershipType: this.optional(this.formModel.ownershipType),
-                meterStatus: this.optional(this.formModel.meterStatus)
+                meterStatus: this.optional(this.formModel.meterStatus),
+                propertyType: this.formModel.propertyType,
+                campusId: this.formModel.campusId,
+                locationId: this.formModel.locationId,
+                costCenterId: this.formModel.costCenterId,
+                departmentId: this.formModel.departmentId,
+                fundSource: this.formModel.fundSource,
+                acquisitionCost: this.formModel.acquisitionCost,
+                acquisitionDate: this.formModel.acquisitionDate,
+                usefulLifeMonths: this.formModel.usefulLifeMonths,
+                residualValue: this.formModel.residualValue,
+                depreciationMethod: this.formModel.depreciationMethod,
+                underConstruction: this.formModel.underConstruction,
+                capitalize: this.formModel.capitalize && (Number(this.formModel.acquisitionCost || 0) > 0 || this.formModel.underConstruction),
+                budgetId: this.formModel.budgetId,
+                creditAccountNumber: this.formModel.creditAccountNumber
             };
             request = this.propertyService.create(createRequest);
         }
 
         request.subscribe({
-            next: () => {
+            next: (saved: any) => {
                 this.isSaving = false;
-                this.notifications.showSuccess(this.isEditing ? 'Property updated' : 'Property created');
+                if (this.isEditing && saved?.campusId !== undefined
+                    && (saved?.campusId ?? null) !== (this.formModel.campusId ?? null)) {
+                    this.notifications.showSuccess('Ownership change submitted as an asset transfer request — approve and execute it in Asset Management → Transfers');
+                } else {
+                    this.notifications.showSuccess(this.isEditing ? 'Property updated' : 'Property created and capitalised in the fixed-asset register');
+                }
                 this.closeForm();
                 this.loadProperties();
             },
@@ -318,7 +419,24 @@ export class PropertyListComponent implements OnInit {
             waterConnection: false,
             sewerConnection: false,
             meterNumber: null,
-            meterStatus: ''
+            meterStatus: '',
+            propertyType: 'BUILDING',
+            campusId: null,
+            locationId: null,
+            costCenterId: null,
+            departmentId: null,
+            fundSource: 'INSTITUTIONAL',
+            acquisitionCost: null,
+            acquisitionDate: null,
+            usefulLifeMonths: 480,
+            residualValue: 0,
+            depreciationMethod: 'STRAIGHT_LINE',
+            underConstruction: false,
+            capitalize: true,
+            budgetId: null,
+            creditAccountNumber: null,
+            transferReason: '',
+            fundingClearanceReference: ''
         };
     }
 }

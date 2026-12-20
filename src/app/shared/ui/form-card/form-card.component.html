@@ -20,9 +20,34 @@
 
   <div class="fc-body"><ng-content></ng-content></div>
 
+  @if (showDraftPreview) {
+    <div class="fc-draft-preview">
+      <div class="fc-draft-preview-head">
+        <span class="material-icons">description</span>
+        <div><strong>Saved Draft</strong><small>Review the saved values, then continue editing or commit to the database.</small></div>
+      </div>
+      <div class="fc-draft-preview-body">
+        @for (entry of draftPreview; track entry.key) {
+          <div class="fc-draft-row"><span>{{ entry.key }}</span><strong>{{ formatDraftValue(entry.value) }}</strong></div>
+        }
+      </div>
+      <div class="fc-draft-preview-actions">
+        <button type="button" class="fc-draft-discard" (click)="discardDraft()">Discard Draft</button>
+        <button type="button" (click)="closeDraftPreview()">Continue Editing</button>
+        <button type="button" class="fc-draft-commit" (click)="commitDraft()">Save &amp; Commit</button>
+      </div>
+    </div>
+  }
+
   @if (actions || formDirective) {
   <footer class="fc-actions">
     @if (formDirective) {
+      @if (hasSavedDraft) {
+        <button type="button" class="fc-draft-btn" (click)="viewDraft()">
+          <span class="material-icons">visibility</span>
+          View Draft
+        </button>
+      }
       <button type="button" class="fc-draft-btn" (click)="saveDraft()">
         <span class="material-icons">save</span>
         Save as Draft

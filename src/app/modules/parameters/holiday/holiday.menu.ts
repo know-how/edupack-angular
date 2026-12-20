@@ -9,5 +9,11 @@ export const holidaysMenu: NavItem[] = [
         iconName: 'event_note',
         route: '/parameters/holidays',
         componentLoader: () => import('./holiday.component').then(m => m.HolidayComponent)
+    },
+    {
+        displayName: 'Holiday Types',
+        iconName: 'category',
+        route: '/parameters/holiday-types',
+        componentLoader: () => import('./holiday-types.component').then(m => m.HolidayTypesComponent)
     }
 ];

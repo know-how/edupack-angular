@@ -1,15 +1,4 @@
-import {
-  Component,
-  EventEmitter,
-  forwardRef,
-  Input,
-  OnChanges,
-  OnInit,
-  Output,
-  SimpleChanges,
-  OnDestroy,
-  ViewChild
-} from '@angular/core';
+import { Component, EventEmitter, forwardRef, Input, OnChanges, OnInit, Output, SimpleChanges, OnDestroy, ViewChild, ElementRef, ChangeDetectorRef, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatSelect, MatSelectModule } from "@angular/material/select";
@@ -80,6 +69,8 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
   private destroy$ = new Subject<void>();
 
   @ViewChild('select') select!: MatSelect;
+  @ViewChild('searchInput') searchInput?: ElementRef<HTMLInputElement>;
+  private readonly cdr = inject(ChangeDetectorRef);
 
   onChange: any = (_: any) => { };
   onTouched: any = () => { };
@@ -88,17 +79,16 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
     this.searchControl.valueChanges
       .pipe(
         takeUntil(this.destroy$),
-        debounceTime(300),
+        debounceTime(120),
         distinctUntilChanged()
       )
       .subscribe(searchTerm => {
         // Always emit search for server-side listeners
         this.search.emit(searchTerm || '');
 
-        // If we have local data (legacy mode), filter it client-side
-        if (this._allData && this._allData.length > 0) {
-          this.filterLocalData(searchTerm);
-        }
+        // Filter the local option list immediately for matching display values.
+        this.filterLocalData(searchTerm);
+        this.cdr.markForCheck();
       });
 
     this.selectControl.valueChanges
@@ -115,22 +105,36 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
   }
 
   private filterLocalData(term: string | null) {
-    if (!term) {
+    const lowerTerm = (term || '').trim().toLowerCase();
+    if (!lowerTerm) {
       this.filteredOptions = [...this._allData];
       return;
     }
-    const lowerTerm = term.toLowerCase();
-    this.filteredOptions = this._allData.filter(item =>
-      item[this.displayKey] && item[this.displayKey].toString().toLowerCase().includes(lowerTerm)
-    );
+    const displayKey = this.displayKey || 'name';
+    this.filteredOptions = this._allData.filter(item => {
+      const raw = item?.[displayKey] ?? item?.label ?? item?.name ?? item?.title ?? item;
+      return String(raw ?? '').toLowerCase().includes(lowerTerm);
+    });
+  }
+
+  clearSearch(event?: Event): void {
+    event?.stopPropagation();
+    this.searchControl.setValue('', { emitEvent: true });
+    this.filterLocalData('');
+    this.cdr.markForCheck();
+    this.searchInput?.nativeElement.focus();
   }
 
   ngOnChanges(changes: SimpleChanges): void {
+    if (changes['options']) {
+      this.setLocalData(this._options || []);
+    }
     if (changes['data']) {
       this.setLocalData(this.data || []);
     }
     if (changes['dataDisplay']) {
-      this.displayKey = this.dataDisplay;
+      this.displayKey = this.dataDisplay || this.displayKey;
+      this.filterLocalData(this.searchControl.value || '');
     }
     if (changes['selectLabel']) {
       this.label = this.selectLabel;
@@ -138,6 +142,7 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
     if (changes['value'] && this.value !== undefined && this.value !== null) {
       this.selectControl.setValue(this.value, { emitEvent: false });
     }
+    this.cdr.markForCheck();
   }
 
   ngOnDestroy() {
@@ -167,7 +172,8 @@ export class FiltableSelectInputComponent implements ControlValueAccessor, OnIni
     if (opened) {
       this.searchControl.setValue('', { emitEvent: false });
       this.filterLocalData('');
-      // Focus search input? Needs ViewChild logic
+      setTimeout(() => this.searchInput?.nativeElement.focus(), 0);
+      this.cdr.markForCheck();
     }
   }
 }

@@ -19,6 +19,10 @@ import { SystemOverviewDialogComponent } from '../../components/system-overview-
 import { getModuleConfig } from './module-config';
 import { ModuleRegistryService } from '../../services/module-registry.service';
 import { NotificationService } from '../../services/notification.service';
+import { LicenseBannerComponent } from '../license-banner/license-banner.component';
+import { AiChatFabComponent } from '../../ai-chat/ai-chat-fab.component';
+import { OnboardingService } from '../../services/onboarding.service';
+import { WorkflowRegistryService } from '../../workflows/workflow-registry.service';
 
 @Component({
     selector: 'app-desktop-layout',
@@ -32,7 +36,9 @@ import { NotificationService } from '../../services/notification.service';
         WindowComponent,
         WorkflowFabComponent,
         DesktopIntroTourComponent,
-        WorkflowDrawerComponent
+        WorkflowDrawerComponent,
+        LicenseBannerComponent,
+        AiChatFabComponent
     ],
     template: `
         <div class="desktop-container" (click)="closeStartMenu(); closeContextMenu()" (contextmenu)="onDesktopRightClick($event)">
@@ -142,7 +148,7 @@ import { NotificationService } from '../../services/notification.service';
                         </div>
 
                         <div class="context-separator"></div>
-                        <div class="context-item" (click)="showSystemOverview()">
+                        <div class="context-item" (click)="showSystemOverview(true)">
                             <span class="material-icons">help_outline</span>
                             <span>System Overview</span>
                         </div>
@@ -157,10 +163,10 @@ import { NotificationService } from '../../services/notification.service';
                 @for (window of windowService.windows(); track window.id) {
                     <app-window [window]="window"></app-window>
                 }
-            </div>
 
-            <!-- Calendar Widget -->
-            <app-desktop-calendar-widget></app-desktop-calendar-widget>
+                <!-- Calendar Widget -->
+                <app-desktop-calendar-widget></app-desktop-calendar-widget>
+            </div>
 
             <!-- Start Menu -->
             @if (isStartMenuOpen) {
@@ -180,6 +186,12 @@ import { NotificationService } from '../../services/notification.service';
 
             <!-- Global workflow drawer -->
             <app-workflow-drawer></app-workflow-drawer>
+
+            <!-- License renewal banner -->
+            <app-license-banner></app-license-banner>
+
+            <!-- Floating AI assistant -->
+            <app-ai-chat-fab></app-ai-chat-fab>
         </div>
     `,
     styles: [`
@@ -607,6 +619,8 @@ export class DesktopLayoutComponent implements OnInit {
     private readonly themeService = inject(ThemeService);
     private readonly moduleRegistry = inject(ModuleRegistryService);
     private readonly notifications = inject(NotificationService);
+    private readonly onboarding = inject(OnboardingService);
+    private readonly workflowRegistry = inject(WorkflowRegistryService);
     router = inject(Router);
     dialog = inject(MatDialog); // Inject MatDialog
 
@@ -754,26 +768,38 @@ export class DesktopLayoutComponent implements OnInit {
     }
 
     checkOnboarding() {
-        const user = this.authService.user(); // Access signal value
+        const user = this.authService.user();
         if (user && user.username) {
-            const hasViewed = localStorage.getItem(`hasViewedOnboarding_${user.username}`);
-            if (!hasViewed) {
-                this.showSystemOverview();
+            this.onboarding.syncForCurrentUser();
+            if (!this.onboarding.hasSeenWelcome()) {
+                this.showSystemOverview(false);
             }
         }
     }
 
-    showSystemOverview() {
+    showSystemOverview(manual = false) {
         this.closeContextMenu();
+        this.onboarding.openWelcome();
         const dialogRef = this.dialog.open(SystemOverviewDialogComponent, {
-            width: '600px',
-            disableClose: false
+            width: '680px',
+            maxWidth: '94vw',
+            disableClose: true,
+            data: { mode: manual ? 'help' : 'onboarding' },
+            panelClass: 'edupack-onboarding-dialog'
         });
 
-        dialogRef.afterClosed().subscribe(() => {
-            const user = this.authService.user();
-            if (user && user.username) {
-                localStorage.setItem(`hasViewedOnboarding_${user.username}`, 'true');
+        dialogRef.afterClosed().subscribe((result: { action?: string } | undefined) => {
+            this.onboarding.closeWelcome();
+            if (!manual) {
+                this.onboarding.markWelcomeSeen();
+                if (result?.action === 'skip') {
+                    this.onboarding.completeAll();
+                    return;
+                }
+                // Start guided tour: clear prior tour step flags so the
+                // Workflow hint + Start/Notifications steps play in sequence.
+                this.onboarding.markWelcomeSeen();
+                this.workflowRegistry.reEnableIntro();
             }
         });
     }

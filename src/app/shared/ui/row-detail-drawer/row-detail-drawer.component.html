@@ -4,7 +4,7 @@
     <section class="rd-links">
       <h4 class="rd-section-title">Related records</h4>
       <div class="rd-link-list">
-        @for (link of links; track link.route) {
+        @for (link of links; track (link.route + '|' + link.label)) {
           <button type="button" class="rd-link" (click)="linkClick.emit(link)">
             <span class="material-icons rd-link-icon">{{ link.icon || 'open_in_new' }}</span>
             <span class="rd-link-text">

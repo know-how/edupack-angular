@@ -11,7 +11,10 @@
     "build:desktop": "ng build --configuration production",
     "electron:dev": "electron electron/main.js --dev",
     "electron:serve": "npm run build:desktop && electron electron/main.js",
-    "desktop:build": "npm run build:desktop && electron-builder"
+    "desktop:runtime": "node scripts/prepare-desktop-runtime.mjs",
+    "desktop:build": "npm run build:desktop && npm run desktop:runtime && electron-builder --win portable --x64",
+    "desktop:build:frontend": "npm run build:desktop && electron-builder --config electron-builder.frontend.json --win portable --x64",
+    "desktop:build:linux": "npm run build:desktop && npm run desktop:runtime && electron-builder --linux AppImage --x64"
   },
   "private": true,
   "dependencies": {
@@ -65,17 +68,30 @@
   "build": {
     "appId": "com.edupack.desktop",
     "productName": "Edupack",
+    "asar": false,
     "directories": {
       "output": "release"
     },
     "files": [
-      "electron/**/*",
-      "dist/mlp_front/browser/**/*"
+      "electron/main.js",
+      "electron/preload.js",
+      "electron/icon.png",
+      "dist/mlp_front/browser/**/*",
+      "!**/*.map",
+      "!node_modules/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "desktop-runtime/current",
+        "to": "desktop-runtime"
+      }
     ],
     "win": {
       "target": [
-        "nsis"
-      ]
+        "portable"
+      ],
+      "icon": "build/icon.ico",
+      "artifactName": "Edupack-Portable-${version}.${ext}"
     },
     "mac": {
       "target": [
@@ -85,7 +101,8 @@
     "linux": {
       "target": [
         "AppImage"
-      ]
+      ],
+      "icon": "build/icon.png"
     }
   }
 }

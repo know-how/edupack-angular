@@ -18,6 +18,7 @@ import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { FleetVehicleService } from '../services/fleet.service';
 import { Vehicle, VEHICLE_TYPES, VEHICLE_FUELS, VEHICLE_STATUSES } from '../interfaces/fleet.interfaces';
 import { TableColumnHeader } from '../../../utilities/interfaces/TableColumnHeader';
@@ -25,6 +26,8 @@ import { TableActionInterface } from '../../../utilities/interfaces/TableActionI
 import { CreateButtonInterface } from '../../../utilities/interfaces/CreateButtonInterface';
 import { TableFilterField } from '../../../utilities/interfaces/TableFilterField';
 import { WorkflowRegistryService } from '../../../core/workflows/workflow-registry.service';
+import { NotificationService } from '../../../core/services/notification.service';
+import { AssetManagementService } from '../../asset-management/services/asset-management.service';
 
 @Component({
   selector: 'app-vehicle-list',
@@ -46,7 +49,8 @@ import { WorkflowRegistryService } from '../../../core/workflows/workflow-regist
     MatNativeDateModule,
     MatButtonModule,
     MatIconModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatCheckboxModule
   ],
   templateUrl: './vehicle-list.component.html',
   styleUrl: './vehicle-list.component.scss'
@@ -54,6 +58,15 @@ import { WorkflowRegistryService } from '../../../core/workflows/workflow-regist
 export class VehicleListComponent implements OnInit {
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly workflows = inject(WorkflowRegistryService);
+  private readonly notifications = inject(NotificationService);
+  private readonly assetApi = inject(AssetManagementService);
+
+  campuses: any[] = [];
+  costCenters: any[] = [];
+  locations: any[] = [];
+  budgets: any[] = [];
+  accountNumbers: any[] = [];
+  fundSources = ['INSTITUTIONAL', 'GRANT', 'FEDERAL_GRANT', 'DONOR_RESTRICTED', 'DONATED', 'LEASED'];
 
   isModalOpen = false;
   drawerOpen = false;
@@ -86,7 +99,9 @@ export class VehicleListComponent implements OnInit {
     { value: 'vehicleType', header: 'Type' },
     { value: 'status', header: 'Status', dataType: 'status' },
     { value: 'assignedDriver', header: 'Assigned Driver' },
-    { value: 'currentMileage', header: 'Mileage (km)' }
+    { value: 'currentMileage', header: 'Mileage (km)' },
+    { value: 'assetNumber', header: 'Asset No' },
+    { value: 'campusName', header: 'Campus' }
   ];
 
   filterFields: TableFilterField[] = [
@@ -120,12 +135,30 @@ export class VehicleListComponent implements OnInit {
       licenseExpiry: [null],
       status: ['AVAILABLE', Validators.required],
       assignedDriver: [''],
-      notes: ['']
+      notes: [''],
+      assetId: [null],
+      campusId: [null],
+      locationId: [null],
+      costCenterId: [null],
+      departmentId: [null],
+      fundSource: ['INSTITUTIONAL'],
+      acquisitionCost: [null],
+      acquisitionDate: [null],
+      usefulLifeMonths: [60],
+      residualValue: [0],
+      depreciationMethod: ['STRAIGHT_LINE'],
+      capitalize: [true],
+      budgetId: [null],
+      creditAccountNumber: [null],
+      transferReason: [''],
+      transferEffectiveDate: [null],
+      fundingClearanceReference: ['']
     });
   }
 
   ngOnInit() {
     this.registerWorkflows();
+    this.loadLookups();
     this.loadData();
     this.searchSubject.pipe(
       debounceTime(300),
@@ -149,11 +182,28 @@ export class VehicleListComponent implements OnInit {
     ]);
   }
 
+  loadLookups(): void {
+    this.assetApi.getCampuses().subscribe({ next: rows => { this.campuses = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+    this.assetApi.getCostCenters().subscribe({ next: rows => { this.costCenters = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+    this.assetApi.listConfig('locations').subscribe({ next: rows => { this.locations = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+    this.assetApi.getBudgets().subscribe({ next: rows => { this.budgets = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+    this.assetApi.getAccountNumbers().subscribe({ next: rows => { this.accountNumbers = rows ?? []; this.cdr.markForCheck(); }, error: () => undefined });
+  }
+
+  locationsForCampus(campusId: any): any[] {
+    if (!campusId) { return this.locations; }
+    return this.locations.filter(l => !l.campus || l.campus.id === campusId);
+  }
+
+  campusName(campusId: any): string {
+    return this.campuses.find(c => c.id === campusId)?.name ?? '';
+  }
+
   loadData() {
     this.isLoading = true;
     this.vehicleService.getPage(this.pageIndex, this.pageSize, this.searchQuery, this.currentSort).subscribe({
       next: (page) => {
-        this.vehicles = page.content;
+        this.vehicles = (page.content ?? []).map((v: Vehicle) => ({ ...v, campusName: this.campusName(v.campusId) }));
         this.totalElements = page.totalElements;
         this.pageSize = page.size;
         this.pageIndex = page.number;
@@ -199,7 +249,12 @@ export class VehicleListComponent implements OnInit {
       fuelType: 'PETROL',
       capacity: 4,
       currentMileage: 0,
-      status: 'AVAILABLE'
+      status: 'AVAILABLE',
+      fundSource: 'INSTITUTIONAL',
+      usefulLifeMonths: 60,
+      residualValue: 0,
+      depreciationMethod: 'STRAIGHT_LINE',
+      capitalize: true
     });
     this.isModalOpen = true;
     this.cdr.markForCheck();
@@ -210,7 +265,8 @@ export class VehicleListComponent implements OnInit {
     this.vehicleForm.patchValue({
       ...vehicle,
       insuranceExpiry: this.toDate(vehicle.insuranceExpiry),
-      licenseExpiry: this.toDate(vehicle.licenseExpiry)
+      licenseExpiry: this.toDate(vehicle.licenseExpiry),
+      acquisitionDate: this.toDate((vehicle as any).acquisitionDate)
     });
     this.isModalOpen = true;
     this.cdr.markForCheck();
@@ -235,22 +291,38 @@ export class VehicleListComponent implements OnInit {
   saveVehicle() {
     if (this.vehicleForm.invalid) return;
 
-    const vehicle = {
+    const submittedCampus = this.vehicleForm.value.campusId;
+    const submittedLocation = this.vehicleForm.value.locationId;
+    const submittedCostCenter = this.vehicleForm.value.costCenterId;
+    const vehicle: any = {
       ...this.vehicleForm.value,
       insuranceExpiry: this.toIsoDate(this.vehicleForm.value.insuranceExpiry),
-      licenseExpiry: this.toIsoDate(this.vehicleForm.value.licenseExpiry)
+      licenseExpiry: this.toIsoDate(this.vehicleForm.value.licenseExpiry),
+      acquisitionDate: this.toIsoDate(this.vehicleForm.value.acquisitionDate)
     };
+    if (!vehicle.capitalize || !(Number(vehicle.acquisitionCost || 0) > 0)) {
+      vehicle.capitalize = false;
+    }
     const request = this.isEditing
       ? this.vehicleService.update(vehicle.id, vehicle)
       : this.vehicleService.create(vehicle);
 
     request.subscribe({
-      next: () => {
+      next: (saved: any) => {
+        if (this.isEditing && (Number(saved?.campusId ?? null) !== Number(submittedCampus ?? null)
+            || Number(saved?.locationId ?? null) !== Number(submittedLocation ?? null)
+            || Number(saved?.costCenterId ?? null) !== Number(submittedCostCenter ?? null))
+            && saved?.campusId != null) {
+          this.notifications.showSuccess('Ownership change submitted as an asset transfer request — approve and execute it in Asset Management → Transfers');
+        } else {
+          this.notifications.showSuccess(this.isEditing ? 'Vehicle updated' : 'Vehicle saved and linked to the fixed-asset register');
+        }
         this.closeModal();
         this.loadData();
       },
-      error: (err: unknown) => {
+      error: (err: any) => {
         console.error('Failed to save vehicle', err);
+        this.notifications.showError(err?.error?.message || 'Could not save the vehicle.');
         this.cdr.markForCheck();
       }
     });

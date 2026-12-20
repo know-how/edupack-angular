@@ -1,4 +1,4 @@
-<main class="pageWrapper">
+﻿<main class="pageWrapper">
     <app-breadcrumb [name]="'Payment Methods'"></app-breadcrumb>
     <app-data-grid [data]="paymentMethods" [columnHeaders]="tableColumns" [actions]="tableActions"
         (openCreateModal)="openCreateModal()" (searchInput)="loadPaymentMethods()" [createButton]="createButtonConfig"
@@ -51,6 +51,19 @@
                 }
             </div>
 
+            <div class="nm-field">
+                <label class="nm-label">Country</label>
+                <select class="nm-select" formControlName="countryCode">
+                    @for (c of countryOptions; track c.iso2) { <option [value]="c.iso2">{{ c.name }} ({{ c.iso2 }})</option> }
+                </select>
+            </div>
+            <div class="nm-field">
+                <label class="nm-label">Linked Bank</label>
+                <select class="nm-select" formControlName="bankId">
+                    <option [ngValue]="null">No specific bank</option>
+                    @for (bank of banks; track bank.id) { <option [ngValue]="bank.id">{{ bank.name }} ({{ bank.countryCode || bank.code }})</option> }
+                </select>
+            </div>
             <div class="nm-field nm-span-3">
                 <div class="check-row">
                     <label class="nm-check">
@@ -87,3 +100,4 @@
         </div>
     </form>
 </app-window-modal>
+

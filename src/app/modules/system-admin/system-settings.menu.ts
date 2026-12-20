@@ -18,6 +18,12 @@ export const systemSettingsMenu: NavItem[] = [
     componentLoader: () => import('./module-management/module-management.component').then(m => m.ModuleManagementComponent)
   },
   {
+    displayName: 'License & Renewal',
+    iconName: 'verified_user',
+    route: '/system-settings/license',
+    componentLoader: () => import('./license/license-settings.component').then(m => m.LicenseSettingsComponent)
+  },
+  {
     displayName: 'AI Settings',
     iconName: 'psychology',
     route: '/system-settings/ai',
@@ -84,7 +90,7 @@ export const systemSettingsMenu: NavItem[] = [
     displayName: 'Students',
     iconName: 'school',
     route: '/system-settings/directory/students',
-    componentLoader: () => import('../admission/processing/applicant-list/applicant-list.component').then(m => m.ApplicantListComponent)
+    componentLoader: () => import('./user-management/components/student-directory/student-directory.component').then(m => m.StudentDirectoryComponent)
   },
   {
     displayName: 'Staff',
@@ -100,6 +106,12 @@ export const systemSettingsMenu: NavItem[] = [
     iconName: 'grid_on',
     route: '/system-settings/access/permission-matrix',
     componentLoader: () => import('./user-management/components/permission-matrix/permission-matrix.component').then(m => m.PermissionMatrixComponent)
+  },
+  {
+    displayName: 'Password Reset Management',
+    iconName: 'password',
+    route: '/system-settings/access/password-change-requests',
+    componentLoader: () => import('../security/pages/password-change-requests.component').then(m => m.PasswordChangeRequestsComponent)
   },
   {
     navCap: 'Group Policies',

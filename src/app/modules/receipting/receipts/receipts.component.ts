@@ -57,10 +57,12 @@ export class ReceiptsComponent implements OnInit {
 
     tableColumns: TableColumnHeader[] = [
         { value: 'receiptNumber', header: 'Receipt No.' },
-        { value: 'studentAccountId', header: 'Account' },
+        { value: 'studentAccount.accountNumber', header: 'Account' },
+        { value: 'studentAccount.student.name', header: 'Student' },
         { value: 'receiptDate', header: 'Date' },
         { value: 'paymentMethod', header: 'Method' },
         { value: 'totalAmount', header: 'Amount' },
+        { value: 'journalEntry.entryNumber', header: 'Journal' },
         { value: 'status', header: 'Status', dataType: 'status' }
     ];
 

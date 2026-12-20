@@ -2,6 +2,7 @@ import { Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { WindowService } from '../services/window.service';
 import { PermissionsService } from '../auth/permissions.service';
+import { OnboardingService } from '../services/onboarding.service';
 import { getModuleConfig } from '../layout/desktop-layout/module-config';
 
 /** A single workflow action offered by the FAB speed dial. */
@@ -57,8 +58,6 @@ const MODULE_TITLES: Record<string, { title: string; icon: string }> = {
  */
 const DIAL_STATE_KEY = 'edupack.wf.dial-state';
 const ACTION_ORDER_KEY = 'edupack.wf.action-order';
-const INTRO_DISMISSED_KEY = 'edupack.wf.intro-dismissed';
-const INTRO_STEP_KEY_PREFIX = 'edupack.intro.step-';
 
 @Injectable({ providedIn: 'root' })
 export class WorkflowRegistryService {
@@ -74,6 +73,7 @@ export class WorkflowRegistryService {
         private readonly router: Router,
         private readonly windowService: WindowService,
         private readonly permissions: PermissionsService,
+        private readonly onboarding: OnboardingService,
     ) {
         // Restore the user's preferred shortcut order (client-side only).
         try {
@@ -266,69 +266,34 @@ export class WorkflowRegistryService {
     }
 
     /**
-     * Reactive dismissal state for the one-time FAB intro tooltip.
-     * Starts from localStorage; components can react instantly when it changes
-     * (e.g. re-enabling from the settings panel) without a page reload.
+     * Reactive dismissal state for the one-time FAB intro tooltip, delegated to
+     * OnboardingService so it is scoped per user and coordinated with the
+     * welcome dialog / desktop tour.
      */
-    private readonly introDismissedSignal = signal<boolean>(this.readIntroDismissed());
-
-    /** Whether the intro tooltip is currently dismissed (reactive). */
-    readonly introDismissed = this.introDismissedSignal.asReadonly();
-
-    private readIntroDismissed(): boolean {
-        try {
-            return localStorage.getItem(INTRO_DISMISSED_KEY) === '1';
-        } catch {
-            return true; // storage unavailable → don't nag
-        }
-    }
+    readonly introDismissed = this.onboarding.introDismissed;
 
     /** Whether the one-time FAB intro tooltip has already been dismissed. */
     isIntroDismissed(): boolean {
-        return this.introDismissedSignal();
+        return this.onboarding.isIntroDismissed();
     }
 
-    /** Persists the intro dismissal so it never shows again. */
+    /** Persists the intro dismissal so it never shows again for this user. */
     dismissIntro(): void {
-        this.introDismissedSignal.set(true);
-        try {
-            localStorage.setItem(INTRO_DISMISSED_KEY, '1');
-        } catch { /* storage unavailable */ }
+        this.onboarding.dismissIntro();
     }
 
-    /**
-     * Re-enables the one-time intro tooltip (e.g. the user turned "Show
-     * onboarding hints" back on in the settings panel after dismissing it by
-     * accident). Also re-arms every per-step intro (the desktop shell tour) so
-     * the full guided tour plays again.
-     */
+    /** Re-enables the one-time intro tooltip and rearms the shell tour steps. */
     reEnableIntro(): void {
-        this.introDismissedSignal.set(false);
-        try {
-            localStorage.removeItem(INTRO_DISMISSED_KEY);
-            // Re-arm every one-time intro step (start menu, notifications, ...)
-            for (let i = localStorage.length - 1; i >= 0; i--) {
-                const key = localStorage.key(i);
-                if (key && key.startsWith(INTRO_STEP_KEY_PREFIX)) {
-                    localStorage.removeItem(key);
-                }
-            }
-        } catch { /* storage unavailable */ }
+        this.onboarding.reEnableIntro();
     }
 
-    /** Whether a specific one-time intro step (e.g. a shell-tour tooltip) is dismissed. */
+    /** Whether a specific one-time intro step is dismissed for this user. */
     isStepDismissed(stepId: string): boolean {
-        try {
-            return localStorage.getItem(`${INTRO_STEP_KEY_PREFIX}${stepId}`) === '1';
-        } catch {
-            return true; // storage unavailable → don't nag
-        }
+        return this.onboarding.isStepDismissed(stepId);
     }
 
     /** Persists the dismissal of a specific one-time intro step. */
     dismissStep(stepId: string): void {
-        try {
-            localStorage.setItem(`${INTRO_STEP_KEY_PREFIX}${stepId}`, '1');
-        } catch { /* storage unavailable */ }
+        this.onboarding.dismissStep(stepId);
     }
 }

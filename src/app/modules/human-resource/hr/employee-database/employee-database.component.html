@@ -1,15 +1,21 @@
 <main class="pageWrapper">
   <app-breadcrumb [name]="'Empoloyee Management'"></app-breadcrumb>
-  <app-data-grid
-    [columnHeaders]="tableColumnHeaders"
-    [data]="tableData"
-    [actions]="tableActions"
-    [createButton]="createButton"
-    (openCreateModal)="openModal()"
-    [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
-    (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
-    >
-  ></app-data-grid>
+  @if (selectedEmployeeId) {
+    <app-employee-user-profile [employeeIdInput]="selectedEmployeeId" (back)="backToEmployees()">
+    </app-employee-user-profile>
+  } @else {
+    <app-data-grid
+      [columnHeaders]="tableColumnHeaders"
+      [data]="tableData"
+      [actions]="tableActions"
+      [createButton]="createButton"
+      [detailLinkProvider]="detailLinkProvider"
+      (openCreateModal)="openModal()"
+      [totalElements]="totalElements" [pageSize]="pageSize" [pageIndex]="pageIndex"
+      (pageChange)="onPageChange($event)" (sortChange)="onSortChange($event)"
+      >
+    </app-data-grid>
+  }
 
   @if (modalOpen) {
     <div class="modal">
@@ -52,4 +58,3 @@
       </div>
     }
   </main>
-

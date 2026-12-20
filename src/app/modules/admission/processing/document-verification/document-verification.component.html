@@ -16,14 +16,15 @@
                 <p><strong>Uploaded:</strong> {{ selectedDoc!.uploadedDate }}</p>
 
                 <div class="alert alert-info" role="alert">
-                    <i class="ti-info-alt"></i> Document preview would generally be an iframe or image here using: {{
-                    selectedDoc!.link }}
+                    <i class="ti-info-alt"></i>
+                    <button mat-stroked-button color="primary" type="button" (click)="openViewer(selectedDoc)" style="margin-left: 8px;">
+                        <span class="material-icons" style="vertical-align: middle">visibility</span> Open Document Preview
+                    </button>
+                    <span style="margin-left: 8px;">{{ selectedDoc!.link }}</span>
                 </div>
 
-                <!-- Mock Preview Area -->
-                <div
-                    style="height: 200px; background: #f0f0f0; display: flex; align-items: center; justify-content: center; border: 1px dashed #ccc;">
-                    <span>Document Preview Placeholder</span>
+                <div style="height: 150px; background: rgba(148,163,184,.08); display: flex; align-items: center; justify-content: center; border: 1px dashed rgba(148,163,184,.3); border-radius: 8px;">
+                    <span>Preview opens in the secure document viewer (PDF, image, video, audio and text).</span>
                 </div>
             </div>
 
@@ -44,4 +45,6 @@
         </app-window-modal>
     </div>
     }
+    <app-document-viewer [open]="viewerOpen" [url]="viewerUrl" [title]="viewerTitle"
+        [fileName]="viewerFileName" (closed)="viewerOpen = false"></app-document-viewer>
 </main>

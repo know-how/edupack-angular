@@ -1,4 +1,4 @@
-<main class="pageWrapper">
+﻿<main class="pageWrapper">
     <app-breadcrumb [name]="'Banks'"></app-breadcrumb>
     <app-data-grid [data]="banks" [columnHeaders]="tableColumns" [actions]="tableActions"
         (openCreateModal)="openCreateModal()" (searchInput)="loadBanks()" [createButton]="createButtonConfig"
@@ -27,7 +27,7 @@
                 <input matInput formControlName="swiftCode" placeholder="SWIFT Code" maxlength="11">
                 <mat-error *ngIf="bankForm.get('swiftCode')?.hasError('required')">SWIFT/BIC is required.</mat-error>
                 <mat-error *ngIf="bankForm.get('swiftCode')?.hasError('minlength') || bankForm.get('swiftCode')?.hasError('maxlength')">
-                    SWIFT/BIC must be 8–11 characters.
+                    SWIFT/BIC must be 8â€“11 characters.
                 </mat-error>
             </mat-form-field>
         </div>
@@ -43,15 +43,23 @@
             </mat-form-field>
         </div>
 
-        <mat-form-field appearance="outline" class="w-full">
-            <mat-label>Currency</mat-label>
-            <mat-select formControlName="currencyId">
-                <mat-option *ngFor="let currency of currencies" [value]="currency.id">
-                    {{ currency.code }} - {{ currency.name }}
-                </mat-option>
-            </mat-select>
-            <mat-error *ngIf="bankForm.get('currencyId')?.hasError('required')">Select a currency.</mat-error>
-        </mat-form-field>
+        <div class="grid grid-cols-2 gap-4">
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Currency</mat-label>
+                <mat-select formControlName="currencyId">
+                    <mat-option *ngFor="let currency of currencies" [value]="currency.id">
+                        {{ currency.code }} - {{ currency.name }}
+                    </mat-option>
+                </mat-select>
+                <mat-error *ngIf="bankForm.get('currencyId')?.hasError('required')">Select a currency.</mat-error>
+            </mat-form-field>
+            <mat-form-field appearance="outline" class="w-full">
+                <mat-label>Country</mat-label>
+                <mat-select formControlName="countryCode">
+                    <mat-option *ngFor="let c of countryOptions" [value]="c.iso2">{{ c.name }} ({{ c.iso2 }})</mat-option>
+                </mat-select>
+            </mat-form-field>
+        </div>
 
         <mat-form-field appearance="outline" class="w-full">
             <mat-label>Address</mat-label>

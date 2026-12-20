@@ -11,7 +11,7 @@ import {BaseCrudService, CrudActions} from "../../../../utilities/services/base-
   providedIn: 'root'
 })
 export class JobVacantService extends BaseCrudService<JobVacantInterface, {}, {}>{
-  protected override endpoint='/v1/hr/recruitment'
+  protected override endpoint='/v1/hr/recruitment/job-vacants'
   protected override actions: CrudActions = {
     ...this.actions, // Start with the defaults
     getPage: 'all-job-vacancies-pageable',

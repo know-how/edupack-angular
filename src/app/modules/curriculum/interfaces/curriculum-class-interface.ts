@@ -8,5 +8,6 @@ export interface CurriculumClassInterface {
     semesterId?: number;
     name: string; // "Section A"
     instructorId?: number;
+    instructor?: { id: number; name?: string; email?: string; code?: string | null; label?: string } | null;
     capacity?: number;
 }

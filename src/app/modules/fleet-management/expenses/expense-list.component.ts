@@ -11,6 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 import { DataGridComponent } from '../../../shared/ui/data-grid/data-grid.component';
 import { WindowModalComponent } from '../../../utilities/components/window-modal/window-modal.component';
 import { BreadcrumbComponent } from '../../../core/layout/breadcrumb/breadcrumb.component';
@@ -39,7 +40,8 @@ import { WorkflowRegistryService } from '../../../core/workflows/workflow-regist
     MatDatepickerModule,
     MatNativeDateModule,
     MatButtonModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatCheckboxModule
   ],
   templateUrl: './expense-list.component.html',
   styleUrl: './expense-list.component.scss'
@@ -101,7 +103,8 @@ export class ExpenseListComponent implements OnInit {
       expenseType: ['', Validators.required],
       description: [''],
       expenseCost: [0, [Validators.required, Validators.min(0)]],
-      notes: ['']
+      notes: [''],
+      capitalize: [false]
     });
   }
 
@@ -206,7 +209,8 @@ export class ExpenseListComponent implements OnInit {
     this.expenseForm.reset({
       expenseDate: new Date(),
       vehicleId: null,
-      expenseCost: 0
+      expenseCost: 0,
+      capitalize: false
     });
     this.isModalOpen = true;
     this.cdr.markForCheck();
@@ -217,7 +221,8 @@ export class ExpenseListComponent implements OnInit {
     this.expenseForm.patchValue({
       ...expense,
       expenseDate: this.toDate(expense.expenseDate),
-      vehicleId: expense.vehicle?.id ?? expense.vehicleId
+      vehicleId: expense.vehicle?.id ?? expense.vehicleId,
+      capitalize: !!expense.capitalized
     });
     this.isModalOpen = true;
     this.cdr.markForCheck();

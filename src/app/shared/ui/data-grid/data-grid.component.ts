@@ -113,6 +113,8 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
   @Input() detailSubtitleKey = '';
   /** Row keys never shown in the drawer (technical ids, …). */
   @Input() detailExcludeKeys: string[] = ['id'];
+  /** Optional per-row detail links (e.g. a custom "View Profile" action) appended before auto-detected relations. */
+  @Input() detailLinkProvider?: (row: TableDataItemInterface) => DetailLink[];
 
   // --- Outputs (API-compatible) ---
   @Output() openCreateModal = new EventEmitter<string>();
@@ -353,10 +355,24 @@ export class DataGridComponent implements OnInit, OnChanges, OnDestroy {
   }
 
   get detailLinks(): DetailLink[] {
-    return this.detailRow ? this.relationshipLinks.linksForRow(this.detailRow as Record<string, any>) : [];
+    if (!this.detailRow) return [];
+    const custom = this.detailLinkProvider ? this.detailLinkProvider(this.detailRow) : [];
+    const auto = this.relationshipLinks.linksForRow(this.detailRow as Record<string, any>);
+    const seen = new Set<string>();
+    return [...custom, ...auto].filter(link => {
+      const key = `${link.route}|${link.label}`;
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
   }
 
   onDetailLinkClick(link: DetailLink): void {
+    if (link.action) {
+      this.closeDetails();
+      link.action();
+      return;
+    }
     this.relationshipLinks.open(link);
     this.closeDetails();
   }

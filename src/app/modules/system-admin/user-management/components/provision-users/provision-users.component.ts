@@ -128,6 +128,7 @@ export class ProvisionUsersComponent implements OnInit {
                         employeeNumber: employee.ecnumber || employee.employeeNumber
                     }));
                 this.studentCandidates = students.content
+                    .filter(student => !student.applicationStatus || String(student.applicationStatus).toLowerCase() === 'accepted')
                     .filter(student => !this.hasAccount(users, student.id, 'STUDENT', student.email))
                     .map(student => ({ ...student, studentId: student.studentNumber }));
                 this.groups = groups;

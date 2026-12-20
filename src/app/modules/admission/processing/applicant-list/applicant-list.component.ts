@@ -1,5 +1,5 @@
 
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AdmissionsService, ApplicantDTO } from '../../services/admissions.service';
 import { PaginationSearchAndSort } from '../../../../utilities/PaginationSearchAndSort';
@@ -8,20 +8,23 @@ import { TableActionInterface } from '../../../../utilities/interfaces/TableActi
 import { TableDataItemInterface } from '../../../../utilities/interfaces/TableDataItemInterface';
 import { DataGridComponent } from '../../../../shared/ui/data-grid/data-grid.component';
 import { BreadcrumbComponent } from '../../../../core/layout/breadcrumb/breadcrumb.component';
-import { Router } from '@angular/router';
+import { ApplicantDetailComponent } from './detail/applicant-detail.component';
+import { ProfileDownloadService } from '../../../../core/services/profile-download.service';
 
 @Component({
     selector: 'app-applicant-list',
     templateUrl: './applicant-list.component.html',
     standalone: true,
-    imports: [CommonModule, DataGridComponent, BreadcrumbComponent]
+    imports: [CommonModule, DataGridComponent, BreadcrumbComponent, ApplicantDetailComponent]
 })
 export class ApplicantListComponent extends PaginationSearchAndSort implements OnInit {
 
     private service = inject(AdmissionsService);
-    private router = inject(Router);
+    private profileDownloads = inject(ProfileDownloadService);
+    private cdr = inject(ChangeDetectorRef);
 
     applicants: ApplicantDTO[] = [];
+    selectedApplicantId: number | null = null;
 
     tableColumnHeaders: TableColumnHeader[] = [
         { header: 'App Code', value: 'code' },
@@ -39,7 +42,17 @@ export class ApplicantListComponent extends PaginationSearchAndSort implements O
             icon: "visibility",
             color: "primary",
             function: (data: TableDataItemInterface) => {
-                this.router.navigate(['/admissions/applications', data['id']]);
+                this.selectedApplicantId = Number(data['id']);
+                this.cdr.markForCheck();
+            },
+        },
+        {
+            label: "Download Profile",
+            icon: "download",
+            color: "accent",
+            function: (data: TableDataItemInterface) => {
+                const id = Number(data['id']);
+                if (id) this.profileDownloads.downloadStudentProfile(id);
             },
         }
     ];
@@ -67,6 +80,11 @@ export class ApplicantListComponent extends PaginationSearchAndSort implements O
             },
             error: (err) => console.error('Error loading applicants', err)
         });
+    }
+
+    backToList(): void {
+        this.selectedApplicantId = null;
+        this.cdr.markForCheck();
     }
 
     // Removing override as these are likely not abstract in the base class, or base class doesn't have them

@@ -30,6 +30,8 @@ export interface Student {
     lastname: string;
     studentNumber: string;
     email: string;
+    applicationStatus?: string;
+    pipelineStatus?: string;
 }
 
 export interface CreateUserCommand {
@@ -90,7 +92,7 @@ export class UserService {
 
     getStudentProvisionCandidates(): Observable<PagedResponse<Student>> {
         return this.http.get<PagedResponse<Student>>(`${environment.apiUrl}/v1/admission/admission-student`, {
-            params: { page: 0, size: 500, sort: 'lastname,asc' }
+            params: { page: 0, size: 500, sort: 'lastname,asc', applicationStatus: 'Accepted' }
         });
     }
 
